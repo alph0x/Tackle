@@ -548,6 +548,14 @@
       "purpose": "Legacy transcript and sealed native-turn identity, forwarding and supported-effect checks."
     },
     {
+      "path": "eval/tests/tooling/maintaining/complexity-report",
+      "files": ["test_changed_functions.py", "test_complexity_report.py"],
+      "tests": 20,
+      "source": "maintaining/complexity_report.py",
+      "category": "tooling",
+      "purpose": "Per-function cyclomatic complexity, changed-function detection against a base and the reserved-path exclusion."
+    },
+    {
       "path": "eval/tests/tooling/maintaining/heldout-blind",
       "files": ["test_heldout_blind_check.py"],
       "tests": 13,
