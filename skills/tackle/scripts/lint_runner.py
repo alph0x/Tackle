@@ -87,15 +87,18 @@ def captured_lint_verdict(source, expected_sha256, slug, row, script, record, ob
         return 'ERROR'
 
 
-def run_lint(config_path):
+def prepare_lint(config_path):
+    """Read and validate the whole configuration before any directory is created."""
     root = Path.cwd().resolve()
-    trusted_capture_sha256 = 'aa26abd5716abd0c3090ccd2723b75d9c0b625896ecf44509b6a16000ce28379'
+    trusted_capture_sha256 = '6916733f6f8858212455e08151d08a9eefa86fc79ee0783ed5c0c05ce929bea6'
     trusted_lint_sha256 = 'bfccde4c1ae400b6327049edff0c9b1c5e350a6c7a5e539d7bc1aaebc82c8755'
     def local(name):
         path = (root / name).resolve()
         path.relative_to(root)
         return path
     config = json.loads(local(config_path).read_text())
+    if not isinstance(config, dict):
+        raise ValueError('configuration must be a JSON object')
     timeout = config.get('timeout_seconds')
     if (type(timeout) not in (int, float) or timeout <= 0
             or (type(timeout) is float and not math.isfinite(timeout))):
@@ -115,15 +118,30 @@ def run_lint(config_path):
     selected = config.get('rows', list(rows))
     if not selected or len(set(selected)) != len(selected) or any(n not in rows for n in selected):
         raise ValueError('invalid selected rows')
+    if not isinstance(config.get('selectors'), list):
+        raise ValueError('selectors must be a list of selector objects')
     if 'workspace' in config:
         workspace = local(config['workspace']).resolve()
         if not workspace.is_dir():
             raise ValueError('authorized workspace must already exist')
     else:
         workspace = local(config['destination']).resolve()
-        workspace.mkdir(parents=True, exist_ok=True)
     destination = workspace / ('verification-records' if (workspace / 'task-board.md').is_file() else 'evidence')
     destination.resolve().relative_to(workspace)
+    return dict(root=root, local=local, config=config, source=source, rows=rows, capture_script=capture_script,
+                selected=selected, workspace=workspace, destination=destination,
+                trusted_lint_sha256=trusted_lint_sha256)
+
+
+def run_lint(config_path):
+    return execute_lint(prepare_lint(config_path), config_path)
+
+
+def execute_lint(plan, config_path):
+    root, local, config, source = plan['root'], plan['local'], plan['config'], plan['source']
+    rows, capture_script, selected = plan['rows'], plan['capture_script'], plan['selected']
+    workspace, destination, trusted_lint_sha256 = plan['workspace'], plan['destination'], plan['trusted_lint_sha256']
+    workspace.mkdir(parents=True, exist_ok=True)
     destination.mkdir(parents=True, exist_ok=True)
     batch = Path(tempfile.mkdtemp(prefix='lint-', dir=destination))
     (batch / 'lint.py').write_bytes(source)
@@ -181,5 +199,17 @@ def run_lint(config_path):
     return all(r['verdict'] in ('PASS', 'WARN') for r in results.values())
 
 
+def main(argv):
+    if len(argv) != 2 or argv[1].startswith('-'):
+        sys.stderr.write('usage: lint_runner.py <config.json>\n')
+        return 2
+    try:
+        plan = prepare_lint(argv[1])
+    except Exception as exc:
+        sys.stderr.write(type(exc).__name__ + ': ' + ' '.join(str(exc).split()) + '\n')
+        return 1
+    return 0 if execute_lint(plan, argv[1]) else 1
+
+
 if __name__ == '__main__':
-    raise SystemExit(0 if run_lint(sys.argv[1]) else 1)
+    raise SystemExit(main(sys.argv))

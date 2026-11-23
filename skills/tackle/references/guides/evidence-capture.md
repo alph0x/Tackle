@@ -34,7 +34,7 @@ shell string whose last command masks earlier failure. List all relevant inputs,
 included; missing declared inputs fail rather than becoming empty hashes. Select a fresh evidence
 directory; never overwrite a previous verification record. The script retains binary output, child
 failure, partial output on timeout and before/after revisions. It checks input stability; product
-correctness still belongs to the child acceptance check. Set the timeout to its budget.
+correctness still belongs to the child acceptance check. Set the timeout to its budget. For a compound check, declare `required_steps` as the [full-checks guide](full-checks.md) describes.
 This script supervises the direct child only: use it for checks that join all their children;
 background/process-tree work requires the harness's cancellation/isolation and confirmation that
 all writers stopped before closing evidence, otherwise mark completion unavailable.

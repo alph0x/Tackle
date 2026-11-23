@@ -82,6 +82,43 @@ def record_hashes(record):
     return hashes
 
 
+STEP_ID = re.compile('[A-Za-z0-9][A-Za-z0-9._-]*')
+STEP_LINE = re.compile(rb'TACKLE-STEP ([A-Za-z0-9][A-Za-z0-9._-]*) exit (0|[1-9][0-9]*)')
+
+
+def check_required(required):
+    if (not isinstance(required, list) or not required or len(set(map(str, required))) != len(required)
+            or not all(isinstance(name, str) and STEP_ID.fullmatch(name) for name in required)):
+        raise ValueError('required_steps must be a nonempty list of unique step ids')
+    return required
+
+
+def step_evidence(required, stdout):
+    found = {name: [] for name in required}
+    for line in stdout.split(b'\n'):
+        match = STEP_LINE.fullmatch(line)
+        if match and match.group(1).decode() in found:
+            found[match.group(1).decode()].append(int(match.group(2)))
+    return found
+
+
+def check_state(base, evidence):
+    if not base or any(code != 0 for codes in evidence.values() for code in codes):
+        return 'failed'
+    return 'unverified' if any(not codes for codes in evidence.values()) else 'passed'
+
+
+def state_line(state, evidence):
+    failing = [name for name, codes in evidence.items() if any(codes)]
+    missing = [name for name, codes in evidence.items() if not codes]
+    text = 'Check state: ' + state
+    if failing:
+        text += '; failing steps: ' + ', '.join(failing)
+    if missing:
+        text += '; missing steps: ' + ', '.join(missing)
+    return text + '.\n'
+
+
 def read_record(observation, require_pass=False):
     observation = Path(observation)
     if observation.name.startswith('.pending-') or (observation / 'retired.json').exists():
@@ -159,6 +196,18 @@ def read_record(observation, require_pass=False):
     actual_pass = (record['child_exit'] == 0 and not record['timeout']
                    and record['launch_error'] is None and record['inputs_stable']
                    and record['artifacts_present'])
+    if 'required_steps' in record:
+        found = step_evidence(check_required(record['required_steps']), (observation / 'stdout.bin').read_bytes())
+        if 'step_evidence' not in record or 'check_state' not in record:
+            raise ValueError('declared steps need step evidence and a check state')
+        if json.dumps(record['step_evidence'], sort_keys=True) != json.dumps(found, sort_keys=True):
+            raise ValueError('step evidence disagrees with the stdout stream')
+        state = check_state(bool(actual_pass), found)
+        if record['check_state'] != state:
+            raise ValueError('check state disagrees with the evidence')
+        actual_pass = state == 'passed'
+    elif 'step_evidence' in record or 'check_state' in record:
+        raise ValueError('step keys need declared required_steps')
     if record['accepted'] != bool(actual_pass) or (require_pass and not actual_pass):
         raise ValueError('record does not establish a passed check')
     return record
@@ -188,10 +237,13 @@ def select(root, selectors, extra, store):
     return membership, data
 
 
-def capture(spec_path):
+def prepare(spec_path):
+    """Read and validate the whole specification before any file, directory or lock appears."""
     root = Path.cwd().resolve()
     spec_path = local(root, spec_path)
     spec = json.loads(spec_path.read_text())
+    if not isinstance(spec, dict):
+        raise ValueError('specification must be a JSON object')
     argv = spec['argv']
     if not isinstance(argv, list) or not argv or not all(isinstance(x, str) for x in argv):
         raise ValueError('argv must be a nonempty string list')
@@ -219,7 +271,34 @@ def capture(spec_path):
     for arg in argv[1:]:
         if (root / arg).is_file():
             extra.append(str(local(root, arg).relative_to(root)))
-    membership, data = select(root, spec['selectors'], extra, store)
+    selectors = spec['selectors']
+    if not isinstance(selectors, list) or not all(isinstance(item, dict) and isinstance(item.get('glob'), str)
+            and type(item.get('required')) is bool for item in selectors):
+        raise ValueError('declared selectors required')
+    artifacts = spec['artifacts']
+    if not isinstance(artifacts, list) or not all(isinstance(name, str) for name in artifacts):
+        raise ValueError('artifacts must be a string list')
+    required = check_required(spec['required_steps']) if 'required_steps' in spec else None
+    prior_records = spec.get('prior_records', [])
+    if not isinstance(prior_records, list) or not all(isinstance(name, str) for name in prior_records):
+        raise ValueError('prior_records must be a string list')
+    membership, data = select(root, selectors, extra, store)
+    for name in prior_records:
+        source = local(root, name)
+        source.resolve().relative_to(store.resolve())
+        read_record(source, require_pass=True)
+    return dict(root=root, spec=spec, argv=argv, store=store, destination=destination, extra=extra,
+                program=program, membership=membership, data=data, required=required)
+
+
+def capture(spec_path):
+    return execute(prepare(spec_path))
+
+
+def execute(plan):
+    root, spec, argv, store = plan['root'], plan['spec'], plan['argv'], plan['store']
+    destination, extra, program = plan['destination'], plan['extra'], plan['program']
+    membership, data, required = plan['membership'], plan['data'], plan['required']
     store.mkdir(parents=True, exist_ok=True)
     if (store / 'objects').is_symlink():
         raise ValueError('object pool must not redirect writes')
@@ -256,6 +335,8 @@ def capture(spec_path):
                       start=datetime.now(timezone.utc).isoformat())
         if program is not None:
             record['program'] = program
+        if required is not None:
+            record['required_steps'] = required
         def write(name, value):
             publish(out / name, (json.dumps(value, indent=2) + '\n').encode('utf-8'))
         write('start.json', record)
@@ -287,14 +368,21 @@ def capture(spec_path):
         for name, digest in record['streams'].items():
             (out / name).unlink()
             (out / name).symlink_to(os.path.relpath(store / 'objects' / digest, out))
-        record.update(inputs_stable=stable, artifacts_present=artifacts_present,
-                      accepted=code == 0 and not timeout and error is None and stable and artifacts_present)
+        accepted = code == 0 and not timeout and error is None and stable and artifacts_present
+        state_text = b''
+        if required is not None:
+            evidence = step_evidence(required, (out / 'stdout.bin').read_bytes())
+            state = check_state(accepted, evidence)
+            accepted = state == 'passed'
+            record.update(step_evidence=evidence, check_state=state)
+            state_text = b'\n' + state_line(state, evidence).encode('utf-8')
+        record.update(inputs_stable=stable, artifacts_present=artifacts_present, accepted=accepted)
         write('result.json', record)
         publish(out / 'receipt.md', b'# Check summary\n\n[Raw check record](result.json); [start](start.json); '
                 b'[stdout](stdout.bin); [stderr](stderr.bin).\n\n'
                 b'Immutable bytes: blobs/<sha256> aliases the initiative object pool. '
                 b'Check [retirement status](retired.json) before reuse. Role finish: n/a. '
-                b'Check passed is not deliverable accepted.\n')
+                b'Check passed is not deliverable accepted.\n' + state_text)
         final = destination / identity
         out.rename(final)
         sync_dir(destination)
@@ -302,5 +390,17 @@ def capture(spec_path):
     return record['accepted']
 
 
+def main(argv):
+    if len(argv) != 2 or argv[1].startswith('-'):
+        sys.stderr.write('usage: capture.py <spec.json>\n')
+        return 2
+    try:
+        plan = prepare(argv[1])
+    except Exception as exc:
+        sys.stderr.write(type(exc).__name__ + ': ' + ' '.join(str(exc).split()) + '\n')
+        return 1
+    return 0 if execute(plan) else 1
+
+
 if __name__ == '__main__':
-    raise SystemExit(0 if capture(sys.argv[1]) else 1)
+    raise SystemExit(main(sys.argv))

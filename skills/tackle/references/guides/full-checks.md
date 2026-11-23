@@ -66,7 +66,7 @@ glob. New specifications must declare workspace. Legacy specifications with only
 still use that explicitly selected directory as their storage root; generate no new implicit
 cwd destinations. See [record lifecycle](record-lifecycle.md) for retention/export and compatibility. Use an authorized absolute cwd as the
 process cwd; paths resolve from it. For example selectors can cover `src/**/*.py`, `test*.py`,
-`SPEC.md` and the exact validation/config files. Adapt to the real repository, not this example.
+`SPEC.md` and the exact validation/config files. Adapt to the real repository, not this example. A specification may declare `required_steps`, a list of unique step ids. The checked script prints `TACKLE-STEP <id> exit <n>` on its own stdout line for each. A nonzero line makes `check_state` `failed`, even when a later line reports 0. A declared step with no line leaves the check `unverified`, never a pass. The capture accepts only `passed`. A refusal prints one line naming its own error type, `ValueError` for invalid content, and exits 1. A command-line shape error exits 2 with a usage line.
 
 It prints the path of the new `receipt.md` and exits 0 when the check is accepted, 1 when it is not accepted
 or when the specification is refused with a named `ValueError`; run it only with the owner's explicit

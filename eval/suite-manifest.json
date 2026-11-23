@@ -79,13 +79,14 @@
     {
       "path": "eval/tests/product/run/evidence-capture",
       "files": [
+        "test_composite_and_cli_admission.py",
         "test_default_observation.py",
         "test_evidence_capture.py"
       ],
-      "tests": 27,
+      "tests": 50,
       "source": "eval/run/evidence-capture",
       "category": "product",
-      "purpose": "Child execution, streams, timeouts, pre-effect input refusal and inert CLI imports/help."
+      "purpose": "Child execution, streams, timeouts, pre-effect input refusal and inert CLI imports/help. Composite checks with declared required steps, and one-line refusals with no effect for every entry script."
     },
     {
       "path": "eval/tests/product/run/usage",

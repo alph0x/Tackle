@@ -7286,6 +7286,75 @@
       "historical": []
     },
     {
+      "rule_id": "R-EVID-31",
+      "statement": "A compound check declares `required_steps` and prints one `TACKLE-STEP <id> exit <n>` line per step; a nonzero step fails the check and a missing line leaves it `unverified`.",
+      "statement_sha256": "f12a8bf7fb352cf80eabf19cd264eaba1cb9cd001c660ccb138168657c20090b",
+      "home": "references/task.tmpl.md:150",
+      "home_fragment": "A compound check declares `required_steps`",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "A script whose middle step failed and whose last command exited 0 was accepted",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-EVID-32",
+      "statement": "A specification may declare `required_steps`: the check is `failed` on any nonzero step line, `unverified` when a declared step has no line, and accepted only as `passed`.",
+      "statement_sha256": "ee37c5952724836738e41c3a00fd7fd689a1f75fdc67891058721b9a177d3a76",
+      "home": "references/guides/full-checks.md:69",
+      "home_fragment": "A specification may declare `required_steps`",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "A script whose middle step failed and whose last command exited 0 was accepted",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-EVID-33",
+      "statement": "A refused specification or argument prints one line naming its own error type and exits 1, and a command-line shape error exits 2 with a usage line, with no effect.",
+      "statement_sha256": "d9c6cf65c6efe6bb6ca961906c632c224946e71ec5f19fdf7662614c2654e0fe",
+      "home": "references/guides/full-checks.md:69",
+      "home_fragment": "A refusal prints one line naming its own error type",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The capture and runner scripts ended a bad argument or specification in a traceback",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
       "rule_id": "R-PLAN-47",
       "statement": "The task template emits the complete write scope as comma-separated repository-relative paths, each enclosed in backticks. Its rollout section identifies shipped paths.",
       "statement_sha256": "4e53d340f5059e233e5bb54c10f7880bd49c30820a35efca5a27d71a1661b760",

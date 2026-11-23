@@ -147,7 +147,7 @@ invalid verification records or results and faulty implementations on valid doma
 Unspecified out-of-domain inputs need no invented rejection. Use the specified result/exit. Validators read
 evidence and never repair product outputs. Wrappers record wrapper exit, child exit, timeout, signal and
 stdout independently; wrapper success cannot hide a child failure. Before running a compound check, save its
-complete script and hash it with its inputs so its evidence retains the executed logic, not a prose label. For E2E, retain a replay artifact containing this command/script, accessible fixtures, expected
+complete script and hash it with its inputs so its evidence retains the executed logic, not a prose label. A compound check declares `required_steps` in its capture specification and prints one `TACKLE-STEP <id> exit <n>` line per step. A nonzero step fails the check, and a missing step line leaves it `unverified`. For E2E, retain a replay artifact containing this command/script, accessible fixtures, expected
 and observed results, runtime, environment, raw child result, and input/output hashes. Its replay uses a
 disposable copy or fresh destination without overwriting the original raw record.
 

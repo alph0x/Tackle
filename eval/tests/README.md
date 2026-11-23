@@ -20,7 +20,7 @@ consumer; dates and experiment identifiers belong to evidence provenance.
 | product | [product/requirements-base](product/requirements-base/) | Requirements base parsing, delta validation, reconciliation and fold through the shipped script, and the guide's rules. |
 | product | [product/resume](product/resume/) | The cold-resume read order, its links from every read list, the spent-count source and the closure listing of open obligations. |
 | product | [product/run/card](product/run/card/) | Execution state transitions, template bindings and adversary-checkpoint records. |
-| product | [product/run/evidence-capture](product/run/evidence-capture/) | Child execution, streams, timeouts, pre-effect input refusal and inert CLI imports/help. |
+| product | [product/run/evidence-capture](product/run/evidence-capture/) | Child execution, streams, timeouts, pre-effect input refusal and inert CLI imports/help. Composite checks with declared required steps, and one-line refusals with no effect for every entry script. |
 | product | [product/run/execution](product/run/execution/) | Literal execution scripts, identity and verdict capture. |
 | product | [product/run/focused-closure](product/run/focused-closure/) | Focused completion receipts and artifact hashing. |
 | product | [product/run/record-tool](product/run/record-tool/) | Direct confined workspace writes through unchanged lint, seal and usage consumers; lifecycle transitions, shared correction evidence, closure errata, history/obligations, telemetry attribution and raw clause bytes. |

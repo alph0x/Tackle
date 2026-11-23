@@ -60,6 +60,8 @@ reads it only when the card sends it there, so none of it counts.
   and 12 to clarify write scope, rollback and recovery. The card budget stays at 1045.
   10.7 raises both limits to the measured 4986 and 1090 for the usage-capture obligation at role close
   (R-EVID-28), by the owner's decision.
+  10.7 then raises the chain limit to the measured 5019 and keeps the card limit at the measured 1090 for the
+  required-steps clause in the task template (R-EVID-31), by the owner's standing decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

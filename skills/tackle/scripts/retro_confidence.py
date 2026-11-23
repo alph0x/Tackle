@@ -170,8 +170,12 @@ def main(argv):
     if len(argv) != 2:
         sys.stderr.write('usage: retro_confidence.py <profile-path>\n')
         return 2
-    with open(argv[1], encoding='utf-8', errors='surrogateescape', newline='') as stream:
-        text = stream.read()
+    try:
+        with open(argv[1], encoding='utf-8', errors='surrogateescape', newline='') as stream:
+            text = stream.read()
+    except OSError as exc:
+        sys.stderr.write(type(exc).__name__ + ': ' + ' '.join(str(exc).split()) + '\n')
+        return 1
     sys.stdout.buffer.write(rows(text).encode('utf-8', 'surrogateescape'))
     return 0
 

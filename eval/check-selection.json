@@ -164,6 +164,18 @@
     },
     {
       "patterns": [
+        "skills/tackle/scripts/*.py",
+        "skills/tackle/scripts/**/*.py",
+        "skills/tackle/references/guides/full-checks.md"
+      ],
+      "families": [
+        "eval/tests/product/run/evidence-capture"
+      ],
+      "exclude": [],
+      "reason": "The composite-check and entry-admission test discovers every script under scripts/ and reads the full-checks guide, so a new or edited script selects this family."
+    },
+    {
+      "patterns": [
         "eval/run/usage/**",
         "skills/tackle/references/guides/codex-native-usage.md",
         "skills/tackle/scripts/codex_usage.py"
