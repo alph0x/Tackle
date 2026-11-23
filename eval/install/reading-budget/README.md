@@ -58,6 +58,8 @@ reads it only when the card sends it there, so none of it counts.
   corridor clause and the brief's `**Corridor**` field.
   For 10.6 the chain budget is 4941 words. The template adds 64 words for a worked check
   and 12 to clarify write scope, rollback and recovery. The card budget stays at 1045.
+  10.7 raises both limits to the measured 4986 and 1090 for the usage-capture obligation at role close
+  (R-EVID-28), by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

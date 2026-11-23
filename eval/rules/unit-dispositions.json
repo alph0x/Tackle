@@ -4887,7 +4887,7 @@
       "unit_sha256": "dde648f13005b4062a7080f6934b2c43789203ba166918c7e9a3e800b29f4f6a",
       "disposition": "reworded",
       "destination": "references/guides/retro.md",
-      "note": "`Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success` and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by exact `run_id` (absent sidecar \u21d2 `0` measured for every instance).",
+      "note": "`Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success` and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by exact `run_id` with a numeric `input_tokens` or `output_tokens` (absent sidecar \u21d2 `0` measured for every instance).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6666,7 +6666,7 @@
       "unit_sha256": "3ab208b17f8848be799d03ee8079e9c04ef77f1398d7ae0f872b5588c5ead382",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {if($0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"",
+      "note": "u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"",
       "destination_unit_sha256": null
     },
     {
@@ -6675,7 +6675,7 @@
       "unit_sha256": "12326bbccc588751dbef2e5ce8f76031fceb93e08138e5e8f5910a5889347d6c",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "| **Lifecycle coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {if($0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"` \u2014 report measured/eligible before arithmetic | {{...}} |",
+      "note": "| **Lifecycle coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"` \u2014 report measured/eligible before arithmetic | {{...}} |",
       "destination_unit_sha256": null
     },
     {
@@ -11719,7 +11719,7 @@
       "unit_sha256": "323069b2d36f8b9ab3d3e60a00cb647d1b4feba4fd574c56c8888849b9c4d406",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {if($0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"",
+      "note": "u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"",
       "destination_unit_sha256": null
     },
     {
@@ -20620,7 +20620,7 @@
       "unit_sha256": "2998462474aa63b488dc0f13d34f5a9be7df4dd0cb8f30637202ac4f675fbedf",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [record.py](record.py) | `5e35731b4589be9109b1963ee720ffe18d7adac1e40b07a56325d5e4bc761f5e` |",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     },
     {
@@ -20776,7 +20776,7 @@
       "unit_sha256": "8b8467a26eca7bd1f9cc14fae92bef89950d2a91ebf5b7c305a038289b7c56be",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [record.py](record.py) | `5e35731b4589be9109b1963ee720ffe18d7adac1e40b07a56325d5e4bc761f5e` |",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     },
     {
@@ -20809,7 +20809,7 @@
       "unit_sha256": "3aafa0882124fb05241b23c1a98d9eea8efdfc79d3c63673343531b4ed7d6f47",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [record.py](record.py) | `5e35731b4589be9109b1963ee720ffe18d7adac1e40b07a56325d5e4bc761f5e` |",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     },
     {
@@ -20845,7 +20845,7 @@
       "unit_sha256": "3e6aac1962cc8675b00f8189aa9ec13f7e1d91c2f171783ff02b8a3a3af6964c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [record.py](record.py) | `5e35731b4589be9109b1963ee720ffe18d7adac1e40b07a56325d5e4bc761f5e` |",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     },
     {
@@ -21049,7 +21049,7 @@
       "unit_sha256": "9b1447767078a78d12a4d9a5f0c66986ddc1feaaa57d95627e6c6d61bd7793c6",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [record.py](record.py) | `5e35731b4589be9109b1963ee720ffe18d7adac1e40b07a56325d5e4bc761f5e` |",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     },
     {
@@ -21720,6 +21720,51 @@
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
       "note": "`--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names, and the stamp `<output stem>.stamp.js` beside the page.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/retro.md",
+      "line": 42,
+      "unit_sha256": "4b7c5303991b091e75c82a80c4bce3be87c9700df1f3a0d4c183a32397b027bc",
+      "disposition": "reworded",
+      "destination": "references/guides/retro.md",
+      "note": "`Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success` and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by exact `run_id` with a numeric `input_tokens` or `output_tokens` (absent sidecar ⇒ `0` measured for every instance).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/usage-observability.md",
+      "line": 218,
+      "unit_sha256": "bb3e6399f989dde0cb583e144c213022ff322901948c9895ca18fd3e0609ce8b",
+      "disposition": "reworded",
+      "destination": "references/guides/usage-observability.md",
+      "note": "A finish without telemetry records empty metrics, an `n/a` collector and provenance `n/a: usage not supplied at role close`; captured time is not the role's finish time.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/retro.tmpl.md",
+      "line": 19,
+      "unit_sha256": "23d060b405ace23e314fcb7a071bf4959cfc4f225d0319a48e248d9f84985151",
+      "disposition": "reworded",
+      "destination": "references/retro.tmpl.md",
+      "note": "| **Lifecycle coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"` — report measured/eligible before arithmetic | {{...}} |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/retro.tmpl.md",
+      "line": 20,
+      "unit_sha256": "240341cbdab09f26e3199a89b587392319cf31bba0f10410ee0dfc9ee5f735db",
+      "disposition": "reworded",
+      "destination": "references/retro.tmpl.md",
+      "note": "| **Exact-token coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\")next;rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(ev!=\"start\")term[rid]=1;next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{te=0;tm=0;for(r in term){te++;if(r in side)tm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5)}' \"$u\" \"$s\"` — zero coverage is written `0/N`, never inferred as zero usage | {{...}} |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 19,
+      "unit_sha256": "2b8714c3c05f56e8fabaab77925a47eb7a2e1a1bca9b60d2ae66554517eefba4",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |",
       "destination_unit_sha256": null
     }
   ]

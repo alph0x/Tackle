@@ -57,6 +57,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
    Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason
    for unavailable fields. Never substitute validation end.
+   At each role's finish the coordinator writes the finish row with its usage record. The record holds exact token metrics when the harness exposes them for that Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`. An executor cannot observe its own tokens.
 
 ## State transitions
 

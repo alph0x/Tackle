@@ -42,7 +42,7 @@ Run the **Lifecycle coverage** row's command of the [retro template](../retro.tm
 `Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal
 event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success`
 and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by
-exact `run_id` (absent sidecar ⇒ `0` measured for every instance). `Result` is `M/E (P%)`,
+exact `run_id` with a numeric `input_tokens` or `output_tokens` (absent sidecar ⇒ `0` measured for every instance). `Result` is `M/E (P%)`,
 `P = round(100·M/E)` rounded half up, printed as the literal `0/N (0%)` whenever `M = 0`, regardless
 of `E`. The legacy `Point` column name (in place of `Task`) does not change any column's position.
 The successful role finish must be externally observed; the recipe checks the recorded timestamp

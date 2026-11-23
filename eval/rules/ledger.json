@@ -3145,8 +3145,8 @@
     },
     {
       "rule_id": "R-LEARN-10",
-      "statement": "The coverage table's Measured/Eligible/Result is derived from the v2 lifecycle table and its optional sidecar, never read back from an already-computed coverage table.",
-      "statement_sha256": "fc7d5851b86c2c33f749e3cb6e1dba08874eb0a55be9b79d7939daa4f83091b1",
+      "statement": "The coverage table's Measured/Eligible/Result is derived from the v2 lifecycle table and its optional sidecar, counts a role token record only when it holds a numeric `input_tokens` or `output_tokens`, and is never read back from an already-computed coverage table.",
+      "statement_sha256": "7a7e34f74416da2f1ff50bd3e7c5d24114004a6731ffd6f0117feec95e2ca0f7",
       "home": "references/guides/retro.md:42",
       "home_fragment": "`Measured/Eligible` counts distinct `Run ID`",
       "units": [],
@@ -4621,7 +4621,7 @@
       "rule_id": "R-EVID-17",
       "statement": "On a host that keeps local session transcripts, the coordinator records each subagent's usage from its local transcript as one role-scoped sidecar record joined by the Run ID it assigned, counting each request once by its last event per message id; a subagent that served several Run IDs and the coordinator's own session go to session scope, never divided into roles; only numbers, ids, model names and times are copied.",
       "statement_sha256": "bafc66de2e4ab5c0eff13d6664bca66f20481bbeb36b3c618c98e3ee953e3aba",
-      "home": "references/guides/usage-observability.md:127",
+      "home": "references/guides/usage-observability.md:129",
       "home_fragment": "Keep only the last",
       "units": [],
       "mirrors": [],
@@ -4667,7 +4667,7 @@
       "rule_id": "R-EVID-26",
       "statement": "The reconcile record repairs a single orphan lifecycle terminal by inserting its missing start immediately before it and appending a reconciled-start history event without changing other ledger or history bytes.",
       "statement_sha256": "218415ba20670d9ffc1caa857b7f0fa99bbf355d562baa508085d9baffe80b1d",
-      "home": "references/guides/usage-observability.md:207",
+      "home": "references/guides/usage-observability.md:209",
       "home_fragment": "- `reconcile`: `run_id`, `event_id`, `observed`",
       "units": [],
       "mirrors": [],
@@ -7209,6 +7209,79 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-EVID-28",
+      "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
+      "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
+      "home": "references/guides/run-card.md:60",
+      "home_fragment": "At each role's finish the coordinator writes the finish row",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "No 10.6.0 record shows a capture path ran at role close",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-EVID-29",
+      "statement": "A role token record is measured only when its metrics hold a numeric `input_tokens` or `output_tokens`; a record without one is eligible and unmeasured, and `observe-incomplete` carries no record and keeps its end `n/a`.",
+      "statement_sha256": "a850f14abaacbc27c54607f9a6bc54225cf3fbd2d6588e816f2079d040f789d4",
+      "home": "references/guides/usage-observability.md:107",
+      "home_fragment": "A role token record is measured only when its metrics hold",
+      "units": [],
+      "mirrors": [
+        "references/guides/retro.md:45",
+        "references/retro.tmpl.md:19",
+        "references/retro.tmpl.md:20"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "An empty-metric role line counted as measured tokens in both coverage commands",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-EVID-30",
+      "statement": "A finish with explicit telemetry and no numeric `input_tokens` or `output_tokens` needs provenance `n/a: <reason>`, or the writer refuses it.",
+      "statement_sha256": "2c86d24a0a3c720c9a2884b1a80f1eea78dc804a669f9f8132e9bd481ca37c08",
+      "home": "references/guides/usage-observability.md:222",
+      "home_fragment": "A finish with explicit telemetry and no numeric",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The default finish record carried a bare n/a provenance with no reason",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
       },
       "historical": []
     },

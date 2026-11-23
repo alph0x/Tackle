@@ -443,8 +443,13 @@ def lifecycle(ws, d):
     if event == 'finish':
         t = d.get('telemetry')
         if t is None:
-            t = {'captured_at': datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z'), 'collector': 'n/a', 'source': 'n/a', 'scope': 'role', 'scope_id': run, 'run_id': run, 'metrics': {}, 'provenance': 'n/a'}
-        path, content = sidecar(ws, telemetry(t, run))
+            t = {'captured_at': datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z'), 'collector': 'n/a', 'source': 'n/a', 'scope': 'role', 'scope_id': run, 'run_id': run, 'metrics': {}, 'provenance': 'n/a: usage not supplied at role close'}
+        t = telemetry(t, run)
+        reason = t['provenance']
+        require(any(type(t['metrics'].get(key)) in (int, float) for key in ('input_tokens', 'output_tokens'))
+                or (isinstance(reason, str) and reason.startswith('n/a: ') and bool(reason[5:].strip())),
+                'finish telemetry needs a token metric or n/a: <reason>')
+        path, content = sidecar(ws, t)
         writes[path] = content
     else:
         require('telemetry' not in d, 'telemetry only on finish')

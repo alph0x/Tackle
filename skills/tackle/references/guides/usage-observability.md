@@ -104,6 +104,8 @@ The coordinator records the billed models of every role session, or `n/a` when t
 
 ## Coverage and dependency boundary
 
+A role token record is measured only when its metrics hold a numeric `input_tokens` or `output_tokens`. A record without one is eligible and unmeasured. `observe-incomplete` carries no record, stays eligible and unmeasured, and keeps its end `n/a`. JSON whitespace around the colon, as in `"input_tokens": 14158`, does not change the result.
+
 Retro computes `measured/eligible` plus a percentage per metric and comparable cohort. No eligible
 measurements is `0/N (0%)`, never `0/0`. Zero or partial telemetry still supports duration, attempts,
 rework, incomplete runs, verification outcomes and task time to completion. Partial exact coverage may
@@ -215,5 +217,6 @@ The data fields are:
 The tool writes workspace records and prints paths and digests; it does not establish the truth of
 the supplied facts. Unknown data stays `n/a`, never an invented zero, model, terminal time or cost.
 For a tool-written lifecycle row, positive Attempts Source starts with a correction-event reference;
-Verification is a reference, not acceptance prose. A finish without telemetry records availability with empty metrics and
-explicit `n/a` collector and provenance; captured time is not the role's finish time.
+Verification is a reference, not acceptance prose. A finish without telemetry records empty metrics, an `n/a` collector and
+provenance `n/a: usage not supplied at role close`; captured time is not the role's finish time.
+A finish with explicit telemetry and no numeric `input_tokens` or `output_tokens` needs provenance `n/a: <reason>`. The writer refuses it otherwise.

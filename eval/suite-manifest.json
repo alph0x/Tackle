@@ -90,12 +90,13 @@
     {
       "path": "eval/tests/product/run/usage",
       "files": [
-        "test_capture.py"
+        "test_capture.py",
+        "test_finish_capture.py"
       ],
-      "tests": 10,
+      "tests": 24,
       "source": "eval/run/usage",
       "category": "product",
-      "purpose": "Native usage-event capture and lifecycle accounting."
+      "purpose": "Native usage-event capture and lifecycle accounting. Role-close usage capture: a finish carries exact tokens or `n/a: <reason>`, and token coverage counts only role records with a numeric token metric, through the real writer and the template commands."
     },
     {
       "path": "eval/tests/tooling/maintaining/suite-integrity",
