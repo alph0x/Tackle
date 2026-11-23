@@ -110,7 +110,6 @@ class NotesPaths(unittest.TestCase):
         self.assertIn('README.md', fixture.git('diff', '--name-only', 'v2.3.3', 'HEAD'))
 
     def test_overstated_claim_not_detected(self):
-        # Independent review owns behavior claims: a declared, changed path passes whatever the prose says.
         text = record(('Guides', f'Every agent now follows this guide in all sessions.\nPaths: `{GUIDE}`'))
         self.accepted([GUIDE], text)
 

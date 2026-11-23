@@ -95,8 +95,10 @@ class StatusDiagnostics(unittest.TestCase):
                      'STUB_MODE': mode, 'REAL_GIT': shutil.which('git')}
 
     def test_single_query(self):
-        # The stub reports a dirty tree on its first status call and a clean one afterwards: a check that stores
-        # one output and decides with a second query would disagree with itself.
+        """The stub reports a dirty tree on its first status call and a clean one afterwards.
+
+        A check that stores one output and decides with a second query would disagree with itself.
+        """
         fixture = sealed(self)
         log, env = self.stub_environment(fixture.root, 'lie')
         result = fixture.run('preflight', env=env)
@@ -107,11 +109,9 @@ class StatusDiagnostics(unittest.TestCase):
         self.assertEqual(self.receipt(fixture), b' M injected.txt\0')
         self.assertIn(' M injected.txt', fact['value'])
 
-    # require_candidate
-
     def call(self, fixture, candidate=None, receipt=None, mode='count'):
         log, env = self.stub_environment(fixture.root, mode)
-        with mock.patch.dict(os.environ, env):
+        with mock.patch.dict(os.environ, {**fixture.env, **env}):
             try:
                 value = support.require_candidate(fixture.repo, candidate or fixture.git('rev-parse', 'HEAD'),
                                                   receipt=receipt)

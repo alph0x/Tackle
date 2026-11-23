@@ -184,8 +184,6 @@ class Identity(unittest.TestCase):
     def history(self, fixture, pairs):
         return [fixture.commit(author, committer) for author, committer in pairs]
 
-    # valid histories
-
     def test_valid_history(self):
         fixture = Fixture(self)
         self.history(fixture, [(ACCEPTED, ACCEPTED)] * 3)
@@ -229,6 +227,9 @@ class Identity(unittest.TestCase):
         fixture.seal()
         result = fixture.run('preflight')
         self.assertEqual(result.returncode, 0, output(result))
+        identity_fact = fixture.facts('preflight')['identity']
+        self.assertTrue(identity_fact['met'])
+        self.assertEqual(identity_fact['value']['commits'], 1)
 
     def test_combination_unlisted(self):
         both = policy(identity('a', 'first', 'a@invalid'), identity('b', 'second', 'b@invalid'), combinations=[['a', 'b']])
@@ -236,8 +237,6 @@ class Identity(unittest.TestCase):
         bad = fixture.commit(('second', 'b@invalid'), ('first', 'a@invalid'))
         fixture.seal()
         self.rejected(fixture, needles=(f'commit {bad} field combination:', 'pair b, a'))
-
-    # one wrong field at a time, with the following phase refusing
 
     def field_case(self, middle, field):
         fixture = Fixture(self)
@@ -279,7 +278,7 @@ class Identity(unittest.TestCase):
         self.rejected(fixture, needles=(f'commit {bad} field author:',))
 
     def test_annotated_tag(self):
-        # The tag commit itself is outside the range and is never judged; the tag object is not a commit.
+        """The tag commit is outside the range and never judged; the annotated tag object is not a commit."""
         fixture = Fixture(self, first=(OTHER, OTHER))
         self.assertNotEqual(fixture.git('rev-parse', 'v2.3.3'), fixture.git('rev-parse', 'v2.3.3^{commit}'))
         fixture.commit()
@@ -302,8 +301,6 @@ class Identity(unittest.TestCase):
         self.assertEqual(result.returncode, 0, output(result))
         value = fixture.facts('preflight')['identity']['value']
         self.assertEqual((value['status'], value['commits']), ('ok', 0))
-
-    # inputs that cannot be judged
 
     def indeterminate(self, fixture, expected='indeterminate'):
         result = self.rejected(fixture, needles=(expected,))
@@ -372,8 +369,6 @@ class Identity(unittest.TestCase):
         result = right.run('preflight')
         self.assertEqual(result.returncode, 0, output(result))
 
-    # part and candidate phases
-
     def test_part_commit(self):
         fixture = Fixture(self)
         fixture.commit()
@@ -394,6 +389,31 @@ class Identity(unittest.TestCase):
         self.assertIs(fixture.facts('part', 'readme')['identity']['met'], False)
         self.assertEqual(fixture.state(), before)
         self.assertEqual(fixture.git('rev-parse', 'HEAD'), created)
+
+    def test_last_part_rejected_then_candidate(self):
+        fixture = Fixture(self)
+        fixture.commit()
+        fixture.seal()
+        for phase, part in (('preflight', None), ('branch', None), ('part', 'changelog')):
+            self.assertEqual(fixture.run(phase, part).returncode, 0)
+        rejected = fixture.run('part', 'readme', env={'GIT_COMMITTER_NAME': 'fixture'})
+        self.assertEqual(rejected.returncode, 1, output(rejected))
+        created = fixture.git('rev-parse', 'HEAD')
+        before = fixture.state()
+        result = fixture.run('candidate')
+        self.assertEqual(result.returncode, 1, output(result))
+        self.assertIn(f'commit {created} field committer name:', output(result))
+        self.assertIs(fixture.phase('candidate')['ok'], False)
+        self.assertIs(fixture.facts('candidate')['identity']['met'], False)
+        self.assertFalse((fixture.out('candidate') / 'candidate.json').exists())
+        self.assertEqual(fixture.state(), before)
+
+    def test_invalid_policy_indeterminate(self):
+        fixture = Fixture(self, accepted_policy={'source': 'synthetic fixture policy', 'identities': []})
+        fixture.commit()
+        fixture.seal()
+        result = self.indeterminate(fixture, 'indeterminate: invalid identity policy')
+        self.assertIn('identities', output(result))
 
     def test_candidate_rejection(self):
         fixture = Fixture(self)
