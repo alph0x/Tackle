@@ -13,8 +13,7 @@ TOOL = ROOT / 'maintaining/complexity_report.py'
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_NOSYSTEM='1')
 UNKNOWN_BASE = '0123456789abcdef0123456789abcdef01234567'
 
-# Each count below is worked out by hand from the stated method.
-COUNTED_SOURCE = '''def straight(a):
+COUNTED_SOURCE ='''def straight(a):
     x = a + 1
     return x
 
@@ -483,6 +482,52 @@ def decorated(a):
         self.assertEqual(rows, {('b.py', 'keep'): (1, '-'), ('renamed.py', 'moved_fn'): (2, '-')})
         self.assertEqual(unparsed, [])
         self.assertEqual(stdout.splitlines()[-1], '# files=2 functions=2 changed=0 unparsed=0')
+
+    def test_repository_subdirectory_is_refused_without_reading_reserved_files(self):
+        reserved = 'eval/scenarios/s99/variants/h1/oracle/check.py'
+        hidden = 'docs/plans/x/heldout/y.py'
+        files = {'eval/plain.py': 'def ok():\n    return 1\n', reserved: 'def secret():\n    return 1\n',
+                 hidden: 'def hidden():\n    return 1\n'}
+        root = self.fixture(files)
+        write(root, {reserved: 'def secret():\n    return 2\n'})
+        log_dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, str(log_dir), True)
+        for sub in ('eval', 'docs'):
+            for extra in ((), ('--base', 'HEAD')):
+                with self.subTest(sub=sub, extra=extra):
+                    log_path = log_dir / 'log.json'
+                    code, stdout, stderr = self.run_tool('--repo', str(root / sub), *extra, root=root,
+                                                         wrapper_log=log_path)
+                    self.assertEqual((code, stdout), (2, ''))
+                    self.assertRegex(stderr, r'\Aerror: [^\n]+\n\Z')
+                    for item in json.loads(log_path.read_text()):
+                        if item[0] == 'open':
+                            self.assertNotIn('/variants/h', item[1])
+                            self.assertNotIn('/heldout/', item[1])
+        link = Path(os.path.realpath(tempfile.mkdtemp())) / 'link'
+        self.addCleanup(shutil.rmtree, str(link.parent), True)
+        os.symlink(str(root), str(link))
+        code, stdout, _ = self.run_tool('--repo', str(link), '--base', 'HEAD', root=root)
+        self.assertEqual(code, 0)
+        self.assertEqual(parse_table(stdout)[0], {('eval/plain.py', 'ok'): (1, '-')})
+
+    def test_deeply_nested_source_does_not_stop_the_report(self):
+        deep = 'def deep():\n    return ' + '-' * 3000 + '1\n\n\ndef after():\n    return 1\n'
+        root = self.fixture({'deep.py': deep, 'other.py': 'def other():\n    return 1\n'})
+        write(root, {'deep.py': deep.replace('return 1\n', 'return 2\n'),
+                     'other.py': 'def other():\n    return 2\n'})
+        code, stdout, stderr = self.run_tool('--repo', str(root), root=root)
+        self.assertEqual((code, stderr), (0, ''))
+        rows, unparsed, _ = parse_table(stdout)
+        self.assertEqual(rows, {('deep.py', 'deep'): (1, '-'), ('deep.py', 'after'): (1, '-'),
+                                ('other.py', 'other'): (1, '-')})
+        self.assertEqual(unparsed, [])
+        code, stdout, stderr = self.run_tool('--repo', str(root), '--base', 'HEAD', root=root)
+        self.assertEqual((code, stderr), (0, ''))
+        rows, unparsed, _ = parse_table(stdout)
+        self.assertEqual(rows, {('other.py', 'other'): (1, 'changed')})
+        self.assertEqual(unparsed, [('deep.py', 'not valid source')])
+        self.assertEqual(stdout.splitlines()[-1], '# files=2 functions=1 changed=1 unparsed=1')
 
     def test_exit_status_ignores_the_complexity_value(self):
         source = 'def big(a):\n' + ''.join('    if a == %d:\n        return %d\n' % (i, i) for i in range(300))

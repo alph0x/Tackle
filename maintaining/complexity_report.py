@@ -2,15 +2,17 @@
 """Print the cyclomatic complexity of each tracked Python function and mark the changed ones.
 
 The report is informative. It sets no threshold, and its exit code never depends on a count.
-Method: the count is 1, plus one for each if or elif, for, async for, while, except handler,
-conditional expression, match case clause, comprehension for clause and comprehension if clause.
+Method: a function starts at 1.
+Add one for each if or elif, for, async for, while, except handler and conditional expression.
+Add one for each match case clause, comprehension for clause and comprehension if clause.
 Each boolean operator adds one per operand after the first.
-A nested def, async def or class body is not counted in the enclosing function.
+The count skips a nested def, async def or class body; the nested function gets its own row.
 A lambda body counts in the enclosing function.
-Decorators, argument defaults and annotations are not counted.
+The count skips decorators, argument defaults and annotations.
 The module changed_functions.py defines which functions count as changed against a base.
 """
 import argparse
+import ast
 import importlib.util
 import os
 import sys
@@ -33,9 +35,8 @@ def load_helper():
 
 
 helper = load_helper()
-ast = helper.ast
 NESTED = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-LOOPS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp)
+DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp)
 
 
 def complexity(function):
@@ -46,7 +47,7 @@ def complexity(function):
         node = stack.pop()
         if isinstance(node, NESTED):
             continue
-        if isinstance(node, LOOPS) or isinstance(node, ast.match_case):
+        if isinstance(node, DECISIONS) or isinstance(node, ast.match_case):
             count += 1
         elif isinstance(node, ast.BoolOp):
             count += len(node.values) - 1
@@ -79,10 +80,11 @@ def build_parser():
 
 def report(repo, base):
     """Return the report lines for repo; raise BaseError for a bad repository or base."""
-    marks = {}
+    marks, failed = {}, {}
     if base is not None:
         changes = helper.changed_functions(repo, base)
         marks = {(change.path, change.qualname): change.kind for change in changes.changes}
+        failed = dict(changes.unparsed)
     else:
         helper.require_repository(repo)
     rows, unparsed, files = [], [], 0
@@ -92,8 +94,8 @@ def report(repo, base):
             continue
         files += 1
         tree, reason = parsed
-        if tree is None:
-            unparsed.append((path, reason))
+        if tree is None or path in failed:
+            unparsed.append((path, failed.get(path, reason)))
             continue
         for name, node in helper.iter_functions(tree):
             rows.append((path, node.lineno, name, complexity(node), marks.get((path, name), '-')))

@@ -26,7 +26,7 @@ ChangeSet = collections.namedtuple('ChangeSet', 'changes unparsed')
 
 
 class BaseError(ValueError):
-    """Raised when the base is not a commit or the directory is not a Git repository."""
+    """The helper raises this when the base is not a commit or the directory is no work tree top."""
 
 
 def is_reserved(path):
@@ -57,7 +57,13 @@ def run_git(repo, *arguments):
 
 
 def require_repository(repo):
-    run_git(repo, 'rev-parse', '--git-dir')
+    """Raise BaseError unless repo is the top-level directory of a Git work tree.
+
+    Paths from Git are relative to the top level, and the reserved-path rules need them so.
+    """
+    top = os.fsdecode(run_git(repo, 'rev-parse', '--show-toplevel')).rstrip('\n')
+    if os.path.realpath(top) != os.path.realpath(str(repo)):
+        raise BaseError('repo is not the top level of its work tree: %s' % top)
 
 
 def resolve_base(repo, base):
@@ -83,20 +89,21 @@ def tracked_python_files(repo):
 def iter_functions(tree):
     """Yield (qualname, node) for each def and async def of a module, in source order."""
     seen = collections.Counter()
-
-    def visit(node, prefix):
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                name = prefix + child.name
-                seen[name] += 1
-                yield (name if seen[name] == 1 else '%s#%d' % (name, seen[name])), child
-                yield from visit(child, name + '.<locals>.')
-            elif isinstance(child, ast.ClassDef):
-                yield from visit(child, prefix + child.name + '.')
-            else:
-                yield from visit(child, prefix)
-
-    yield from visit(tree, '')
+    stack = [(ast.iter_child_nodes(tree), '')]
+    while stack:
+        children, prefix = stack[-1]
+        child = next(children, None)
+        if child is None:
+            stack.pop()
+        elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            name = prefix + child.name
+            seen[name] += 1
+            yield (name if seen[name] == 1 else '%s#%d' % (name, seen[name])), child
+            stack.append((ast.iter_child_nodes(child), name + '.<locals>.'))
+        elif isinstance(child, ast.ClassDef):
+            stack.append((ast.iter_child_nodes(child), prefix + child.name + '.'))
+        else:
+            stack.append((ast.iter_child_nodes(child), prefix))
 
 
 def function_digest(node):
@@ -181,14 +188,20 @@ def changed_functions(repo, base):
         if entry is None:
             continue
         kind, old = entry
-        before = None if kind == 'A' else _base_digests(repo, commit, old or path)
-        for name, node in iter_functions(tree):
-            if before is None or name not in before:
-                mark = 'new'
-            elif before[name] != function_digest(node):
-                mark = 'changed'
-            else:
-                continue
-            changes.append(Change(path, name, node.lineno, node.end_lineno, mark))
+        try:
+            before = None if kind == 'A' else _base_digests(repo, commit, old or path)
+            found = []
+            for name, node in iter_functions(tree):
+                if before is None or name not in before:
+                    mark = 'new'
+                elif before[name] != function_digest(node):
+                    mark = 'changed'
+                else:
+                    continue
+                found.append(Change(path, name, node.lineno, node.end_lineno, mark))
+        except RecursionError:
+            unparsed.append((path, 'not valid source'))
+            continue
+        changes.extend(found)
     changes.sort(key=lambda change: (change.path, change.lineno, change.qualname))
     return ChangeSet(changes, unparsed)

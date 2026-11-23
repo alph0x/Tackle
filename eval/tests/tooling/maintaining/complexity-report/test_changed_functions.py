@@ -132,6 +132,27 @@ class HelperContract(unittest.TestCase):
             helper.Change('z.py', 'edit', 5, 6, 'changed'), helper.Change('z.py', 'fresh', 9, 11, 'new')])
         self.assertEqual(result.unparsed, [('bad.py', 'syntax error at line 1'), ('binary.py', 'not valid source')])
 
+    def test_subdirectory_of_a_work_tree_raises_base_error(self):
+        root = self.fixture({'sub/a.py': 'def f():\n    return 1\n',
+                             'sub/eval/scenarios/s/variants/h1/x.py': 'def g():\n    return 1\n'})
+        write(root, {'sub/a.py': 'def f():\n    return 2\n'})
+        self.assertEqual(helper.tracked_python_files(root),
+                         ['sub/a.py'])
+        with self.assertRaises(helper.BaseError):
+            helper.tracked_python_files(root / 'sub')
+        with self.assertRaises(helper.BaseError):
+            helper.changed_functions(root / 'sub', 'HEAD')
+        self.assertEqual([change.path for change in helper.changed_functions(root, 'HEAD').changes], ['sub/a.py'])
+
+    def test_deeply_nested_syntax_does_not_raise(self):
+        deep = 'def deep():\n    return ' + '-' * 3000 + '1\n\n\ndef after():\n    return 1\n'
+        names = [name for name, _ in helper.iter_functions(ast.parse(deep))]
+        self.assertEqual(names, ['deep', 'after'])
+        root = self.fixture({'deep.py': deep})
+        write(root, {'deep.py': deep.replace('return 1\n', 'return 2\n')})
+        result = helper.changed_functions(root, 'HEAD')
+        self.assertEqual((result.changes, result.unparsed), ([], [('deep.py', 'not valid source')]))
+
     def test_bad_base_or_repository_raises_base_error(self):
         root = self.fixture({'a.py': 'x = 1\n'})
         plain = Path(os.path.realpath(tempfile.mkdtemp()))

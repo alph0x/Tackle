@@ -551,7 +551,7 @@
     {
       "path": "eval/tests/tooling/maintaining/complexity-report",
       "files": ["test_changed_functions.py", "test_complexity_report.py"],
-      "tests": 20,
+      "tests": 24,
       "source": "maintaining/complexity_report.py",
       "category": "tooling",
       "purpose": "Per-function cyclomatic complexity, changed-function detection against a base and the reserved-path exclusion."
