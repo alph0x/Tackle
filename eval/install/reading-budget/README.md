@@ -62,7 +62,7 @@ reads it only when the card sends it there, so none of it counts.
   (R-EVID-28), by the owner's decision.
   10.7 then raises the chain limit to the measured 5019 and keeps the card limit at the measured 1090 for the
   required-steps clause in the task template (R-EVID-31), by the owner's standing decision.
-  10.7 then raises both limits to the measured 5102 and 1173 for the close-step rules (R-RUN-07, R-RUN-25, R-RUN-35, R-EVID-28) now stated one per line with a self-check list, by the owner's decision.
+  10.7 then raises both limits to the measured 5103 and 1174 for the close-step rules (R-RUN-07, R-RUN-25, R-RUN-35, R-EVID-28) now stated one per line with a self-check list, by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

@@ -77,7 +77,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - A receipt closes the report.
      - `map-delta.json` changes read `done`.
      - Board, history line and usage row are written.
-     - Plan view rebuilt.
+     - Existing plan view rebuilt.
      - `finishAt` recorded for each role.
 
 ## State transitions

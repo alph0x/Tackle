@@ -1345,7 +1345,7 @@
       "statement": "A declared capability failure is corrected exactly once, at the model map's next tier with effort unchanged, spends one task-pool cycle always, never applies to an unbound tier, a next tier whose bound model id matches the model actually used for the failed attempt, or a further escalation, never skips to a further tier, never beyond the topmost bound tier, and never for an evaluation control arm.",
       "statement_sha256": "394cbc57ad5d115fcaa220a84036a0fcb79cdca4fb5f1ce83b281f90173a61e9",
       "home": "references/guides/run-card.md:36",
-      "home_fragment": "A capability failure declared in the brief is corrected only",
+      "home_fragment": "declared in the brief is corrected only once, one tier up",
       "units": [],
       "mirrors": [
         "references/guides/run.md:71"
