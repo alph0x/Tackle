@@ -95,7 +95,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(r['signal'],15)
     def test_timeout_partial_output(self):
         self.spec['timeout_seconds']=.1
-        out,r=self.run_capture("import time; print('partial',flush=True);time.sleep(1)",1)
+        out,r=self.run_capture("import signal; print('partial',flush=True);signal.pause()",1)
         self.assertTrue(r['timeout']);self.assertEqual((out/'stdout.bin').read_bytes(),b'partial\n')
     def test_symlink_input_escape_rejected(self):
         (self.root/'test_escape.py').symlink_to('/etc/hosts')

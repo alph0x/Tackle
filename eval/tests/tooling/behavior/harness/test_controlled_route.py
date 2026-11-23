@@ -1142,7 +1142,7 @@ class IsolatedToolAdapter(unittest.TestCase):
             time.monotonic()+5,dict(stdout=2,stderr=10),dict(environment=environment))
         self.retain_capture('channel-cap-control',observed)
         self.assertTrue(observed['overflow']);self.assertFalse(observed['capture_complete']);self.assertEqual(observed['streams']['stdout'],b'ab')
-        observed=route.isolated_capture([route.PYTHON,'-c','import time;time.sleep(.2)'],b'',time.monotonic()+.01,
+        observed=route.isolated_capture([route.PYTHON,'-c','import signal;signal.pause()'],b'',time.monotonic()+.01,
             dict(stdout=10,stderr=10),dict(environment=environment))
         self.retain_capture('timeout-control',observed)
         self.assertTrue(observed['timeout']);self.assertFalse(observed['capture_complete']);self.assertIsNotNone(observed['signal'])

@@ -48,7 +48,41 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# Interruption wrapper: runs the real route, but its drain reads with read1 so the first worker line is observed when it
+# is printed, and publishes one ready file holding the SIGTERM handler, the worker pid and the time. It never signals.
+WRAPPER = '''import json, os, signal, sys, time
+sys.path.insert(0, %(harness)r)
+import gpt_route
+import subscription_route
+%(hook)s
+def publish(chunk):
+    try:
+        record = {'handler': None, 'pid': json.loads(chunk.split(b'\\n')[0])['pid'], 'time': time.time()}
+    except (ValueError, KeyError, TypeError):
+        return
+    handler = signal.getsignal(signal.SIGTERM)
+    record['handler'] = getattr(handler, '__name__', getattr(handler, 'name', str(handler)))
+    with open(%(ready)r + '.tmp', 'w') as handle:
+        handle.write(json.dumps(record))
+    os.replace(%(ready)r + '.tmp', %(ready)r)
+def drain(pipe, sink):
+    published = False
+    try:
+        for chunk in iter(lambda: pipe.read1(65536), b''):
+            sink.append(chunk)
+            if not published and b'request_started' in chunk:
+                published = True
+                publish(chunk)
+    except (OSError, ValueError):
+        pass
+subscription_route.drain = drain
+sys.exit(gpt_route.main())
+'''
+
+
 class RouteCLI(unittest.TestCase):
+    ROUTE_HOOK = ''
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='tackle-gpt-route-')
         self.addCleanup(self.temporary.cleanup)
@@ -95,7 +129,12 @@ class RouteCLI(unittest.TestCase):
         config_path = self.base / ('config-' + str(call_id) + '.json')
         config_path.write_text(raw if raw is not None else json.dumps(value or self.value))
         out = out or self.base / ('out-' + str(call_id))
-        argv = [sys.executable, '-B', str(ROUTE), command]
+        script = ROUTE
+        if interrupt:
+            script = self.base / ('route-wrapper-' + str(call_id) + '.py')
+            ready = self.base / ('route-ready-' + str(call_id) + '.json')
+            script.write_text(WRAPPER % {'harness': str(ROUTE.parent), 'hook': self.ROUTE_HOOK, 'ready': str(ready)})
+        argv = [sys.executable, '-B', str(script), command]
         if not without_config:
             argv += ['--config', str(config_path)]
         argv += ['--out', str(out)]
@@ -118,14 +157,47 @@ class RouteCLI(unittest.TestCase):
                'LANG': 'en_US.UTF-8', 'PYTHONDONTWRITEBYTECODE': '1'}
         started = datetime.now(timezone.utc).isoformat()
         if interrupt:
-            child = subprocess.Popen(argv, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            active = self.base / 'state/spend.json'
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline and not active.exists():
-                time.sleep(0.01)
-            time.sleep(0.15)
-            child.send_signal(signal.SIGTERM)
-            stdout, stderr = child.communicate(timeout=10)
+            child = subprocess.Popen(argv, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     start_new_session=True)
+
+            def abandon(reason, worker=None):
+                # Failed wait: SIGKILL only, so the route's SIGTERM handler is never what ends it; no protected action runs.
+                if child.poll() is None:
+                    os.killpg(child.pid, signal.SIGKILL)
+                if worker is not None:
+                    try:
+                        os.kill(worker, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                stdout, stderr = child.communicate()
+                self.fail('%s: route returncode %s, stdout %r, stderr %r' % (reason, child.returncode, stdout, stderr))
+            try:
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline and not ready.exists() and child.poll() is None:
+                    time.sleep(0.01)
+                if not ready.exists():
+                    abandon('route exited before the worker printed' if child.poll() is not None
+                            else 'worker output not seen within 10 s')
+                recorded = json.loads(ready.read_text())
+                if recorded['handler'] in ('SIG_DFL', 'SIG_IGN'):
+                    abandon('route SIGTERM handler was ' + recorded['handler'] + ' when the worker printed', recorded['pid'])
+                try:
+                    os.kill(recorded['pid'], 0)
+                    # An exited worker that the route has not reaped yet still answers signal 0 as a zombie.
+                    state = subprocess.run(['/bin/ps', '-o', 'stat=', '-p', str(recorded['pid'])],
+                                           capture_output=True, text=True).stdout.strip()
+                except ProcessLookupError:
+                    state = ''
+                except OSError:
+                    state = 'R'
+                if not state or state.startswith('Z'):
+                    abandon('ready arrived after worker exit')
+                child.send_signal(signal.SIGTERM)
+                stdout, stderr = child.communicate(timeout=10)
+            finally:
+                if child.poll() is None:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.communicate()
             process = subprocess.CompletedProcess(argv, child.returncode, stdout, stderr)
         else:
             process = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, timeout=60)

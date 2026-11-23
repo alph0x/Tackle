@@ -63,13 +63,15 @@ class NativeSessionUsageTests(unittest.TestCase):
         self.assertIsNone(route.token_usage(data(count(10), meta('b'), count(20))))
         self.assertEqual(route.token_usage(data(count(10)))['total_tokens'], 10)
 
-    def exercise_launch(self, cap):
+    # With hold the child waits for a signal until the route kills it, so completed-marker is unreachable
+    # when the route stops it; without hold the child completes immediately (below-cap cases).
+    def exercise_launch(self, cap, hold=True):
         fixture = fixtures.CodexRouteTests(methodName='test_usage')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         fixture.data['caps']['probe'] = cap
         fixture.save()
-        fixture.fake.write_text(fixture.fake.read_text() + '''\nimport time\ndef native(name, value):\n    return [{'type':'session_meta','payload':{'id':name}}, {'type':'event_msg','payload':{'type':'token_count','info':{'total_token_usage':{'input_tokens':100,'cached_input_tokens':80,'output_tokens':20,'total_tokens':value}}}}]\nrollout.write_text(''.join(json.dumps(r)+'\\n' for r in [rows[0]] + native('parent',120)))\n(sessions / 'worker.jsonl').write_text(''.join(json.dumps(r)+'\\n' for r in native('worker',120)))\ntime.sleep(0.5)\nprint('completed-marker')\n''')
+        fixture.fake.write_text(fixture.fake.read_text() + '''\nimport signal\ndef native(name, value):\n    return [{'type':'session_meta','payload':{'id':name}}, {'type':'event_msg','payload':{'type':'token_count','info':{'total_token_usage':{'input_tokens':100,'cached_input_tokens':80,'output_tokens':20,'total_tokens':value}}}}]\nrollout.write_text(''.join(json.dumps(r)+'\\n' for r in [rows[0]] + native('parent',120)))\n(sessions / 'worker.jsonl').write_text(''.join(json.dumps(r)+'\\n' for r in native('worker',120)))\n''' + ('signal.pause()\n' if hold else '') + '''print('completed-marker')\n''')
         result = fixture.probe()
         observed = json.loads((fixture.root / 'out' / 'result.json').read_text())
         stdout = (fixture.root / 'out' / 'method' / 'stdout.jsonl').read_text()
@@ -86,27 +88,26 @@ class NativeSessionUsageTests(unittest.TestCase):
         self.assertNotIn('completed-marker', stdout)
 
     def test_launch_below_summed_cap_completes(self):
-        result, observed, stdout = self.exercise_launch(1000)
+        result, observed, stdout = self.exercise_launch(1000, hold=False)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(observed['tokens']['method'], 240)
         self.assertIn('completed-marker', stdout)
 
-    def exercise_unknown_worker(self, parent, cap):
+    def exercise_unknown_worker(self, parent, cap, hold=True):
         fixture = fixtures.CodexRouteTests(methodName='test_usage')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         fixture.data['caps']['probe'] = cap
         fixture.save()
-        fixture.fake.write_text(fixture.fake.read_text() + '''
-import time
+        fixture.fake.write_text(fixture.fake.read_text() + ('''
+import signal
 (sessions / 'worker.jsonl').write_text(json.dumps({'type':'session_meta','payload':{'id':'worker'}})+'\\n')
 parent = [{'type':'session_meta','payload':{'id':'parent'}},
           {'type':'event_msg','payload':{'type':'token_count','info':{'total_token_usage':
            {'input_tokens':70,'cached_input_tokens':40,'output_tokens':10,'total_tokens':PARENT}}}}]
 rollout.write_text(''.join(json.dumps(r)+'\\n' for r in [rows[0]] + parent))
-time.sleep(0.5)
-print('completed-marker')
-'''.replace('PARENT', str(parent)))
+''' + ('signal.pause()\n' if hold else '') + '''print('completed-marker')
+''').replace('PARENT', str(parent)))
         result = fixture.probe()
         observed = json.loads((fixture.root / 'out' / 'result.json').read_text())
         stdout = (fixture.root / 'out' / 'method' / 'stdout.jsonl').read_text()
@@ -126,7 +127,7 @@ print('completed-marker')
         self.assertEqual([(row['tokens'], row['settled']) for row in ledger], [(300, True)])
 
     def test_launch_unknown_worker_below_cap_preserves_reservation(self):
-        result, observed, stdout, ledger = self.exercise_unknown_worker(80, 1000)
+        result, observed, stdout, ledger = self.exercise_unknown_worker(80, 1000, hold=False)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(observed['sessions']['method']['state'], 'ok')
         self.assertEqual(observed['tokens']['method'], 'n/a')
@@ -223,7 +224,7 @@ rollout.write_text(''.join(json.dumps(r)+'\\n' for r in [rows[0]] + parent))
                 fixture = fixtures.CodexRouteTests(methodName='test_usage')
                 fixture.setUp()
                 self.addCleanup(fixture.doCleanups)
-                fixture.fake.write_text(fixture.fake.read_text() + '\nimport time\ntime.sleep(1)\n')
+                fixture.fake.write_text(fixture.fake.read_text() + '\nimport signal\nsignal.pause()\n')
                 root = fixture.root / 'direct'
                 for name in ('home/codex', 'work', 'tmp'):
                     (root / name).mkdir(parents=True)
