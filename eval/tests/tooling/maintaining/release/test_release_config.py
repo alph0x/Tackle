@@ -64,6 +64,36 @@ class ReleaseConfigTest(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'expected'):
                 self.read(value)
 
+    def test_optional_identity_policy_shape(self):
+        value = sample()
+        self.assertNotIn('identity_policy', value)
+        self.assertEqual(self.read(value), value)
+        good = {'source': 'synthetic fixture policy',
+                'identities': [{'id': 'a', 'name': 'first', 'email': 'a@invalid', 'roles': ['author']},
+                               {'id': 'b', 'name': 'second', 'email': 'b@invalid', 'roles': ['author', 'committer']}],
+                'combinations': [['a', 'b']]}
+        value['identity_policy'] = good
+        self.assertEqual(self.read(value), value)
+        del good['combinations']
+        self.assertEqual(self.read(value), value)
+        broken = {
+            'not an object': None,
+            'missing source': {'identities': good['identities']},
+            'empty source': {'source': '', 'identities': good['identities']},
+            'no identities': {'source': 's', 'identities': []},
+            'identity without email': {'source': 's', 'identities': [{'id': 'a', 'name': 'n', 'roles': ['author']}]},
+            'unknown role': {'source': 's', 'identities': [{'id': 'a', 'name': 'n', 'email': 'e', 'roles': ['owner']}]},
+            'no roles': {'source': 's', 'identities': [{'id': 'a', 'name': 'n', 'email': 'e', 'roles': []}]},
+            'duplicate id': {'source': 's', 'identities': good['identities'] + [dict(good['identities'][0])]},
+            'combination of an unknown id': dict(good, combinations=[['a', 'z']]),
+            'combination of the wrong length': dict(good, combinations=[['a']]),
+            'combination role not held': dict(good, combinations=[['a', 'a']]),
+        }
+        for label, policy in broken.items():
+            value['identity_policy'] = policy
+            with self.subTest(label), self.assertRaisesRegex(ValueError, 'identity_policy'):
+                self.read(value)
+
     def test_complete_and_each_missing_or_wrong_type(self):
         original = sample()
         self.assertEqual(self.read(original), original)
@@ -118,7 +148,7 @@ class ReleaseConfigTest(unittest.TestCase):
             fake_bin = root / 'bin'
             fake_bin.mkdir()
             git = fake_bin / 'git'
-            git.write_text('#!/bin/sh\ncase "$*" in\n  "rev-parse HEAD") printf "%s\\n" ' + 'a' * 40 + ';;\n  "status --porcelain") exit 0;;\n  *) exit 98;;\nesac\n')
+            git.write_text('#!/bin/sh\ncase "$*" in\n  "rev-parse HEAD") printf "%s\\n" ' + 'a' * 40 + ';;\n  "status --porcelain=v1 -z") exit 0;;\n  *) exit 98;;\nesac\n')
             git.chmod(0o755)
             env = dict(os.environ, PATH=str(fake_bin) + os.pathsep + os.environ.get('PATH', ''))
             records = root / 'records'

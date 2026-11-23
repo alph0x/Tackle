@@ -1,6 +1,9 @@
 """Owned local release processes and explicit candidate/runtime bindings."""
 from pathlib import Path
-import datetime,hashlib,json,os,signal,subprocess,sys,time
+import datetime,hashlib,importlib.util,json,os,signal,subprocess,sys,time
+
+_receipt_spec=importlib.util.spec_from_file_location('git_status_receipt',Path(__file__).with_name('git_status_receipt.py'))
+_receipt=importlib.util.module_from_spec(_receipt_spec);_receipt_spec.loader.exec_module(_receipt)
 
 def absolute(args, names):
     def convert(value, name):
@@ -17,12 +20,19 @@ def absolute(args, names):
 
 def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-def require_candidate(root,candidate,*,clean=True):
+def require_candidate(root,candidate,*,clean=True,receipt=None):
+    """Bind to the candidate HEAD and, unless clean is false, a clean worktree decided by one status query.
+
+    A dirty tree raises ValueError('candidate worktree is not clean:' + the deciding output); when `receipt`
+    names a directory, the raw output of that same query is written there as git-status.txt.
+    """
     root=Path(root).resolve(strict=True)
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()!=candidate:
         raise ValueError('candidate HEAD drift')
-    if clean and subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True):
-        raise ValueError('candidate worktree is not clean')
+    if clean:
+        tidy,raw,_=_receipt.status(root,receipt)
+        if not tidy:
+            raise ValueError('candidate worktree is not clean:\n'+_receipt.show(raw))
     return root
 
 def probe(interpreter):

@@ -74,7 +74,10 @@ class PartPreflight(unittest.TestCase):
                   'record': {'path': str(record), 'sha256': hashlib.sha256(record.read_bytes()).hexdigest(),
                              'destination': 'eval/records/demo.md'},
                   'claims': claims or [], 'parts': [part], 'install_count': 4, 'expected_ledger_gate': '',
-                  'expected_sweep': '', 'gating_workspaces': ['relfixture']}
+                  'expected_sweep': '', 'gating_workspaces': ['relfixture'],
+                  'identity_policy': {'source': 'synthetic fixture policy',
+                                      'identities': [{'id': 'fixture', 'name': 'fixture', 'email': 'fixture@invalid',
+                                                      'roles': ['author', 'committer']}]}}
         if attack:
             key, kind = attack
             if kind in ('outside', 'symlink'):

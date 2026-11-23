@@ -27,6 +27,12 @@ that is not a git work tree.
 | [`release-10.5.0-checks.md`](release-10.5.0-checks.md), [`release-10.5.1-checks.md`](release-10.5.1-checks.md), [`release-10.5.2-checks.md`](release-10.5.2-checks.md) | Historical implementation and regression reports. |
 | `../cohorts/<id>/` | Protocol v2 cohorts (see [PROTOCOL.md](../protocol-v2/PROTOCOL.md)); each must pass `check.py`. |
 
+A release checks record (`release-<version>-checks.md`) declares its paths for the candidate phase. Each
+`##` section carries a `Paths:` line of backticked paths (a trailing `/` covers a directory) and may carry
+`Excluded:` lines of a backticked path, an em dash and a reason. Every changed path under `skills/tackle/`
+needs a section or an exclusion and every declared path must have changed; the check compares paths and
+does not judge the prose. Records written before this format stay as written.
+
 These historical reports are distinct from evidence for current release gates. They do not claim a
 held-out agent result.
 

@@ -1,9 +1,19 @@
 """Validation and derived values for a release configuration."""
+import importlib.util
 import json
 from pathlib import Path
 
+_spec = importlib.util.spec_from_file_location('identity_check', Path(__file__).with_name('identity_check.py'))
+identity_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(identity_check)
 
-def load(path):
+
+def load(path, *, check_policy=True):
+    """Read and validate a release configuration.
+
+    The optional `identity_policy` shape is validated when present and `check_policy` is true. The phase runner
+    passes false so that an invalid policy surfaces as an `indeterminate` identity fact in a recorded phase.
+    """
     data = json.loads(Path(path).read_text())
 
     def obj(value, fields, where):
@@ -42,6 +52,10 @@ def load(path):
                'gating_workspaces': sequence(string)}, 'config')
     if 'selected_workspaces' in data:
         sequence(string)(data['selected_workspaces'], 'config.selected_workspaces')
+    if check_policy and 'identity_policy' in data:
+        problem = identity_check.validate_policy(data['identity_policy'])
+        if problem:
+            raise ValueError(f'config.identity_policy: {problem}')
     for key, value in (
         ('workspace', data['workspace']),
         ('changelog.path', data['changelog']['path']),

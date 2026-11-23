@@ -520,12 +520,15 @@
         "test_absolute_paths.py",
         "test_candidate_rows.py",
         "test_part_preflight.py",
-        "test_release_prose_tokens.py"
+        "test_release_prose_tokens.py",
+        "test_release_identity.py",
+        "test_notes_paths.py",
+        "test_status_diagnostics.py"
       ],
-      "tests": 40,
+      "tests": 82,
       "source": "maintaining/release/config.py",
       "category": "tooling",
-      "purpose": "Release configuration validation and install inventory and sandbox cleanup on synthetic trees. Entry paths, candidate workspace rows, committed-text preflight, README currency and changelog claim handling for release parts, and the glued-token check of release prose."
+      "purpose": "Release configuration validation and install inventory and sandbox cleanup on synthetic trees. Entry paths, candidate workspace rows, committed-text preflight, README currency and changelog claim handling for release parts, and the glued-token check of release prose. Identity policy checks of every commit in the preflight, part and candidate ranges, the notes-versus-diff path check of the candidate phase, and the single-query status receipt kept for each failed cleanliness check."
     },
     {
       "path": "eval/tests/tooling/maintaining/brief-preflight",

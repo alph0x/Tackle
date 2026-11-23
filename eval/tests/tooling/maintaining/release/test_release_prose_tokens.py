@@ -65,7 +65,7 @@ class ProseTokensTest(unittest.TestCase):
             fake_bin = root / 'bin'
             fake_bin.mkdir()
             git = fake_bin / 'git'
-            git.write_text('#!/bin/sh\ncase "$*" in\n  "rev-parse HEAD") printf "%s\\n" ' + 'a' * 40 + ';;\n  "status --porcelain") exit 0;;\n  *) exit 98;;\nesac\n')
+            git.write_text('#!/bin/sh\ncase "$*" in\n  "rev-parse HEAD") printf "%s\\n" ' + 'a' * 40 + ';;\n  "status --porcelain"|"status --porcelain=v1 -z") exit 0;;\n  *) exit 98;;\nesac\n')
             git.chmod(0o755)
             env = dict(os.environ, PATH=str(fake_bin) + os.pathsep + os.environ.get('PATH', ''))
             out = root / 'records'

@@ -9,6 +9,12 @@ spec.loader.exec_module(support)
 spec = importlib.util.spec_from_file_location('config', HERE / 'config.py')
 config = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(config)
+checks = {}
+for _name in ('git_status_receipt', 'identity_check', 'notes_paths'):
+    spec = importlib.util.spec_from_file_location(_name, HERE / (_name + '.py'))
+    checks[_name] = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks[_name])
+receipt, identity, notes_paths = checks['git_status_receipt'], checks['identity_check'], checks['notes_paths']
 
 MIGRATION_TEST_FILES = ['eval/tests/product/migration/test_compact_migration.py', 'eval/tests/product/migration/test_catalog_adoption_guarantees.py',
              'eval/tests/product/migration/test_archived_adoption_obligations.py', 'eval/tests/product/templates/test_history_and_obligation_templates.py']
@@ -58,6 +64,51 @@ class Phase:
         sys.exit(0 if self.ok else 1)
 
 
+def say(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def clean_fact(p, name):
+    """One status query decides the fact; the exact output is kept as a receipt in the phase directory."""
+    clean, raw, _ = receipt.status(p.repo, p.out, 'status-' + name.replace(' ', '-') + '.txt')
+    p.fact(name, receipt.show(raw) or 'clean', clean)
+
+
+def identity_fact(p, name, tag, tip):
+    """Every commit in `tag^{commit}..tip` must carry an accepted identity; the diagnostics name commit and field."""
+    result = identity.check(p.repo, tag, tip, POLICY)
+    p.fact(name, {k: result[k] for k in ('status', 'range', 'commits', 'reason') if result[k] is not None}
+           | ({'mismatches': result['mismatches']} if result['mismatches'] else {}), result['status'] == 'ok')
+    for line in result['diagnostics']:
+        say(line)
+
+
+def notes_paths_facts(p, cfg, head):
+    """The committed checks record must equal the pinned one and agree with the diff on paths."""
+    destination, pinned = cfg['record']['destination'], cfg['record']['path']
+    shown = subprocess.run(['git', 'show', f'{head}:{destination}'], cwd=p.repo, capture_output=True)
+    try:
+        pinned_bytes = pathlib.Path(pinned).read_bytes()
+    except OSError:
+        pinned_bytes = None
+    if shown.returncode or pinned_bytes is None:
+        state = 'indeterminate: the committed or the pinned record is unreadable'
+    else:
+        state = 'equal' if shown.stdout == pinned_bytes else 'differs'
+    p.fact('notes record matches pinned', {'committed': destination, 'pinned': pinned, 'state': state}, state == 'equal')
+    if state != 'equal':
+        say(f'notes record {state}: committed {destination} against pinned {pinned}')
+        return
+    changed = notes_paths.changed_paths(p.repo, 'v' + cfg['from_version'], head)
+    if changed is None:
+        p.fact('notes paths', 'indeterminate: the diff is unreadable', False)
+        return
+    violations = notes_paths.check(shown.stdout.decode('utf-8', 'replace'), changed)
+    p.fact('notes paths', violations or 'consistent', not violations)
+    for line in violations:
+        say(f'notes: {line}')
+
+
 def accepted_dir(records, base):
     """The accepted directory of a phase: RECORDS/<base> or its highest accepted RECORDS/<base>-aN repeat."""
     root = pathlib.Path(records).resolve()
@@ -98,8 +149,9 @@ def main():
     ap.add_argument('--role', choices=['reviewer'])
     a = ap.parse_args()
     support.absolute(a, ('config', 'repo', 'records'))
-    cfg = config.load(a.config)
-    global WS, MAIN, BRANCH, PY310, PY314, PARTS, ORDER
+    cfg = config.load(a.config, check_policy=False)
+    global WS, MAIN, BRANCH, PY310, PY314, PARTS, ORDER, POLICY
+    POLICY = cfg.get('identity_policy')
     WS = pathlib.Path(cfg['workspace'])
     MAIN, BRANCH = cfg['base'], cfg['branch']
     PY310, PY314 = (cfg['runtimes'][x]['path'] for x in ('py310', 'py314'))
@@ -129,7 +181,8 @@ def main():
         p.fact('main at the pinned base', main_head, main_head == MAIN)
         detached = git(p.repo, 'symbolic-ref', '-q', 'HEAD').returncode
         p.fact('checkout detached at main', [head, detached], head == MAIN and detached == 1)
-        p.fact('clean checkout', git(p.repo, 'status', '--porcelain').stdout or 'clean', git(p.repo, 'status', '--porcelain').stdout == '')
+        clean_fact(p, 'clean checkout')
+        identity_fact(p, 'identity', 'v' + cfg['from_version'], MAIN)
         p.fact('release branch absent', BRANCH, git(p.repo, 'show-ref', '--verify', '--quiet', f'refs/heads/{BRANCH}').returncode == 1)
         p.fact('tag absent', 'v' + cfg['version'], git(p.repo, 'show-ref', '--verify', '--quiet', 'refs/tags/v' + cfg['version']).returncode == 1)
         for label in ('py310', 'py314'):
@@ -152,7 +205,8 @@ def main():
         p.fact('earlier parts committed in order', done, done == want)
         p.fact('on release branch', git(p.repo, 'symbolic-ref', '--short', 'HEAD').stdout.strip(),
                git(p.repo, 'symbolic-ref', '--short', 'HEAD').stdout.strip() == BRANCH)
-        p.fact('clean before part', git(p.repo, 'status', '--porcelain').stdout or 'clean', git(p.repo, 'status', '--porcelain').stdout == '')
+        clean_fact(p, 'clean before part')
+        identity_fact(p, 'identity', MAIN, 'HEAD')
         if not p.ok:
             p.finish()
         parent = git(p.repo, 'rev-parse', 'HEAD').stdout.strip()
@@ -191,13 +245,14 @@ def main():
             p.finish()
         p.run('commit', ['git', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', title])
         head = git(p.repo, 'rev-parse', 'HEAD').stdout.strip()
+        identity_fact(p, 'identity of the new commit', parent, head)
         p.fact('commit parent', git(p.repo, 'rev-parse', 'HEAD^').stdout.strip(), git(p.repo, 'rev-parse', 'HEAD^').stdout.strip() == parent)
         body = git(p.repo, 'log', '-1', '--format=%B', head).stdout
         p.fact('title-only message', body, body.rstrip('\n') == title)
         changed = git(p.repo, 'diff', '--name-only', parent, head).stdout.split()
         p.fact('commit changes exactly the part paths', changed, sorted(changed) == sorted(paths))
         p.fact('committed bytes are the applied bytes', 'match', all(sha(p.repo / k) == v for k, v in after.items()))
-        p.fact('clean after commit', git(p.repo, 'status', '--porcelain').stdout or 'clean', git(p.repo, 'status', '--porcelain').stdout == '')
+        clean_fact(p, 'clean after commit')
     elif ph == 'candidate':
         head = git(p.repo, 'rev-parse', 'HEAD').stdout.strip()
         titles = [x for x in git(p.repo, 'log', '--format=%s', f'{MAIN}..HEAD').stdout.split('\n') if x][::-1]
@@ -205,7 +260,9 @@ def main():
         p.fact('first parent chain from main', git(p.repo, 'rev-list', '--first-parent', '--count', f'{MAIN}..HEAD').stdout.strip(),
                git(p.repo, 'merge-base', '--is-ancestor', MAIN, head).returncode == 0
                and git(p.repo, 'rev-list', '--count', f'{MAIN}..HEAD').stdout.strip() == str(len(ORDER)))
-        p.fact('clean candidate', git(p.repo, 'status', '--porcelain').stdout or 'clean', git(p.repo, 'status', '--porcelain').stdout == '')
+        clean_fact(p, 'clean candidate')
+        identity_fact(p, 'identity', 'v' + cfg['from_version'], 'HEAD')
+        notes_paths_facts(p, cfg, head)
         p.run('rev-parse', ['git', 'rev-parse', 'HEAD'])
         if p.ok:
             changed = sorted(git(p.repo, 'diff', '--name-only', 'v' + cfg['from_version'], head).stdout.split())
@@ -300,7 +357,7 @@ def main():
     elif ph == 'review':
         c = candidate(a)
         p.fact('candidate is HEAD', c, git(p.repo, 'rev-parse', 'HEAD').stdout.strip() == c)
-        p.fact('clean candidate', git(p.repo, 'status', '--porcelain').stdout or 'clean', git(p.repo, 'status', '--porcelain').stdout == '')
+        clean_fact(p, 'clean candidate')
         titles = [x for x in git(p.repo, 'log', '--format=%s', f'{MAIN}..{c}').stdout.split('\n') if x][::-1]
         p.fact('part commits in order', titles, titles == [PARTS[x][0] for x in ORDER])
         for name in MIGRATION_TEST_FILES:
