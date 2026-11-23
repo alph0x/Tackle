@@ -542,6 +542,14 @@
       "purpose": "Legacy transcript and sealed native-turn identity, forwarding and supported-effect checks."
     },
     {
+      "path": "eval/tests/tooling/maintaining/heldout-blind",
+      "files": ["test_heldout_blind_check.py"],
+      "tests": 13,
+      "source": "maintaining/heldout_blind_check.py",
+      "category": "tooling",
+      "purpose": "Path-exposure check of a manifest-named reserved set across the graft index, graft cards and Git-visible tree on planted fixtures; no content search."
+    },
+    {
       "path": "eval/tests/tooling/behavior/measurement-cases",
       "files": [
         "test_cases.py",

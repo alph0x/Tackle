@@ -43,6 +43,7 @@
     "eval/tests/tooling/maintaining/release",
     "eval/tests/tooling/maintaining/brief-preflight",
     "eval/tests/tooling/maintaining/role-session",
+    "eval/tests/tooling/maintaining/heldout-blind",
     "eval/tests/tooling/behavior/measurement-cases"
   ],
   "rules": [
@@ -1051,6 +1052,12 @@
       "families": ["eval/tests/tooling/maintaining/role-session"],
       "exclude": [],
       "reason": "Role transcript checking."
+    },
+    {
+      "patterns": ["maintaining/heldout_blind_check.py"],
+      "families": ["eval/tests/tooling/maintaining/heldout-blind"],
+      "exclude": [],
+      "reason": "Held-out path-exposure checking."
     },
     {
       "patterns": ["skills/tackle/scripts/lint.py", "skills/tackle/scripts/workspace_archive.py", "skills/tackle/scripts/README.md"],
