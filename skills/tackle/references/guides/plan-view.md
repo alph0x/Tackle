@@ -62,11 +62,11 @@ workspace, with `--map-scope all` or, for a [large project](architecture-map.md#
 when asked before the first build.
 Without that file, pass no `--map`.
 
-On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.
+On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.
 
-The page records one sha256 for each input and one overall digest. With `--check` and the build's arguments, the
-script compares them with the inputs now and writes nothing. It prints `view current` and exits 0. Otherwise it
-prints `view stale:` with the changed inputs and exits 1. A page without digests is stale. A usage error exits 2.
+The page records one sha256 for each input, one overall digest and its own revision. With `--check` and the build's arguments, the
+script reads only the page header and compares three facts: the digests with the inputs now, the page revision and the `<stem>.stamp.js` beside it. It writes nothing and prints `view current` with exit 0 only when all three agree. Otherwise it
+prints one `view stale:` line with the changed inputs and the stamp reason (missing, malformed, behind the page or naming another page) and exits 1. A page without digests or without a revision is stale. A stamp that cannot be read, or a usage error, exits 2.
 
 ## Pre-flight
 
@@ -160,7 +160,7 @@ Give the page's heading the plan view's section markup: a `<header class="sec-he
 python3 -I -B <skill>/scripts/plan_view.py --template <skill>/references/plan-view.template.md --page <fragment.html> <workspace> <output.html>
 ```
 
-Add `--check` before the paths to compare the page with the workspace and the fragment without writing anything; the output is `view current` or `view stale: <inputs>`. The page mode needs a built `plan-view.html` in the workspace and refuses, with exit 2, an output path that is the plan view itself. A page records its template, its script and its fragment, so a later change to the plan's title or language does not mark the page stale; rebuild the page on request.
+Add `--check` before the paths to compare the page with the workspace and the fragment without writing anything; the output is `view current` or `view stale: <inputs>`; a page has no stamp, so the check compares digests only. The page mode needs a built `plan-view.html` in the workspace and refuses, with exit 2, an output path that is the plan view itself. A page records its template, its script and its fragment, so a later change to the plan's title or language does not mark the page stale; rebuild the page on request.
 
 Product samples, such as game palettes, sprites, screenshots and design alternatives, go inside an element with the class `tk-sample`. The base never selects that class, so a sample keeps its own appearance in both themes. Inherited text color and font still reach a sample that declares none, so sample content declares its own colors and fonts.
 
@@ -192,6 +192,6 @@ A sibling's files are read only. A Brief cell may name a sibling's brief as `../
 - Members are read only; a sibling's own declaration that names a workspace outside the initiative prints `outside the initiative: <slug>` once on stderr and is not followed.
 - Tasks are keyed `<key>:T-NN`: the root's key is its folder name, and a sibling's key is the slug the root declares for it.
 - A member with no `tackle-workspace/5` board is refused once, the root included, as `refused: sibling <key> has no tackle-workspace/5 task-board.md at docs/plans/<folder>`; a cycle across members is refused as `cycle across workspaces: <a> -> ... -> <a>`.
-- `--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names.
+- `--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names, and the stamp `<output stem>.stamp.js` beside the page.
 - An initiative-view request is its own owner request and the owner's authorization for the script for that request; it does not add or remove scope relative to the single-workspace request.
 - Observed limits: a deep link `#task-<key>:T-NN` does not reopen its task on the initiative page, and a root folder named like a declared sibling slug produces duplicate keys.

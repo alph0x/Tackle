@@ -4265,8 +4265,8 @@
     },
     {
       "rule_id": "R-STATUS-30",
-      "statement": "`--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names.",
-      "statement_sha256": "62a36f7ff6ab64770304dd8aabba4e8e559ad45da946118faecf6f54900a81ef",
+      "statement": "`--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names, and the stamp `<output stem>.stamp.js` beside the page.",
+      "statement_sha256": "db3171cd25248369197785824d09274615b14d79af01490ceeb4065a9944c26f",
       "home": "references/guides/plan-view.md:195",
       "home_fragment": "`--initiative --check` prints `view current` or `view s",
       "units": [],

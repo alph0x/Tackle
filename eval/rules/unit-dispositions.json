@@ -7,7 +7,7 @@
       "unit_sha256": "4ae1c1528d91dbdec8bff2a9e54b0e6db369c40554569cefc5e493e934a390bb",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -7601,7 +7601,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -7610,7 +7610,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -7934,7 +7934,7 @@
       "unit_sha256": "0484c9b7076bef87934a7911730ba7697ef5bc46b169e1ea6aca726a9cac61c8",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -7943,7 +7943,7 @@
       "unit_sha256": "55c611616156ec4eae5c4df41942b31c7c3d6fb1dac9f751b7f270d85357b337",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "With `--check` and the build's arguments, the script compares them with the inputs now and writes nothing.",
+      "note": "With `--check` and the build's arguments, the script reads only the page header and compares three facts: the digests with the inputs now, the page revision and the `<stem>.stamp.js` beside it. It writes nothing and prints `view current` with exit 0 only when all three agree.",
       "destination_unit_sha256": null
     },
     {
@@ -8204,7 +8204,7 @@
       "unit_sha256": "bd7f82ae26ce4e28dede9619e771b7223aee8dcda797d8d0724083b9669e0eb9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -16591,7 +16591,7 @@
       "unit_sha256": "51af42f17b758181cb2f6b6a577adbed8408341c9d2c3ac425291148f04f670f",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -16600,7 +16600,7 @@
       "unit_sha256": "b9683d9b8fd2db229cab3216f707c872b516ef36378f0777819eb690ae95bdbc",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -16609,7 +16609,7 @@
       "unit_sha256": "fb225978115b7a57dde014912efdd9e5b94f2c8c6a03d9fcb9c9a4910ff437e4",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -17143,7 +17143,7 @@
       "unit_sha256": "95d363aac83458119dcf8eb90ddc50280ec71cf33794259f79822261dd541331",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -21040,7 +21040,7 @@
       "unit_sha256": "a0c3f5fc60fc04b678ee321e0828169e65e34ddf3dfdb8857a66522ff520ba5a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -21244,7 +21244,7 @@
       "unit_sha256": "7e552aef1f8817a65edd4f1ed579cfab3ec22e910a8fb7783396eccd42b215f0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `64243dbc57c289f2bd0b55f8cb3b828ade5195931ca0a94621652b3f840a0f79` |",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
       "destination_unit_sha256": null
     },
     {
@@ -21370,7 +21370,7 @@
       "unit_sha256": "06beb116012fc4a13f951ed26940a52d6428f5dc6de2dbfbfaaa839250f48418",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -21379,7 +21379,7 @@
       "unit_sha256": "928f4a3893e8c3951da381f010fef7e9b9756ed96941a4ea70ad568bbac29b5e",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "On exit 0, build mode writes the view and its `<stem>.stamp.js` sidecar. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page. Exit 1 reports a refusal or a stale view. Exit 2 reports an input or output error. A failed write can leave one output in place. The script uses only the standard library and makes no network access. Check mode writes no files.",
       "destination_unit_sha256": null
     },
     {
@@ -21631,6 +21631,96 @@
           "reason": "migration catalog target bumped to 10.6.0"
         }
       ]
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 13,
+      "unit_sha256": "1a1d6c2f6cc48919eb38ca5653cdd5078e848d573ae98c6b3eb8afa9f20b8f37",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 65,
+      "unit_sha256": "d5816b3fd8e58915e1afcd5c5632651620fe25baff22d5df24e262aeb7fe96bd",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "On exit 0, build mode writes the view and then its `<stem>.stamp.js` sidecar, so an interrupted write leaves the stamp behind the page.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 67,
+      "unit_sha256": "30392e22dcdfa17888e024502d9c9a5d26c6e8c8037d17efa6c4cb2f65c6a4f3",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The page records one sha256 for each input, one overall digest and its own revision.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 67,
+      "unit_sha256": "3041bb91a35e136fd408b0099bb4f1e5e8a7b0733fa39c747f56aa51111c83bf",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "With `--check` and the build's arguments, the script reads only the page header and compares three facts: the digests with the inputs now, the page revision and the `<stem>.stamp.js` beside it. It writes nothing and prints `view current` with exit 0 only when all three agree.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 68,
+      "unit_sha256": "7ab6036c60d17c8ad95f20208b4dde477b9866a564bc3d0c099d1571253f4862",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "It writes nothing and prints `view current` with exit 0 only when all three agree.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 68,
+      "unit_sha256": "8e30967afa11731000a4af1a77c5ebf3da533357b8ea0934ba7c9bb612aea2be",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "Otherwise it prints one `view stale:` line with the changed inputs and the stamp reason (missing, malformed, behind the page or naming another page) and exits 1.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 69,
+      "unit_sha256": "54fbb75d66820dc0a2709f8f5ebb1d03f5ba85dba658fc9180ab54b853716411",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "A page without digests or without a revision is stale.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 69,
+      "unit_sha256": "2dcab392d11bcf5221a6719eefa34dd1ceef560343d2f31ad321d662279edaf2",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "A stamp that cannot be read, or a usage error, exits 2.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 163,
+      "unit_sha256": "eab35568c0a6c45082a4488a852d48bdccaa76e0a8c5b3d19aeb241be5e0125c",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "Add `--check` before the paths to compare the page with the workspace and the fragment without writing anything; the output is `view current` or `view stale: <inputs>`; a page has no stamp, so the check compares digests only.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 195,
+      "unit_sha256": "62a36f7ff6ab64770304dd8aabba4e8e559ad45da946118faecf6f54900a81ef",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "`--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names, and the stamp `<output stem>.stamp.js` beside the page.",
+      "destination_unit_sha256": null
     }
   ]
 }

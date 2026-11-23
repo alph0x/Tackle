@@ -965,14 +965,61 @@ def check_divergence_notes(ws):
         return []
 
 
-def check_view(record, output):
-    """Compare the digests a page recorded with the inputs now. Writes nothing."""
+HEADER_END = re.compile(rb'(?i)</head>|<body')
+HEADER_CHUNK = 16384
+STAMP_ASSIGNMENT = re.compile(r'window\.TacklePlanViewStamp\s*\[\s*("(?:[^"\\]|\\.)*")\s*\]\s*=\s*("(?:[^"\\]|\\.)*")\s*;')
+
+
+def read_page_header(path):
+    """The page text before the first </head> or <body (any case), read in chunks with no fixed size limit. The end
+    marker is searched in the bytes, joined across chunk edges; a short read is never taken for the end of the file."""
+    found = bytearray()
+    with open(path, 'rb') as handle:
+        while True:
+            chunk = handle.read(HEADER_CHUNK)
+            if not chunk:
+                return found.decode('utf-8')
+            start = max(0, len(found) - 6)
+            found += chunk
+            end = HEADER_END.search(found, start)
+            if end:
+                return bytes(found[:end.start()]).decode('utf-8')
+
+
+def stamp_reason(output, revision):
+    """None when the sibling stamp names this page at this revision, else why it does not. The stamp is parsed as text,
+    never run. A stamp that exists but cannot be read raises OSError."""
+    output = Path(output)
     try:
-        page = Path(output).read_text(encoding='utf-8')
+        text = output.with_name(output.stem + '.stamp.js').read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return 'stamp missing'
+    except UnicodeDecodeError:
+        return 'stamp malformed'
+    named = {}
+    for name, value in STAMP_ASSIGNMENT.findall(text):
+        try:
+            named[json.loads(name)] = json.loads(value)
+        except ValueError:
+            continue
+    if not named:
+        return 'stamp malformed'
+    if output.name not in named:
+        return 'stamp names another page'
+    if named[output.name] != revision:
+        return 'stamp behind the page revision'
+    return None
+
+
+def check_view(record, output, stamped=True):
+    """Compare the digests a page recorded with the inputs now and, unless stamped is false, the page's revision with its
+    sibling stamp. Reads only the page header. Writes nothing."""
+    try:
+        header = read_page_header(output)
     except (OSError, ValueError) as problem:
         print('usage: cannot read the page: %s' % problem, file=sys.stderr)
         return 2
-    found = re.search(r'<meta name="tackle-input-digest" content="([^"]*)">', page.split('<body', 1)[0])
+    found = re.search(r'<meta name="tackle-input-digest" content="([^"]*)">', header)
     built = None
     if found:
         try:
@@ -987,6 +1034,18 @@ def check_view(record, output):
     changed += [name for name, key in (('--map', 'map'), ('--map-scope', 'map_scope')) if built.get(key) != record[key]]
     if not changed and built.get('digest') != record['digest']:
         changed.append('overall digest')
+    if stamped:
+        revision = re.search(r'<meta name="tackle-file-revision" content="([^"]*)"', header)
+        if revision is None:
+            changed.append('no file revision (built before stamps)')
+        else:
+            try:
+                reason = stamp_reason(output, html.unescape(revision.group(1)))
+            except OSError as problem:
+                print('usage: cannot read the stamp: %s' % problem, file=sys.stderr)
+                return 2
+            if reason:
+                changed.append(reason)
     if changed:
         print('view stale: ' + ', '.join(changed))
         return 1
@@ -2740,7 +2799,7 @@ def page_mode(args, block):
         return refuse('the template base: %s' % problem)
     record = page_record(args.template, args.page)
     if args.check:
-        return check_view(record, output)
+        return check_view(record, output, stamped=False)
     plan = read(ws, 'plan.md')
     lang = language(plan)
     ui = UI[lang]
@@ -2875,6 +2934,8 @@ def initiative_gather(members, problems):
             continue
         found = []
         text, states, rows = read_board(folder, found)
+        if not text:
+            raise OSError('the task board of %s changed after it was checked' % key)
         problems.extend('%s: %s' % (key, line) for line in found)
         boards[key] = dict(text=text, states=states, rows=rows, siblings={slug: target for slug, (target, _) in declared.items()})
     for slug in outside:
@@ -3018,7 +3079,11 @@ def main():
     externals, members_progress = [], []
     if not focused:
         if args.initiative:
-            board, states, tasks, externals, members_progress = initiative_gather(members, problems)
+            try:
+                board, states, tasks, externals, members_progress = initiative_gather(members, problems)
+            except (OSError, UnicodeDecodeError) as problem:
+                print('cannot read the task board: %s' % problem, file=sys.stderr)
+                return 2
         else:
             try:
                 board, states, tasks = read_board(ws, problems)
