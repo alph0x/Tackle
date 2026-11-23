@@ -46,7 +46,7 @@ consumer; dates and experiment identifiers belong to evidence provenance.
 | tooling | [tooling/maintaining/suite-integrity](tooling/maintaining/suite-integrity/) | Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. |
 | tooling | [tooling/protocol-v2](tooling/protocol-v2/) | Evaluation protocol records and numerical verdict oracles. |
 | tooling | [tooling/records](tooling/records/) | Record currency, pinned claims and publication sanitization. |
-| tooling | [tooling/rules](tooling/rules/) | Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees) and removed-unit accounting over Markdown and decoded current migration-catalog instructions. |
+| tooling | [tooling/rules](tooling/rules/) | Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees) and removed-unit accounting over Markdown and decoded current migration-catalog instructions, and the deterministic evidence-bucket effectiveness report that lists exceptions and history without giving them a ledger state. |
 | tooling | [tooling/scenario-index](tooling/scenario-index/) | Scenario catalog consistency, variant registration, sealed trap oracles and receipt-bound fixture projection. |
 | tooling | [tooling/validation-integrity](tooling/validation-integrity/) | Validation fields, dependency parsing and write-scope integrity. |
 

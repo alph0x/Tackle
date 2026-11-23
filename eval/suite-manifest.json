@@ -240,14 +240,15 @@
       "path": "eval/tests/tooling/rules",
       "files": [
         "test_committed_text.py",
+        "test_effectiveness_report.py",
         "test_ledger.py",
         "test_sealed_scenario_admission.py",
         "test_unit_diff.py"
       ],
-      "tests": 117,
+      "tests": 138,
       "source": "eval/rules",
       "category": "tooling",
-      "purpose": "Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees) and removed-unit accounting over Markdown and decoded current migration-catalog instructions."
+      "purpose": "Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees), removed-unit accounting over Markdown and decoded current migration-catalog instructions, and the deterministic evidence-bucket effectiveness report that lists exceptions and history without giving them a ledger state."
     },
     {
       "path": "eval/tests/tooling/records",
