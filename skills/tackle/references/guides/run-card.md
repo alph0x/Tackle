@@ -31,33 +31,54 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
 7. **Correct within budget.**
    - Classify each failure: implementation; missing or ambiguous requirement; incomplete output;
      required edge case; dependency or integration; contradictory spec; validator; environment;
-     capability; or undetermined. An implementation fault is corrected; a capability failure
-     declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
-   - **Task pool.** At most three failed correction-validation cycles per task, in one pool shared
-     across the executor, reviewer, checker, interruptions, resumptions and sessions. The first
-     validation of an implementation fault is not a cycle, and a successful correction resets no counter.
+     capability; or undetermined.
+   - An implementation fault is corrected.
+   - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
+   - **Task pool.**
+     - At most three failed correction-validation cycles per task.
+     - Count cycles in one pool, shared across the executor, reviewer, checker, interruptions, resumptions and sessions.
+     - The first validation of an implementation fault is not a cycle.
+     - A successful correction resets no counter.
    - **Unowned integration.** One pool of two cycles per initiative, shared by all unowned integration
      faults.
-   - **Corridor.** A declared `**Corridor**:` budget is the task pool across all roles. Correct and
-     revalidate an in-corridor defect without asking; ask only when work widens effects or risk (other
-     files, public code, permissions, publication, acceptance, total budget, larger verification). A
-     review without a verdict in its reserved time stays `incomplete`, never PASS or HOLD.
-   - **No progress.** Two identical no-progress observations stop the task immediately, even with
-     fewer than three cycles spent. Identical means the same signature: command, failure class, failing
-     assertion and normalized output, with timestamps, paths and durations removed.
-   - **Other causes** produce an escalation packet. The task becomes Blocked, or `Waiting on owner` when
-     the owner must act.
-8. **Close.** A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact; the coordinator decides. The report ends with
-   a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.
-   Set a Complete task's `map-delta.json` changes to `done` before any view rebuild. [Update the board](run.md#close-lint) with
-   hash-before-write, then append one history line and the usage row, and rebuild an existing plan view. Loop. When no task remains,
-   deliverable acceptance precedes initiative completion.
-   Before closing the initiative, read every Complete task's brief, report and cited records as prose; an
-   unmet owner request is an `Open` obligation raised with the owner; with a map delta or a requirements delta, also offer the
-   owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
-   Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason
-   for unavailable fields. Never substitute validation end.
-   At each role's finish the coordinator writes the finish row with its usage record. The record holds exact token metrics when the harness exposes them for that Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`. An executor cannot observe its own tokens.
+   - **Corridor.**
+     - A declared `**Corridor**:` budget is the task pool across all roles.
+     - Correct and revalidate an in-corridor defect without asking.
+     - Ask only when work widens effects or risk (other files, public code, permissions, publication, acceptance, total budget, larger verification).
+     - A review without a verdict in its reserved time stays `incomplete`, never PASS or HOLD.
+   - **No progress.**
+     - Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.
+     - Identical means the same signature: command, failure class, failing assertion and normalized output, with timestamps, paths and durations removed.
+   - **Other causes:**
+     - Produce an escalation packet.
+     - The task becomes Blocked, or `Waiting on owner` when the owner must act.
+8. **Close.**
+   - A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.
+   - The coordinator decides.
+   - The report ends with a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.
+   - Set a Complete task's `map-delta.json` changes to `done` before any view rebuild.
+   - [Update the board](run.md#close-lint) with hash-before-write.
+   - Then append one history line.
+   - Append the usage row.
+   - Rebuild an existing plan view.
+   - Loop.
+   - When no task remains, deliverable acceptance precedes initiative completion.
+   - Before closing the initiative:
+     - Read every Complete task's brief, report and cited records as prose.
+     - An unmet owner request is an `Open` obligation raised with the owner.
+     - With a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
+   - Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason for unavailable fields.
+   - Never substitute validation end.
+   - At each role's finish the coordinator writes the finish row with its usage record. The record holds exact token metrics when the harness exposes them for that Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
+   - An executor cannot observe its own tokens.
+   - **Self-check before the report says done:**
+     - Task checks passed.
+     - Task, unowned and no-progress pools stay within their limits.
+     - A receipt closes the report.
+     - `map-delta.json` changes read `done`.
+     - Board, history line and usage row are written.
+     - Plan view rebuilt.
+     - `finishAt` recorded for each role.
 
 ## State transitions
 

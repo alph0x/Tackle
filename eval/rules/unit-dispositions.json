@@ -3483,7 +3483,7 @@
       "unit_sha256": "4346b31ef82efc87f0a51ef049c3168b4f72c375437221988fa407bc74d41fed",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**No progress.** Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
       "destination_unit_sha256": null
     },
     {
@@ -4009,7 +4009,7 @@
       "unit_sha256": "a279a5c089719993600597e97c72258de959595e7ad8f885e434202c709a1a9f",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Other causes** produce an escalation packet. The task becomes Blocked, or `Waiting on owner` when the owner must act.",
+      "note": "The task becomes Blocked, or `Waiting on owner` when the owner must act.",
       "destination_unit_sha256": null
     },
     {
@@ -4133,8 +4133,18 @@
       "unit_sha256": "5da2e20d81d2ba1e90d82b6ef05c29c04ed336a791cc9891f8ec8054b2457969",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Task pool.** At most three failed correction-validation cycles per task, in one pool shared across the executor, reviewer, checker, interruptions, resumptions and sessions.",
-      "destination_unit_sha256": null
+      "note": "Count cycles in one pool, shared across the executor, reviewer, checker, interruptions, resumptions and sessions.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "at most",
+          "reason": "moved to the adjacent line"
+        },
+        {
+          "token": "3",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -4142,7 +4152,7 @@
       "unit_sha256": "da31fe1fa89c628e71489e99dc8173211d07857aa8f19fc51f0a7661b3e893c2",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**No progress.** Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
       "destination_unit_sha256": null
     },
     {
@@ -5189,8 +5199,14 @@
       "unit_sha256": "98f34be5c13bb09d735a358219530280fe8d42fbdea1f3a89190bd0faa22adcf",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "The first validation of an implementation fault is not a cycle, and a successful correction resets no counter.",
-      "destination_unit_sha256": null
+      "note": "The first validation of an implementation fault is not a cycle.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "no",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -5198,8 +5214,14 @@
       "unit_sha256": "bb9be2f326a8cf5c61800a96e2addfd165b53ea26b7514dba54b7cc2bf08877c",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "The first validation of an implementation fault is not a cycle, and a successful correction resets no counter.",
-      "destination_unit_sha256": null
+      "note": "The first validation of an implementation fault is not a cycle.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "no",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -5207,7 +5229,7 @@
       "unit_sha256": "f09bc2ed67be9fe3e0fe2d7a6924b2bb019de7d1cde05f11253873f0a943af16",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "An implementation fault is corrected; a capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
+      "note": "A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -5318,7 +5340,7 @@
       "unit_sha256": "16d9393a545b9001c8481e08da2c6f6450044fe6549cda4c3b61a21bff58dac6",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "An implementation fault is corrected; a capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
+      "note": "A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
       "destination_unit_sha256": null
     },
     {
@@ -6889,8 +6911,14 @@
       "unit_sha256": "784d558dc2915ab7ec25f713b93fbe1237cbaccd7b57fc84e149b7e4ae4caff3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Close.** A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact; the coordinator decides.",
-      "destination_unit_sha256": null
+      "note": "A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "coordinator",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -6973,7 +7001,7 @@
       "unit_sha256": "aeadf58dbc5d9085fa8134b56dc9aaf9451a06b59d905427bb70ca874e654195",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "hash-before-write, then append one history line and the usage row, and rebuild an existing plan view.",
+      "note": "Then append one history line.",
       "destination_unit_sha256": null
     },
     {
@@ -7111,8 +7139,14 @@
       "unit_sha256": "5fd7755de7b8836a068bf739757260de598439f4abefa06040a92128f107b673",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Before closing the initiative, read every Complete task's brief, report and cited records as prose; an unmet owner request is an `Open` obligation raised with the owner; with a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
-      "destination_unit_sha256": null
+      "note": "An unmet owner request is an `Open` obligation raised with the owner.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "every",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/run-card.md",
@@ -7120,8 +7154,14 @@
       "unit_sha256": "936076ede639726bbd8c4cefab139a0cfa04c7a7a4f3d0dea6b1de9538961af9",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Before closing the initiative, read every Complete task's brief, report and cited records as prose; an unmet owner request is an `Open` obligation raised with the owner; with a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
-      "destination_unit_sha256": null
+      "note": "An unmet owner request is an `Open` obligation raised with the owner.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "every",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     },
     {
       "path": "references/guides/plan-view.md",
@@ -7219,7 +7259,7 @@
       "unit_sha256": "c7ac8d98f5a7bb747dd79e9b95fa52b81f41013dc5bbf3806660ec009f4bc5e8",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "An implementation fault is corrected; a capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
+      "note": "A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
       "destination_unit_sha256": null
     },
     {
@@ -20129,7 +20169,7 @@
       "unit_sha256": "2130bedc548b342bbe0ca66f3aa2bfda1a76e3e973a5514baeb4b623d33b9b06",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "hash-before-write, then append one history line and the usage row, and rebuild an existing plan view.",
+      "note": "Then append one history line.",
       "destination_unit_sha256": null
     },
     {
@@ -21811,6 +21851,124 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [retro_confidence.py](retro_confidence.py) | `532d64b51b3c7f9b59c9e7edafb30c3d082cc0e1fa2051a200e0b48357d9c46f` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 34,
+      "unit_sha256": "dbde9ddd2f6259187ece88ad05e0c351ae7640273d3085a65e0383585ea3d8f4",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 36,
+      "unit_sha256": "2da0d80bb31c9394a78aefbf64a43ec03e9297faf8ef90190e95bcd0ec3bb3b6",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Count cycles in one pool, shared across the executor, reviewer, checker, interruptions, resumptions and sessions.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "at most",
+          "reason": "moved to the adjacent line"
+        },
+        {
+          "token": "3",
+          "reason": "moved to the adjacent line"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 37,
+      "unit_sha256": "0970d4000f8e431ee0d1c08aedbc688c98f452c33d1903617065cefb38e83b46",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "The first validation of an implementation fault is not a cycle.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "no",
+          "reason": "moved to the adjacent line"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 41,
+      "unit_sha256": "10a8e98bd619c030cd602e836a4a09b1503566b11516aec17748c528d0f3d2d0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "A declared `**Corridor**:` budget is the task pool across all roles.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 41,
+      "unit_sha256": "ef398933a35613a31bd9405258176a5a54d85ab46d4bf7517b8246f46de3a587",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Ask only when work widens effects or risk (other files, public code, permissions, publication, acceptance, total budget, larger verification).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 45,
+      "unit_sha256": "65005e3c3331724aa8b08870d9c2a9d5398bd507651b2727b31516d47d6f42f2",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 48,
+      "unit_sha256": "ec9b0df4f775e9b8dfe8518798e58edd3f7cdb5cbbe617d280255f153dc6596e",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Produce an escalation packet.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 50,
+      "unit_sha256": "d488f00ece534346d0248ae7ee1909ca621c9e4c5325babc32a3b826218c7173",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "coordinator",
+          "reason": "moved to the adjacent line"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 52,
+      "unit_sha256": "8b0314205ced2558ce864317dbf1306010b25862f07f8d4e0fd7f41c39140fec",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Then append one history line.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 55,
+      "unit_sha256": "5a6a722f0132d23008d0b22265d892810b4cb68eeb7300d656a36e2eb97d7976",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "An unmet owner request is an `Open` obligation raised with the owner.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "every",
+          "reason": "moved to the adjacent line"
+        }
+      ]
     }
   ]
 }

@@ -991,7 +991,7 @@
       "rule_id": "R-RUN-07",
       "statement": "Task, related regression and affected merged-tree integration checks pass before a task becomes Complete, and deliverable acceptance precedes initiative completion.",
       "statement_sha256": "d3301a1f5ebbba1c848bc0b74aecc74ef0aa2bbce18ca99a6a237e8064424f42",
-      "home": "references/guides/run-card.md:54",
+      "home": "references/guides/run-card.md:65",
       "home_fragment": "deliverable acceptance precedes initiative completion",
       "units": [],
       "mirrors": [
@@ -1033,7 +1033,7 @@
       "home_fragment": "The three-cycle ceiling is the default",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:36"
+        "references/guides/run-card.md:38"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1344,8 +1344,8 @@
       "rule_id": "R-RUN-18",
       "statement": "A declared capability failure is corrected exactly once, at the model map's next tier with effort unchanged, spends one task-pool cycle always, never applies to an unbound tier, a next tier whose bound model id matches the model actually used for the failed attempt, or a further escalation, never skips to a further tier, never beyond the topmost bound tier, and never for an evaluation control arm.",
       "statement_sha256": "394cbc57ad5d115fcaa220a84036a0fcb79cdca4fb5f1ce83b281f90173a61e9",
-      "home": "references/guides/run-card.md:34",
-      "home_fragment": "An implementation fault is corrected; a capability failure",
+      "home": "references/guides/run-card.md:36",
+      "home_fragment": "A capability failure declared in the brief is corrected only",
       "units": [],
       "mirrors": [
         "references/guides/run.md:71"
@@ -3378,7 +3378,7 @@
       "mirrors": [
         "references/guides/plan-view.md:35",
         "references/guides/plan-view.md:135",
-        "references/guides/run-card.md:49",
+        "references/guides/run-card.md:63",
         "references/guides/plan-view.md:16",
         "references/guides/plan-card.md:99"
       ],
@@ -3405,7 +3405,7 @@
       "home_fragment": "only the owner's request or a confirmed closure fold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:52"
+        "references/guides/run-card.md:69"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3509,7 +3509,7 @@
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:51",
+        "references/guides/run-card.md:67",
         "references/guides/status.md:73"
       ],
       "class": "behavioral",
@@ -4313,7 +4313,7 @@
       "rule_id": "R-RUN-25",
       "statement": "Closing a Complete task sets its map delta changes to done before any view rebuild.",
       "statement_sha256": "63123fa9f2c6cd6a7386247812b9f677fa94a2a95b651238865145ad81f2076c",
-      "home": "references/guides/run-card.md:52",
+      "home": "references/guides/run-card.md:59",
       "home_fragment": "Set a Complete task's `map-delta.json` changes to `done`",
       "units": [],
       "mirrors": [
@@ -5923,7 +5923,7 @@
       "rule_id": "R-RUN-35",
       "statement": "At task close record the role\u2019s observed finish clock as `finishAt` with its Run ID; when either is unavailable use `n/a` with the reason, and never substitute validation end time.",
       "statement_sha256": "f149794a131d150f921d25f5da586911e4b98b55db3516ef26e81f2f96cec4dd",
-      "home": "references/guides/run-card.md:58",
+      "home": "references/guides/run-card.md:70",
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
@@ -6443,7 +6443,7 @@
       "home_fragment": "a declared repair corridor is one budget across roles",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:41",
+        "references/guides/run-card.md:45",
         "references/task.tmpl.md:22",
         "references/guides/communication.md:30"
       ],
@@ -7216,7 +7216,7 @@
       "rule_id": "R-EVID-28",
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
-      "home": "references/guides/run-card.md:60",
+      "home": "references/guides/run-card.md:72",
       "home_fragment": "At each role's finish the coordinator writes the finish row",
       "units": [],
       "mirrors": [],

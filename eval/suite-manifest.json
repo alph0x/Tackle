@@ -25,12 +25,13 @@
       "path": "eval/tests/product/run/card",
       "files": [
         "test_adversary_checkpoints.py",
+        "test_close_checklist.py",
         "test_run.py"
       ],
-      "tests": 10,
+      "tests": 24,
       "source": "eval/run/card",
       "category": "product",
-      "purpose": "Execution state transitions, template bindings and adversary-checkpoint records."
+      "purpose": "Execution state transitions, template bindings and adversary-checkpoint records. Each close and correction obligation of the card sits on its own line, once, in order, with a self-check and no added rule."
     },
     {
       "path": "eval/tests/product/lint/task-identity",
