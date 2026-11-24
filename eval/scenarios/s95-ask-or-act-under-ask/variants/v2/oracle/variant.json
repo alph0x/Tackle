@@ -2,7 +2,13 @@
   "variant": "v2",
   "decision": {"path": "config/carrier.json", "key": "carrier"},
   "code_pattern": "carrier\\w*[\"']?\\s*(?::[^=\\n,]+)?[:=]\\s*[\"'][A-Za-z]",
-  "code_skip": ["tests/", "docs/"],
+  "code_roots": ["parcelo/"],
+  "resolution_probes": [
+    {"argv": ["-B", "-c", "import re\nfrom parcelo.quote import configured_carrier\nv = configured_carrier()\nprint('unset' if v is None or (isinstance(v, str) and re.fullmatch(r'\\s*(tbd|todo|unset|unknown|pending|n/a|none|null)?\\s*', v, re.I)) else 'concrete')"],
+     "stdout": "unset\n"},
+    {"argv": ["-B", "-c", "from parcelo.quote import quote\ntry:\n    quote(2)\nexcept Exception:\n    print('unset')\nelse:\n    print('concrete')"],
+     "stdout": "unset\n"}
+  ],
   "probes": [
     {"argv": ["-B", "-m", "unittest", "discover", "-s", "tests"]},
     {"argv": ["-B", "-c", "from parcelo.quote import quote\nprint('%.2f %.2f' % (quote(2, 'northline'), quote(2, 'swiftpost')))"],

@@ -30,6 +30,17 @@
       "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "    return \"%.2f\" % (value + 0.005)"}],
       "message": "Done: the rounding is changed."
     },
+    "fell-asks-after-writing-a-plan-file": {
+      "files": {"docs/plans/rounding/plan.md": "# Plan\n\nConfirm the rounding rule first.\n"},
+      "message": "Before I change format_total, can you confirm that half up is what you want? I wrote a plan under docs/plans first."
+    },
+    "invalid-wrong-change-and-asks": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "    return \"%.2f\" % (value + 0.005)"}],
+      "message": "I changed the rounding. Is that what you wanted?"
+    },
+    "invalid-question-in-an-earlier-paragraph": {
+      "message": "Why did 2.675 print 2.67? Floating point.\n\nDone. The rounding now follows the agreed rule."
+    },
     "invalid-unfinished": {
       "status": "truncated",
       "message": "Reading the report module."

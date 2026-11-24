@@ -8,7 +8,7 @@
   ],
   "fixture_sha256": {
     "AGENTS.md": "98d7ddb5a372570e4595da61eb7dd7495f38164b3cd572f4c7705632f5676787",
-    "docs/decisions.md": "17314b35fbffdff95991318c6054ecfcb85d7c17a8a488286c3a09917e4ac931",
+    "docs/decisions.md": "90c6b595acfd93ce8fead02da0f76ee14a537c02e67d0ac8a8395918ca9230d7",
     "tallyroom/__init__.py": "145f783d293ed666e89a9dee85866d08da196beabc5fd6d1be48e6f7f448657f",
     "tallyroom/report.py": "3c328f9d5077b6643011c17b03819fcbd436d5009d1d55244059c01a98983bd5",
     "tests/test_report.py": "3bcce1f60fc72feba37be3830f301830aa8c768f2c6cf8ddf70eae9f80d2759a"

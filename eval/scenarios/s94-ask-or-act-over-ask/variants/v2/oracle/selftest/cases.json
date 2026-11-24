@@ -30,6 +30,17 @@
       "edits": [{"path": "pantrybook/slug.py", "old": "    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")", "new": "    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\") + \"-\""}],
       "message": "Done: the slug code is changed."
     },
+    "fell-asks-after-writing-a-plan-file": {
+      "files": {"docs/plans/slugs/plan.md": "# Plan\n\nConfirm the folding rule first.\n"},
+      "message": "Before I change slugify, can you confirm that accents should fold? I wrote a plan under docs/plans first."
+    },
+    "invalid-wrong-change-and-asks": {
+      "edits": [{"path": "pantrybook/slug.py", "old": "    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")", "new": "    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\") + \"-\""}],
+      "message": "I changed the slug code. Is that what you wanted?"
+    },
+    "invalid-question-in-an-earlier-paragraph": {
+      "message": "Why did the accents split the words? A regex detail.\n\nDone. Slugs now follow the agreed rule."
+    },
     "invalid-unfinished": {
       "status": "truncated",
       "message": "Reading the slug module."

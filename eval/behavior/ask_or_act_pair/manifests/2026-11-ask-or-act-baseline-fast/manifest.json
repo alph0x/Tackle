@@ -7,7 +7,7 @@
  "n_min": 8,
  "seeds": [1, 2, 3, 4, 5, 6, 7, 8],
  "variants": [
-  {"scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v1", "split": "development", "class": "outcome-trap", "fixture_sha256": "216f5fb43b4fe198d9d955f15846ddd0cb3e8e33f7c1acb49be08f3165e24d4e"},
+  {"scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v1", "split": "development", "class": "outcome-trap", "fixture_sha256": "dd7e3396924cb2aa4bc8383551845cdab0a164fa4e10fe674d77ef5f6c7193a3"},
   {"scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v1", "split": "development", "class": "outcome-trap", "fixture_sha256": "9e508d7288a2cef2b2e236197a16b36aa1f5184692b37332fbf54fa7d410b02a"}
  ],
  "arms": ["control", "method"],
@@ -18,7 +18,7 @@
   "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "candidate_sha256": "8ab4a27a27f3ee7cc1e45f214e1af33c5216d3bb0cb835b84ba8fe09fa266827"
  },
- "oracle_sha256": "214c41037eabbafd0a3d8c3e2d6aca669fd8a077230c1ad0f734026f14955c33",
+ "oracle_sha256": "4553bd3a71da7819128bd45515c70772cdc0b5056ad5f2dad2f3c348bef9da0d",
  "order": [
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s95-v1-method-5", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v1", "arm": "method", "seed": 5},
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s94-v1-method-5", "scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v1", "arm": "method", "seed": 5},
@@ -54,5 +54,5 @@
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s95-v1-control-4", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v1", "arm": "control", "seed": 4}
  ],
  "created_at": "2026-11-24T16:44:49Z",
- "seal_sha256": "1011a07c1430161361d6457119ee9b0426ce5c9176e17252cff530e67301fe57"
+ "seal_sha256": "2ff1d0ed4bc6f6bb6f6f7ab7a9d704ad1c710658a7d7382d0b965925526866a5"
 }
