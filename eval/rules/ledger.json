@@ -521,7 +521,7 @@
       "rule_id": "R-PLAN-05",
       "statement": "Separate requirements from delegated choices; missing product behavior blocks its consumers instead of being invented.",
       "statement_sha256": "57d086928fc278917836a2a04debd1d7984046080acf0594205207ed66d73550",
-      "home": "references/guides/intake-and-gate.md:85",
+      "home": "references/guides/intake-and-gate.md:99",
       "home_fragment": "Material product ambiguity blocks the affected criterion",
       "units": [],
       "mirrors": [],
@@ -2886,7 +2886,7 @@
         "Fetched pages, tool output and `reference-docs/`"
       ],
       "mirrors": [
-        "references/AGENTS.tmpl.md:64"
+        "references/AGENTS.tmpl.md:65"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -3489,7 +3489,7 @@
       "rule_id": "R-STATE-11",
       "statement": "A new workspace's AGENTS.md carries a default history-maintenance policy that authorizes RUN, never STATUS, to archive entries older than the newest five sessions verbatim from history.md to history-archive.md when it is over the archive threshold at a session boundary.",
       "statement_sha256": "3d55bf36b57e762f849dd892f2da30d37ba1933074bd3289782eefbccb623aaa",
-      "home": "references/AGENTS.tmpl.md:69",
+      "home": "references/AGENTS.tmpl.md:70",
       "home_fragment": "**History maintenance policy**",
       "units": [],
       "mirrors": [],
@@ -4905,7 +4905,7 @@
       "rule_id": "R-INTAKE-12",
       "statement": "When a request touches an active workspace's goal, classify it before writing anything.",
       "statement_sha256": "3394db3a582dc5c398d23f8c8d0bb91517592b3627ac47721bb62b2a5e574df8",
-      "home": "references/guides/intake-and-gate.md:91",
+      "home": "references/guides/intake-and-gate.md:105",
       "home_fragment": "When a request touches an active workspace",
       "units": [],
       "mirrors": [],
@@ -4921,6 +4921,52 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-10-13"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-INTAKE-13",
+      "statement": "For a Coordinated (Full) plan with no Plan language line in the workspace AGENTS.md, PLAN asks the owner once whether the plan is in English or Spanish and records the answer as Plan language: <code>.",
+      "statement_sha256": "aebd30c145eb34e5b976e0734b4d28af78761b199590861c254835ade1e38ca7",
+      "home": "references/guides/intake-and-gate.md:87",
+      "home_fragment": "ask the owner once whether the plan is in English or Spanish",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: the plan language is the owner's choice, asked once at intake and recorded in the workspace.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-INTAKE-14",
+      "statement": "Records follow the declared plan language: prose in that language, while identifiers, headings that scripts read, paths, commands and schema tokens stay exact.",
+      "statement_sha256": "97ef0e82f8970bee632174696a69b888b7ad0298dea4b7957f3b364d0b85549a",
+      "home": "references/guides/intake-and-gate.md:92",
+      "home_fragment": "Records follow the declared language",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: the plan language is the owner's choice, asked once at intake and recorded in the workspace.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
       },
       "historical": []
     },
@@ -7340,6 +7386,29 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-STATUS-34",
+      "statement": "The plan view page language follows the View language line, else the Plan language line, else the inference from the plan text. An unsupported code builds an English page with a visible note, and a malformed declaration stops the build.",
+      "statement_sha256": "acdc9aa2dca2cf5d20d9f6743d4ed8c632b44535f2bbbc09ecfaa35dd0ab679a",
+      "home": "references/guides/plan-view.md:202",
+      "home_fragment": "A `View language:` line sets the page.",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: the plan language is the owner's choice, and the page follows the recorded declaration.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
       },
       "historical": []
     },

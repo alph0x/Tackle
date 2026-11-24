@@ -10,7 +10,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [evaluation_rounds.py](evaluation_rounds.py) | `b8f68b367b91eb6cf27687a7680dac54a4d56fb6cb6e3ff93382bc66c771ef0e` |
 | [correction_lineage.py](correction_lineage.py) | `38ad0d5ecc95ee721d9c15ad338c750b1dea78e96df3c8abdda9d087771eea60` |
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
-| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |
+| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |

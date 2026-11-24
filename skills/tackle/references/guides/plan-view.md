@@ -111,8 +111,8 @@ names no requirement id, the script refuses with the Focused reason; it invents 
   shows its open questions only, and the PDF report keeps its own obligations table.
 - The footer shows the build time and the Methodology version of the workspace.
 - The page escapes every workspace string; no workspace text runs as script.
-- The interface has English and Spanish text. The script picks Spanish only on clear Spanish evidence in the
-  plan; any other plan gets English, and `lang` says `en`.
+- The interface has English and Spanish text. A declared language sets it, as the Language section says.
+  With no declaration, the script picks Spanish only on clear Spanish evidence; `lang` says `en` otherwise.
 - A light and dark toggle and the embedded Outfit font with a system fallback keep the page local. Motion stops under
   `prefers-reduced-motion`.
 
@@ -152,7 +152,7 @@ The view stays local. Tackle never publishes, uploads or sends it.
 
 When a plan view exists, an authorized auxiliary page for the plan, such as a proposals, comparison or review page, uses the plan view's visual base by default without a question about style, built with the plan-view script's page mode.
 
-The script writes the page from the plan view's marked base in the template, with the command below. The fragment is the page's HTML body, written for the page, with no `<html>`, `<head>` or interface stylesheet. The page takes the plan's language, its title (or the fragment's first heading), the plan view's top bar and theme toggle, its typography, colors, spacing and both themes, and it shares the theme choice the plan view stores.
+The script writes the page from the plan view's marked base in the template, with the command below. The fragment is the page's HTML body, written for the page, with no `<html>`, `<head>` or interface stylesheet. The page takes the language the Language section sets, its title (or the fragment's first heading), the plan view's top bar and theme toggle, its typography, colors, spacing and both themes, and it shares the theme choice the plan view stores.
 
 Give the page's heading the plan view's section markup: a `<header class="sec-head">` holding an optional `<p class="kicker">`, an `<h2>` and a `<p class="sec-lede">`, as the plan view's sections do. The base styles these classes, so the heading reads like the view's section headings. The page's `<title>` comes from the fragment's first `<h1>` if it has one, and otherwise from the plan title.
 
@@ -195,3 +195,15 @@ A sibling's files are read only. A Brief cell may name a sibling's brief as `../
 - `--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's `task-board.md`, `plan.md`, `AGENTS.md` and each brief its board names, and the stamp `<output stem>.stamp.js` beside the page.
 - An initiative-view request is its own owner request and the owner's authorization for the script for that request; it does not add or remove scope relative to the single-workspace request.
 - Observed limits: a deep link `#task-<key>:T-NN` does not reopen its task on the initiative page, and a root folder named like a declared sibling slug produces duplicate keys.
+
+## Language
+
+For a Full plan, the workspace `AGENTS.md` sets the page language; a Focused plan ignores both lines and keeps the inference.
+A `View language:` line sets the page. Without it, the `Plan language:` line sets it.
+With neither line, the script infers the language from the plan text, as it did before.
+A line starts at column 0, and a code is a primary subtag plus optional region groups, such as `es` or `es-AR`.
+The page text exists in English and Spanish. Any other primary subtag builds an English page with a visible note naming the code.
+A repeated key or a value that is no code stops the build, `--page` and `--initiative` with exit 2 and `language declaration: <reason>` on stderr.
+That stop writes no page and no stamp, and it leaves an existing page and stamp unchanged.
+`--check` reads no declaration. A changed declaration marks the full view stale through `AGENTS.md`, and a rebuild applies it.
+A page needs a rebuild to apply it. `--initiative` follows the root workspace's lines and ignores a sibling's.

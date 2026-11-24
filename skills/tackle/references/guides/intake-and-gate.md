@@ -80,6 +80,20 @@ or RUN, then record it. The record is one line in the workspace's `AGENTS.md`, i
 with `no` for a refusal. A new initiative has a workspace only after the scaffold, so ask right after the
 scaffold creates it. Without a signal, record nothing and continue.
 
+<a id="plan-language"></a>
+## Plan language
+
+For a Coordinated (Full) plan, check the workspace `AGENTS.md` for a `Plan language:` line.
+With no line, ask the owner once whether the plan is in English or Spanish.
+Recommend the owner's chat language, and group the question with the other intake questions.
+After the scaffold creates the workspace, write `Plan language: <code>` (`en` or `es`) at column 0, directly under the methodology line.
+If the owner names another language, record its code.
+A later session reads the line and asks nothing.
+Records follow the declared language: write prose in it, and keep identifiers, headings that scripts read, paths, commands and schema tokens exact.
+An optional `View language: <code>` line sets the page language apart from the records.
+Read-only STATUS reads the line and never writes it.
+Lite and Direct routes ask nothing and keep language inference.
+
 ## Decision ownership
 
 Use the shared decision policy above. Distinguish an informational question, a pending material product decision, and a blocker. Record a Q-id only when an answer changes the work; identify the affected requirement and continue unaffected work. Reversible technical choices inside authorized scope are local freedom, with a recorded reason when consequential. Diagnose operational failures through permitted tools before asking for user input. Material product ambiguity blocks the affected criterion and its consumers. A reversible delegated

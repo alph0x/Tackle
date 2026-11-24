@@ -1,6 +1,7 @@
 # AGENTS — workspace `docs/plans/{{slug}}/`
 
 **Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->
+<!-- Plan language: PLAN asks once and writes one line here, such as `Plan language: es`; an optional `View language: en` line sets the page apart from the records. -->
 
 Conventions for any agent or person picking up this plan, in any tool. The workspace inherits the
 repository contract where one exists.

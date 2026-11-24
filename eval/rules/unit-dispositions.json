@@ -7,7 +7,7 @@
       "unit_sha256": "4ae1c1528d91dbdec8bff2a9e54b0e6db369c40554569cefc5e493e934a390bb",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -7641,7 +7641,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -7650,7 +7650,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -8037,7 +8037,7 @@
       "unit_sha256": "eb1cca7ff0bdcf6d91775a9a0580f632bd8d89c8ba8e27e4fafc35fc7093b0ae",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The script picks Spanish only on clear Spanish evidence in the plan; any other plan gets English, and `lang` says `en`.",
+      "note": "With no declaration, the script picks Spanish only on clear Spanish evidence; `lang` says `en` otherwise.",
       "destination_unit_sha256": null
     },
     {
@@ -8244,7 +8244,7 @@
       "unit_sha256": "bd7f82ae26ce4e28dede9619e771b7223aee8dcda797d8d0724083b9669e0eb9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -16844,7 +16844,7 @@
       "unit_sha256": "eb1cca7ff0bdcf6d91775a9a0580f632bd8d89c8ba8e27e4fafc35fc7093b0ae",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The script picks Spanish only on clear Spanish evidence in the plan; any other plan gets English, and `lang` says `en`.",
+      "note": "With no declaration, the script picks Spanish only on clear Spanish evidence; `lang` says `en` otherwise.",
       "destination_unit_sha256": null
     },
     {
@@ -16853,7 +16853,7 @@
       "unit_sha256": "b4d62d2eeacc694fcb98935fe49309d939b4511b15e78e07376669c2e525dcff",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The script picks Spanish only on clear Spanish evidence in the plan; any other plan gets English, and `lang` says `en`.",
+      "note": "With no declaration, the script picks Spanish only on clear Spanish evidence; `lang` says `en` otherwise.",
       "destination_unit_sha256": null
     },
     {
@@ -17216,7 +17216,7 @@
       "unit_sha256": "95d363aac83458119dcf8eb90ddc50280ec71cf33794259f79822261dd541331",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -21113,7 +21113,7 @@
       "unit_sha256": "a0c3f5fc60fc04b678ee321e0828169e65e34ddf3dfdb8857a66522ff520ba5a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -21317,7 +21317,7 @@
       "unit_sha256": "7e552aef1f8817a65edd4f1ed579cfab3ec22e910a8fb7783396eccd42b215f0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -21711,7 +21711,7 @@
       "unit_sha256": "1a1d6c2f6cc48919eb38ca5653cdd5078e848d573ae98c6b3eb8afa9f20b8f37",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `9ff7007410797377c6b2d919a034a25a93413e339436626faf08f5dbc617ae54` |",
+      "note": "| [plan_view.py](plan_view.py) | `3972baa4524c57c65b5de4e1d09928e2e829a6553f982a08f09bc879297d3932` |",
       "destination_unit_sha256": null
     },
     {
@@ -22037,6 +22037,24 @@
       "dropped": [
         {"token": "3", "reason": "The count of fixed-program mechanisms fell from three to two."}
       ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 114,
+      "unit_sha256": "9304078e04e2c23ff62d64c18b75b5e8bf71b264b8130720603dfc148994fbc3",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "With no declaration, the script picks Spanish only on clear Spanish evidence; `lang` says `en` otherwise.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 155,
+      "unit_sha256": "c4ed43422fe9492367d215baee699ec40d63a746542c04e51f1b222e2a4c1765",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The page takes the language the Language section sets, its title (or the fragment's first heading), the plan view's top bar and theme toggle, its typography, colors, spacing and both themes, and it shares the theme choice the plan view stores.",
+      "destination_unit_sha256": null
     }
   ]
 }

@@ -16,6 +16,7 @@ STATE_CLASS = {'Complete': 'done', 'In progress': 'prog', 'Checking': 'prog', 'R
                'Blocked': 'block', 'Interrupted': 'block', 'Unverifiable': 'block', 'Waiting on owner': 'wait'}
 UI = {
     'en': dict(
+        lang_fallback='This page is in English because the declared language ({code}) has no page text yet.',
         skip='Skip to content', theme='Switch between light and dark', progress='Progress', kicker='Plan',
         n_overview='Outcomes', n_requirements='Requirements', n_decisions='Decisions', n_export='Export',
         n_graph='Flow', n_tasks='Tasks', n_now='Status', n_tech='Details', n_arch='Architecture',
@@ -109,6 +110,7 @@ UI = {
                'trap author': 'Writing test traps', 'diagnosis reader': 'Reading the results', 'coordinator': 'Coordinating the work',
                'designer': 'Designing the page'}),
     'es': dict(
+        lang_fallback='Esta página está en inglés porque el idioma declarado ({code}) aún no tiene texto de página.',
         skip='Ir al contenido', theme='Cambiar entre claro y oscuro', progress='Avance', kicker='Plan',
         n_overview='Resultados', n_requirements='Requisitos', n_decisions='Decisiones', n_export='Exportar',
         n_graph='Flujo', n_tasks='Tareas', n_now='Estado', n_tech='Detalle', n_arch='Arquitectura',
@@ -444,6 +446,51 @@ def declared_siblings(ws):
         if re.fullmatch(SIBLING_SLUG, slug) and re.fullmatch(r'docs/plans/%s' % SIBLING_SLUG, path) and slug not in found:
             found[slug] = (repo_root(ws) / path, parts[2])
     return found if header else {}
+
+
+LANGUAGE_LINE = re.compile(r'(Plan|View) language:(.*)')
+LANGUAGE_CODE = re.compile(r'[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*')
+
+
+def declared_languages(ws):
+    """The (Plan language, View language) codes of the workspace AGENTS.md, lowercased, None for an absent key.
+
+    A declaration starts at column 0 of a line that sibling_lines keeps, so a comment or a fence declares nothing.
+    A repeated key, an empty value or a value that is not a language code raises ValueError with the reason."""
+    found = {}
+    for line in sibling_lines(read(ws, 'AGENTS.md')):
+        match = LANGUAGE_LINE.fullmatch(line.rstrip())
+        if not match:
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        if key in found:
+            raise ValueError('%s language is declared more than once' % key)
+        if not LANGUAGE_CODE.fullmatch(value):
+            raise ValueError('%s language needs a language code such as en or es-AR, not %r' % (key, value))
+        found[key] = value.lower()
+    return found.get('Plan'), found.get('View')
+
+
+def choose_language(ws, plan, focused):
+    """The page language and the declared code it could not use (None when it used the declaration or none was made).
+
+    The primary subtag of View language, else of Plan language, else the inference from the plan text. A Focused plan
+    reads no declaration. A subtag without page text gives English. Raises ValueError for a malformed declaration."""
+    if focused:
+        return language(plan), None
+    plan_code, view_code = declared_languages(ws)
+    declared = view_code or plan_code
+    if declared is None:
+        return language(plan), None
+    primary = declared.split('-', 1)[0]
+    return (primary, None) if primary in UI else ('en', declared)
+
+
+def language_note(ui, unsupported):
+    """The visible note for a declared code without page text; empty when the declaration was usable."""
+    if unsupported is None:
+        return ''
+    return '<p class="lang-note" role="note">%s</p>' % esc(ui['lang_fallback'].format(code=unsupported))
 
 
 def sibling_view(folder):
@@ -2801,7 +2848,11 @@ def page_mode(args, block):
     if args.check:
         return check_view(record, output, stamped=False)
     plan = read(ws, 'plan.md')
-    lang = language(plan)
+    try:
+        lang, unsupported = choose_language(ws, plan, bool(re.search(r'^Gate:\s*Lite\b', plan, re.M)))
+    except ValueError as problem:
+        print('language declaration: %s' % problem, file=sys.stderr)
+        return 2
     ui = UI[lang]
     summary = load_summary(ws)
     heading = re.search(r'^# (.+)$', plan, re.M)
@@ -2822,7 +2873,7 @@ def page_mode(args, block):
             '%s\n<header class="topbar" id="top"><div class="topbar-inner">%s<div class="top-actions">%s</div></div></header>\n'
             '<main id="main"><div class="sec">') % (
         lang, head, esc(heading_text or presentation), parts['css'], skip_html, brand_html, button_html)
-    page += fragment + '</div></main>\n' + script + '\n</body>\n</html>\n'
+    page += language_note(ui, unsupported) + fragment + '</div></main>\n' + script + '\n</body>\n</html>\n'
     try:
         partial = output.with_name('.' + output.name + '.partial')
         partial.write_bytes(page.encode('utf-8'))
@@ -3065,7 +3116,11 @@ def main():
     problems = []
     if not plan:
         problems.append('plan.md is missing or empty')
-    lang = language(plan)
+    try:
+        lang, unsupported = choose_language(ws, plan, focused)
+    except ValueError as problem:
+        print('language declaration: %s' % problem, file=sys.stderr)
+        return 2
     ui = UI[lang]
     export_ui = EXPORT_UI[lang]
     reqs, fields = parse_requirements(plan)
@@ -3227,7 +3282,7 @@ def main():
         lang=lang, title=esc(presentation_title), brand=esc(presentation_title if len(presentation_title) <= 40 else presentation_title[:39] + '…'),
         kicker=esc(presentation_kicker), title_size='long' if len(presentation_title) > 28 else 'short',
         objective='<p class="objective">%s</p>' % esc(presentation_objective) if presentation_objective else '',
-        sibling_plans=siblings_html,
+        sibling_plans=language_note(ui, unsupported) + siblings_html,
         titleblock=title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, method, ui),
         nav=''.join('<a href="#%s">%s</a>' % (anchor, esc(label)) for anchor, label in nav),
         status=status_html, waiting=waiting_html, overview=overview_html, graph=graph_html, tasks=tasks_html, architecture=map_html, technical=technical,
