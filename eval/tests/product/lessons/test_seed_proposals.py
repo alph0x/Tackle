@@ -31,24 +31,24 @@ TEMPLATE_ANCHOR = '<a id="seed-proposals"></a>'
 TEMPLATE_FIELDS = ['Action', 'Seed', 'Problem', 'Evidence', 'Relation to existing seeds',
                    'Closure proof', 'Owner answer']
 
-# Each pair is (name, literal). A literal is matched after lower-casing and collapsing whitespace.
 REQUIRED_STATEMENTS = [
     ('per-candidate confirmation', 'confirm each seed candidate apart'),
     ('no write before a yes', 'no seed file changes before the explicit yes for that candidate'),
     ('silence is not a yes', 'silence is not a yes'),
-    ('no re-ask after a no', 'never asked again in the same retro'),
+    ('no re-ask after a no', 'never asks about a declined candidate again in the same retro'),
     ('match gives update or close', 'a match proposes an update or a closure, never a duplicate addition'),
     ('match judges the problem', 'match the problem, not the title'),
     ('closure cites revision and check', 'a closure cites a revision and a check'),
-    ('closure needs proof', 'a closure with no proof is not proposed'),
-    ('missing folder is reported', 'a repository with no seed folder is reported'),
+    ('closure needs proof', 'the retro proposes no closure without proof'),
+    ('missing folder is reported', 'the retro reports a repository with no seed folder'),
     ('folder creation needs a yes', 'creating the folder needs its own yes'),
     ('ignore decision follows the scaffold', "follows the host repository's ignore decision"),
     ('states whether the folder is ignored', 'state whether the target folder is ignored'),
     ('tracked folders get references only', 'cites evidence by reference only'),
     ('intake list closure moves the item', 'moves the item from `## open` to `## shipped`'),
-    ('closed seed is reopened by update', 'proposed only as an update that reopens it'),
-    ('seed without status is not edited', 'a seed without a status line is reported and not edited'),
+    ('closed seed is reopened by update', 'only as an update that reopens it'),
+    ('seed without status is not edited', 'reports a seed without a status line and leaves it unedited'),
+    ('intake list is exempt from the status line', 'the intake list carries no status line'),
     ('lesson goes to one place', 'a lesson is never proposed to both'),
     ('independent of the profile opt-in', 'do not depend on the profile opt-in'),
     ('seed answer leaves profile headers alone', 'never changes a profile header'),
@@ -57,7 +57,13 @@ REQUIRED_STATEMENTS = [
 ]
 
 
+GUIDE_BATCH_FIELDS = ['Action', 'Seed', 'Problem', 'Evidence', 'Relation to existing seeds',
+                      'Closure proof', 'Owner answer']
+INTAKE_LIST_FIXTURE = 'intake-example.md'
+
+
 def normalize(text):
+    """Lower-case the text and collapse whitespace, so a literal matches across line wraps."""
     return re.sub(r'\s+', ' ', text.replace('’', "'")).strip().lower()
 
 
@@ -120,6 +126,11 @@ class GuideSectionTests(unittest.TestCase):
 
     def test_every_required_statement_is_present(self):
         self.assertEqual(missing_statements(self.guide), [])
+
+    def test_the_batch_fields_list_names_all_seven_fields(self):
+        fields = self.guide.split('### Batch fields', 1)[1].split('\n### ', 1)[0]
+        for field in GUIDE_BATCH_FIELDS:
+            self.assertIn('**%s**' % field, fields, field)
 
     def test_the_section_cites_the_scaffold_guide_for_the_ignore_decision(self):
         self.assertIn('scaffold.md', seed_section(self.guide))
@@ -214,10 +225,9 @@ class FixtureShapeTests(unittest.TestCase):
         self.assertFalse((FIXTURES / 'no-folder' / 'seeds').exists())
         self.assertTrue((FIXTURES / 'match' / 'seeds' / 'intake-example.md').is_file())
 
-    def test_every_fixture_seed_carries_a_status_line_in_its_first_five_lines(self):
-        # The intake list is the one seed shaped as Open and Shipped lists, with no status line.
+    def test_every_seed_but_the_intake_list_carries_a_status_line_in_its_first_five_lines(self):
         for path in sorted(FIXTURES.glob('*/seeds/*.md')):
-            if path.name == 'intake-example.md':
+            if path.name == INTAKE_LIST_FIXTURE:
                 continue
             with self.subTest(seed=path.name):
                 head = path.read_text(encoding='utf-8').splitlines()[:5]

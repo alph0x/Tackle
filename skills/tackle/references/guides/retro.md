@@ -198,6 +198,7 @@ List each candidate in the same batch as the profile and archetype candidates. E
 - **Evidence**: mined from this initiative, by reference.
 - **Relation to existing seeds**: the matched seed, or none.
 - **Closure proof**: for a close only.
+- **Owner answer**: pending, yes or no.
 
 With no candidate, the retro states `none` and asks no question.
 
@@ -205,17 +206,17 @@ With no candidate, the retro states `none` and asks no question.
 
 Read the seed folder before proposing. Match the problem, not the title, and cite the matched seed. A match proposes an update or a closure, never a duplicate addition.
 
-A candidate that matches a closed seed (status SHIPPED or equivalent) is proposed only as an update that reopens it. It cites the new failure as evidence.
+The retro proposes a candidate that matches a closed seed (status SHIPPED or equivalent) only as an update that reopens it. It cites the new failure as evidence.
 
-A seed without a status line is reported and not edited.
+The retro reports a seed without a status line and leaves it unedited. The intake list carries no status line: its items move between `## Open` and `## Shipped`.
 
 ### Closure proof
 
-A closure cites a revision and a check. The revision is a commit or tag. The check is a passing test, or the `path:line` of the shipped text. A closure with no proof is not proposed.
+A closure cites a revision and a check. The revision is a commit or tag. The check is a passing test, or the `path:line` of the shipped text. The retro proposes no closure without proof.
 
 ### Confirming and writing
 
-Confirm each seed candidate apart. No seed file changes before the explicit yes for that candidate. Silence is not a yes. A declined candidate is never asked again in the same retro.
+Confirm each seed candidate apart. No seed file changes before the explicit yes for that candidate. Silence is not a yes. The retro never asks about a declined candidate again in the same retro.
 
 The retro writes a seed only after the owner's yes for that candidate, never as a side effect. The deliberate seed writes that other workflows already name stay unchanged.
 
@@ -225,7 +226,7 @@ The retro writes a seed only after the owner's yes for that candidate, never as 
 
 ### Folder and privacy
 
-A repository with no seed folder is reported. Creating the folder needs its own yes, and the ignore question of the [scaffold guide](scaffold.md) applies. Never skip it silently.
+The retro reports a repository with no seed folder. Creating the folder needs its own yes, and the ignore question of the [scaffold guide](scaffold.md) applies. Never skip it silently.
 
 The seed folder follows the host repository's ignore decision. State whether the target folder is ignored. When it is tracked, a proposal cites evidence by reference only (initiative slug, metric value, rule id) and copies no private plan text.
 

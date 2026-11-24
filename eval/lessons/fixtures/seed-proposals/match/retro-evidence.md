@@ -2,6 +2,10 @@
 
 Synthetic evidence for three cases. Each case is judged against the files in `seeds/`.
 
+## Repository state
+
+- `docs/seeds/` is listed in `.gitignore`: the owner decided this at scaffold time. The seed folder is ignored, so proposals may cite evidence in full.
+
 ## Case 1: the problem repeats
 
 - The report template again had no column for retry counts; two tasks hid their retries in a free-text field.
