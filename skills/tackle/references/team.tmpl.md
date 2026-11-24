@@ -55,6 +55,8 @@ Default to Solo unless the Task brief requests a larger team. Add only the capab
 Architecture, Security, Performance & Concurrency, or Regression. Specialists review the relevant risk and
 create no second lifecycle or budget.
 
+Every role dispatched outside a task brief follows the contract in `references/guides/communication.md#dispatch-outside-a-task-brief`.
+
 ## Wave gates
 
 For a plan with waves, this heading is the compatibility pointer for generated workspaces. The Run guide owns

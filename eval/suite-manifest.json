@@ -225,12 +225,13 @@
         "test_brief_ledger_template.py",
         "test_executor_dispatch_contract.py",
         "test_judgment_support.py",
-        "test_plan_language_declaration.py"
+        "test_plan_language_declaration.py",
+        "test_coordinator_checklists.py"
       ],
-      "tests": 145,
+      "tests": 172,
       "source": "eval/templates",
       "category": "product",
-      "purpose": "Template fields, observed model routing, capability recovery and compiled briefs. The executor-package and prepared-operation consumers verify declared context, actual read examples, replay and child-check propagation. The System One decision script covers original-use parity and bounded recovery/evidence policy; the state script covers consent, durable budget reservations, SDK serialization, fallbacks and bounded history/intake consumers. The intake guide and the workspace template carry the plan-language declaration: ask once, record one line, STATUS never writes it, and a fresh scaffold declares nothing."
+      "purpose": "Template fields, observed model routing, capability recovery and compiled briefs. The executor-package and prepared-operation consumers verify declared context, actual read examples, replay and child-check propagation. The System One decision script covers original-use parity and bounded recovery/evidence policy; the state script covers consent, durable budget reservations, SDK serialization, fallbacks and bounded history/intake consumers. The intake guide and the workspace template carry the plan-language declaration: ask once, record one line, STATUS never writes it, and a fresh scaffold declares nothing. The communication guide gives the coordinator an ordered owner-answer checklist and a five-part dispatch contract, with a worked example that obeys the contract and a team-template pointer to its anchor."
     },
     {
       "path": "eval/tests/tooling/protocol-v2",

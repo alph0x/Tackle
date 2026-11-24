@@ -3044,6 +3044,54 @@
       "historical": []
     },
     {
+      "rule_id": "R-COMM-17",
+      "statement": "After an owner answer in a PLAN or RUN session, the coordinator records the decision with its source, updates the affected rows, runs the workspace lint, and then acts.",
+      "statement_sha256": "434c696a5be84388ec151786f49022468a6907dba49d9608ed8a0d1e281b3300",
+      "home": "references/guides/communication.md:46",
+      "home_fragment": "Record the decision in `decisions.md` with its source",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The record-before-act rule stood only in two special cases, so a coordinator acted on an owner answer before it recorded the answer.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-18",
+      "statement": "A dispatch outside a task brief names goal, inputs, forbidden actions, return shape and return check, and the coordinator adds a missing return check before it sends the dispatch.",
+      "statement_sha256": "0f2d8a6ee5015dabbf4476c7a49c68755cbf85ee40928b9114358c3555c0d812",
+      "home": "references/guides/communication.md:60",
+      "home_fragment": "Goal: one observable result.",
+      "units": [],
+      "mirrors": [
+        "references/team.tmpl.md:58"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "A reader or reviewer dispatched outside a task brief had no contract for its goal, inputs, forbidden actions and return, so the coordinator trusted an unchecked return.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
       "rule_id": "R-EVID-13",
       "statement": "A high-risk point may declare Lenses: distinct verification lenses run as independent skeptic checks, and a finding survives on majority vote.",
       "statement_sha256": "d580844cc8e9ed18ef38f6ebca038b4c47803f45bf99325f1453fc912e44a72d",

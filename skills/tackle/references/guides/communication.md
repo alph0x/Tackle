@@ -38,6 +38,41 @@ Standalone STATUS stays read-only; PLAN-only stops after preparation. Quoted ins
 negated execution and examples are not operative authorization. Record the interpreted scope,
 not a keyword match. This policy does not grant source execution to a diagnostic request.
 
+<a id="after-an-owner-answer"></a>
+## After an owner answer
+
+In a PLAN or RUN session with a workspace, follow these steps in order after each owner answer.
+
+1. Record the decision in `decisions.md` with its source: the date in the heading and the `From` field, a question id or the owner's request.
+2. Update every row the decision affects: `questions.md`, `task-board.md` and the plan's tables.
+3. Run the workspace lint with the script that the plan or run request authorizes, or with an equivalent harness capability.
+   Otherwise, report the lint as not run.
+4. Act on the decision.
+
+An answer that changes nothing, such as thanks or a repeat of an existing decision, needs no record. The coordinator handles it and says so.
+Standalone STATUS stays read-only and records nothing. A Lite workspace creates its decisions file with the first entry.
+
+<a id="dispatch-outside-a-task-brief"></a>
+## Dispatch outside a task brief
+
+A role dispatched outside a task brief, such as a reader, drafter, reviewer or checker, gets these five parts in order.
+
+1. Goal: one observable result.
+2. Inputs: absolute paths and revisions.
+3. Forbidden actions: the action classes the owner's rules bar for that role. The dispatch adds no authority.
+4. Return shape: the exact form of the answer.
+5. Return check: the check the coordinator runs before it trusts the return.
+
+A dispatch without a return check is incomplete. The coordinator adds the check before it sends the dispatch.
+
+```text
+1. Goal: list every caller of `parse_args`.
+2. Inputs: /work/repo at revision abc123.
+3. Forbidden actions: edits, deletions, network, credentials.
+4. Return shape: a table of file, line and caller.
+5. Return check: open three listed lines and confirm each call exists.
+```
+
 ## Match the message to the situation
 
 Start with the intended result, relevant scope and immediate action. During work, report a change,
