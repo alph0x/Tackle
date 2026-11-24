@@ -66,6 +66,40 @@ reads it only when the card sends it there, so none of it counts.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 
+### The reading-load report (`--report`)
+
+The report is information, and the gate keeps the classic count. No report number enters an exit code.
+
+- **Flag.** `--report` prints `info: ` lines after the first line. Without it, stdout, stderr and exit codes
+  stay as before. An exit-2 run prints no report.
+- **Option.** `--plan-card <path>` selects the PLAN card for the report. The path resolves like `--card`; the
+  default is `references/guides/plan-card.md`. Without `--report`, the tool ignores it.
+- **Lines**, in this order:
+  - `info: entry words=<n>`: the words of `SKILL.md`.
+  - `info: step <k> words=<own> link-words=<added> links=<list>`: one line per numbered step of the card.
+  - `info: outside-steps words=<n> link-words=<m> links=<list>`: the card words that belong to no step.
+  - `info: brief-proxy words=<n>`: the words of `references/task.tmpl.md`.
+  - `info: structure-free words=<n>`: the RUN chain words after the structural tokens below are removed.
+  - `info: plan-chain card=<path> words=<n> card-words=<m> structure-free=<k>`: the PLAN chain, with no limit.
+  - `info: plan-chain unavailable: <message>`: this line replaces the last one when the tool cannot measure the PLAN card.
+- **Links.** `<list>` is `none` or `<label>:<words>` pairs. Each link adds only the lines no earlier link added,
+  in card line order. A link that adds nothing prints `<label>:0`. The report omits a link to `SKILL.md`, the card or
+  the template.
+- **Sum.** Entry, outside, brief and step words, with all link words, add up to the first line's `words=`.
+- **Step membership.** A line outside code fences that matches `^\d+\.\s` opens a step. The step runs until
+  the next step, the next heading, or a blank line followed by a column-0 line that opens no step. An indented
+  line after a blank line stays in the step. Fence lines stay in the step that holds the opening fence.
+  Every other card line, including the Depth section, counts as outside.
+- **Structural tokens.** The structure-free count removes only these, then counts words as above:
+  - fence lines, opening and closing, with their info string;
+  - table separator rows: only `|`, `-`, `:` and spaces, with at least one `|` and one `-`;
+  - the first token of a line when it is `-`, `*`, `+`, `<digits>.`, `<digits>)`, one to six `#`, or `>`;
+  - every token that is exactly `|`;
+  - lines that hold only an `<a id="...">` anchor.
+- Fenced words stay counted, and so does any marker in the middle of a line.
+- **PLAN chain.** The PLAN chain uses the same link rules over the PLAN card, with `references/task.tmpl.md` as the
+  brief proxy. A linked script counts as a whole file.
+
 ## Duplicates (`duplicates.py`)
 
 The single duplicate detector. It runs over the whole install with `--files`.
@@ -98,3 +132,13 @@ The single duplicate detector. It runs over the whole install with `--files`.
   - the Pick step skips any row whose write scope meets an In progress, Checking, Interrupted or
     `Waiting on owner` row;
   - every `run.md` section is reached from the card's Depth section.
+
+## The report test (`test_reading_load_report.py`)
+
+- **Fixtures** compute every expected value with an independent word counter, never the tool's own:
+  - step lines with and without links, repeated and nested links, and links in the preamble or after the last step;
+  - Depth and fenced links, layouts that rewrap or restyle the same words, and membership boundaries;
+  - each structural token class, mid-line tokens that stay counted, and plain prose;
+  - the PLAN chain, its option, its missing card and its unresolved link.
+- **Guards**: the default output, the exit codes and the exit-2 stderr match the no-flag run.
+- **Repository case**: the report on this checkout adds up and carries a positive PLAN chain.

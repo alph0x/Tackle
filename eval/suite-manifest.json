@@ -318,12 +318,13 @@
     {
       "path": "eval/tests/tooling/install/reading-budget",
       "files": [
-        "test_hot_path.py"
+        "test_hot_path.py",
+        "test_reading_load_report.py"
       ],
-      "tests": 24,
+      "tests": 45,
       "source": "eval/install/reading-budget",
       "category": "tooling",
-      "purpose": "Reading costs, load chains and duplication floors."
+      "purpose": "Reading costs, load chains, reading-load reports and duplication floors."
     },
     {
       "path": "eval/tests/tooling/behavior/judges/planning",
