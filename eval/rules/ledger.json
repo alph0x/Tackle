@@ -3310,9 +3310,9 @@
     },
     {
       "rule_id": "R-LEARN-09",
-      "statement": "Retro's batch-confirmed writes (profile, archetype, retro.md and its history entry) are all outside the installed skill; none is a write under references/ or SKILL.md.",
-      "statement_sha256": "8f761085fce505e3e7f9cec27d1d1d30f83934e2f6ca6b01212ae0351ea05371",
-      "home": "references/guides/retro.md:187",
+      "statement": "Retro's batch-confirmed writes (profile, archetype, seed, retro.md and its history entry) are all outside the installed skill; none is a write under references/ or SKILL.md.",
+      "statement_sha256": "c55853324035ee5d27cb52ff28925b4d249da0ea5a4b09fde532134ba0fc2a89",
+      "home": "references/guides/retro.md:245",
       "home_fragment": "are outside the installed skill; none is a write under",
       "units": [],
       "mirrors": [],
@@ -7666,11 +7666,11 @@
       "rule_id": "R-LEARN-13",
       "statement": "Report available usage once per distinct cited session, with measured and eligible sessions for each field. Keep role coverage separate.",
       "statement_sha256": "57a1c2d45b48baf91e1b3145214238134dafa570e56ca018ec573e04a69da86f",
-      "home": "references/guides/retro.md:193",
+      "home": "references/guides/retro.md:251",
       "home_fragment": "Report available usage once per distinct cited session",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:62"
+        "references/retro.tmpl.md:77"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7710,6 +7710,75 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-15",
+      "statement": "The retro proposes seed additions, updates and closures in its owner-confirmed batch, writes a seed only after the owner's yes for that candidate, and does not ask again after a no.",
+      "statement_sha256": "12b3e319c089eea3c013e768154b397f991805fe34f71a31bd311996b57352fa",
+      "home": "references/guides/retro.md:218",
+      "home_fragment": "Confirm each seed candidate apart.",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: the retro proposes seed additions, updates and closures, each with problem, evidence and relation, inside its confirmed batch.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-16",
+      "statement": "A seed candidate that matches an existing seed proposes an update or a closure, never a duplicate addition; a closure cites a revision and a check.",
+      "statement_sha256": "669c18b1fb777fd7ca4637ef3d310e8a77152ddeccaa9c699d782a503b000965",
+      "home": "references/guides/retro.md:206",
+      "home_fragment": "A match proposes an update or a closure, never a dup",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: a seed closure cites the revision and the check that prove it, and a match never creates a duplicate.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-17",
+      "statement": "The seed folder follows the host repository's ignore decision; a missing folder is reported and created only after a yes, and a tracked folder gets evidence by reference only.",
+      "statement_sha256": "7280b48854247602a3a02903016897b0edfd7fcd0e13eefefda92e87d3b4b67d",
+      "home": "references/guides/retro.md:230",
+      "home_fragment": "The seed folder follows the host repository's ignore",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: seed proposals respect the host repository's ignore decision and leak no private plan text.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
       },
       "historical": []
     }

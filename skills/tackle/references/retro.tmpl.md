@@ -59,4 +59,19 @@ Filled only when the decomposition held (archetype section of `guides/retro.md`;
 
 {{none}}
 
+<a id="seed-proposals"></a>
+## Seed proposals
+
+Filled whenever the retro mined a candidate, whatever the profile opt-in says (seed section of `guides/retro.md`). One entry per candidate. Each is confirmed apart, and no seed is written before its yes.
+
+- **Action**: {{add, update or close}}
+- **Seed**: {{docs/seeds/name.md}}
+- **Problem**: {{what the product gets wrong}}
+- **Evidence**: {{mined, by reference}}
+- **Relation to existing seeds**: {{matched seed, or none}}
+- **Closure proof**: {{revision and check; close only}}
+- **Owner answer**: {{pending, yes or no}}
+
+{{none}}
+
 For session usage, run “Shared session measurement” in the installed guide, section `references/guides/retro.md#shared-session-measurement`, from the workspace directory.

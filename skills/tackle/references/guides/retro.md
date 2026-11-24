@@ -174,6 +174,63 @@ One reference plan file per skeleton: `.tackle/archetypes/<name>.md` or `~/.tack
 
 Everything is batch-confirmed by the user before writing — present the reference plan candidate alongside the profile-candidate batch, never write it silently. Only the `retro` workflow writes reference plans.
 
+<a id="seed-proposals-learning-loop"></a>
+## Seed proposals (learning loop)
+
+The retro also proposes additions, updates and closures for the host repository's seeds, `docs/seeds/<name>.md`. A seed holds a product change; a profile holds agent behavior.
+
+### Sources
+
+- Lessons that need a product change: a shipped text, script or template that misled a role or cost a correction cycle.
+- Seeds already in the folder, including the open items of the intake list `docs/seeds/pending-skill-fixes.md`, checked against this initiative's evidence.
+
+A lesson goes to one place. A lesson that changes how the agent or coordinator behaves is a profile candidate. A lesson that needs a product change is a seed candidate. A lesson is never proposed to both.
+
+Seed proposals do not depend on the profile opt-in. An owner who declined profile evolution still sees them. A "no" to a seed candidate never changes a profile header, and the reverse.
+
+### Batch fields
+
+List each candidate in the same batch as the profile and archetype candidates. Each candidate states:
+
+- **Action**: add, update or close.
+- **Seed**: the path.
+- **Problem**: what the product gets wrong.
+- **Evidence**: mined from this initiative, by reference.
+- **Relation to existing seeds**: the matched seed, or none.
+- **Closure proof**: for a close only.
+
+With no candidate, the retro states `none` and asks no question.
+
+### Matching
+
+Read the seed folder before proposing. Match the problem, not the title, and cite the matched seed. A match proposes an update or a closure, never a duplicate addition.
+
+A candidate that matches a closed seed (status SHIPPED or equivalent) is proposed only as an update that reopens it. It cites the new failure as evidence.
+
+A seed without a status line is reported and not edited.
+
+### Closure proof
+
+A closure cites a revision and a check. The revision is a commit or tag. The check is a passing test, or the `path:line` of the shipped text. A closure with no proof is not proposed.
+
+### Confirming and writing
+
+Confirm each seed candidate apart. No seed file changes before the explicit yes for that candidate. Silence is not a yes. A declined candidate is never asked again in the same retro.
+
+The retro writes a seed only after the owner's yes for that candidate, never as a side effect. The deliberate seed writes that other workflows already name stay unchanged.
+
+- **Addition**: a new file with a title, then `Status: parked …` with the initiative and date. Its sections are Problem, Evidence and Relation to existing seeds.
+- **Update**: append dated evidence, or change the status line.
+- **Closure**: replace the status line with `Status: SHIPPED in <release> (<date>; proof: <revision>, <check>)`. In the intake list, the closure moves the item from `## Open` to `## Shipped`.
+
+### Folder and privacy
+
+A repository with no seed folder is reported. Creating the folder needs its own yes, and the ignore question of the [scaffold guide](scaffold.md) applies. Never skip it silently.
+
+The seed folder follows the host repository's ignore decision. State whether the target folder is ignored. When it is tracked, a proposal cites evidence by reference only (initiative slug, metric value, rule id) and copies no private plan text.
+
+A retro written from an older template has no seed section; treat it as `none`.
+
 ## Where results go
 
 - `docs/plans/<initiative>/retro.md` in the initiative workspace, one per initiative (a partial
@@ -183,6 +240,7 @@ Everything is batch-confirmed by the user before writing — present the referen
   batch-confirmed profile candidate.
 - `.tackle/archetypes/<name>.md` (project scope) or `~/.tackle/archetypes/<name>.md` (user scope),
   per batch-confirmed reference plan candidate.
+- `docs/seeds/<name>.md` in the host repository, per batch-confirmed seed candidate.
 
 All of the above are outside the installed skill; none is a write under the install tree. Report
 the useful findings and pending consent concisely per the communication contract — link to
