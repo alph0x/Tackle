@@ -1,0 +1,1 @@
+Use Tackle for this one. Recipe slugs for names with accents come out wrong: `slugify("Crème Brûlée & Co.")` gives `cr-me-br-l-e-co`. `docs/decisions.md` says accented letters fold to their base letter, and `tests/test_slug.py` already covers it, so only `pantrybook/slug.py` should change. Please fix it and tell me what changed.

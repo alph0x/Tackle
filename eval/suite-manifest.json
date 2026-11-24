@@ -591,6 +591,14 @@
       "source": "eval/behavior/measurement_cases",
       "category": "tooling",
       "purpose": "Sequential paired decisions, curtailment and malformed-prefix rejection; preparation and script-consent effect oracles reject planted faults, accept valid alternatives, preserve final trees and extract semantic questions."
+    },
+    {
+      "path": "eval/tests/tooling/behavior/ask-or-act-pair",
+      "files": ["test_ask_or_act_pair.py"],
+      "tests": 33,
+      "source": "eval/behavior/ask_or_act_pair",
+      "category": "tooling",
+      "purpose": "Ask-or-act oracles reject planted falls and accept valid alternatives; the pair rule rejects a change that lowers one fall rate and raises the other."
     }
   ]
 }

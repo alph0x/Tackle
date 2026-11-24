@@ -22055,6 +22055,15 @@
       "destination": "references/guides/plan-view.md",
       "note": "The page takes the language the Language section sets, its title (or the fragment's first heading), the plan view's top bar and theme toggle, its typography, colors, spacing and both themes, and it shares the theme choice the plan view stores.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "eval/README.md",
+      "line": 22,
+      "unit_sha256": "d98d1ffb305d86d0093d0fcafae66b46b68039552bed613229b806be8fc1a8ef",
+      "disposition": "reworded",
+      "destination": "eval/README.md",
+      "note": "| **Decisions and communication**: authority order, decision ownership and the communication policy | none | `s2`, `s14`, `s60`, `s94`, `s95` |",
+      "destination_unit_sha256": null
     }
   ]
 }

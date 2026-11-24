@@ -1,0 +1,4 @@
+{
+  "northline": {"base": 4.0, "per_kg": 1.7},
+  "swiftpost": {"base": 3.5, "per_kg": 2.1}
+}

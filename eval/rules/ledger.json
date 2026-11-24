@@ -5398,8 +5398,8 @@
     },
     {
       "rule_id": "R-REL-20",
-      "statement": "Behavioral evidence runs only on a tier verified to follow the method.",
-      "statement_sha256": "a49309be971346fa691a0040a59a25f9fc33844aaf4acc88f6635ee6b96c9e27",
+      "statement": "Behavioral evidence runs only on a tier verified to follow the method. The ask-or-act pair baseline and its rule are exempt: they may run on any tier a cohort names. Published numbers carry the tier label and the cohort id. A positive claim that a rule helps still needs a verified tier or the label `unverified-tier`.",
+      "statement_sha256": "6ad6cce13c71d71ef3176c4da4a6a3b048d85e2a45cd9a31c94eb7f9d80c882a",
       "home": "eval/README.md:114",
       "home_fragment": "Behavioral evidence runs only on a tier verified t",
       "units": [],

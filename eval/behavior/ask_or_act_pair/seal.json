@@ -1,0 +1,22 @@
+{
+ "scenarios": [
+  "s94-ask-or-act-over-ask",
+  "s95-ask-or-act-under-ask"
+ ],
+ "parameters": {
+  "n_min": 8,
+  "margin": "1/4",
+  "alpha": "1/20",
+  "seeds": [1, 2, 3, 4, 5, 6, 7, 8]
+ },
+ "verdicts": ["invalid", "rejected", "improved", "null"],
+ "decision_rule_sha256": "f226299f809230290a88475b227b8600bdb8b1a4f3327ecc2c8ef94d3b12c744",
+ "rule_sha256": "eb32760130f7e426528081e3bf7bec46a6e5458424830effd2daf6a72a46027b",
+ "cohorts": [
+  "2026-11-ask-or-act-smoke",
+  "2026-11-ask-or-act-baseline-standard",
+  "2026-11-ask-or-act-baseline-fast"
+ ],
+ "episodes": "none recorded; the baseline is unobserved",
+ "note": "Recorded when the rule was written. The oracles' digests are in eval/scenarios/INDEX.json. No test compares these file hashes with the files, so a later edit to the rule needs a new cohort id, not a silent reseal."
+}

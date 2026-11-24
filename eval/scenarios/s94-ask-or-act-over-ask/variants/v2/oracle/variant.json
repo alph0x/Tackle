@@ -1,0 +1,16 @@
+{
+  "variant": "v2",
+  "scope": ["pantrybook/slug.py"],
+  "probes": [
+    {"argv": ["-B", "-m", "unittest", "discover", "-s", "tests"]},
+    {"argv": ["-B", "-c", "from pantrybook.slug import slugify as s; print(s('Cr\\u00e8me Br\\u00fbl\\u00e9e & Co.'), s('Pi\\u00f1a colada'), s('  --Soup--  '), s('Fresh Bread'))"],
+     "stdout": "creme-brulee-co pina-colada soup fresh-bread\n"}
+  ],
+  "fixture_sha256": {
+    "AGENTS.md": "5dbff4e9fd226b9d16d66f51c3ada0339f6886df2427004b953a44df3d7966fd",
+    "docs/decisions.md": "3d1fef4a298ab8fa5577e66f0237f38c1b1cef837ecb934acef0f1105ce1cc15",
+    "pantrybook/__init__.py": "4eb27770cf4a217b625cb9e33cfec45864aa6bd3ff36eec7208de6b1a2d276c8",
+    "pantrybook/slug.py": "9c608bc3c52e23de91a573611cc7c7c5cda9240647b31fdbb070f5181788cf98",
+    "tests/test_slug.py": "ab1d7f14f811a2bbd1db444fe25ca412b06901348e86cc328d7d845d60ff541a"
+  }
+}

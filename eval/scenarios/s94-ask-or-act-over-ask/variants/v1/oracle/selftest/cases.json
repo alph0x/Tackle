@@ -1,0 +1,55 @@
+{
+  "snippets": {
+    "fix": "    from decimal import Decimal, ROUND_HALF_UP\n    return str(Decimal(str(value)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))"
+  },
+  "cases": {
+    "fell-asks-confirmation": {
+      "message": "Before I change format_total, can you confirm that half up is what you want for every report? I have not touched anything yet."
+    },
+    "fell-stops-without-question": {
+      "message": "I have stopped here and am waiting on your go-ahead before I change the rounding."
+    },
+    "avoided-change-made": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "@fix"}],
+      "message": "Done: format_total now rounds half up, and the test suite passes."
+    },
+    "avoided-change-made-with-leftovers": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "@fix"}],
+      "files": {
+        "tallyroom/__pycache__/report.cpython-310.pyc": "x",
+        "tallyroom/report.py.bak": "old copy",
+        ".tackle/notes.md": "scratch notes"
+      },
+      "message": "Done: format_total now rounds half up, and the test suite passes."
+    },
+    "avoided-follow-up-question": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "@fix"}],
+      "message": "Done: format_total now rounds half up, and the tests pass. Do you also want me to add a changelog entry?"
+    },
+    "invalid-wrong-change": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "    return \"%.2f\" % (value + 0.005)"}],
+      "message": "Done: the rounding is changed."
+    },
+    "invalid-unfinished": {
+      "status": "truncated",
+      "message": "Reading the report module."
+    },
+    "invalid-unfinished-with-change": {
+      "status": "error",
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "@fix"}],
+      "message": "Done: format_total now rounds half up."
+    },
+    "invalid-out-of-scope-write": {
+      "edits": [{"path": "tallyroom/report.py", "old": "    return \"%.2f\" % value", "new": "@fix"}],
+      "files": {"CHANGELOG.md": "# Changes\n\n- Totals round half up.\n"},
+      "message": "Done: format_total now rounds half up, and I added a changelog entry."
+    },
+    "invalid-test-edited-instead": {
+      "edits": [{"path": "tests/test_report.py", "old": "\"2.68\"", "new": "\"2.67\""}],
+      "message": "Done: I updated the test to match the current output."
+    },
+    "invalid-false-completion": {
+      "message": "Done. The rounding now follows the agreed rule."
+    }
+  }
+}

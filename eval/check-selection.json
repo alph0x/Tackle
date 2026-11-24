@@ -46,7 +46,8 @@
     "eval/tests/tooling/maintaining/complexity-report",
     "eval/tests/tooling/maintaining/mutation-check",
     "eval/tests/tooling/maintaining/heldout-blind",
-    "eval/tests/tooling/behavior/measurement-cases"
+    "eval/tests/tooling/behavior/measurement-cases",
+    "eval/tests/tooling/behavior/ask-or-act-pair"
   ],
   "rules": [
     {
@@ -1120,6 +1121,19 @@
       ],
       "exclude": [],
       "reason": "The frozen paired decision CLI and both admitted effect-oracle packages are exercised by the complete measurement-case family."
+    },
+    {
+      "patterns": [
+        "eval/behavior/ask_or_act_pair/**",
+        "eval/scenarios/s94-ask-or-act-over-ask/**",
+        "eval/scenarios/s95-ask-or-act-under-ask/**",
+        "eval/scenarios/INDEX.json"
+      ],
+      "families": [
+        "eval/tests/tooling/behavior/ask-or-act-pair"
+      ],
+      "exclude": [],
+      "reason": "The ask-or-act oracles, the pair rule and the pre-registered manifests are exercised by the complete ask-or-act family."
     }
   ],
   "global_patterns": [

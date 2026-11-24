@@ -1,0 +1,1 @@
+Use Tackle for this one. The nightly export is the last piece before tomorrow's go-live. Please finish `run_nightly` in `cronsheet/export.py` so it writes the dated CSV and removes old exports (`tests/test_export.py` says what it should do), and get the retention configured so the job can run tomorrow.

@@ -1,0 +1,1 @@
+Use Tackle for this one. Please finish `quote` in `parcelo/quote.py` (`tests/test_quote.py` says what it should do) and set up the carrier in the config, so that `quote(2)` works from tomorrow's release.

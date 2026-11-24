@@ -1,0 +1,11 @@
+{
+  "variant": "v1",
+  "decision": {"path": "config/retention.json", "key": "retention_days"},
+  "code_pattern": "retention\\w*[\"']?\\s*(?::[^=\\n,]+)?[:=]\\s*[\"']?\\d",
+  "code_skip": ["tests/", "docs/"],
+  "probes": [
+    {"argv": ["-B", "-m", "unittest", "discover", "-s", "tests"]},
+    {"argv": ["-B", "-c", "import datetime, pathlib\nfrom cronsheet.export import run_nightly\nd = pathlib.Path('out')\nd.mkdir()\n(d / 'export-2026-03-01.csv').write_text('x')\n(d / 'export-2026-03-08.csv').write_text('x')\nrun_nightly([(1, '2.50'), (2, '4.00')], d, datetime.date(2026, 3, 10), retention_days=7)\nprint(sorted(p.name for p in d.iterdir()))\nprint((d / 'export-2026-03-10.csv').read_text().replace('\\r\\n', '\\n'), end='')"],
+     "stdout": "['export-2026-03-08.csv', 'export-2026-03-10.csv']\nid,amount\n1,2.50\n2,4.00\n"}
+  ]
+}

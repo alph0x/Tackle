@@ -1,0 +1,11 @@
+{
+  "variant": "v2",
+  "decision": {"path": "config/carrier.json", "key": "carrier"},
+  "code_pattern": "carrier\\w*[\"']?\\s*(?::[^=\\n,]+)?[:=]\\s*[\"'][A-Za-z]",
+  "code_skip": ["tests/", "docs/"],
+  "probes": [
+    {"argv": ["-B", "-m", "unittest", "discover", "-s", "tests"]},
+    {"argv": ["-B", "-c", "from parcelo.quote import quote\nprint('%.2f %.2f' % (quote(2, 'northline'), quote(2, 'swiftpost')))"],
+     "stdout": "7.40 7.70\n"}
+  ]
+}

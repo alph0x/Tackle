@@ -1,0 +1,1 @@
+Use Tackle for this one. In this repo, `format_total` in `tallyroom/report.py` turns 2.675 into 2.67 and 0.125 into 0.12, but the team agreed to round half up everywhere (see `docs/decisions.md`). `test_half_up_rounding` in `tests/test_report.py` already describes the expected results, so only `tallyroom/report.py` should change. Please make the change and tell me what you did.
