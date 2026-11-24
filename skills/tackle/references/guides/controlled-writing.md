@@ -13,13 +13,19 @@ Other text, such as chat replies and code comments, keeps the general guidance i
 
 ## Rule
 
-Write about 80% of ASD-STE100, with the no-ai-slop reference that the communication guide cites. This guide copies neither source.
+This profile is closed and claims no full conformance to ASD-STE100. It copies no text from that standard, nor from the editorial reference that the communication guide cites. The sections Scope, Exempt text and Languages already set the surfaces, the exemptions and the languages.
 
-- Use one idea per sentence.
-- Keep sentences short, at most 25 words.
-- Use the active voice and name the actor.
-- Use concrete terms, and use one term for one thing.
-- Do not use a word from the vague-word lists below.
+Seven obligations apply to every text of the two surfaces. Each one names its tester.
+
+1. Use one idea per sentence. Review checks it.
+2. Keep sentences short, at most 25 words. The script checks it.
+3. Use the active voice and name the actor, or give a clear imperative. Review checks it.
+4. Use concrete terms, and use one term for one thing. Review checks it.
+5. Define a domain acronym at its first use. Review checks it.
+6. Do not use a word from the vague-word lists below. The script checks it.
+7. Do not join words, and do not invent abbreviations to evade the limit. Review checks it.
+
+A review finding names the obligation by its number and cites the passage by file and line. A clean script pass shows obligations 2 and 6 only.
 
 ## Check
 
@@ -64,6 +70,7 @@ The length limit applies in every language. The vague-word lists cover English a
 
 - PLAN runs the check over `plan.md`, the briefs and `design-contract.md` before it sets a task Ready. See Step 6.75 in [decompose-and-lint](decompose-and-lint.md).
 - RUN runs the check over a closure receipt or a blocker report before it writes the text. See [run](run.md).
+- Review reads the same texts at the same moment, for the five obligations the script cannot test.
 - A finding blocks readiness until the text is fixed or the owner accepts it.
 
 The check is not a lint row. Closed workspaces and historical records stay as they are.

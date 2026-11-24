@@ -2857,7 +2857,7 @@
       "rule_id": "R-COMM-09",
       "statement": "Owner texts and specifications use sentences of at most 25 words. They avoid the vague words of the controlled-writing guide. A mechanical check runs before readiness and before RUN writes a receipt or a blocker report.",
       "statement_sha256": "b88960480b49a6ae4fdd6108cb06cdbd603b54a79a0c44e25859e4ed744e30bc",
-      "home": "references/guides/controlled-writing.md:19",
+      "home": "references/guides/controlled-writing.md:21",
       "home_fragment": "Keep sentences short, at most 25 words.",
       "units": [],
       "mirrors": [],
@@ -2900,6 +2900,146 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-10-08"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-11",
+      "statement": "Owner texts and specifications state one idea in each sentence.",
+      "statement_sha256": "73535d5478df17bb9016ca477719ea0211d460f6487702df8dc28df2aad1feab",
+      "home": "references/guides/controlled-writing.md:20",
+      "home_fragment": "Use one idea per sentence.",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "9.1.0",
+        "trigger": "The sentence stood in the guide since the release that introduced controlled writing; it now has its own row and a named tester.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-12",
+      "statement": "Owner texts and specifications use the active voice and name the actor, or give a clear imperative.",
+      "statement_sha256": "9a588f861109cb527f9918ea47dc7d63514c47e1aaa6c53f27a4c327a08d0558",
+      "home": "references/guides/controlled-writing.md:22",
+      "home_fragment": "Use the active voice and name the actor, or give",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The writing profile adds the clear imperative to the active-voice obligation, so a command needs no named actor.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-13",
+      "statement": "Owner texts and specifications use concrete terms and one term for one thing.",
+      "statement_sha256": "76a465de7ebad7a2cc3d2991e0f885bd138bd0b010e3f5b579275261d15af233",
+      "home": "references/guides/controlled-writing.md:23",
+      "home_fragment": "Use concrete terms, and use one term for one thing.",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "9.1.0",
+        "trigger": "The sentence stood in the guide since the release that introduced controlled writing; it now has its own row and a named tester.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-14",
+      "statement": "Owner texts and specifications define a domain acronym at its first use.",
+      "statement_sha256": "9a62168d523443061d0adcd94429865f5b31705569994892aeea265074cb206f",
+      "home": "references/guides/controlled-writing.md:24",
+      "home_fragment": "Define a domain acronym at its first use.",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "An undefined domain acronym hides its meaning from the owner, and the script cannot detect it.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-15",
+      "statement": "Owner texts and specifications do not join words or invent abbreviations to evade the sentence limit.",
+      "statement_sha256": "ce1b0fd2caefdfa1643e7746d2ff26e2063c9a36ec56dfb24d26ac4eef0b5658",
+      "home": "references/guides/controlled-writing.md:26",
+      "home_fragment": "Do not join words, and do not invent abbreviations",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Joined words or invented abbreviations can pass the length check without making the text shorter to read.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-16",
+      "statement": "A review finding on an owner text or a specification names the obligation by its number and cites the passage by file and line.",
+      "statement_sha256": "f4a19a261f367c292db6e82de50fee7697cd75fc6ad139934c3f6e38cb459fe1",
+      "home": "references/guides/controlled-writing.md:28",
+      "home_fragment": "A review finding names the obligation by its number",
+      "units": [],
+      "mirrors": [
+        "references/guides/controlled-writing.md:73"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Five writing obligations have no script test, so a review must report them with a number and a cited passage.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
       },
       "historical": []
     },
@@ -3000,7 +3140,7 @@
         "references/guides/record-lifecycle.md:67",
         "references/guides/codex-native-usage.md:10",
         "references/guides/architecture-map.md:66",
-        "references/guides/controlled-writing.md:33",
+        "references/guides/controlled-writing.md:39",
         "references/guides/migrate.md:30",
         "references/guides/plan-view.md:52",
         "references/guides/run.md:178",

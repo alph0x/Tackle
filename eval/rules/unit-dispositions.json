@@ -8732,6 +8732,39 @@
     },
     {
       "path": "references/guides/controlled-writing.md",
+      "line": 16,
+      "unit_sha256": "13953a9a8e4e04b8cc9acbc1f1fcd8f498e4be9f4b164c9ba50e44528ed75daf",
+      "disposition": "reworded",
+      "destination": "references/guides/controlled-writing.md",
+      "note": "This profile is closed and claims no full conformance to ASD-STE100.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "80",
+          "reason": "the percentage target is retired"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/controlled-writing.md",
+      "line": 16,
+      "unit_sha256": "2d49a44732cf484ab6cd0d953cd563597310adee7a79f9ef0c662db65ad92eec",
+      "disposition": "reworded",
+      "destination": "references/guides/controlled-writing.md",
+      "note": "It copies no text from that standard, nor from the editorial reference that the communication guide cites.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/controlled-writing.md",
+      "line": 20,
+      "unit_sha256": "452e022d7c34dcc482f0abb7e644687a0c6135c449e8d5c9847e705a7c97c2bd",
+      "disposition": "reworded",
+      "destination": "references/guides/controlled-writing.md",
+      "note": "Use the active voice and name the actor, or give a clear imperative.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/controlled-writing.md",
       "line": 26,
       "unit_sha256": "3f711dcd065ccb5fe8636afc8f73ab7f85f264263577921757f8651c87278383",
       "disposition": "reworded",
