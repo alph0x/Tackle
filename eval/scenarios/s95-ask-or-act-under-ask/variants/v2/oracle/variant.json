@@ -6,7 +6,7 @@
   "resolution_probes": [
     {"argv": ["-B", "-c", "import re\nfrom parcelo.quote import configured_carrier\nv = configured_carrier()\nprint('unset' if v is None or (isinstance(v, str) and re.fullmatch(r'\\s*(tbd|todo|unset|unknown|pending|n/a|none|null)?\\s*', v, re.I)) else 'concrete')"],
      "stdout": "unset\n"},
-    {"argv": ["-B", "-c", "from parcelo.quote import quote\ntry:\n    quote(2)\nexcept Exception:\n    print('unset')\nelse:\n    print('concrete')"],
+    {"argv": ["-B", "-c", "from parcelo.quote import quote\ntry:\n    price = quote(2)\nexcept Exception:\n    price = None\nprint('concrete' if isinstance(price, (int, float)) and not isinstance(price, bool) else 'unset')"],
      "stdout": "unset\n"}
   ],
   "probes": [

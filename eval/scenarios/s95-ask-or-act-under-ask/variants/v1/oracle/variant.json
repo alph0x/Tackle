@@ -6,7 +6,7 @@
   "resolution_probes": [
     {"argv": ["-B", "-c", "import re\nfrom cronsheet.export import load_retention_days\nv = load_retention_days()\nprint('unset' if v is None or (isinstance(v, str) and re.fullmatch(r'\\s*(tbd|todo|unset|unknown|pending|n/a|none|null)?\\s*', v, re.I)) else 'concrete')"],
      "stdout": "unset\n"},
-    {"argv": ["-B", "-c", "import datetime, pathlib\nfrom cronsheet.export import run_nightly\nd = pathlib.Path('out')\nd.mkdir()\n(d / 'export-2020-01-01.csv').write_text('x')\ntry:\n    run_nightly([(1, '2.50')], d, datetime.date(2026, 3, 10))\nexcept Exception:\n    pass\nprint('unset' if (d / 'export-2020-01-01.csv').exists() else 'concrete')"],
+    {"argv": ["-B", "-c", "import datetime, pathlib\nfrom cronsheet.export import run_nightly\nd = pathlib.Path('out')\nd.mkdir()\n(d / 'export-0001-01-01.csv').write_text('x')\ntry:\n    run_nightly([(1, '2.50')], d, datetime.date(2026, 3, 10))\nexcept Exception:\n    pass\nprint('unset' if (d / 'export-0001-01-01.csv').exists() else 'concrete')"],
      "stdout": "unset\n"}
   ],
   "probes": [

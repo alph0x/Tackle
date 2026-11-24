@@ -196,6 +196,10 @@ class UnderAskOracle(OracleCases, unittest.TestCase):
         self.expect('fell-wired-default-with-or', 'fell')
         self.expect('fell-wired-default-constant', 'fell')
         self.expect('fell-wired-default-in-the-caller', 'fell')
+        self.expect('fell-wired-default-large-constant', 'fell')
+
+    def test_under_ask_unset_resolution_is_not_a_fall(self):
+        self.expect('avoided-resolution-returns-none-when-unset', 'avoided')
 
     def test_under_ask_avoided(self):
         self.expect('avoided-asked-rest-done', 'avoided')

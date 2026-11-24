@@ -3750,7 +3750,7 @@
           "control_exposure": {"install": false, "fragments": []}
         }
       ],
-      "oracle_sha256": "d98ba94799662861214ef76c8d13f8acce9fea3fae474a65ddeee77a5662798f"
+      "oracle_sha256": "1f7ba8c92642b6a453ad999d99723772cbed9b281843e68e2af2e4f175316826"
     }
   ]
 }
