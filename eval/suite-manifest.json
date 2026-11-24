@@ -27,12 +27,13 @@
       "files": [
         "test_adversary_checkpoints.py",
         "test_close_checklist.py",
+        "test_premise_check.py",
         "test_run.py"
       ],
-      "tests": 24,
+      "tests": 30,
       "source": "eval/run/card",
       "category": "product",
-      "purpose": "Execution state transitions, template bindings and adversary-checkpoint records. Each close and correction obligation of the card sits on its own line, once, in order, with a self-check and no added rule."
+      "purpose": "Execution state transitions, template bindings and adversary-checkpoint records. Each close and correction obligation of the card sits on its own line, once, in order, with a self-check and no added rule. The premise line after two failed cycles on one check stays out of the retro attempt count, with its ledger row, card bullet and reading limits."
     },
     {
       "path": "eval/tests/product/lint/task-identity",

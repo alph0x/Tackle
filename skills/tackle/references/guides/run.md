@@ -183,7 +183,7 @@ correction, validation command, result and cycle count, before another attempt, 
 entries. A correction changing a contract or acceptance requires the authorized superseding decision
 first, then re-grounding and revalidation. Each attempt-journal line takes the form `correction cycle N of 3: <failure> → <correction>; <validation command>: <result>`.
 The three-cycle ceiling is the default; new records use `N of M` after an explicitly approved extension,
-while historical `N of 3` entries remain exact.
+while historical `N of 3` entries remain exact. When two failed correction-validation cycles name the same check after two different corrections and their evidence differs, take these steps before the next correction. Write the shared premise in one journal line, as one sentence that names what both corrections assumed. Then verify it against an observation or drop it, in that same line: `premise: <sentence>; verified by <observation>` or `premise: <sentence>; dropped by <observation>`. The observation is a command with its result, or a file line you read after writing the premise. If the corrections share no premise, write `premise: none shared; <what each correction assumed>` and continue. The premise line is not a cycle: it never extends the budget and never carries a cycle counter. Two validations with identical evidence still stop as no-progress, with no premise line.
 
 When tasks are reshaped, use stable failure IDs and cycle-event IDs in the existing journal. A cycle
 pool follows unresolved work; several descendant tasks can reference the same pool. Merging distinct

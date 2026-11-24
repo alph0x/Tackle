@@ -41,6 +41,7 @@ INVENTORY = [
     (("two identical no-progress observations stop the task immediately",), "no progress"),
     (("identical means the same signature", "failing assertion and normalized output",
       "timestamps, paths and durations removed"), "no progress"),
+    (("write their shared premise in one journal line",), None),
     (("produce an escalation packet",), "other causes"),
     (("the task becomes blocked, or", "waiting on owner"), "other causes"),
     (("reviewer's verdict", "is its own artifact"), None),

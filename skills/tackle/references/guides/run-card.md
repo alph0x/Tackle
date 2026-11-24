@@ -49,6 +49,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - **No progress.**
      - Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.
      - Identical means the same signature: command, failure class, failing assertion and normalized output, with timestamps, paths and durations removed.
+   - **Premise.** After two failed cycles on one check under different corrections, write their shared premise in one journal line. Verify or drop it before the next correction; the line is not a cycle.
    - **Other causes:**
      - Produce an escalation packet.
      - The task becomes Blocked, or `Waiting on owner` when the owner must act.

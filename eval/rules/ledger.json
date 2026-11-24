@@ -991,7 +991,7 @@
       "rule_id": "R-RUN-07",
       "statement": "Task, related regression and affected merged-tree integration checks pass before a task becomes Complete, and deliverable acceptance precedes initiative completion.",
       "statement_sha256": "d3301a1f5ebbba1c848bc0b74aecc74ef0aa2bbce18ca99a6a237e8064424f42",
-      "home": "references/guides/run-card.md:65",
+      "home": "references/guides/run-card.md:66",
       "home_fragment": "deliverable acceptance precedes initiative completion",
       "units": [],
       "mirrors": [
@@ -1049,6 +1049,31 @@
         ],
         "cohort_id": null,
         "as_of": "2026-09-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-48",
+      "statement": "After two failed correction-validation cycles on one check under two different corrections, unless their evidence is identical, the executor writes their shared premise in one attempt-journal line and verifies or drops it against an observation before the next correction; that line is not a cycle.",
+      "statement_sha256": "60610c448dd0f87c44c10f62c5ed2c394a034df8e186d270ed22fe24f29d005c",
+      "home": "references/guides/run.md:186",
+      "home_fragment": "Write the shared premise in one journal line",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card.md:52"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: repeated failed corrections of one check.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
       },
       "historical": []
     },
@@ -3566,7 +3591,7 @@
       "mirrors": [
         "references/guides/plan-view.md:35",
         "references/guides/plan-view.md:135",
-        "references/guides/run-card.md:63",
+        "references/guides/run-card.md:64",
         "references/guides/plan-view.md:16",
         "references/guides/plan-card.md:99"
       ],
@@ -3593,7 +3618,7 @@
       "home_fragment": "only the owner's request or a confirmed closure fold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:69"
+        "references/guides/run-card.md:70"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3697,7 +3722,7 @@
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:67",
+        "references/guides/run-card.md:68",
         "references/guides/status.md:73"
       ],
       "class": "behavioral",
@@ -4501,7 +4526,7 @@
       "rule_id": "R-RUN-25",
       "statement": "Closing a Complete task sets its map delta changes to done before any view rebuild.",
       "statement_sha256": "63123fa9f2c6cd6a7386247812b9f677fa94a2a95b651238865145ad81f2076c",
-      "home": "references/guides/run-card.md:59",
+      "home": "references/guides/run-card.md:60",
       "home_fragment": "Set a Complete task's `map-delta.json` changes to `done`",
       "units": [],
       "mirrors": [
@@ -6157,7 +6182,7 @@
       "rule_id": "R-RUN-35",
       "statement": "At task close record the role\u2019s observed finish clock as `finishAt` with its Run ID; when either is unavailable use `n/a` with the reason, and never substitute validation end time.",
       "statement_sha256": "f149794a131d150f921d25f5da586911e4b98b55db3516ef26e81f2f96cec4dd",
-      "home": "references/guides/run-card.md:70",
+      "home": "references/guides/run-card.md:71",
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
@@ -7501,7 +7526,7 @@
       "rule_id": "R-EVID-28",
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
-      "home": "references/guides/run-card.md:72",
+      "home": "references/guides/run-card.md:73",
       "home_fragment": "At each role's finish the coordinator writes the finish row",
       "units": [],
       "mirrors": [],
