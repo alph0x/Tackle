@@ -566,7 +566,7 @@
     {
       "path": "eval/tests/tooling/maintaining/mutation-check",
       "files": ["test_mutation_check.py"],
-      "tests": 28,
+      "tests": 32,
       "source": "maintaining/mutation_check.py",
       "category": "tooling",
       "purpose": "Differential mutation of changed functions: kill, survive, justify, timeout and import-error labels, incomplete runs, real-copy isolation and reserved-path exclusion."

@@ -79,6 +79,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--root')
@@ -93,12 +94,17 @@ if log:
             seen[name] = handle.read()
     with open(log, 'a') as handle:
         handle.write(json.dumps({'changed': args.changed, 'files': seen}) + '\\n')
+time.sleep(float(os.environ.get('MC_STUB_SLEEP', '0')))
 os.makedirs(args.output)
-child = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'eval/stage2',
-                        '-p', 'test_*.py'], cwd=args.root, capture_output=True)
-passed = child.returncode == 0
+suites = []
+for family in ('eval/stage2', 'eval/pinned'):
+    if os.path.isdir(os.path.join(args.root, family)):
+        child = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', family,
+                                '-p', 'test_*.py'], cwd=args.root, capture_output=True)
+        suites.append({'path': family, 'passed': child.returncode == 0})
+passed = all(item['passed'] for item in suites)
 with open(os.path.join(args.output, 'results.json'), 'w') as handle:
-    json.dump({'passed': passed, 'suites': [{'path': 'eval/stage2', 'passed': passed}]}, handle)
+    json.dump({'passed': passed, 'suites': suites}, handle)
 sys.exit(0 if passed else 1)
 '''
 
@@ -701,6 +707,39 @@ class Stages(ToolCase):
         self.assertEqual(run.report.lines[-1], 'result: incomplete (stage2-unavailable)')
         self.assertEqual(run.code, 1)
 
+    def test_stage_two_trusts_only_families_that_pass_both_baselines(self):
+        """A byte-pinning family is excluded by name while a sound family still decides."""
+        files = flip_files(STAGE_TWO_KILLS)
+        files['eval/pinned/test_pinned.py'] = unit('', pinned_body('pkg/flip.py', FLIP), depth=2)
+        fixture = self.make(files, {'pkg/flip.py': FLIP})
+        run = self.run_tool(fixture)
+        self.assertEqual(run.report.prefixed('stage2-excluded'), ['stage2-excluded eval/pinned pkg/flip.py'])
+        negated = run.report.mutants['pkg/flip.py::flip::negate::1']
+        self.assertEqual((negated['status'], negated['stage'], negated['by']), ('killed', '2', 'eval/stage2'))
+        self.assertEqual(run.report.lines[-1], 'result: complete')
+        self.assertEqual(run.code, 0)
+        quiet = unit('from pkg.flip import flip', '    def test_always(self):\n        self.assertTrue(True)\n', depth=2)
+        self.restage(fixture, {'eval/stage2/test_stage2.py': quiet})
+        silent = self.run_tool(fixture)
+        self.assertEqual(silent.report.mutants['pkg/flip.py::flip::negate::1']['status'], 'survived',
+                         'a failure of an excluded family is no kill')
+        self.assertEqual(silent.report.prefixed('stage2-excluded'), ['stage2-excluded eval/pinned pkg/flip.py'])
+        self.assertEqual(silent.report.lines[-1], 'result: complete')
+        self.assertEqual(silent.code, 1)
+
+    def test_stage_two_has_its_own_timeout(self):
+        """The second stage may outlast the per-child timeout; its own limit still applies."""
+        fixture = self.make(flip_files(STAGE_TWO_KILLS), {'pkg/flip.py': FLIP})
+        slow = {'MC_STUB_SLEEP': '4'}
+        long = self.run_tool(fixture, '--timeout', '2', '--stage2-timeout', '60', env=slow)
+        self.assertEqual(long.report.mutants['pkg/flip.py::flip::negate::1']['stage'], '2')
+        self.assertEqual(long.report.lines[-1], 'result: complete')
+        self.assertEqual(long.code, 0)
+        short = self.run_tool(fixture, '--timeout', '60', '--stage2-timeout', '2', env=slow)
+        self.assertEqual(short.report.mutants['pkg/flip.py::flip::negate::1']['status'], 'survived')
+        self.assertEqual(short.report.lines[-1], 'result: incomplete (stage2-unavailable)')
+        self.assertEqual(short.code, 1)
+
     def test_stage_two_unavailable_when_bytes_are_pinned(self):
         """A family that pins the file bytes fails on the neutral mutant, so it can never kill."""
         pinned = unit('', pinned_body('pkg/flip.py', FLIP), depth=2)
@@ -748,6 +787,38 @@ class Isolation(ToolCase):
     def inside(self, path, parent):
         path, parent = os.path.realpath(str(path)), os.path.realpath(str(parent))
         return path == parent or path.startswith(parent + os.sep)
+
+    def test_git_in_the_copy_starts_no_background_maintenance(self):
+        """No detached garbage collection may outlive the run or rewrite a removed copy."""
+        fixture = self.make(CLAMP_FILES, {'pkg/mod.py': CLAMP})
+        environment, log = self.git_log()
+        run = self.run_tool(fixture, '--max-mutants', '1', env=environment)
+        self.assertEqual(run.report.lines[-1], 'result: incomplete (capped)')
+        calls = [call for call in self.git_calls(log) if subcommand(call) in ('init', 'add', 'commit')]
+        self.assertGreaterEqual(len(calls), 3)
+        for call in calls:
+            self.assertIn('gc.auto=0', call)
+            self.assertIn('maintenance.auto=false', call)
+        self.assertEqual(sorted(path.name for path in self.scratch.iterdir()), [], 'something outlived the run')
+
+    def test_child_temporary_directory_lies_outside_the_copy(self):
+        """Children write their temporary files in the worker area, never in the copy."""
+        record = self.work / 'tmpdirs.txt'
+        probe = (header(3) + 'import os\nimport tempfile\n\nfrom pkg.mod import clamp\n\n'
+                 "with open(os.environ['MC_TMP_OUT'], 'a') as handle:\n"
+                 "    handle.write('%s\\n%s\\n' % (tempfile.gettempdir(), ROOT))\n\n\n"
+                 'class Cases(unittest.TestCase):\n    def test_in_range(self):\n'
+                 '        self.assertEqual(clamp(5, 0, 10), (5, False))\n')
+        files = dict(CLAMP_FILES, **{'eval/tests/unit/test_clamp.py': probe})
+        fixture = self.make(files, {'pkg/mod.py': CLAMP})
+        self.run_tool(fixture, '--max-mutants', '1', env={'MC_TMP_OUT': str(record)})
+        lines = record.read_text().splitlines()
+        self.assertGreaterEqual(len(lines), 4)
+        for temporary, copy in zip(lines[0::2], lines[1::2]):
+            temporary, copy = os.path.realpath(temporary), os.path.realpath(copy)
+            area = os.path.dirname(copy)
+            self.assertTrue(temporary.startswith(area + os.sep), (temporary, area))
+            self.assertFalse(temporary == copy or temporary.startswith(copy + os.sep), (temporary, copy))
 
     def test_copy_is_real_and_skips_symlinks(self):
         """The worker copy holds regular files with their modes, no symlink and no bytecode, outside the checkout."""

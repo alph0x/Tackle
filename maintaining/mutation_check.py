@@ -45,6 +45,7 @@ helper = load_helper()
 
 SCHEMA = 'tackle-mutation-justifications/1'
 NEUTRAL = b'# mutation-check neutral\n'
+STAGE2_TIMEOUT = 1800  # the sealed full-registry run took 1564 s in all families; the slowest family 570 s
 COMPARE = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE,
            ast.GtE: ast.Gt, ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.In: ast.NotIn, ast.NotIn: ast.In}
 ARITH = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.FloorDiv, ast.FloorDiv: ast.Mult}
@@ -393,7 +394,8 @@ def build_copy(repo, entries, destination):
 
 def git_in_copy(copy_dir, environment, *arguments):
     command = ['git', '-c', 'user.name=mutation-check', '-c', 'user.email=mutation-check@invalid',
-               '-c', 'commit.gpgsign=false', '-C', copy_dir] + list(arguments)
+               '-c', 'commit.gpgsign=false', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false',
+               '-C', copy_dir] + list(arguments)
     try:
         result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, env=environment)
@@ -483,37 +485,42 @@ class Worker:
         return Child('fail', None)
 
     def run_suites(self, path, timeout):
-        """Run the repository runner for one changed path; return ('pass'|'killed'|'timeout'|'error', by)."""
+        """Run the repository runner for one changed path.
+
+        Return ('pass'|'failed'|'timeout'|'error', {family path: passed}).
+        """
         self.counter += 1
         output = os.path.join(self.area, 'suites-%d' % self.counter)
         argv = [sys.executable, '-I', '-B', os.path.join('eval', 'run_suites.py'), '--root', self.copy,
                 '--changed', path, '--output', output]
         code, _, _ = self.child(argv, timeout)
         if code is None:
-            return 'timeout', None
+            return 'timeout', {}
         try:
             with open(os.path.join(output, 'results.json'), 'r', encoding='utf-8') as handle:
                 results = json.load(handle)
             passed = results.get('passed')
-        except (OSError, ValueError, AttributeError):
-            return 'error', None
+            families = {re.sub(r'\s+', '_', str(suite.get('path'))): suite.get('passed') is True
+                        for suite in results.get('suites', []) if isinstance(suite, dict)}
+        except (OSError, ValueError, AttributeError, TypeError):
+            return 'error', {}
         if code != 0 and passed is False:
-            names = sorted({str(suite.get('path')) for suite in results.get('suites', [])
-                            if isinstance(suite, dict) and suite.get('passed') is False})
-            return 'killed', ','.join(re.sub(r'\s+', '_', name) for name in names) or 'run_suites'
+            return 'failed', families
         if code == 0 and passed is not False:
-            return 'pass', None
-        return 'error', None
+            return 'pass', families
+        return 'error', {}
 
 
 class Context:
     """The shared state of one run: test candidates, exclusions and the stage-2 availability per path."""
 
-    def __init__(self, relevant, timeout):
+    def __init__(self, relevant, timeout, stage2_timeout):
         self.relevant = relevant
         self.timeout = timeout
+        self.stage2_timeout = stage2_timeout
         self.excluded = set()
         self.pinned = set()
+        self.excluded_families = set()
         self.available = {}
         self.blocked = False
         self.lock = threading.Lock()
@@ -549,20 +556,30 @@ class Context:
             errored = True
         return Outcome('error' if errored else 'survived', None, None)
 
-    def stage_two_available(self, worker, mutant, mutated):
+    def trusted_families(self, worker, mutant, mutated):
+        """Return the families that pass on the unmutated copy and on the neutral mutant, or None.
+
+        None means stage 2 is unavailable for the path: the runner failed, or it failed with no trusted family.
+        """
         with self.lock:
             path = mutant.path
             if path not in self.available:
                 worker.write(path, mutant.source.data)
                 try:
-                    ok = worker.run_suites(path, self.timeout)[0] == 'pass'
-                    if ok:
+                    runs = [worker.run_suites(path, self.stage2_timeout)]
+                    if runs[0][0] in ('pass', 'failed'):
                         worker.write(path, neutral(mutant.source.data))
-                        ok = worker.run_suites(path, self.timeout)[0] == 'pass'
+                        runs.append(worker.run_suites(path, self.stage2_timeout))
                 finally:
                     worker.write(path, mutated)
-                self.available[path] = ok
-            if not self.available[path]:
+                seen = {name for _, families in runs for name in families}
+                trusted = {name for name in seen if all(families.get(name) for _, families in runs)}
+                sound = len(runs) == 2 and all(kind in ('pass', 'failed') for kind, _ in runs)
+                failed = any(kind == 'failed' for kind, _ in runs)
+                self.available[path] = trusted if sound and (trusted or not failed) else None
+                if sound:
+                    self.excluded_families.update((name, path) for name in seen - trusted)
+            if self.available[path] is None:
                 self.blocked = True
             return self.available[path]
 
@@ -575,11 +592,13 @@ class Context:
         worker.write(mutant.path, data)
         try:
             outcome = self.stage_one(worker, mutant)
-            if outcome.status == 'survived' and worker.runner and self.stage_two_available(worker, mutant, data):
-                kind, by = worker.run_suites(mutant.path, self.timeout)
-                if kind == 'killed':
-                    outcome = Outcome('killed', 2, by)
-                elif kind != 'pass':
+            trusted = self.trusted_families(worker, mutant, data) if outcome.status == 'survived' and worker.runner else None
+            if trusted is not None:
+                kind, families = worker.run_suites(mutant.path, self.stage2_timeout)
+                failing = {name for name, passed in families.items() if not passed}
+                if kind == 'failed' and (not failing or failing & trusted):
+                    outcome = Outcome('killed', 2, ','.join(sorted(failing & trusted)) or 'run_suites')
+                elif kind in ('timeout', 'error'):
                     outcome = Outcome(kind, None, None)
             return outcome
         finally:
@@ -639,6 +658,7 @@ def parser():
     result.add_argument('--base', required=True)
     result.add_argument('--justifications')
     result.add_argument('--timeout', type=positive_number, default=120)
+    result.add_argument('--stage2-timeout', type=positive_number, default=STAGE2_TIMEOUT)
     result.add_argument('--workers', type=positive_integer, default=1)
     result.add_argument('--max-mutants', type=positive_integer)
     result.add_argument('--sample', type=positive_integer)
@@ -699,7 +719,7 @@ def execute(args):
     relevant = {path: sorted(test for test, text in candidates.items()
                              if names_script(text, os.path.splitext(os.path.basename(path))[0]))
                 for path in sources}
-    context = Context(relevant, args.timeout)
+    context = Context(relevant, args.timeout, args.stage2_timeout)
     workers = []
     try:
         for _ in range(max(1, min(args.workers, len(mutants)))):
@@ -726,6 +746,7 @@ def report(args, repo, commit, workers, reserved, skipped, context, mutants, res
         lines.extend('copy-kept ' + worker.copy for worker in workers)
     lines.extend('baseline-excluded ' + test for test in sorted(context.excluded))
     lines.extend('byte-sensitive-excluded %s %s' % pair for pair in sorted(context.pinned))
+    lines.extend('stage2-excluded %s %s' % pair for pair in sorted(context.excluded_families))
     lines.extend('test-file-skipped ' + path for path in skipped)
     applied = {}
     stale = set()
