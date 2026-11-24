@@ -226,7 +226,7 @@ def without_items(text, replacement):
 
 
 class WritingObligations(unittest.TestCase):
-    def test_w1_the_shipped_guide_states_seven_assigned_obligations(self):
+    def test_the_shipped_guide_states_seven_assigned_obligations(self):
         guide = guide_text()
         self.assertEqual(obligation_problems(guide), [])
         items = numbered_items(guide)
@@ -234,10 +234,10 @@ class WritingObligations(unittest.TestCase):
         for _, number, body in items:
             self.assertEqual(testers(body), {TESTER[number]}, body)
 
-    def test_w2_the_percentage_target_is_retired(self):
+    def test_the_percentage_target_is_retired(self):
         self.assertEqual(target_problems(guide_text()), [])
 
-    def test_w3_the_script_finds_none_of_the_review_faults(self):
+    def test_the_script_finds_none_of_the_review_faults(self):
         findings = load_recipe()["findings"]
         faults = {
             "two ideas": "The report lists the cause and the fix reaches the owner in one pass.\n",
@@ -253,22 +253,22 @@ class WritingObligations(unittest.TestCase):
                 with self.subTest(fault=name):
                     self.assertEqual(findings(path.read_text(encoding="utf-8"), "en"), [])
 
-    def test_w3b_the_script_still_finds_length_and_vague_words(self):
+    def test_the_script_still_finds_length_and_vague_words(self):
         findings = load_recipe()["findings"]
         long_text = " ".join(["word"] * 26) + ".\n"
         self.assertEqual([item["kind"] for item in findings(long_text, "en")], ["long-sentence"])
         self.assertEqual([item["kind"] for item in findings("We utilize the tool.\n", "en")], ["vague"])
 
-    def test_w4_a_review_finding_cites_the_obligation_and_the_passage(self):
+    def test_a_review_finding_cites_the_obligation_and_the_passage(self):
         self.assertEqual(review_problems(guide_text()), [])
 
-    def test_w5_the_retained_parts_are_present_word_for_word(self):
+    def test_the_retained_parts_are_present_word_for_word(self):
         guide = guide_text()
         for part in RETAINED:
             with self.subTest(part=part[:40]):
                 self.assertIn(part, guide)
 
-    def test_w6_the_predicate_rejects_each_fault(self):
+    def test_the_predicate_rejects_each_fault(self):
         guide = VALID_GUIDE
         self.assertEqual(obligation_problems(guide), [])
         faults = {
@@ -293,7 +293,7 @@ class WritingObligations(unittest.TestCase):
                 self.assertNotEqual(text, guide)
                 self.assertNotEqual(obligation_problems(text), [], name)
 
-    def test_w7_a_reworded_assignment_stays_valid(self):
+    def test_a_reworded_assignment_stays_valid(self):
         guide = VALID_GUIDE
         self.assertEqual(obligation_problems(guide), [])
         reworded = guide.replace("Review checks it.", "Checked by review.").replace(
