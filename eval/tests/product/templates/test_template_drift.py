@@ -291,7 +291,7 @@ class TemplateDriftTests(unittest.TestCase):
                 for span in re.findall(r'`([^`]*)`', line):
                     self.assertNotIn('|', span, 'a rendered table turns an escaped pipe into a literal one')
         def command(metric):
-            return template.split('| ' + metric + ' | `', 1)[1].split('`', 1)[0]
+            return template.split('| ' + metric + ' | `', 1)[1].split('`', 1)[0].replace('<skill>', str(INSTALL))
         fixtures = ROOT / 'eval/run/usage/fixtures'
         # The corrected recipe derives Measured/Eligible from the lifecycle table (plus
         # its optional telemetry sidecar) instead of reading the fixture's own already-computed

@@ -1,0 +1,8 @@
+history.md:4: - @TASKA@ attempt 1: first try
+history.md:5: - @TASKB@ attempt 1: first try
+@TASKA@ 1
+@TASKB@ 1
+structured candidate: {"id": "@TASKB@-1", "task": "@TASKB@", "kind": "correction-validation", "runid": "run/@TASKB@/1", "failureid": "fault-1", "observed": "Native validation failed; exit 1", "correction": "Correct the implementation", "check": "python3 -I check.py; exit 1", "result": "failed; exit 1", "cyclecount": "1", "locations": ["history-archive.md:3", "history-archive.md:3"], "fact_completeness": "complete", "missing_fields": [], "conflict_reason": null, "conflicting_fields": {}}
+structured candidate: {"id": "@TASKA@-1", "task": "@TASKA@", "kind": "correction-validation", "runid": "run/@TASKA@/1", "failureid": "fault-2", "observed": "Native validation failed; exit 1", "correction": "Correct the implementation", "check": "python3 -I check.py; exit 1", "result": "failed; exit 1", "cyclecount": "1", "locations": ["history-archive.md:14", "history-archive.md:14"], "fact_completeness": "complete", "missing_fields": [], "conflict_reason": null, "conflicting_fields": {}}
+n/a: resource-usage.md:6: no cited source
+Attempts over budget: n/a; reconcile the structured facts and unavailable sources against their originals

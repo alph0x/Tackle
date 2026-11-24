@@ -1,0 +1,9 @@
+history.md:4: - @TASKA@ attempt 1: lint failed
+history.md:5: - @TASKA@ attempt 2: test red
+history.md:6: - @TASKA@ attempt 3: test red again
+history.md:7: - @TASKA@ attempt 4: still red
+history.md:8: - @TASKB@ attempt 1: one try only
+history.md:9: - @TASKA@ and @TASKB@ share a note about attempt 2: both touched the same file
+@TASKA@ 5
+over cap: @TASKA@
+@TASKB@ 2

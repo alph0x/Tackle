@@ -1,0 +1,11 @@
+history-archive.md:4: - @TASKA@ attempt 1: archived first try
+history-archive.md:5: - @TASKA@ correction cycle 1: archived retry
+history.md:4: - 2026-10-02 — @TASKA@ correction cycle 2: test red
+history.md:5: - Correction cycle 3 of 3 sent to the @TASKA@ executor
+history.md:6: - @TASKA@ correction 4 of 3: still red
+history.md:14: - @TASKB@ attempt 1: after the snapshot, counted again
+history.md:17: - Correction 2 of 5 recorded without any task id
+unattributed history.md:17
+@TASKA@ 5
+over cap: @TASKA@
+@TASKB@ 1

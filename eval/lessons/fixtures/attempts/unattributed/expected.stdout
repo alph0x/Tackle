@@ -1,0 +1,7 @@
+history.md:4: - attempt 1: nobody was named for this try
+history.md:5: - attempt 2: and nobody here either
+unattributed history.md:4
+unattributed history.md:5
+history.md:8: - @TASKA@ attempt 1: this one has a task
+history.md:9: - attempt 2: a task id appears in the same section, so the lines above attach to it
+@TASKA@ 2

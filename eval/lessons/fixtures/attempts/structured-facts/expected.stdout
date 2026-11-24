@@ -1,0 +1,6 @@
+history.md:4: - @TASKA@ attempt 1: first run failed
+@TASKA@ 1
+structured candidate: {"id": "@TASKA@-1", "task": "@TASKA@", "kind": "correction-validation", "runid": "run/@TASKA@/1", "failureid": "fault-1", "observed": "Native validation failed; exit 1", "correction": "Correct the implementation", "check": "python3 -I check.py; exit 1", "result": "failed; exit 1", "cyclecount": "1", "locations": ["history-archive.md:3"], "fact_completeness": "complete", "missing_fields": [], "conflict_reason": null, "conflicting_fields": {}}
+structured candidate: {"id": "@TASKB@-1", "task": "@TASKB@", "kind": "correction-validation", "runid": "run/@TASKB@/1", "failureid": "fault-1", "observed": "Native validation failed; exit 1", "correction": "Correct the implementation", "check": null, "result": null, "cyclecount": "1", "locations": ["reports/review-report.md:3"], "fact_completeness": "partial", "missing_fields": ["check", "result"], "conflict_reason": null, "conflicting_fields": {}}
+n/a: reports/review-report.md:3: incomplete (missing check, result)
+Attempts over budget: n/a; reconcile the structured facts and unavailable sources against their originals

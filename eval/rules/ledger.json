@@ -2987,8 +2987,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:42",
-        "skills/tackle/scripts/README.md:47",
+        "skills/tackle/scripts/README.md:43",
+        "skills/tackle/scripts/README.md:48",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -7399,6 +7399,32 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-14",
+      "statement": "The Attempts over budget retro metric runs from the shipped script under script consent; a declined, missing or changed script reports n/a, never zero.",
+      "statement_sha256": "12efbf4c06ad5bc5a4d459688ea081c97901c13c29f7554461e7315c06c6a7ad",
+      "home": "references/guides/retro.md:14",
+      "home_fragment": "**Attempts over budget** — count",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:13",
+        "references/guides/security.md:40"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Dynamic-execution finding: the retro Attempts recipe passed program text to exec.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
       },
       "historical": []
     }

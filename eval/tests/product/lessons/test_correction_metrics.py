@@ -56,7 +56,7 @@ class CorrectionCandidateRecipeTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 os.mkfifo(path)
-            command = TEMPLATE.read_text().split('| ' + metric + ' | `', 1)[1].split('`', 1)[0]
+            command = TEMPLATE.read_text().split('| ' + metric + ' | `', 1)[1].split('`', 1)[0].replace('<skill>', str(current_root(ROOT)))
             environment = dict(os.environ)
             environment['PATH'] = str(binaries) + os.pathsep + environment.get('PATH', '')
             result = subprocess.run(['sh', '-c', command], cwd=root, env=environment, capture_output=True, timeout=15)
@@ -68,7 +68,7 @@ class CorrectionCandidateRecipeTests(unittest.TestCase):
 
     def test_retro_and_lint_resolve_the_same_event_reference(self):
         template = TEMPLATE.read_text()
-        recipe = template.split('| Attempts over budget | `', 1)[1].split('`', 1)[0]
+        recipe = template.split('| Attempts over budget | `', 1)[1].split('`', 1)[0].replace('<skill>', str(current_root(ROOT)))
         lint = literal_command(16, (current_root(ROOT) / 'scripts/lint.py').read_text())
         task = FIXTURE_TASK_1
         event_id = task + '-1'

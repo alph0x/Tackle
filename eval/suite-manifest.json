@@ -370,12 +370,13 @@
         "test_confidence_malformed.py",
         "test_coverage_table.py",
         "test_text_and_ids.py",
-        "test_correction_metrics.py"
+        "test_correction_metrics.py",
+        "test_attempts_script.py"
       ],
-      "tests": 51,
+      "tests": 70,
       "source": "eval/lessons",
       "category": "product",
-      "purpose": "Learning confidence, coverage tables and retrospective identifiers. Executed retro recipes expose located correction candidates and explicit unavailable metrics, and skip empty blockers. They resolve event references consistently and report distinct shared sessions separately from roles."
+      "purpose": "Learning confidence, coverage tables and retrospective identifiers. Executed retro recipes expose located correction candidates and explicit unavailable metrics, and skip empty blockers. They resolve event references consistently and report distinct shared sessions separately from roles. The Attempts over budget metric runs from a shipped read-only script that prints the earlier recipe's output on recorded workspaces and reads, spawns and writes only what its contract allows."
     },
     {
       "path": "eval/tests/historical/verdicts/cost-and-fall-rate",

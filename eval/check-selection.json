@@ -612,6 +612,18 @@
     },
     {
       "patterns": [
+        "skills/tackle/scripts/attempts_over_budget.py"
+      ],
+      "families": [
+        "eval/tests/product/lessons",
+        "eval/tests/product/templates",
+        "eval/tests/product/run/evidence-capture"
+      ],
+      "exclude": [],
+      "reason": "The retro Attempts command runs this script; the lessons and templates families execute it and the evidence-capture admission matrix runs every shipped script."
+    },
+    {
+      "patterns": [
         "eval/tests/product/lessons/test_coverage_table.py"
       ],
       "exclude": [],

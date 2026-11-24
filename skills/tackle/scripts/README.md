@@ -33,6 +33,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [controlled_writing.py](controlled_writing.py) | `79e7fc56982c60db602c4216d1eb831b57b7aeefb545a26f8aed127378b8e74a` |
 | [requirements_base.py](requirements_base.py) | `d6c34cf9ca5f4cbb82ecb98c56d412a97344264da5734d839b6bb153ee10f8d0` |
 | [retro_confidence.py](retro_confidence.py) | `532d64b51b3c7f9b59c9e7edafb30c3d082cc0e1fa2051a200e0b48357d9c46f` |
+| [attempts_over_budget.py](attempts_over_budget.py) | `b4e22922b00d537bf940d4749b26503a89c6231a1cddc94b8455f8d29aa78fd9` |
 
 ## Consent
 

@@ -163,7 +163,7 @@ class BoardAndHistoryTemplateTests(unittest.TestCase):
 class RetroRecipeTests(unittest.TestCase):
     def cell(self, label):
         template = text(REF / 'retro.tmpl.md')
-        return template.split('| ' + label + ' | `', 1)[1].split('`', 1)[0]
+        return template.split('| ' + label + ' | `', 1)[1].split('`', 1)[0].replace('<skill>', str(INSTALL))
 
     def row(self, label):
         return next(l for l in text(REF / 'retro.tmpl.md').splitlines() if l.startswith('| ' + label + ' |')
