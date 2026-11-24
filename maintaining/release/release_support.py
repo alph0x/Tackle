@@ -1,6 +1,6 @@
 """Owned local release processes and explicit candidate/runtime bindings."""
 from pathlib import Path
-import datetime,hashlib,importlib.util,json,os,signal,subprocess,sys,time
+import datetime,hashlib,importlib.util,json,os,signal,stat,subprocess,sys,time
 
 _receipt_spec=importlib.util.spec_from_file_location('git_status_receipt',Path(__file__).with_name('git_status_receipt.py'))
 _receipt=importlib.util.module_from_spec(_receipt_spec);_receipt_spec.loader.exec_module(_receipt)
@@ -90,8 +90,47 @@ def registry(record,version,interpreter,candidate):
     if data.get('revision')!=candidate or data.get('revision_after')!=candidate:raise ValueError('registry candidate mismatch')
     if type(data.get('exit')) is not int or data['exit']!=0 or data.get('passed') is not True or data.get('complete') is not True or data.get('timeout') is not False:
         raise ValueError('failed or incomplete registry')
-    results=Path(data['results']).resolve(strict=True)
-    if sha(results)!=data.get('results_sha256'):raise ValueError('registry result bytes drift')
-    result=json.loads(results.read_text())
+    legacy=False
+    if 'results_ref' in data:raw=_package_results(record.parent,data['results_ref'])
+    elif 'results' in data:
+        legacy=True
+        try:raw=Path(data['results']).resolve(strict=True).read_bytes()
+        except (OSError,TypeError,ValueError):raise ValueError('registry legacy results path missing') from None
+    else:raise ValueError('registry result reference missing')
+    if hashlib.sha256(raw).hexdigest()!=data.get('results_sha256'):raise ValueError('registry result bytes drift')
+    result=json.loads(raw)
     if result.get('passed') is not True or result.get('complete') is not True:raise ValueError('registry result is not complete and passing')
-    return {'record':str(record),'sha256':sha(record),'passed':True,'complete':True,'interpreter':actual,'candidate':candidate,'tests':result['tests']}
+    summary={'record':str(record),'sha256':sha(record),'passed':True,'complete':True,'interpreter':actual,'candidate':candidate,'tests':result['tests']}
+    if legacy:summary['results_form']='legacy-absolute'
+    return summary
+
+def _package_results(base,reference):
+    """Bytes of the results copy a registry record names relative to its metadata directory.
+
+    Every refusal is a fixed ValueError text that never carries the reference or a path.
+    """
+    if not isinstance(reference,str) or not reference or '\0' in reference:raise ValueError('registry results reference malformed')
+    if os.path.isabs(reference):raise ValueError('registry results reference leaves the package')
+    parts=reference.split('/')
+    if '' in parts:raise ValueError('registry results reference malformed')
+    depth=0;dotted=False
+    for part in parts:
+        if part=='..':
+            dotted=True;depth-=1
+            if depth<0:raise ValueError('registry results reference leaves the package')
+        elif part!='.':depth+=1
+    if dotted:raise ValueError('registry results reference malformed')
+    base=Path(os.path.realpath(base));current=base
+    for index,part in enumerate(parts):
+        current=current/part
+        try:state=os.lstat(current)
+        except FileNotFoundError:raise ValueError('registry results copy missing') from None
+        except OSError:raise ValueError('registry results reference malformed') from None
+        if stat.S_ISLNK(state.st_mode):raise ValueError('registry results reference leaves the package')
+        if index<len(parts)-1:
+            if not stat.S_ISDIR(state.st_mode):raise ValueError('registry results reference malformed')
+        elif not stat.S_ISREG(state.st_mode):raise ValueError('registry results reference malformed')
+    if os.path.commonpath([base,os.path.realpath(current)])!=str(base):raise ValueError('registry results reference leaves the package')
+    try:return current.read_bytes()
+    except FileNotFoundError:raise ValueError('registry results copy missing') from None
+    except OSError:raise ValueError('registry results reference malformed') from None

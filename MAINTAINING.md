@@ -195,7 +195,7 @@ Lock a release tool only when that tool changed.
 Use a reduced recut of notes, catalog with currency, committed text, final registries on the exact new candidate, and one delta review only when the changed prose is consumed solely by the notes, currency and committed-text checks and every omitted phase’s inputs are unchanged; otherwise rerun every affected phase, with final registries always on the exact new candidate.
 Retain install evidence as an inventory of installed files with sizes and hashes, and remove the whole owned sandbox.
 Immediately before the first publication command, after the last workspace record is written, run the workspace lint rows against the candidate tree with the `candidate-rows` phase of `maintaining/release/steps.py`; a gating workspace that fails a mandatory row blocks publication.
-The tools under `maintaining/release/`, `maintaining/ci_mechanical.py`, `maintaining/field_report.py`, `maintaining/brief_preflight.py` and `maintaining/role_session_check.py` make each path argument absolute against the caller's working directory before any other use, and a release configuration names each of its paths absolutely.
+The tools under `maintaining/release/`, `maintaining/ci_mechanical.py`, `maintaining/field_report.py`, `maintaining/brief_preflight.py` and `maintaining/role_session_check.py` make each path argument absolute against the caller's working directory before any other use, and a release configuration names each of its paths absolutely. A registry record stores its results path relative to its metadata file beside the hash; the reader refuses a changed byte, a missing copy and an escaping path.
 
 ## Brief and role-session checks
 

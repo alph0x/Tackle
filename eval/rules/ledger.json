@@ -7307,6 +7307,20 @@
       "historical": []
     },
     {
+      "rule_id": "R-REL-37",
+      "statement": "A registry record stores its results path relative to its metadata file beside the hash; the reader refuses a changed byte, a missing copy and an escaping path.",
+      "statement_sha256": "3f229d4419f66634ce0cca2fb3406093308afef1892b5f56b934e98c1939b380",
+      "home": "MAINTAINING.md:198",
+      "home_fragment": "A registry record stores its results path",
+      "units": [],
+      "mirrors": [],
+      "class": "maintainer",
+      "hot_path": false,
+      "origin": {"added_in": "10.7.0", "trigger": "registry results kept the absolute path of a vanished temporary directory", "discovered_by": []},
+      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-23"},
+      "historical": []
+    },
+    {
       "rule_id": "R-STATUS-33",
       "statement": "The static plan view marks sessions with a start and no finish or observe-incomplete event as open. It reports current activity as unconfirmed and distinguishes the session label from the task state in both languages.",
       "statement_sha256": "12bf1c707185eb797402b7f6178c03638fd636f2d15eaf5c26aed7fbb3f6e836",

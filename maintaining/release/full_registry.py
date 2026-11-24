@@ -33,7 +33,7 @@ try:support.require_candidate(root,args.candidate)
 except ValueError as error:data['candidate_drift']=str(error);data['passed']=False;data['complete']=False
 result=None
 if (out/'results.json').is_file():
-    result=json.loads((out/'results.json').read_text());data['results_sha256']=support.sha(out/'results.json')
+    result=json.loads((out/'results.json').read_text());data['results_sha256']=support.sha(out/'results.json');data['results_ref']=os.path.relpath(out/'results.json',records)
 data['passed']=observed['passed'] and data.get('candidate_drift') is None and result is not None and result.get('passed') is True and result.get('complete') is True
 data['complete']=observed['complete'] and data.get('candidate_drift') is None and result is not None and result.get('complete') is True
 data['tests']=result.get('tests') if result is not None else None
