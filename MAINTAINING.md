@@ -168,6 +168,7 @@ results; the release sweep closes with exactly:
 
 At every task close, run `python3 -I -B maintaining/ci_mechanical.py --repo .`.
 Write records with `python3 -I skills/tackle/scripts/record.py --workspace PATH --spec RELATIVE_JSON`.
+A task that changes a Python function and its tests runs `python3 -I -B maintaining/mutation_check.py --repo . --base <task base>` in its acceptance. Its reviewer accepts only a complete run whose every mutant is killed or justified as equivalent. The check is not a release gate.
 
 ## Release procedure
 
