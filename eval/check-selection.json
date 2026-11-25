@@ -631,6 +631,17 @@
     },
     {
       "patterns": [
+        "skills/tackle/scripts/fluency_metrics.py"
+      ],
+      "families": [
+        "eval/tests/product/lessons",
+        "eval/tests/product/run/evidence-capture"
+      ],
+      "exclude": [],
+      "reason": "The retro Fluency metrics command runs this script; the lessons family executes it and the evidence-capture admission matrix runs every shipped script."
+    },
+    {
+      "patterns": [
         "eval/tests/product/lessons/test_coverage_table.py"
       ],
       "exclude": [],
