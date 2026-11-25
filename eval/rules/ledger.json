@@ -7735,12 +7735,15 @@
     },
     {
       "rule_id": "R-PLAN-47",
-      "statement": "The task template emits the complete write scope as comma-separated repository-relative paths, each enclosed in backticks. Its rollout section identifies shipped paths.",
-      "statement_sha256": "4e53d340f5059e233e5bb54c10f7880bd49c30820a35efca5a27d71a1661b760",
+      "statement": "The task template emits the complete write scope as comma-separated repository-relative paths, each enclosed in backticks. Its six common verification fields stand outside its rollout section, which holds only the deployment and reversal requirements of a shipped path.",
+      "statement_sha256": "511513a8b27ccea541db93f2e621e0506edefe9e90f240daaf271dd42d9a592a",
       "home": "references/task.tmpl.md:12",
       "home_fragment": "- **Write scope**: {{complete write set as comma",
       "units": [],
-      "mirrors": [],
+      "mirrors": [
+        "references/task.tmpl.md:179",
+        "references/guides/decompose-and-lint.md:46"
+      ],
       "class": "format",
       "hot_path": false,
       "origin": {

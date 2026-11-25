@@ -176,11 +176,6 @@ Reviewer runs first; the verdict cites each record printed:
 1. `{{acceptance record facts command}}`
 2. `{{coverage and mutation last-line command}}`
 
-### Rollout and reversibility (only for a shipped path)
-
-{{Flag shipped paths here. Name the revert procedure, enablement default, coexistence, and the check proving disabled behavior unchanged.
-Omit this section when the Write scope has no shipped path.}}
-
 - **Task check**: {{the Task-specific observable and expected result}}.
 - **Related regression check**: {{affected suite/build/lint and protected-source check}}.
 - **Quality axes**: {{only axes fired by Write scope; each is a runnable fragment or review gate}}.
@@ -193,6 +188,11 @@ Omit this section when the Write scope has no shipped path.}}
   mark that evidence obligation blocked rather than assigning a grade.
 - **Recovery**: follow the declared bounded correction budget, or the corridor's total budget. When it is exhausted or yields repeated
   no-progress observations, stop and report as the Intent gate requires. Recovery (`references/guides/run.md#correction-recovery`).
+
+### Rollout and reversibility (only for a shipped path)
+
+{{Flag shipped paths here. Name the revert procedure, enablement default, coexistence, and the check proving disabled behavior unchanged.
+Omit this section when the Write scope has no shipped path.}}
 
 ### Definition of ready
 

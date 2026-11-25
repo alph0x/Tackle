@@ -43,7 +43,7 @@ Then judge — the checks no command can decide:
 - Quality dimensions derived into acceptance checks.
 - Reversibility gate: a task whose Write scope flags a production path carries a documented rollback or
   coexistence check; require a flag default-off and no-op proof only when the product contract calls for a flag;
-  no flagged path ⇒ section omitted, not left empty.
+  no flagged path ⇒ section omitted, not left empty. Every task keeps the six common verification fields; only a task whose write scope holds a shipped path adds the rollout section.
 - Deferral & questions sound.
 - Q-guard (an active task may not depend on an unresolved material product decision or required
   missing information in `Q-xx`; optional questions and delegated technical choices do not block it).
