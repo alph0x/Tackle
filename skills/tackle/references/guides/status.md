@@ -35,7 +35,7 @@ RUN; a standalone status/resume request does not authorize execution.
   and never claims that a recorded check still passes. A Focused (Lite) plan keeps no board, so the answer
   cites the plan fields that name the path and the `Validation` field. For a declared sibling task, the
   query reads only that sibling's board and named brief, read-only, and prints `member=<slug>/<id>`. The
-  script `change_impact.py --workspace DIR (--path FILE | --artifact NAME)` prints one record per task.
+  script `change_impact.py --workspace DIR (--path FILE | --artifact NAME)` prints one record per task and relation.
   It exits 0 for every answer and 2, with one `error:` line, for an invalid request. That script follows
   the script consent: a documented STATUS procedure names it, and an explicit change-impact request
   authorizes it for that request. Without that authorization, STATUS reads the same data and answers by hand.

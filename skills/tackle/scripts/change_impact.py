@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 USAGE = 'usage: change_impact.py --workspace DIR (--path FILE | --artifact NAME)'
-RESERVED = re.compile(r'(?:eval/scenarios/[^/]+/variants/h[^/]*|docs/plans/[^/]+/heldout)(?:/|$)')
+RESERVED = re.compile(r'(?:eval/scenarios/[^/]+/variants/h[^/]*|docs/plans/[^/]+/heldout)(?:/|$)', re.IGNORECASE)
 FIELD = re.compile(r'\s*(?:-\s*)?\*\*([^*:]+)(?:\*\*\s*:|:\*\*)\s*(.*?)\s*')
 LEDGER = re.compile(r'\s*[-*+]\s+\*\*(Consumes|Produces)\*\*:\s*(.*?)\s*')
 ITEM = re.compile(r'\s+[-*+]\s+`([^`]+)`\s*(.*)')
@@ -200,15 +200,15 @@ def origin(ctx, ident, slug):
     member = '%s/%s' % (slug, ident)
     folder = ctx['siblings'].get(slug)
     if folder is None:
-        return member, None, None,'sibling %s is not declared in AGENTS.md under ## Sibling workspaces' % slug
+        return member, None, None, 'sibling %s is not declared in AGENTS.md under ## Sibling workspaces' % slug
     if slug not in ctx['boards']:
         ctx['boards'][slug] = PV.sibling_board(folder)
     rows = ctx['boards'][slug]
     if rows is None:
-        return member, None, None,'sibling %s has no tackle-workspace/5 task-board.md; check docs/plans/%s' % (slug, folder.name)
+        return member, None, None, 'sibling %s has no tackle-workspace/5 task-board.md; check docs/plans/%s' % (slug, folder.name)
     row = next((r for r in rows if r['id'] == ident), None)
     if row is None:
-        return member, None, None,'task %s is not on the board of sibling %s; check its task-board.md' % (ident, slug)
+        return member, None, None, 'task %s is not on the board of sibling %s; check its task-board.md' % (ident, slug)
     cell = '../%s/%s' % (folder.name, row['brief'])
     found, reason = read_brief(ctx['ws'], cell, ctx['siblings'])
     if found is None:

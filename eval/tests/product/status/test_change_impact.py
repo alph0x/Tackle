@@ -806,17 +806,23 @@ class Refusals(ImpactCase):
             os.chmod(fx.repo / name, 0)
         (fx.repo / 'alias').symlink_to(fx.repo / 'eval/scenarios/x/variants/h1')
         (fx.repo / 'alias2').symlink_to(fx.repo / 'docs/plans/demo/heldout')
+        fx.put('eval/scenarios/x/variants/h1/readable.py', 'readable decoy\n')
+        fx.put('docs/plans/demo/heldout/readable.md', 'readable decoy\n')
         for name in ('eval/scenarios/x/variants/h1/f.py', 'docs/plans/demo/heldout/f.md',
                      'eval/scenarios/x/variants/hold/deep/g.py', 'docs/plans/other/heldout',
                      './eval/scenarios/x/variants/h1/f.py', 'docs/plans/demo/heldout/missing.md',
-                     str(fx.repo / 'docs/plans/demo/heldout/f.md'), 'alias/f.py', 'alias2/f.md'):
+                     str(fx.repo / 'docs/plans/demo/heldout/f.md'), 'alias/f.py', 'alias2/f.md',
+                     'Eval/scenarios/x/variants/h1/readable.py', 'eval/scenarios/x/variants/H1/readable.py',
+                     'EVAL/SCENARIOS/X/VARIANTS/H1/readable.py', 'docs/plans/demo/Heldout/readable.md',
+                     'docs/plans/demo/HELDOUT/readable.md', 'Docs/Plans/demo/heldout/readable.md',
+                     str(fx.repo / 'Eval/scenarios/x/variants/h1/readable.py')):
             process = fx.run('--path', name, audit=True)
             self.assertEqual(process.returncode, 2, (name, process.stdout))
             self.assertEqual(process.stdout, '')
             self.assertEqual(len(process.stderr.splitlines()), 1)
             self.assertTrue(process.stderr.startswith('error: '))
             self.assertIn('path is reserved', process.stderr)
-            self.assertEqual([p for p in process.audit['opened'] if 'variants' in p or 'heldout' in p], [], name)
+            self.assertEqual([p for p in process.audit['opened'] if 'variants' in p.lower() or 'heldout' in p.lower()], [], name)
         for name in ('eval/scenarios/x/variants/f.py', 'docs/plans/demo/heldout-notes.md', 'eval/scenarios/x/h1.py'):
             fx.put(name, 'ordinary\n')
             self.assertEqual(self.answer(fx, '--path', name).header['path'], name)
