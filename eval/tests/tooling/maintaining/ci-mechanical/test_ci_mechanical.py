@@ -215,7 +215,7 @@ class MechanicalChecks(unittest.TestCase):
             subprocess.run(['git', '-C', str(root), 'add', str(extra)], check=True)
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
-            self.assertIn('found 87', failure.stderr)
+            self.assertIn('found 88', failure.stderr)
 
             empty_path = Path(temp) / 'bin'
             empty_path.mkdir()
