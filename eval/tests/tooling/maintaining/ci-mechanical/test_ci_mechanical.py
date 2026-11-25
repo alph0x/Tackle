@@ -229,6 +229,48 @@ class MechanicalChecks(unittest.TestCase):
                     self.assertIn(tool, failure.stderr)
                     self.assertIn('not found', failure.stderr)
 
+    def test_tracked_check_exit_codes_are_exact(self):
+        # Guarantee: --tracked-check exits with the documented code for each failure class, because
+        # the workflow step and its callers read the status, not only zero versus nonzero. Concrete
+        # failures: a changed constant (127 -> 128, 1 -> 2) or a swallowed git failure that returns
+        # None, which sys.exit turns into success. Consumer: the CI mechanical step and the tests
+        # above. Valid alternative: any message wording or extra stderr text.
+        def run(check, cwd, env=None):
+            return subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), '--tracked-check', check],
+                                  cwd=cwd, capture_output=True, text=True, env=env)
+
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            plain = base / 'plain'
+            plain.mkdir()
+            env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(base))
+            reference = subprocess.run(['git', 'ls-files', '-z'], cwd=plain, env=env, capture_output=True)
+            self.assertNotEqual(reference.returncode, 0)
+            for check in ('count', 'wrappers'):
+                with self.subTest(git_failure=check):
+                    failure = run(check, plain, env)
+                    self.assertEqual(failure.returncode, reference.returncode)
+
+            no_git = base / 'bin'
+            no_git.mkdir()
+            for check in ('count', 'wrappers'):
+                with self.subTest(git_missing=check):
+                    failure = run(check, plain, dict(os.environ, PATH=str(no_git)))
+                    self.assertEqual(failure.returncode, 127)
+                    self.assertIn('git: not found', failure.stderr)
+
+            repo = base / 'repo'
+            repo.mkdir()
+            subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+            failure = run('count', repo)
+            self.assertEqual(failure.returncode, 1)
+            self.assertIn('found 0', failure.stderr)
+            (repo / 'tackle').write_text('')
+            subprocess.run(['git', '-C', str(repo), 'add', 'tackle'], check=True)
+            failure = run('wrappers', repo)
+            self.assertEqual(failure.returncode, 1)
+            self.assertIn('unexpected tracked wrapper: tackle', failure.stderr)
+
     def test_relative_repo_matches_absolute(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / 'repo'

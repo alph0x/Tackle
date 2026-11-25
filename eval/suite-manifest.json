@@ -507,7 +507,7 @@
       "files": [
         "test_ci_mechanical.py"
       ],
-      "tests": 8,
+      "tests": 9,
       "source": "maintaining/ci_mechanical.py",
       "category": "tooling",
       "purpose": "Mechanical workflow block execution and failure attribution on synthetic repositories."
