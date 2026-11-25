@@ -202,7 +202,7 @@ class MechanicalChecks(unittest.TestCase):
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
             self.assertIn('found 3', failure.stderr)
-            for i in range(83):
+            for i in range(84):
                 path = root / 'skills/tackle/scripts' / f'file-{i}'
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('')
