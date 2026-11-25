@@ -31,6 +31,7 @@
     "eval/tests/historical/verdicts/cost-and-fall-rate",
     "eval/tests/historical/verdicts/escalation-and-completeness",
     "eval/tests/tooling/behavior/judges/resume",
+    "eval/tests/tooling/behavior/judges/suite",
     "eval/tests/historical/verdicts/resume-comparison",
     "eval/tests/historical/verdicts/no-regression",
     "eval/tests/historical/migration/copy-and-adoption",
@@ -669,6 +670,19 @@
       ],
       "exclude": [],
       "reason": "Owned sources/fixtures and reviewed catalog/exact resource literals; fixture wildcard strings are excluded."
+    },
+    {
+      "patterns": [
+        "skills/tackle/references/guides/judge.md",
+        "eval/tests/tooling/behavior/judges/suite/test_judge_suite_contract.py",
+        "maintaining/heldout_blind_check.py",
+        "eval/rules/ledger.json"
+      ],
+      "families": [
+        "eval/tests/tooling/behavior/judges/suite"
+      ],
+      "exclude": [],
+      "reason": "The suite contract test reads the guide and the ledger and runs the blindness check on disposable fixtures."
     },
     {
       "patterns": [

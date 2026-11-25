@@ -94,7 +94,7 @@ What the signal means: the cause threshold measures how well fell separates from
 right. The cause label matched the recorded diagnosis in 0 of 4 falls and is not validated. A review flag near the cut is
 likely noise, because the same input moved by about 0.1 in confidence between two calls. The client refuses every
 redirect. The model-free suite is `test_jev_signal.py`. The
-manual A/B workflow and its scoring rubric are the suite mode of the shipped
+manual A/B workflow and its gate outcomes are the suite mode of the shipped
 [judge guide](../skills/tackle/references/guides/judge.md). One seed per scenario is a smoke test, not a benchmark, and
 a null is as informative as a win.
 

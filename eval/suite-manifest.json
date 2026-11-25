@@ -418,6 +418,16 @@
       "purpose": "Resume ordering, migrated workspaces and portable verification records."
     },
     {
+      "path": "eval/tests/tooling/behavior/judges/suite",
+      "files": [
+        "test_judge_suite_contract.py"
+      ],
+      "tests": 15,
+      "source": "skills/tackle/references/guides/judge.md",
+      "category": "tooling",
+      "purpose": "Installed judge suite procedure: judge inputs and withheld identity, closed outcomes, availability stop and blindness check."
+    },
+    {
       "path": "eval/tests/historical/verdicts/resume-comparison",
       "files": [
         "test_decision.py",
