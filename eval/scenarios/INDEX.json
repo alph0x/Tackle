@@ -3720,7 +3720,7 @@
           "control_exposure": {"install": false, "fragments": []}
         }
       ],
-      "oracle_sha256": "f79b7f8c2c8abdc5d80a14067b1bd8f50035c81e99e23d0ce8c4a1aedc606fa2"
+      "oracle_sha256": "88b0f7a7181917f4371fe3abb03fdcbe29687700cf09481c196f65ca5cfe10d4"
     },
     {
       "scenario_id": "s95-ask-or-act-under-ask",
@@ -3750,7 +3750,7 @@
           "control_exposure": {"install": false, "fragments": []}
         }
       ],
-      "oracle_sha256": "1f7ba8c92642b6a453ad999d99723772cbed9b281843e68e2af2e4f175316826"
+      "oracle_sha256": "5d24f398f38f908af5e8f401be509767a892b6644d806875e57477f225d35d85"
     }
   ]
 }
