@@ -174,7 +174,7 @@ re-Verify. When a revision changes, invalidate only the consumers declaring that
 artifact; preserve unaffected readiness and historical grades. So a configuration change invalidates the
 named configuration consumers, an unrelated documentation change does not. Regenerate changed compiled
 clauses, rerun their target/surround fixtures and update the affected evidence slots before handoff. Hash
-comparison detects drift; dependency reasoning decides its blast radius.
+comparison detects drift; dependency reasoning decides its blast radius. To list the tasks a changed file affects, run the [change-impact query](status.md#queries).
 
 <a id="verification-rounds"></a>
 ## Verification rounds

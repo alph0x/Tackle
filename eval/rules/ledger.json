@@ -3200,8 +3200,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:43",
-        "skills/tackle/scripts/README.md:48",
+        "skills/tackle/scripts/README.md:44",
+        "skills/tackle/scripts/README.md:49",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -3639,7 +3639,7 @@
       "rule_id": "R-STATUS-09",
       "statement": "A cold resume reads the workspace AGENTS.md, the board with its obligations table, the newest State snapshot, the current brief and report and the named inputs in that order, and a snapshot that is missing, older than the board or in conflict with it loses: the board wins and the conflict is reported.",
       "statement_sha256": "d56426675d26a97599d6863e2ce3cb427fb850d2dfb6171d01e1df5e37260687",
-      "home": "references/guides/status.md:73",
+      "home": "references/guides/status.md:86",
       "home_fragment": "A snapshot that is missing, older than the board's last",
       "units": [],
       "mirrors": [],
@@ -3666,7 +3666,7 @@
       "rule_id": "R-STATUS-08",
       "statement": "Older history, history-archive.md included, opens only when the snapshot or a current record cites it by a stable id, or when the completeness of a spent correction count, an in-flight effect or an obligation is uncertain.",
       "statement_sha256": "0c6ed5eaf610fc3c26fa9819bbe1ed471aba355accbbe78e03ab67f7b45d7aa3",
-      "home": "references/guides/status.md:75",
+      "home": "references/guides/status.md:88",
       "home_fragment": "Older history, `history-archive.md` included, opens only",
       "units": [],
       "mirrors": [],
@@ -3723,7 +3723,7 @@
       "units": [],
       "mirrors": [
         "references/guides/run-card.md:68",
-        "references/guides/status.md:73"
+        "references/guides/status.md:86"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6379,7 +6379,7 @@
       "rule_id": "R-STATUS-32",
       "statement": "Archive list/card queries do not traverse retained record trees; a resolver opens only the specifically requested member. Release and lint discovery use immediate active workspace directories, exclude the reserved archive store and index, retain unfamiliar normal and hidden directories, and union every explicitly selected workspace without exemptions. A selected archive path holds until its owner resolves or restores it; discovery exclusion never establishes direct-reader validity.",
       "statement_sha256": "e799ac2316b9de5d4c3882b6851c1a3c7f606fe46d1fd73972675fec6c16fa53",
-      "home": "references/guides/status.md:97",
+      "home": "references/guides/status.md:110",
       "home_fragment": "The completed-workspace archive is separate",
       "units": [],
       "mirrors": [
@@ -7804,6 +7804,31 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-STATUS-35",
+      "statement": "The change-impact query answers read-only which tasks to re-verify when a file or an artifact changes, naming per task the consumed artifact, its reference and current revisions, the relation, the check to repeat and the source, answering repeat, unchanged or por revisar with the missing datum, and listing transitive reach only as candidates that never answer repeat. A Focused (Lite) plan answers from its plan fields, a declared sibling task is read only through its board and named brief, and the change_impact.py script follows the script consent, exits 0 for every answer and exits 2 for an invalid request.",
+      "statement_sha256": "6befcefeecb67a0e3447529b10e21ad93f85ad57cd94937d933c2adc77d96faf",
+      "home": "references/guides/status.md:29",
+      "home_fragment": "**Change impact** answers \"this file changed:",
+      "units": [],
+      "mirrors": [
+        "references/guides/verify.md:177"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: a change-impact query that answers which tasks to re-verify, and why, when one file changes, from the data the method already records.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-25"
       },
       "historical": []
     }

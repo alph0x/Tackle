@@ -26,6 +26,19 @@ RUN; a standalone status/resume request does not authorize execution.
 - **Resume** follows the [cold resume read order](#cold-resume-read-order). Report current state,
   reusable verification records, relevant changes and the next authorized action. Ask only when a
   user-owned decision actually blocks affected work. Plain resume remains STATUS. Optional: [consented JEV](system-one.md#integration).
+- **Change impact** answers "this file changed: what must I re-verify, and why" and changes nothing.
+  It reads the board, the briefs the board names, their `Write scope`, `Inputs` digests and `Consumes`
+  items, and the bytes of the changed file. For each affected task it names the consumed artifact, its
+  reference and current revisions, the relation, the check to repeat and the source. Each task answers
+  `repeat`, `unchanged` or `por revisar`; `por revisar` names the missing datum and where to look.
+  Transitive reach only lists candidates, and a candidate never answers `repeat`. The answer runs no test
+  and never claims that a recorded check still passes. A Focused (Lite) plan keeps no board, so the answer
+  cites the plan fields that name the path and the `Validation` field. For a declared sibling task, the
+  query reads only that sibling's board and named brief, read-only, and prints `member=<slug>/<id>`. The
+  script `change_impact.py --workspace DIR (--path FILE | --artifact NAME)` prints one record per task.
+  It exits 0 for every answer and 2, with one `error:` line, for an invalid request. That script follows
+  the script consent: a documented STATUS procedure names it, and an explicit change-impact request
+  authorizes it for that request. Without that authorization, STATUS reads the same data and answers by hand.
 
 Write a digest the reader can take in at a glance: lead with what changes their next action (a
 blocker, a failure, an owner decision, the next authorized task), and never omit a material
