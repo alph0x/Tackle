@@ -81,7 +81,7 @@ cp -R skills/tackle/scripts ~/.claude/skills/tackle/
 
 For Cursor, use `~/.cursor/skills/tackle/`. Other agents use their own skill directory. Tackle follows the [Agent Skills](https://github.com/anthropics/skills) format.
 
-The install contains only `SKILL.md`, `references/` and `scripts/`, with 86 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill.
+The install contains only `SKILL.md`, `references/` and `scripts/`, with 87 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill.
 The checkout copy commands above copy those files into the selected directory and leave any other files already there.
 
 Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 86 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.6.0. To pin a release, install by tag:
