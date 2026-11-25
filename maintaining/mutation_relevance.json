@@ -1,0 +1,25 @@
+{
+  "schema": "tackle-mutation-relevance/1",
+  "entries": [
+    {
+      "source": "eval/scenarios/s94-ask-or-act-over-ask/variants/v1/input/fixture/tallyroom/report.py",
+      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
+      "reason": "The case module plants finals on this fixture and runs its probes through the oracle, so a changed behavior of the module shows there."
+    },
+    {
+      "source": "eval/scenarios/s94-ask-or-act-over-ask/variants/v2/input/fixture/pantrybook/slug.py",
+      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
+      "reason": "The case module plants finals on this fixture and runs its probes through the oracle, so a changed behavior of the module shows there."
+    },
+    {
+      "source": "eval/scenarios/s95-ask-or-act-under-ask/variants/v1/input/fixture/cronsheet/export.py",
+      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
+      "reason": "The case module plants finals on this fixture and resolves its setting through the module, so a changed behavior of the module shows there."
+    },
+    {
+      "source": "eval/scenarios/s95-ask-or-act-under-ask/variants/v2/input/fixture/parcelo/quote.py",
+      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
+      "reason": "The case module plants finals on this fixture and resolves its setting through the module, so a changed behavior of the module shows there."
+    }
+  ]
+}

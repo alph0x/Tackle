@@ -1092,11 +1092,12 @@
       "reason": "Complexity report and changed-function helper."
     },
     {
-      "patterns": ["maintaining/mutation_check.py", "maintaining/changed_functions.py", "MAINTAINING.md",
+      "patterns": ["maintaining/mutation_check.py", "maintaining/mutation_relevance.json",
+                   "maintaining/changed_functions.py", "MAINTAINING.md",
                    "skills/tackle/references/guides/testing.md"],
       "families": ["eval/tests/tooling/maintaining/mutation-check"],
       "exclude": [],
-      "reason": "Differential mutation check, its changed-function helper and the rule text its tests read."
+      "reason": "Differential mutation check, its relevance mapping, its changed-function helper and the rule text its tests read."
     },
     {
       "patterns": ["maintaining/heldout_blind_check.py"],

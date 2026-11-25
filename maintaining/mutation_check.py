@@ -6,6 +6,14 @@ test modules that name the changed file (stage 1) and then the repository suite 
 restores the original bytes. A mutant is killed, survived, justified, timed out or errored. A capped,
 sampled, timed-out, errored or stage-2-blind run is reported incomplete, never green.
 The standard library only. Held-out directories are never opened.
+
+The file maintaining/mutation_relevance.json declares which test modules exercise a source file.
+Its schema is tackle-mutation-relevance/1, with entries of source, tests and reason.
+The tool checks every path against the tracked tree and rejects a bad file with exit 2.
+Mapped modules join the stem-selected ones and pass the same baseline and byte screens.
+When no suite family passes both stage-2 baselines, the tool runs the modules of each excluded family one by one.
+A module that passes the unmutated copy and the neutral mutant of the path decides alone.
+The report then adds a stage2-unit-excluded line per excluded module and a stage2-trusted line per path.
 """
 import argparse
 import ast
@@ -44,6 +52,7 @@ def load_helper():
 helper = load_helper()
 
 SCHEMA = 'tackle-mutation-justifications/1'
+RELEVANCE_SCHEMA = 'tackle-mutation-relevance/1'
 NEUTRAL = b'# mutation-check neutral\n'
 STAGE2_TIMEOUT = 1800  # the sealed full-registry run took 1564 s in all families; the slowest family 570 s
 COMPARE = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE,
@@ -92,6 +101,10 @@ def is_test_path(path):
 
 def is_candidate(path):
     return path.startswith('eval/tests/') and os.path.basename(path).startswith('test_') and path.endswith('.py')
+
+
+def is_module(path):
+    return os.path.basename(path).startswith('test_') and path.endswith('.py')
 
 
 def inside(path, parent):
@@ -306,6 +319,69 @@ def load_justifications(path):
     return result
 
 
+def tracked_file(path, listed):
+    """True for a tracked regular file outside the reserved set; the mode comes from the index."""
+    return isinstance(path, str) and listed.get(path) in ('100644', '100755') and not helper.is_reserved(path)
+
+
+def relevance_entry(number, entry, listed):
+    """Validate one mapping entry against the tracked tree and return (source, sorted test modules)."""
+    label = 'relevance entry %d ' % number
+    if not isinstance(entry, dict):
+        raise ToolError(label + 'is not an object')
+    source, tests, reason = entry.get('source'), entry.get('tests'), entry.get('reason')
+    if not tracked_file(source, listed):
+        raise ToolError(label + 'names a source that is not a tracked regular file')
+    if not isinstance(tests, list) or not tests:
+        raise ToolError(label + 'names no tests')
+    for test in tests:
+        if test == source:
+            raise ToolError(label + 'names its own source as a test')
+        if not tracked_file(test, listed) or not is_candidate(test):
+            raise ToolError(label + 'names a test that is not a tracked test module')
+    if not isinstance(reason, str) or not reason.strip():
+        raise ToolError(label + 'has no reason')
+    return source, sorted(set(tests))
+
+
+def load_relevance(repo, listed):
+    """Read the declared source-to-test mapping from the checkout; an absent file declares nothing."""
+    path = os.path.join(repo, 'maintaining', 'mutation_relevance.json')
+    if not os.path.lexists(path):
+        return {}
+    try:
+        with open(path, 'rb') as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, RecursionError) as error:
+        raise ToolError('cannot read the relevance file: %s' % error)
+    if not isinstance(data, dict) or data.get('schema') != RELEVANCE_SCHEMA:
+        raise ToolError('the relevance file has another schema')
+    entries = data.get('entries')
+    if not isinstance(entries, list):
+        raise ToolError('the relevance file has no entry list')
+    mapping = {}
+    for number, entry in enumerate(entries, 1):
+        source, tests = relevance_entry(number, entry, listed)
+        if source in mapping:
+            raise ToolError('relevance entry %d repeats a source' % number)
+        mapping[source] = tests
+    return mapping
+
+
+def select_tests(paths, candidates, mapping):
+    """Return {path: sorted test modules}: the modules that name the file by stem and the mapped ones."""
+    for tests in mapping.values():
+        for test in tests:
+            if test not in candidates:
+                raise ToolError('a mapped test module is missing from the checkout')
+    relevant = {}
+    for path in paths:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        chosen = {test for test, text in candidates.items() if names_script(text, stem)}
+        relevant[path] = sorted(chosen.union(mapping.get(path, ())))
+    return relevant
+
+
 def index_path(repo):
     """Locate the index file without calling Git, so its bytes can be taken before any Git call."""
     git_dir = os.path.join(repo, '.git')
@@ -514,14 +590,18 @@ class Worker:
 class Context:
     """The shared state of one run: test candidates, exclusions and the stage-2 availability per path."""
 
-    def __init__(self, relevant, timeout, stage2_timeout):
+    def __init__(self, relevant, timeout, stage2_timeout, tracked):
         self.relevant = relevant
         self.timeout = timeout
         self.stage2_timeout = stage2_timeout
+        self.tracked = sorted(tracked)
         self.excluded = set()
         self.pinned = set()
         self.excluded_families = set()
         self.available = {}
+        self.units = {}
+        self.unit_pass = {}
+        self.unit_excluded = set()
         self.blocked = False
         self.lock = threading.Lock()
 
@@ -542,17 +622,21 @@ class Context:
                 worker.write(path, sources[path].data)
 
     def stage_one(self, worker, mutant):
+        tests = [test for test in self.relevant[mutant.path]
+                 if test not in self.excluded and (test, mutant.path) not in self.pinned]
+        return self.decide(worker, tests, 1)
+
+    def decide(self, worker, tests, stage):
+        """Run trusted test modules under the mutant: the first failing test kills, a break at import errors."""
         errored = False
-        for test in self.relevant[mutant.path]:
-            if test in self.excluded or (test, mutant.path) in self.pinned:
-                continue
+        for test in tests:
             result = worker.run_test(test, self.timeout)
             if result.kind == 'pass':
                 continue
             if result.kind == 'timeout':
                 return Outcome('timeout', None, None)
             if result.first_failure:
-                return Outcome('killed', 1, '%s::%s' % (test, result.first_failure))
+                return Outcome('killed', stage, '%s::%s' % (test, result.first_failure))
             errored = True
         return Outcome('error' if errored else 'survived', None, None)
 
@@ -579,9 +663,32 @@ class Context:
                 self.available[path] = trusted if sound and (trusted or not failed) else None
                 if sound:
                     self.excluded_families.update((name, path) for name in seen - trusted)
-            if self.available[path] is None:
+                if sound and self.available[path] is None:
+                    self.units[path] = self.trusted_units(worker, mutant, mutated, seen - trusted)
+            if self.available[path] is None and not self.units.get(path):
                 self.blocked = True
             return self.available[path]
+
+    def trusted_units(self, worker, mutant, mutated, families):
+        """Return the test modules of the excluded families that pass the unmutated copy and the neutral mutant.
+
+        A module that fails either screen stays named in the report and gives no kill evidence.
+        """
+        path = mutant.path
+        modules = [name for name in self.tracked
+                   if os.path.dirname(name) in families and is_module(name) and name not in self.relevant[path]]
+        worker.write(path, mutant.source.data)
+        try:
+            for name in modules:
+                if name not in self.unit_pass:
+                    self.unit_pass[name] = worker.run_test(name, self.timeout).kind == 'pass'
+            worker.write(path, neutral(mutant.source.data))
+            steady = [name for name in modules
+                      if self.unit_pass[name] and worker.run_test(name, self.timeout).kind == 'pass']
+        finally:
+            worker.write(path, mutated)
+        self.unit_excluded.update((name, path) for name in modules if name not in steady)
+        return steady
 
     def evaluate(self, worker, mutant):
         try:
@@ -600,6 +707,8 @@ class Context:
                     outcome = Outcome('killed', 2, ','.join(sorted(failing & trusted)) or 'run_suites')
                 elif kind in ('timeout', 'error'):
                     outcome = Outcome(kind, None, None)
+            elif outcome.status == 'survived' and self.units.get(mutant.path):
+                outcome = self.decide(worker, self.units[mutant.path], 2)
             return outcome
         finally:
             worker.write(mutant.path, mutant.source.data)
@@ -679,6 +788,7 @@ def execute(args):
         raise ToolError('TMPDIR resolves inside the repository')
     commit = helper.resolve_base(repo, args.base)
     entries = tracked_entries(repo)
+    relevance = load_relevance(repo, entries)
     reserved = sum(1 for path in entries if helper.is_reserved(path))
     entries = {path: mode for path, mode in entries.items() if not helper.is_reserved(path)}
     state_before = checkout_state(repo, sorted(entries))
@@ -716,10 +826,8 @@ def execute(args):
             text = read_bytes(os.path.join(repo, path))
             if text is not None:
                 candidates[path] = text
-    relevant = {path: sorted(test for test, text in candidates.items()
-                             if names_script(text, os.path.splitext(os.path.basename(path))[0]))
-                for path in sources}
-    context = Context(relevant, args.timeout, args.stage2_timeout)
+    relevant = select_tests(sources, candidates, relevance)
+    context = Context(relevant, args.timeout, args.stage2_timeout, entries)
     workers = []
     try:
         for _ in range(max(1, min(args.workers, len(mutants)))):
@@ -747,6 +855,9 @@ def report(args, repo, commit, workers, reserved, skipped, context, mutants, res
     lines.extend('baseline-excluded ' + test for test in sorted(context.excluded))
     lines.extend('byte-sensitive-excluded %s %s' % pair for pair in sorted(context.pinned))
     lines.extend('stage2-excluded %s %s' % pair for pair in sorted(context.excluded_families))
+    lines.extend('stage2-unit-excluded %s %s' % pair for pair in sorted(context.unit_excluded))
+    lines.extend('stage2-trusted %s %s' % (path, ','.join(units))
+                 for path, units in sorted(context.units.items()) if units)
     lines.extend('test-file-skipped ' + path for path in skipped)
     applied = {}
     stale = set()

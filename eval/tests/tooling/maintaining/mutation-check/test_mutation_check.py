@@ -928,6 +928,524 @@ class Isolation(ToolCase):
         self.assertEqual(two.code, 1)
 
 
+SCENARIO = 'eval/scenarios/s98/variants/v1/oracle/check.py'
+SCENARIO_TWO = 'eval/scenarios/s98/variants/v2/oracle/check.py'
+FIXTURE_MODULE = 'eval/scenarios/s98/variants/v1/input/fixture/pkg/mod.py'
+FIXTURE_SIBLING = 'eval/scenarios/s98/variants/v1/input/fixture/pkg/other.py'
+DECOY = 'eval/scenarios/s99/variants/h1/oracle/check.py'
+RELEVANCE = 'maintaining/mutation_relevance.json'
+RELEVANCE_SCHEMA = 'tackle-mutation-relevance/1'
+STAGE_TWO_DIR = 'eval/stage2/'
+CASES_MODULE = 'eval/tests/unit/test_cases.py'
+
+BOX_BASE = 'def flip(box, flag):\n    box.append(flag)\n'
+BOX = 'def flip(box, flag):\n    box.append(not flag)\n'
+MARK_BASE = 'def mark(box, flag):\n    box.append(flag)\n'
+MARK = 'def mark(box, flag):\n    box.append(not flag)\n'
+INC_BASE = 'def inc(x):\n    return x\n'
+INC = 'def inc(x):\n    return x + 1\n'
+FAILING_RUNNER = 'import sys\nsys.exit(3)\n'
+LOGGED = "import os\n\nwith open(os.environ['MC_LOG'], 'a') as handle:\n    handle.write(os.path.basename(__file__) + '\\n')\n"
+
+
+def loaded(*pairs, hide=False):
+    """Source that loads modules by file path; with hide, the file name never appears as one token."""
+    text = ('import importlib.util\n\n\ndef load(name, relative):\n'
+            '    spec = importlib.util.spec_from_file_location(name, ROOT / relative)\n'
+            '    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n'
+            '    return module\n\n\n')
+    for variable, relative in pairs:
+        where = '%r + %r' % (relative[:-4], relative[-4:]) if hide else repr(relative)
+        text += '%s = load(%r, %s)\n' % (variable, variable, where)
+    return text
+
+
+def hidden_pin(relative, source):
+    """A byte pin whose text never holds the pinned file name as one token."""
+    return ('    def test_source_bytes(self):\n        data = (ROOT / (%r + %r)).read_bytes()\n'
+            '        self.assertEqual(hashlib.sha256(data).hexdigest(), %r)\n' % (relative[:-4], relative[-4:],
+                                                                                 sha256(source)))
+
+
+def flips(variable, exact, function='flip', name='test_flips'):
+    check = 'self.assertEqual(box, [False])' if exact else 'self.assertEqual(len(box), 1)'
+    return ('    def test_%s(self):\n        box = []\n        %s.%s(box, True)\n        %s\n'
+            % (name[len('test_'):], variable, function, check))
+
+
+def stage_unit(imports, body):
+    return unit(imports, body, depth=2)
+
+
+DECOY_READER = stage_unit(loaded(('one', SCENARIO)), (
+    '    def test_flips(self):\n        self.assertTrue((ROOT / %r).read_text())\n        box = []\n'
+    '        one.flip(box, True)\n        self.assertEqual(box, [False])\n' % DECOY))
+BROKEN_UNIT = stage_unit('', '    def test_flips(self):\n        self.fail("broken")\n')
+
+
+FAMILY_STUB = STUB.replace("('eval/stage2', 'eval/pinned')", "('eval/stage2', 'eval/tests/unit')")
+TEST_DIR = 'eval/tests/unit/'
+
+
+class ScenarioReach(ToolCase):
+    def reach(self, exact):
+        """One scenario oracle with a decoy reader, a broken module, a stem-selected module and a decider.
+
+        The runner reports two families. The first holds the reader, a module that fails on the unmutated bytes
+        only, the decider, a helper and a notes file.
+        The second holds the stem-selected module that stage one already ran and a broken module.
+        """
+        files = {'eval/run_suites.py': FAMILY_STUB, DECOY: 'VALUE = 1\n', SCENARIO: BOX_BASE,
+                 STAGE_TWO_DIR + 'test_reader.py': DECOY_READER, STAGE_TWO_DIR + 'helper.py': 'VALUE = 1\n',
+                 STAGE_TWO_DIR + 'test_notes.txt': 'notes\n',
+                 STAGE_TWO_DIR + 'test_changed.py': stage_unit('', (
+                     '    def test_differs(self):\n        self.assertNotEqual((ROOT / %r).read_text(), %r)\n'
+                     % (SCENARIO, BOX))),
+                 STAGE_TWO_DIR + 'test_independent.py': stage_unit(loaded(('one', SCENARIO)), flips('one', exact)),
+                 TEST_DIR + 'test_stem.py': unit(loaded(('one', SCENARIO)), flips('one', False)),
+                 TEST_DIR + 'test_late.py': unit('', '    def test_flips(self):\n        self.fail("broken")\n')}
+        return self.make(files, {SCENARIO: BOX}, locked=[DECOY])
+
+    def assert_quiet(self, run, fixture):
+        self.assertEqual(run.err, '')
+        for name in ('variants/h', 'heldout', 'PermissionError'):
+            self.assertNotIn(name, run.out)
+        if os.geteuid() != 0:
+            self.assertEqual(stat.S_IMODE((fixture.root / DECOY).stat().st_mode), 0)
+
+    def test_unit_that_reads_an_excluded_file_never_decides_a_scenario_mutant(self):
+        """A module that fails the unmutated copy stays named and excluded while an independent module decides."""
+        key = SCENARIO + '::flip::negate::1'
+        excluded = ['stage2-unit-excluded %stest_changed.py %s' % (STAGE_TWO_DIR, SCENARIO),
+                    'stage2-unit-excluded %stest_reader.py %s' % (STAGE_TWO_DIR, SCENARIO),
+                    'stage2-unit-excluded %stest_late.py %s' % (TEST_DIR, SCENARIO)]
+        families = ['stage2-excluded eval/stage2 ' + SCENARIO, 'stage2-excluded eval/tests/unit ' + SCENARIO]
+        strong = self.reach(True)
+        killed = self.run_tool(strong, '--keep-copy')
+        mutant = killed.report.mutants[key]
+        self.assertEqual((mutant['status'], mutant['stage']), ('killed', '2'))
+        self.assertEqual(mutant['by'].split('::')[0], STAGE_TWO_DIR + 'test_independent.py')
+        self.assertEqual(killed.report.prefixed('stage2-unit-excluded'), excluded)
+        self.assertEqual(killed.report.prefixed('stage2-excluded'), families)
+        self.assertEqual(killed.report.prefixed('stage2-trusted'),
+                         ['stage2-trusted %s %stest_independent.py' % (SCENARIO, STAGE_TWO_DIR)])
+        self.assertEqual(killed.report.lines[-1], 'result: complete')
+        self.assertEqual(killed.code, 0)
+        self.assert_quiet(killed, strong)
+        copy = Path(killed.report.prefixed('copy-kept ')[0].split(' ', 1)[1])
+        self.assertFalse(os.path.lexists(str(copy / DECOY)))
+        self.assertEqual(killed.report.lines[1], 'copy files=%d reserved-excluded=1 symlinks-skipped=0' % (
+            len(git(strong.root, 'ls-files').split()) - 1))
+        weak = self.reach(False)
+        quiet = self.run_tool(weak)
+        self.assertEqual(quiet.report.mutants[key]['status'], 'survived')
+        self.assertFalse([item for item in quiet.report.mutants.values() if item['stage'] == '2'],
+                         'the failing family verdict is no kill')
+        self.assertEqual(quiet.report.prefixed('stage2-unit-excluded'), excluded)
+        self.assertEqual(quiet.report.lines[-1], 'result: complete')
+        self.assertEqual(quiet.code, 1)
+        self.assert_quiet(quiet, weak)
+
+    def two_paths(self, exact):
+        """Two scenario oracles; one family holds an independent module and one byte pin per oracle."""
+        body = flips('one', exact) + '\n' + flips('two', exact, 'mark', 'test_marks')
+        files = {'eval/run_suites.py': STUB, SCENARIO: BOX_BASE, SCENARIO_TWO: MARK_BASE,
+                 STAGE_TWO_DIR + 'test_independent.py': stage_unit(loaded(('one', SCENARIO), ('two', SCENARIO_TWO)), body),
+                 STAGE_TWO_DIR + 'test_pin_one.py': stage_unit('', pinned_body(SCENARIO, BOX)),
+                 STAGE_TWO_DIR + 'test_pin_two.py': stage_unit('', pinned_body(SCENARIO_TWO, MARK))}
+        return self.make(files, {SCENARIO: BOX, SCENARIO_TWO: MARK})
+
+    def test_byte_pin_is_excluded_per_unit_and_path(self):
+        """A module that pins one oracle's bytes is excluded for that oracle only; the others still decide."""
+        first, second = SCENARIO + '::flip::negate::1', SCENARIO_TWO + '::mark::negate::1'
+        killed = self.run_tool(self.two_paths(True))
+        self.assertEqual(killed.report.statuses(), {first: 'killed', second: 'killed'})
+        for name in (first, second):
+            item = killed.report.mutants[name]
+            self.assertEqual((item['stage'], item['by'].split('::')[0]), ('2', STAGE_TWO_DIR + 'test_independent.py'))
+        pins = ['stage2-unit-excluded %stest_pin_one.py %s' % (STAGE_TWO_DIR, SCENARIO),
+                'stage2-unit-excluded %stest_pin_two.py %s' % (STAGE_TWO_DIR, SCENARIO_TWO)]
+        self.assertEqual(killed.report.prefixed('stage2-unit-excluded'), pins)
+        self.assertEqual(killed.report.prefixed('stage2-trusted'), [
+            'stage2-trusted %s %stest_independent.py,%stest_pin_two.py' % (SCENARIO, STAGE_TWO_DIR, STAGE_TWO_DIR),
+            'stage2-trusted %s %stest_independent.py,%stest_pin_one.py' % (SCENARIO_TWO, STAGE_TWO_DIR, STAGE_TWO_DIR)])
+        self.assertEqual(killed.report.lines[-1], 'result: complete')
+        self.assertEqual(killed.code, 0)
+        quiet = self.run_tool(self.two_paths(False))
+        self.assertEqual(quiet.report.statuses(), {first: 'survived', second: 'survived'})
+        self.assertFalse([item for item in quiet.report.mutants.values() if item['stage'] == '2'],
+                         'a pin of the other oracle and the family verdict are no kill')
+        self.assertEqual(quiet.report.prefixed('stage2-unit-excluded'), pins)
+        self.assertEqual(quiet.report.lines[-1], 'result: complete')
+        self.assertEqual(quiet.code, 1)
+
+    def unavailable(self, path, kind):
+        """A fixture whose second stage cannot give kill evidence for the path, in the way the kind says."""
+        files = {'eval/run_suites.py': STUB, path: BOX_BASE, DECOY: 'VALUE = 1\n'}
+        bodies = {'baseline': BROKEN_UNIT, 'pinned': stage_unit('', pinned_body(path, BOX)),
+                  'decoy': DECOY_READER.replace(repr(SCENARIO), repr(path)), 'runner': BROKEN_UNIT}
+        for name in ('test_first.py', 'test_second.py'):
+            files[STAGE_TWO_DIR + name] = bodies[kind]
+        if kind == 'runner':
+            files['eval/run_suites.py'] = FAILING_RUNNER
+        return self.make(files, {path: BOX}, locked=[DECOY])
+
+    def test_stage_two_stays_unavailable_when_no_unit_can_give_evidence(self):
+        """With no usable unit the survivor stays and the run stays incomplete, on a scenario path and a plain one."""
+        for path in (SCENARIO, 'pkg/mod.py'):
+            key = path + '::flip::negate::1'
+            for kind in ('baseline', 'pinned', 'decoy', 'runner'):
+                with self.subTest(path=path, kind=kind):
+                    run = self.run_tool(self.unavailable(path, kind))
+                    self.assertEqual(run.report.mutants[key]['status'], 'survived')
+                    self.assertFalse([item for item in run.report.mutants.values() if item['stage'] == '2'])
+                    self.assertEqual(run.report.prefixed('stage2-trusted'), [])
+                    self.assertEqual(run.report.lines[-1], 'result: incomplete (stage2-unavailable)')
+                    self.assertEqual(run.code, 1)
+            with self.subTest(path=path, kind='no runner'):
+                run = self.run_tool(self.make({path: BOX_BASE}, {path: BOX}))
+                self.assertEqual(run.report.mutants[key]['status'], 'survived')
+                self.assertEqual(run.report.lines[-1], 'result: complete')
+                self.assertEqual(run.code, 1)
+
+    def entry(self, source, tests, reason='the listed module asserts the values of the source'):
+        return {'source': source, 'tests': tests, 'reason': reason}
+
+    def mapped(self, entries, tests, siblings=BOX_BASE, executable=()):
+        files = {FIXTURE_MODULE: BOX_BASE, FIXTURE_SIBLING: siblings}
+        files.update(tests)
+        tree = {FIXTURE_MODULE: BOX, FIXTURE_SIBLING: BOX,
+                RELEVANCE: json.dumps({'schema': RELEVANCE_SCHEMA, 'entries': entries})}
+        return self.make(files, tree, executable=executable)
+
+    def values_module(self, exact=True):
+        body = flips('one', exact) + '\n' + flips('two', exact, name='test_sibling_flips')
+        return {CASES_MODULE: unit(loaded(('one', FIXTURE_MODULE), ('two', FIXTURE_SIBLING), hide=True), body)}
+
+    def test_mapped_fixture_module_is_checked_by_its_declared_test_only(self):
+        """A fixture module reaches the test that exercises it through an entry; its sibling never does."""
+        weak = {'eval/tests/unit/test_weak.py': unit(loaded(('one', FIXTURE_MODULE)), flips('one', False))}
+        tests = dict(self.values_module(), **weak)
+        mine, other = FIXTURE_MODULE + '::flip::negate::1', FIXTURE_SIBLING + '::flip::negate::1'
+        run = self.run_tool(self.mapped([self.entry(FIXTURE_MODULE, [CASES_MODULE])], tests,
+                                        executable=[FIXTURE_MODULE, CASES_MODULE]))
+        self.assertEqual(run.report.statuses(), {mine: 'killed', other: 'survived'})
+        self.assertEqual((run.report.mutants[mine]['stage'], run.report.mutants[mine]['by']),
+                         ('1', CASES_MODULE + '::test_flips'))
+        self.assertEqual(run.code, 1)
+        removed = self.run_tool(self.mapped([], tests))
+        self.assertEqual(removed.report.statuses(), {mine: 'survived', other: 'survived'})
+        self.assertEqual(removed.code, 1)
+
+    def test_mapping_adds_to_the_stem_selection_and_runs_each_module_once(self):
+        """A stem-selected module keeps its kills, a mapped module adds its own and no module runs twice."""
+        key = FIXTURE_MODULE + '::flip::negate::1'
+        log = self.work / 'runs.log'
+        both, mapped, stem = ('eval/tests/unit/test_%s.py' % name for name in ('both', 'mapped', 'stem'))
+        listed = [self.entry(FIXTURE_MODULE, [both, mapped])]
+        for label, mapped_exact, stem_exact, killer in (('mapped decides', True, False, mapped),
+                                                        ('stem decides', False, True, stem)):
+            with self.subTest(label=label):
+                tests = {both: unit(loaded(('one', FIXTURE_MODULE)) + LOGGED, flips('one', False)),
+                         mapped: unit(loaded(('one', FIXTURE_MODULE), hide=True), flips('one', mapped_exact)),
+                         stem: unit(loaded(('one', FIXTURE_MODULE)), flips('one', stem_exact))}
+                if log.exists():
+                    log.unlink()
+                run = self.run_tool(self.mapped(listed, tests), env={'MC_LOG': str(log)})
+                self.assertEqual(run.report.mutants[key]['by'].split('::')[0], killer)
+                self.assertEqual(log.read_text().splitlines(), ['test_both.py'] * 3,
+                                 'baseline, byte screen and one mutant, once each')
+        plain = self.run_tool(self.mapped([], tests), env={'MC_LOG': str(log)})
+        self.assertEqual(plain.report.mutants[key]['by'].split('::')[0], stem)
+
+    def test_mapped_modules_pass_the_same_screens_as_selected_ones(self):
+        """A mapped module that fails unmutated, pins the bytes or breaks at import never counts as a kill."""
+        names = ('eval/tests/unit/test_broken.py', 'eval/tests/unit/test_pinned.py', 'eval/tests/unit/test_importing.py')
+        tests = {
+            names[0]: unit(loaded(('one', FIXTURE_MODULE), hide=True),
+                           '    def test_inc(self):\n        self.assertEqual(one.inc(1), 3)\n'),
+            names[1]: unit('', hidden_pin(FIXTURE_MODULE, INC)),
+            names[2]: unit(loaded(('one', FIXTURE_MODULE), hide=True) + 'assert one.inc(1) == 2\n',
+                           '    def test_loaded(self):\n        self.assertTrue(one)\n')}
+        files = dict({FIXTURE_MODULE: INC_BASE}, **tests)
+        tree = {FIXTURE_MODULE: INC, RELEVANCE: json.dumps(
+            {'schema': RELEVANCE_SCHEMA, 'entries': [self.entry(FIXTURE_MODULE, list(names))]})}
+        run = self.run_tool(self.make(files, tree))
+        self.assertEqual(run.report.prefixed('baseline-excluded'), ['baseline-excluded ' + names[0]])
+        self.assertEqual(run.report.prefixed('byte-sensitive-excluded'),
+                         ['byte-sensitive-excluded %s %s' % (names[1], FIXTURE_MODULE)])
+        self.assertEqual(sorted(run.report.mutants), [FIXTURE_MODULE + '::inc::%s' % name for name in (
+            'arith::1', 'constant::1', 'return-none::1')])
+        self.assertEqual(set(run.report.statuses().values()), {'error'})
+        self.assertEqual(run.report.summary, dict(mutants='3', killed='0', survived='0', justified='0',
+                                                  timeout='0', error='3'))
+        self.assertEqual(run.report.lines[-1], 'result: incomplete (error)')
+        self.assertEqual(run.code, 3)
+
+    def test_mapping_errors_exit_two_and_write_nothing(self):
+        """A bad mapping is an input error: one line, an empty stdout, no reserved name and no written file."""
+        files = {FIXTURE_MODULE: BOX_BASE, FIXTURE_SIBLING: BOX, DECOY: 'VALUE = 1\n', 'pkg/helper.py': 'VALUE = 1\n',
+                 'eval/stage2/test_extra.py': stage_unit('', '    def test_ok(self):\n        self.assertTrue(True)\n'),
+                 'eval/tests/unit/test_gone.py': unit('', '    def test_ok(self):\n        self.assertTrue(True)\n')}
+        files.update(self.values_module())
+        fixture = self.make(files, {FIXTURE_MODULE: BOX}, locked=[DECOY],
+                            symlinks={'eval/tests/unit/test_link.py': 'test_cases.py'})
+        write(fixture.root, {'pkg/untracked.py': 'VALUE = 1\n', 'eval/tests/unit/test_untracked.py': 'VALUE = 1\n'})
+        os.unlink(str(fixture.root / 'eval/tests/unit/test_gone.py'))
+        good = self.entry(FIXTURE_MODULE, [CASES_MODULE])
+
+        def mapping(*entries, schema=RELEVANCE_SCHEMA):
+            return json.dumps({'schema': schema, 'entries': list(entries)})
+
+        source = 'names a source that is not a tracked regular file'
+        member = 'names a test that is not a tracked test module'
+        schema = 'the relevance file has another schema'
+
+        def entry_error(number, text):
+            return 'error: relevance entry %d %s' % (number, text)
+
+        bad = {
+            'invalid json': ('{not json', None), 'not an object': ('[]', 'error: ' + schema),
+            'other schema': (mapping(good, schema='other/1'), 'error: ' + schema),
+            'no entry list': (json.dumps({'schema': RELEVANCE_SCHEMA, 'entries': {}}),
+                              'error: the relevance file has no entry list'),
+            'entry not an object': (mapping('text'), entry_error(1, 'is not an object')),
+            'untracked source': (mapping(self.entry('pkg/untracked.py', [CASES_MODULE])), entry_error(1, source)),
+            'missing source': (mapping(self.entry('pkg/absent.py', [CASES_MODULE])), entry_error(1, source)),
+            'reserved source': (mapping(self.entry(DECOY, [CASES_MODULE])), entry_error(1, source)),
+            'source not text': (mapping(self.entry(3, [CASES_MODULE])), entry_error(1, source)),
+            'missing test': (mapping(self.entry(FIXTURE_MODULE, ['eval/tests/unit/test_absent.py'])),
+                             entry_error(1, member)),
+            'untracked test': (mapping(self.entry(FIXTURE_MODULE, ['eval/tests/unit/test_untracked.py'])),
+                               entry_error(1, member)),
+            'reserved test': (mapping(self.entry(FIXTURE_MODULE, [DECOY])), entry_error(1, member)),
+            'symlinked test': (mapping(self.entry(FIXTURE_MODULE, ['eval/tests/unit/test_link.py'])),
+                               entry_error(1, member)),
+            'not a test file': (mapping(self.entry(FIXTURE_MODULE, ['pkg/helper.py'])), entry_error(1, member)),
+            'test outside the test tree': (mapping(self.entry(FIXTURE_MODULE, ['eval/stage2/test_extra.py'])),
+                                           entry_error(1, member)),
+            'test equals source': (mapping(self.entry(CASES_MODULE, [CASES_MODULE])),
+                                   entry_error(1, 'names its own source as a test')),
+            'duplicate source': (mapping(good, good), entry_error(2, 'repeats a source')),
+            'no tests': (mapping(self.entry(FIXTURE_MODULE, [])), entry_error(1, 'names no tests')),
+            'tests not a list': (mapping(self.entry(FIXTURE_MODULE, CASES_MODULE)), entry_error(1, 'names no tests')),
+            'empty reason': (mapping(self.entry(FIXTURE_MODULE, [CASES_MODULE], '')), entry_error(1, 'has no reason')),
+            'blank reason': (mapping(self.entry(FIXTURE_MODULE, [CASES_MODULE], '   ')),
+                             entry_error(1, 'has no reason')),
+            'reason not text': (mapping(self.entry(FIXTURE_MODULE, [CASES_MODULE], 4)),
+                                entry_error(1, 'has no reason')),
+            'no reason': (mapping({'source': FIXTURE_MODULE, 'tests': [CASES_MODULE]}),
+                          entry_error(1, 'has no reason')),
+            'tracked test missing on disk': (mapping(self.entry(FIXTURE_MODULE, ['eval/tests/unit/test_gone.py'])),
+                                             'error: a mapped test module is missing from the checkout'),
+        }
+        for label, (text, message) in bad.items():
+            with self.subTest(label=label):
+                write(fixture.root, {RELEVANCE: text})
+                run = self.run_tool(fixture)
+                self.assert_one_error(run)
+                self.assertNotIn('variants/h', run.err)
+                if message is None:
+                    self.assertTrue(run.err.startswith('error: cannot read the relevance file: '), run.err)
+                else:
+                    self.assertEqual(run.err.rstrip('\n'), message)
+        with self.subTest(label='source without a changed function'):
+            write(fixture.root, {RELEVANCE: mapping(self.entry('pkg/helper.py', [CASES_MODULE]))})
+            run = self.run_tool(fixture)
+            self.assertEqual((run.err, run.code), ('', 1))
+            self.assertEqual(run.report.mutants[FIXTURE_MODULE + '::flip::negate::1']['status'], 'survived')
+
+    def test_repository_mapping_names_the_fixture_modules_and_resolves(self):
+        """The shipped mapping parses, resolves against the tracked tree and gives each fixture module a test."""
+        data = json.loads((ROOT / RELEVANCE).read_text(encoding='utf-8'))
+        self.assertEqual(data['schema'], RELEVANCE_SCHEMA)
+        listed = {item for item in git(ROOT, 'ls-files', '-z', '--', '.', *helper.RESERVED_EXCLUDES).split('\0') if item}
+        pair = 'eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py'
+        fixtures = ('eval/scenarios/s94-ask-or-act-over-ask/variants/v1/input/fixture/tallyroom/report.py',
+                    'eval/scenarios/s94-ask-or-act-over-ask/variants/v2/input/fixture/pantrybook/slug.py',
+                    'eval/scenarios/s95-ask-or-act-under-ask/variants/v1/input/fixture/cronsheet/export.py',
+                    'eval/scenarios/s95-ask-or-act-under-ask/variants/v2/input/fixture/parcelo/quote.py')
+        sources = [entry['source'] for entry in data['entries']]
+        self.assertEqual(len(sources), len(set(sources)))
+        for entry in data['entries']:
+            self.assertTrue(entry['reason'].strip())
+            self.assertTrue(entry['tests'])
+            for path in [entry['source']] + entry['tests']:
+                self.assertIn(path, listed)
+                self.assertFalse(helper.is_reserved(path), 'a reserved path is named')
+            for path in entry['tests']:
+                self.assertTrue(path.startswith('eval/tests/') and os.path.basename(path).startswith('test_'), path)
+                self.assertTrue(path.endswith('.py') and path != entry['source'], path)
+        by_source = {entry['source']: entry['tests'] for entry in data['entries']}
+        for path in fixtures:
+            self.assertIn(pair, by_source.get(path, []), path)
+
+    def test_workers_print_the_same_scenario_report(self):
+        """Two workers print the stage-two kill and the mapped kill that one worker prints."""
+        def normalized(run):
+            return [re.sub(r' workers=\d+$', '', item) for item in run.report.lines if not item.startswith('copy-kept ')]
+        listed = [self.entry(FIXTURE_MODULE, [CASES_MODULE])]
+        for label, build in (('stage two', lambda: self.reach(True)),
+                             ('mapped', lambda: self.mapped(listed, self.values_module()))):
+            with self.subTest(label=label):
+                fixture = build()
+                one = self.run_tool(fixture, '--keep-copy')
+                two = self.run_tool(fixture, '--keep-copy', '--workers', '2')
+                self.assertEqual(two.report.lines[0].split()[-1], 'workers=2')
+                self.assertEqual(normalized(two), normalized(one))
+                self.assertIn('killed', one.report.statuses().values())
+                self.assertEqual(two.code, one.code)
+
+
+    def test_stage_one_kill_stays_final_once_units_exist(self):
+        """A mutant that a stage-one module kills keeps that kill after stage-two modules became available."""
+        both_base = BOX_BASE + '\n\ndef zeta(x):\n    return x\n'
+        both = BOX + '\n\ndef zeta(x):\n    return x + 1\n'
+        stem = unit(loaded(('one', SCENARIO)), '    def test_zeta(self):\n        self.assertEqual(one.zeta(1), 2)\n')
+        files = {'eval/run_suites.py': STUB, DECOY: 'VALUE = 1\n', SCENARIO: both_base, TEST_DIR + 'test_stem.py': stem,
+                 STAGE_TWO_DIR + 'test_reader.py': DECOY_READER,
+                 STAGE_TWO_DIR + 'test_independent.py': stage_unit(loaded(('one', SCENARIO)), flips('one', True))}
+        run = self.run_tool(self.make(files, {SCENARIO: both}, locked=[DECOY]))
+        self.assertEqual(run.report.statuses(), {
+            SCENARIO + '::flip::negate::1': 'killed', SCENARIO + '::zeta::arith::1': 'killed',
+            SCENARIO + '::zeta::constant::1': 'killed', SCENARIO + '::zeta::return-none::1': 'killed'})
+        stages = {name: item['stage'] for name, item in run.report.mutants.items()}
+        self.assertEqual(stages, {SCENARIO + '::flip::negate::1': '2', SCENARIO + '::zeta::arith::1': '1',
+                                  SCENARIO + '::zeta::constant::1': '1', SCENARIO + '::zeta::return-none::1': '1'})
+        self.assertEqual(run.report.lines[-1], 'result: complete')
+        self.assertEqual(run.code, 0)
+
+    def test_unit_trust_stays_silent_while_a_family_decides(self):
+        """A family that passes both baselines decides alone and no unit line appears in the report."""
+        files = flip_files(STAGE_TWO_KILLS)
+        files['eval/pinned/test_pinned.py'] = unit('', pinned_body('pkg/flip.py', FLIP), depth=2)
+        run = self.run_tool(self.make(files, {'pkg/flip.py': FLIP}))
+        self.assertEqual(run.report.prefixed('stage2-excluded'), ['stage2-excluded eval/pinned pkg/flip.py'])
+        self.assertEqual(run.report.prefixed('stage2-unit'), [])
+        self.assertEqual(run.report.prefixed('stage2-trusted'), [])
+        self.assertEqual(run.report.mutants['pkg/flip.py::flip::negate::1']['by'], 'eval/stage2')
+        self.assertEqual(run.report.lines[-1], 'result: complete')
+
+
+STUB_MODES = '''import argparse
+import json
+import os
+import sys
+import time
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--root')
+parser.add_argument('--changed', action='append')
+parser.add_argument('--output')
+args = parser.parse_args()
+with open(os.path.join(args.root, args.changed[0])) as handle:
+    text = handle.read()
+intact = 'not flag' in text
+mode = os.environ['MC_STUB_MODE']
+if mode == 'neutral' and text.rstrip().endswith('neutral'):
+    sys.exit(3)
+if not intact and mode == 'error':
+    sys.exit(3)
+if not intact and mode == 'hang':
+    time.sleep(60)
+os.makedirs(args.output)
+suites = []
+if mode == 'two':
+    suites = [{'path': 'eval/stage2', 'passed': intact}, {'path': 'eval/pinned', 'passed': intact}]
+with open(os.path.join(args.output, 'results.json'), 'w') as handle:
+    json.dump({'passed': intact, 'suites': suites}, handle)
+sys.exit(0 if intact else 1)
+'''
+TOUCHING = ("import os\nimport subprocess\n\nmode = os.environ['MC_MODE']\ntarget = os.environ['MC_REAL']\n"
+            "if mode == 'file':\n    with open(os.path.join(target, 'pkg/note.txt'), 'a') as handle:\n"
+            "        handle.write('changed\\n')\nelse:\n"
+            "    subprocess.run(['git', '-C', target, 'update-index', '--assume-unchanged', 'pkg/note.txt'], check=True)\n")
+
+
+class Verdicts(ToolCase):
+    def runner_fixture(self):
+        return self.make({'eval/run_suites.py': STUB_MODES, 'pkg/mod.py': BOX_BASE}, {'pkg/mod.py': BOX})
+
+    def test_stage_two_credits_only_what_the_runner_reports(self):
+        """A failing run with no family detail, two failing families, an error and a hang each get their own label."""
+        key = 'pkg/mod.py::flip::negate::1'
+        fixture = self.runner_fixture()
+        bare = self.run_tool(fixture, env={'MC_STUB_MODE': 'bare'})
+        self.assertEqual((bare.report.mutants[key]['status'], bare.report.mutants[key]['stage']), ('killed', '2'))
+        self.assertEqual(bare.report.mutants[key]['by'], 'run_suites')
+        self.assertEqual((bare.report.lines[-1], bare.code), ('result: complete', 0))
+        two = self.run_tool(fixture, env={'MC_STUB_MODE': 'two'})
+        self.assertEqual(two.report.mutants[key]['by'], 'eval/pinned,eval/stage2')
+        self.assertEqual((two.report.lines[-1], two.code), ('result: complete', 0))
+        broken = self.run_tool(fixture, env={'MC_STUB_MODE': 'error'})
+        self.assertEqual(broken.report.statuses(), {key: 'error'})
+        self.assertEqual((broken.report.lines[-1], broken.code), ('result: incomplete (error)', 3))
+        hung = self.run_tool(fixture, '--stage2-timeout', '3', env={'MC_STUB_MODE': 'hang'})
+        self.assertEqual(hung.report.statuses(), {key: 'timeout'})
+        self.assertEqual((hung.report.lines[-1], hung.code), ('result: incomplete (timeout)', 3))
+
+    def test_runner_error_on_the_neutral_mutant_blocks_stage_two(self):
+        """A runner that passes the unmutated copy but errors on the neutral mutant gives no kill evidence."""
+        key = 'pkg/mod.py::flip::negate::1'
+        run = self.run_tool(self.runner_fixture(), env={'MC_STUB_MODE': 'neutral'})
+        self.assertEqual(run.report.statuses(), {key: 'survived'})
+        self.assertEqual((run.report.lines[-1], run.code), ('result: incomplete (stage2-unavailable)', 1))
+
+    def test_two_reasons_are_listed_in_order(self):
+        """A capped run that also holds an import error names both reasons, separated by a comma and a space."""
+        files = {'pkg/__init__.py': '', 'pkg/pick.py': PICK_BASE, 'eval/tests/unit/test_pick_import.py': PICK_IMPORT_TEST}
+        fixture = self.make(files, {'pkg/pick.py': PICK})
+        run = self.run_tool(fixture, '--max-mutants', '2')
+        self.assertEqual(sorted(run.report.statuses().values()), ['error', 'killed'])
+        self.assertEqual(run.report.summary, dict(mutants='2', killed='1', survived='0', justified='0',
+                                                  timeout='0', error='1'))
+        self.assertEqual((run.report.lines[-1], run.code), ('result: incomplete (capped, error)', 3))
+        broken = 'pkg/pick.py::pick::constant::1'
+        entry = {'mutant': broken, 'digest': digest12(PICK), 'reason': 'the mutant breaks the import'}
+        excused = self.run_tool(fixture, '--max-mutants', '2', '--justifications', self.justification_file([entry]))
+        self.assertEqual(excused.report.mutants[broken]['status'], 'justified')
+        self.assertEqual(excused.report.summary, dict(mutants='2', killed='1', survived='0', justified='1',
+                                                      timeout='0', error='0'))
+        self.assertEqual((excused.report.lines[-1], excused.code), ('result: incomplete (capped, error)', 3))
+
+    def test_mutant_that_cannot_be_encoded_is_an_error_not_a_kill(self):
+        """A mutant whose text does not fit the file encoding counts as an error and never as a kill."""
+        base = '# -*- coding: latin-1 -*-\ndef is_euro(x):\n    return None\n'
+        tree = '# -*- coding: latin-1 -*-\ndef is_euro(x):\n    return x == "\\u20ac"\n'
+        test = unit('from pkg.euro import is_euro', (
+            '    def test_values(self):\n        self.assertTrue(is_euro("\\u20ac"))\n'
+            '        self.assertFalse(is_euro("a"))\n'))
+        files = {'pkg/__init__.py': '', 'pkg/euro.py': base, 'eval/tests/unit/test_euro.py': test}
+        run = self.run_tool(self.make(files, {'pkg/euro.py': tree}))
+        self.assertEqual(run.report.statuses(), {
+            'pkg/euro.py::is_euro::compare::1': 'error', 'pkg/euro.py::is_euro::constant::1': 'killed',
+            'pkg/euro.py::is_euro::return-none::1': 'killed'})
+        self.assertEqual((run.report.lines[-1], run.code), ('result: incomplete (error)', 3))
+
+    def test_input_errors_name_their_cause(self):
+        """The argument conflict and the temporary-directory error each print their own cause on one line."""
+        fixture = self.make(CLAMP_FILES, {'pkg/mod.py': CLAMP})
+        both = self.command('--repo', fixture.root, '--base', fixture.base, '--max-mutants', '1', '--sample', '1')
+        self.assertEqual((both.code, both.out, both.err),
+                         (2, '', 'error: --max-mutants and --sample cannot be combined\n'))
+        inside = fixture.root / 'scratch'
+        inside.mkdir()
+        refused = self.run_tool(fixture, env={'TMPDIR': str(inside)})
+        self.assertEqual((refused.code, refused.out, refused.err),
+                         (2, '', 'error: TMPDIR resolves inside the repository\n'))
+
+    def test_checkout_change_during_the_run_is_an_error(self):
+        """A change of the files alone, or of the index alone, makes the run fail with one error line."""
+        for mode in ('file', 'index'):
+            with self.subTest(mode=mode):
+                files = {'pkg/__init__.py': '', 'pkg/mod.py': BOX_BASE, 'pkg/note.txt': 'note\n',
+                         'eval/tests/unit/test_touch.py': unit(
+                             loaded(('one', 'pkg/mod.py')) + TOUCHING, flips('one', True))}
+                fixture = self.make(files, {'pkg/mod.py': BOX})
+                run = self.run_tool(fixture, check=False, env={'MC_MODE': mode, 'MC_REAL': str(fixture.root)})
+                self.assertEqual((run.code, run.out, run.err), (2, '', 'error: the checkout changed during the run\n'))
+
+
 class Arguments(ToolCase):
     def test_invalid_arguments_exit_two_with_one_error_line(self):
         """Bad input is an environment error: one stderr line, an empty stdout and exit 2."""
