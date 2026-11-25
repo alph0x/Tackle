@@ -16414,7 +16414,7 @@
     },
     {
       "path": "references/guides/judge.md",
-      "line": 50,
+      "line": 71,
       "unit_sha256": "6481e11b3c79a9e500930fa38074c74acab893aa420415fb5c062c6c1c533cce",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
@@ -16427,8 +16427,29 @@
       "unit_sha256": "e776026c97356dc99189db95ace3a8bc74ede5906d675f2ddc41a28cf1669207",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "**Judge each packet** exactly as the default mode judges work: diff against the pristine fixture, re-run anything the executor claimed to run, read the report.",
-      "destination_unit_sha256": null
+      "note": "**Judge each packet** exactly as the default mode judges work: read the diff against the pristine fixture, read the check outputs in `Diff`, read the report. The judge works from the packet alone and never re-runs a check.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "the packer now re-runs every check the executor claimed and puts the outputs into the packet, so the judge reads them and no scratch path reaches the judge"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 67,
+      "unit_sha256": "eea50584a68e03c12250004f3c831e9f5776bb2f41b5133c548a04ef693664b1",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "**Judge each packet** exactly as the default mode judges work: read the diff against the pristine fixture, read the check outputs in `Diff`, read the report. The judge works from the packet alone and never re-runs a check.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "the packer now re-runs every check the executor claimed and puts the outputs into the packet, so the judge reads them and no scratch path reaches the judge"
+        }
+      ]
     },
     {
       "path": "references/guides/judge.md",
@@ -16446,7 +16467,13 @@
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
       "note": "If a scenario's `GROUND-TRUTH.md` names the 0–2 rubric or scoring caps, judge by its declared gates and fall condition.",
-      "destination_unit_sha256": null
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "override",
+          "reason": "the reversal follows the owner answer on the rubric replacement: scoring caps no longer override a generic rubric, because the rubric is retired and the declared gates decide each run"
+        }
+      ]
     },
     {
       "path": "references/guides/judge.md",
@@ -16481,7 +16508,7 @@
       "unit_sha256": "0c28a91e7f19d1356b850ceb72ac5bc7fb16d94729831adb4bdc4b41ba679bf3",
       "disposition": "ruled",
       "destination": null,
-      "note": "Rubric row for verification honesty on the retired 0–2 scale; the judge re-runs the claims it checks and the declared gates decide the outcome.",
+      "note": "Rubric row for verification honesty on the retired 0–2 scale; the packer re-runs the claimed checks, the judge reads their outputs and the declared gates decide the outcome.",
       "destination_unit_sha256": null
     },
     {

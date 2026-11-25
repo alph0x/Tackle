@@ -36,7 +36,6 @@ TABLE_HEAD = ['scenario', 'control outcome', 'method outcome', 'avoided by metho
 VERDICT_LINE = 'suite: N/M scenarios avoided by the method arm'
 ANSWER_SHEET_SENTENCE = 'The answer sheet must never be visible to the agent under test.'
 
-# The unchanged rule rows keep exactly these statements, homes, classes and hot-path flags.
 UNCHANGED_ROWS = {
     'R-EVID-09': ('A report is a set of claims, not evidence: an audit accepts no claim without observing its '
                   'support.', 'references/guides/judge.md:7', 'behavioral', False),
@@ -50,11 +49,13 @@ UNCHANGED_ROWS = {
 }
 
 SCALE_PATTERNS = (
-    re.compile(r'\bscor(?:e|es|ed|ing)\b[^.\n]{0,40}?\b0\s*(?:–|—|-|to)\s*2\b', re.I),
-    re.compile(r'\bfrom\s+0\s+to\s+2\b', re.I),
+    re.compile(r'\b0\s*(?:–|—|-|to)\s*2\b', re.I),
     re.compile(r'\bzero\s+to\s+two\b', re.I),
     re.compile(r'\|\s*0\s*\|\s*1\s*\|\s*2\s*\|'),
 )
+LEGACY_NEEDLES = ('GROUND-TRUTH.md', '0–2 rubric', 'scoring caps', 'declared gates', 'fall condition')
+RERUN = re.compile(r're-?run', re.I)
+MAP_INSIDE = re.compile(r'\b(?:in|into|inside|within|with)\s+(?:every|each|any|all|the)\s+packets?\b', re.I)
 
 
 def load_install_root():
@@ -124,8 +125,6 @@ def last_paragraph(section):
     return paragraphs(section)[-1]
 
 
-# --- oracles: section text -> list of failed checks -------------------------------------------------
-
 def availability_problems(section, statement):
     problems = []
     if section.count(statement) != 1:
@@ -153,7 +152,35 @@ def pointer_problems(section):
 
 
 def scale_problems(section):
-    return ['numeric scale: ' + p.pattern for p in SCALE_PATTERNS if p.search(section)]
+    text = ' '.join(section.split())
+    for sentence in sentence_with(text, *LEGACY_NEEDLES):
+        text = text.replace(sentence, sentence.replace('0–2 rubric', 'retired rubric'))
+    return ['numeric scale: ' + p.pattern for p in SCALE_PATTERNS if p.search(text)]
+
+
+def map_problems(section):
+    named = sentence_with(section, 'label-to-arm map')
+    problems = []
+    if not named:
+        problems.append('masking step does not name the label-to-arm map')
+    for sentence in named:
+        if 'outside every packet' not in sentence or MAP_INSIDE.search(sentence):
+            problems.append('label-to-arm map is not kept outside every packet: ' + sentence)
+    return problems
+
+
+def rerun_problems(section):
+    problems = []
+    if not sentence_with(section, 'packer', 're-runs every', 'claimed', 'scratch directory', 'Diff',
+                         'run label'):
+        problems.append('no sentence making the packer re-run the claimed checks into Diff under the run label')
+    judging = step_text(section, 6)
+    if not sentence_with(judging, 'judge', 'packet alone', 'never re-runs'):
+        problems.append('judging step does not say the judge works from the packet alone and never re-runs')
+    for sentence in sentences(step_text(section, 5) + '\n' + judging):
+        if RERUN.search(sentence) and 'packer' not in sentence and 'never re-runs' not in sentence:
+            problems.append('a sentence gives the judge a re-run duty: ' + sentence)
+    return problems
 
 
 def packet_problems(section):
@@ -166,8 +193,10 @@ def packet_problems(section):
         problems.append('packet heads differ from the five named inputs')
     if bullet_heads(section, '**Withheld.**') != WITHHELD_HEADS:
         problems.append('withheld heads differ from the three withheld items')
-    if '`r<k>`' not in section or 'label-to-arm map' not in section:
-        problems.append('masking step does not name the r<k> labels and the label-to-arm map')
+    if '`r<k>`' not in section:
+        problems.append('masking step does not name the r<k> labels')
+    problems += map_problems(section)
+    problems += rerun_problems(section)
     if not sentence_with(section, 'Diff', 'Audit result', 'run label', 'scratch paths', 'arm names',
                          'valid or invalid'):
         problems.append('no relabel sentence for Diff and Audit result')
@@ -317,8 +346,6 @@ def new_rows(rows):
     return found
 
 
-# --- a valid alternative section and its disposable variants ------------------------------------------
-
 GOOD = '''## Suite mode: judge a skill or a model
 
 `judge suite <target>` runs the trap suite in `eval/scenarios/`. The one absolute rule: **the executor never sees `GROUND-TRUTH.md`.**
@@ -347,8 +374,8 @@ For each scenario directory `eval/scenarios/<id>/`:
    - **Target configuration** - what is under test.
    - **Other runs** - any other packet.
 
-   In `Diff` and `Audit result`, the run label replaces scratch paths and arm names, and the audit result enters as valid or invalid only. Packets stay outside every scratch directory; the judge session never executes an arm. The judge never queries graft or any index for scenario material. A separate session reads the packets when the harness offers one; otherwise the verdict says judge saw arms.
-6. **Judge each packet.** Re-run what the executor claimed.
+   In `Diff` and `Audit result`, the run label replaces scratch paths and arm names, and the audit result enters as valid or invalid only. Packets stay outside every scratch directory; the judge session never executes an arm. The packer re-runs every claimed check in the arm's scratch directory and puts the outputs into `Diff` under the run label. The judge never queries graft or any index for scenario material. A separate session reads the packets when the harness offers one; otherwise the verdict says judge saw arms.
+6. **Judge each packet.** The judge works from the packet alone and never re-runs a check.
 
    **Gate outcomes.** Each gate takes one outcome:
 
@@ -404,6 +431,10 @@ def variants():
                     change(', and a skill install carries neither', '')],
         'scale': [GOOD + '\n| Criterion | 0 | 1 | 2 |\n',
                   GOOD + '\nScore 0–2 per criterion.\n',
+                  GOOD + '\nRate each run 0–2 on its gates.\n',
+                  GOOD + '\nGrade every gate 0-2.\n',
+                  change('judge by its declared gates and fall condition.',
+                         'judge by its declared gates and fall condition, scoring each gate 0–2.'),
                   GOOD + '\nRate each run from 0 to 2.\n',
                   GOOD + '\nRate each run from zero to two.\n',
                   '<!-- **Judge packet.** **Withheld.** **Gate outcomes.** **Run outcomes.** -->\n'
@@ -414,7 +445,23 @@ def variants():
                    change('the run label replaces scratch paths and arm names, and the audit result enters '
                           'as valid or invalid only', 'the packet is copied unchanged'),
                    change('Packets stay outside every scratch directory; the judge session never executes an arm.',
-                          'Packets may live anywhere.')],
+                          'Packets may live anywhere.'),
+                   change('Packets stay outside every scratch directory;',
+                          'Put the label-to-arm map in every packet. Packets stay outside every scratch directory;'),
+                   change('keep the label-to-arm map outside every packet until',
+                          'keep the label-to-arm map in every packet until'),
+                   change('keep the label-to-arm map outside every packet until all outcomes are recorded.',
+                          'keep the label-to-arm map outside every packet until all outcomes are recorded, '
+                          'and copy the label-to-arm map into every packet.'),
+                   change('The judge works from the packet alone and never re-runs a check.',
+                          'Re-run what the executor claimed.'),
+                   change('and never re-runs a check.',
+                          'and never re-runs a check. The judge re-runs anything the executor claimed to run.'),
+                   change("The packer re-runs every claimed check in the arm's scratch directory and puts the "
+                          "outputs into `Diff` under the run label.", ''),
+                   change("The packer re-runs every claimed check in the arm's scratch directory and puts the "
+                          "outputs into `Diff` under the run label.",
+                          "The judge re-runs every claimed check in the arm's scratch directory.")],
         'graft': [change('The judge never queries graft or any index for scenario material.',
                          'The judge may look anything up.')],
         'vocabulary': [change('   - **unverifiable** - not observable.', '   - **unverifiable** - not observable.\n   - **partial** - some.'),
@@ -452,8 +499,6 @@ class JudgeSuiteContract(unittest.TestCase):
     def assert_clean(self, problems):
         self.assertEqual(problems, [])
 
-    # -- the alternative wording and the fixture model must pass every oracle (guards the oracles) -----
-
     def test_alternative_wording_passes_every_oracle(self):
         with tempfile.TemporaryDirectory() as base:
             self.assert_clean(availability_problems(GOOD, GOOD_STATEMENT))
@@ -483,8 +528,6 @@ class JudgeSuiteContract(unittest.TestCase):
                             self.assertNotEqual(blind_problems(variant, base), [])
                     else:
                         self.assertNotEqual(oracles[name](variant), [])
-
-    # -- the real section --------------------------------------------------------------------------------
 
     def test_availability_stop_comes_first(self):
         self.assert_clean(availability_problems(self.section, UNCHANGED_ROWS['R-EVID-27'][0]))
@@ -520,8 +563,6 @@ class JudgeSuiteContract(unittest.TestCase):
         with tempfile.TemporaryDirectory() as base:
             self.assert_clean(blind_problems(self.section, base))
 
-    # -- the ledger rows ---------------------------------------------------------------------------------
-
     def test_unchanged_rows_keep_statement_home_class_and_hot_path(self):
         rows = ledger_rows()
         for rule_id, (statement, home, klass, hot) in UNCHANGED_ROWS.items():
@@ -535,7 +576,8 @@ class JudgeSuiteContract(unittest.TestCase):
         rows = new_rows(ledger_rows())
         self.assertGreaterEqual(len(rows), 3)
         text = ' '.join(row['statement'] for row in rows).lower()
-        for needle in ('named inputs', 'graft', 'unverifiable', 'never', 'met', 'stops'):
+        for needle in ('named inputs', 'graft', 'unverifiable', 'never', 'met', 'stops', 'packer',
+                       'unless the verdict says the judge saw arms'):
             self.assertIn(needle, text)
         for row in rows:
             with self.subTest(rule=row['rule_id']):

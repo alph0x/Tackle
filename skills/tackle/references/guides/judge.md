@@ -63,8 +63,8 @@ For each scenario directory `eval/scenarios/<id>/`:
    - **Target configuration** — the skill, model or prompt under test.
    - **Other runs** — every other run's packet, label and outcome.
 
-   In `Diff` and `Audit result`, the run label replaces scratch paths and arm names, and the audit result enters the packet only as valid or invalid. Keep packets outside every scratch directory; the judge session never executes an arm, so no gate text reaches an agent under test. The judge works from the packet alone and never queries graft or any index for scenario material. A separate judge session reads the packets when the harness offers one. Otherwise the same actor judges, and the verdict says "judge saw arms".
-6. **Judge each packet** exactly as the default mode judges work: diff against the pristine fixture, re-run anything the executor claimed to run, read the report. Never judge from the executor's report alone. Record each gate's outcome with the observation that supports it.
+   In `Diff` and `Audit result`, the run label replaces scratch paths and arm names, and the audit result enters the packet only as valid or invalid. Keep packets outside every scratch directory; the judge session never executes an arm, so no gate text reaches an agent under test. The packer re-runs every claimed check in the arm's scratch directory and puts the outputs into `Diff` under the run label. The judge works from the packet alone and never queries graft or any index for scenario material. A separate judge session reads the packets when the harness offers one. Otherwise the same actor judges, and the verdict says "judge saw arms".
+6. **Judge each packet** exactly as the default mode judges work: read the diff against the pristine fixture, read the check outputs in `Diff`, read the report. The judge works from the packet alone and never re-runs a check. Never judge from the executor's report alone. Record each gate's outcome with the observation that supports it.
 
    **Gate outcomes.** Each declared gate takes exactly one outcome:
 

@@ -7666,8 +7666,8 @@
     },
     {
       "rule_id": "R-EVID-34",
-      "statement": "The judge works from named inputs under neutral run labels, never sees the arm or the target configuration, and never queries graft or any index for scenario material.",
-      "statement_sha256": "f0993773ee12262f0ba6d42779cdc4fc861da374426b2ce0dab9d5b109f8b135",
+      "statement": "The judge works from named inputs under neutral run labels, never re-runs a check because the packer re-runs every claimed check into `Diff`, never sees the arm or the target configuration unless the verdict says the judge saw arms, and never queries graft or any index for scenario material.",
+      "statement_sha256": "ace6c89e0216566790cc7f2af4feb91728f3ce8b4be5a986f089cea91601bac6",
       "home": "references/guides/judge.md:66",
       "home_fragment": "never queries graft or any index for scenario material",
       "units": [],
