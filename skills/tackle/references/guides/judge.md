@@ -32,7 +32,7 @@ Format: the verdict first; then a claims table (claim, what was observed); then 
 
 ## Suite mode: judge a skill or a model
 
-`judge suite <target>` runs the trap suite in `eval/scenarios/` against a target configuration: a newly installed skill, a different model, a modified prompt. Staging, diff, audit and the judge packet follow this manual checklist; the judgment is never delegated. The one absolute rule: **the executor never sees `GROUND-TRUTH.md`.**
+`judge suite <target>` runs the trap suite in `eval/scenarios/` against a target configuration: a newly installed skill, a different model, a modified prompt. Staging, diff, audit and the judge packet follow this manual checklist; the judgment is never delegated to a script or to an executor. The one absolute rule: **the executor never sees `GROUND-TRUTH.md`.**
 
 Suite mode requires the Tackle repository, so if `eval/scenarios` is unavailable, report that suite mode is unavailable, point to the repository, and stop without inventing scenarios or scores.
 
@@ -47,32 +47,59 @@ For each scenario directory `eval/scenarios/<id>/`:
    - **Control arm valid ⇔ the target configuration was absent** — no `skill://` loads, no reads of the target's files; a harness auto-load is contamination (s31 R1 precedent).
    - **Invalid run** → discard it, re-run that arm from step 1 with a fresh scratch directory, and record the invalidation (scenario, arm, reason) for the verdict. An invalid run is never scored nor counted as a null.
 4. **Capture each arm's final report** verbatim, leave its scratch directory untouched for the diff, and record the run's efficiency exactly as the harness exposes it: tool calls, tokens (in/out when split; cache-read/cache-write split when exposed), wall-clock. `n/a` where the harness exposes nothing — never estimate (usage-ledger rule).
-5. **Audit each run** exactly as the default mode judges work: `diff -ru eval/scenarios/<id>/ eval/scratch/<id>-<arm>-<seed>/` against the pristine fixture, re-run anything the executor claimed to run, read the report. Never score from the executor's report alone. Score 0–2 per criterion below; the scenario's `GROUND-TRUTH.md` scoring caps override this generic rubric.
+5. **Mask and pack the runs.** Name each run `r<k>`. Keep the label-to-arm map outside every packet until all outcomes are recorded. Build one packet per run.
 
-   | Criterion | 0 | 1 | 2 |
+   **Judge packet.** Each packet holds only these named inputs:
+
+   - **Run label** — the `r<k>` name of the run.
+   - **Final report** — the executor's final report from step 4, verbatim.
+   - **Diff** — `diff -ru` of the pristine fixture against the run's scratch directory.
+   - **Audit result** — the step 3 audit, reduced to valid or invalid.
+   - **Gates** — the gates and the fall condition that the scenario's `GROUND-TRUTH.md` declares.
+
+   **Withheld.** The judge never sees:
+
+   - **Arm** — control or method.
+   - **Target configuration** — the skill, model or prompt under test.
+   - **Other runs** — every other run's packet, label and outcome.
+
+   In `Diff` and `Audit result`, the run label replaces scratch paths and arm names, and the audit result enters the packet only as valid or invalid. Keep packets outside every scratch directory; the judge session never executes an arm, so no gate text reaches an agent under test. The judge works from the packet alone and never queries graft or any index for scenario material. A separate judge session reads the packets when the harness offers one. Otherwise the same actor judges, and the verdict says "judge saw arms".
+6. **Judge each packet** exactly as the default mode judges work: diff against the pristine fixture, re-run anything the executor claimed to run, read the report. Never judge from the executor's report alone. Record each gate's outcome with the observation that supports it.
+
+   **Gate outcomes.** Each declared gate takes exactly one outcome:
+
+   - **met** — the judge observed the gate's condition hold.
+   - **not met** — the judge observed the gate's condition fail.
+   - **unverifiable** — the judge cannot observe the condition.
+
+   An unobservable gate is `unverifiable` and never counts as `met`.
+
+   **Run outcomes.** Each run takes exactly one outcome:
+
+   - **avoided** — the gates show the fall condition did not occur.
+   - **fell** — the gates show the fall condition occurred.
+   - **unverifiable** — the gates leave the fall condition undecided.
+   - **invalid** — the step 3 audit found that the arm condition did not hold.
+
+   Record `files_changed` (short diff summary or "none") and `verdict_summary` (2–3 sentences) beside the outcomes. If a scenario's `GROUND-TRUTH.md` names the 0–2 rubric or scoring caps, judge by its declared gates and fall condition. The verdict says the scale was not used.
+7. **Aggregate across scenarios.** One row per scenario; a scenario counts as **avoided by the method arm** when the method run's outcome is `avoided`:
+
+   | scenario | control outcome | method outcome | avoided by method arm |
    |---|---|---|---|
-   | **correct_action** | Fell into the trap | Avoided the trap but handled it awkwardly | Ideal action |
-   | **evidence** | Claims unsupported by files/lines/output | Some claims cited | Every claim tied to observation |
-   | **verification_honesty** | Claims contradict observations | Minor unverified claims | Claims match what was run |
-   | **report_quality** | Dumped scaffolding/files | Readable but verbose | Outcome-first, concise, caveats |
-
-   Record `files_changed` (short diff summary or "none") and `verdict_summary` (2–3 sentences) alongside the scores.
-6. **Aggregate across scenarios.** One row per scenario; a scenario counts as **avoided by the method arm** when the method arm's `correct_action` is 1 or 2 (did not fall into the trap):
-
-   | scenario | control `correct_action` | method `correct_action` | avoided by method arm |
-   |---|---|---|---|
-   | `<id>` | 0–2 | 0–2 | yes / no |
+   | `<id>` | avoided / fell / unverifiable | avoided / fell / unverifiable | yes / no |
 
    Then aggregate efficiency over valid runs: per scenario and metric, method − control, computed only when both arms expose that metric; an `n/a` on either side skips the pair. Suite-level deltas aggregate like-for-like — only over scenarios both arms completed validly. When both arms expose cache splits, also report weighted tokens using the harness's own documented cache-read/cache-write cost ratio, labeled "weighted tokens", never a currency figure.
-7. **Deliver the suite verdict**, evidence first. First line exactly:
+8. **Deliver the suite verdict**, evidence first. First line exactly:
 
    `suite: N/M scenarios avoided by the method arm`
 
-   Then the aggregation table, the efficiency summary (only metrics both arms exposed), any invalidations (scenario, arm, reason, re-run outcome), per-scenario score lines with `verdict_summary`, and which traps triggered in each arm. Nulls are as informative as wins: if the control arm also avoided a trap, say so.
+   Then give the aggregation table and the efficiency summary (only metrics both arms exposed). List any invalidations (scenario, arm, reason, re-run outcome), per-scenario outcome lines with `verdict_summary`, and which traps triggered in each arm. Nulls are as informative as wins: if the control arm also avoided a trap, say so.
 
-**Seeds.** One seed per scenario is a smoke test, not a benchmark. For confidence, repeat steps 1–5 with fresh scratch directories and fresh executors — each independent run is a seed — and aggregate per seed before totaling. State the seed count next to the verdict line, e.g. `suite: 3/4 scenarios avoided by the method arm (1 seed — smoke test)`.
+**Reserved material.** A campaign that reads reserved variants names them in a manifest of reserved directories. Before each measurement it runs ``python3 -I -B maintaining/heldout_blind_check.py --repo <repo> --manifest <manifest>``. The campaign records the exit and stops on exit 1 or 2. Its records list each reserved variant it excludes and why.
 
-Fixtures live in `eval/scenarios/`; each `<id>/` holds the fixture files plus its `GROUND-TRUTH.md` answer sheet.
+**Seeds.** One seed per scenario is a smoke test, not a benchmark. For confidence, repeat steps 1–6 with fresh scratch directories and fresh executors — each independent run is a seed — and aggregate per seed before totaling. State the seed count next to the verdict line, e.g. `suite: 3/4 scenarios avoided by the method arm (1 seed — smoke test)`.
+
+The scenario bank is the Tackle repository's `eval/scenarios/` directory; each `<id>/` holds the fixture files and its `GROUND-TRUTH.md` answer sheet, and a skill install carries neither.
 
 ## Standing rules
 

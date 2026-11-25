@@ -16376,8 +16376,23 @@
       "unit_sha256": "bc1c3ed8c5b40dc7d3c6890489d01b3caec601469f9c44e43a845130ddd2ab6f",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "Staging, diff, audit and the judge packet follow this manual checklist; the judgment is never delegated.",
+      "note": "Staging, diff, audit and the judge packet follow this manual checklist; the judgment is never delegated to a script or to an executor.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 35,
+      "unit_sha256": "848e3fc2209c967c30e22bb4144757ecd12fee4151efaf7a2f6c7328047099e8",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "Staging, diff, audit and the judge packet follow this manual checklist; the judgment is never delegated to a script or to an executor.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "delegated",
+          "reason": "kept in the destination, with the scope narrowed: delegation to a separate judge session that reads masked packets is now allowed, while scripts and the agent under test stay excluded from judging"
+        }
+      ]
     },
     {
       "path": "references/guides/judge.md",
@@ -16394,7 +16409,172 @@
       "unit_sha256": "871e2c8774e1e3635c6f3ba1037c8daaa1ce05fa415a6e4b17aad806c4dbbb0c",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "Then the aggregation table, the efficiency summary (only metrics both arms exposed), any invalidations (scenario, arm, reason, re-run outcome), per-scenario score lines with `verdict_summary`, and which traps triggered in each arm.",
+      "note": "Then give the aggregation table and the efficiency summary (only metrics both arms exposed). List any invalidations (scenario, arm, reason, re-run outcome), per-scenario outcome lines with `verdict_summary`, and which traps triggered in each arm.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 50,
+      "unit_sha256": "6481e11b3c79a9e500930fa38074c74acab893aa420415fb5c062c6c1c533cce",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "Then give the aggregation table and the efficiency summary (only metrics both arms exposed). List any invalidations (scenario, arm, reason, re-run outcome), per-scenario outcome lines with `verdict_summary`, and which traps triggered in each arm.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 50,
+      "unit_sha256": "e776026c97356dc99189db95ace3a8bc74ede5906d675f2ddc41a28cf1669207",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "**Judge each packet** exactly as the default mode judges work: diff against the pristine fixture, re-run anything the executor claimed to run, read the report.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 50,
+      "unit_sha256": "38aa94be0c7d8af8dc3bebd2536fb6c9cb82a2d92ae99fc55a342c9161fca6ab",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "Never judge from the executor's report alone.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 50,
+      "unit_sha256": "c19837f8e1b3230b1427922fde2049654952d9497997e7e584f1842be98dd791",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "If a scenario's `GROUND-TRUTH.md` names the 0–2 rubric or scoring caps, judge by its declared gates and fall condition.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 52,
+      "unit_sha256": "d7f4f1cf467ea92735d6fa71bb852d9bc0a45d8bcc4277515611d5275d2990c5",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Header row of the retired 0–2 rubric table; the scale only, replaced by gate outcomes that the declared gates decide.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 54,
+      "unit_sha256": "422965b8cf594612f1f76e9ad798b79bda4f91338cd67514039f64a97dc545d7",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Rubric row for the trap criterion on the retired 0–2 scale; the run outcome avoided or fell now carries the same question without a scale.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 55,
+      "unit_sha256": "f4dee04d00d2275422242fc3503fda010675be739f6239616b1c39b834ee0c76",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Rubric row for the evidence criterion on the retired 0–2 scale; the judge records the observation behind each gate outcome, so no separate scale remains.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 56,
+      "unit_sha256": "0c28a91e7f19d1356b850ceb72ac5bc7fb16d94729831adb4bdc4b41ba679bf3",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Rubric row for verification honesty on the retired 0–2 scale; the judge re-runs the claims it checks and the declared gates decide the outcome.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 57,
+      "unit_sha256": "e605ed25266a2ffc864ca8559c9328b3123d3da5763089d4890b198498a252c7",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Rubric row for report quality on the retired 0–2 scale; style is not a gate, and an answer sheet that declares one is judged by it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 59,
+      "unit_sha256": "590200f36a559b7cd472717c792969cc766e85bb5d46d898d4ebb7c8019c1551",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "Record `files_changed` (short diff summary or \"none\") and `verdict_summary` (2–3 sentences) beside the outcomes.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 60,
+      "unit_sha256": "45c0a621ba815b39b7f94b90b5ef764bf974f4d79cf72345d5786bdb31b62798",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "**Aggregate across scenarios.** One row per scenario; a scenario counts as **avoided by the method arm** when the method run's outcome is `avoided`:",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "the 1 or 2 threshold belonged to the retired scale; the outcome avoided replaces it"
+        },
+        {
+          "token": "2",
+          "reason": "same as 1"
+        },
+        {
+          "token": "not",
+          "reason": "the gloss did not fall into the trap is carried by the outcome avoided, which the gates define"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 62,
+      "unit_sha256": "07d6217514b2dfcb3f7347fe3775b799e77c996e1dc6c4dce6c09eeaed7f8bda",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "| scenario | control outcome | method outcome | avoided by method arm |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 64,
+      "unit_sha256": "5a44184a9fb63e9836cc2b58ad61b8627bd9ad1b0bf6ec8ff3008940b6522e8b",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "| `<id>` | avoided / fell / unverifiable | avoided / fell / unverifiable | yes / no |",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "0",
+          "reason": "the 0 to 2 range was the retired scale; the closed outcome set replaces it"
+        },
+        {
+          "token": "2",
+          "reason": "same as 0"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 73,
+      "unit_sha256": "f21849577bf4756466f4098e59f38d94f82e3988b5ee0530b63e59b3c9745484",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "For confidence, repeat steps 1–6 with fresh scratch directories and fresh executors — each independent run is a seed — and aggregate per seed before totaling.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "5",
+          "reason": "the step range now reaches step 6 because the masking step shifts the numbers"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/judge.md",
+      "line": 75,
+      "unit_sha256": "fedae4da1dd56844202599173016d91feef3fd51acff6f9f7e6ec574b14e8d62",
+      "disposition": "reworded",
+      "destination": "references/guides/judge.md",
+      "note": "The scenario bank is the Tackle repository's `eval/scenarios/` directory; each `<id>/` holds the fixture files and its `GROUND-TRUTH.md` answer sheet, and a skill install carries neither.",
       "destination_unit_sha256": null
     },
     {
@@ -22063,6 +22243,15 @@
       "disposition": "reworded",
       "destination": "eval/README.md",
       "note": "| **Decisions and communication**: authority order, decision ownership and the communication policy | none | `s2`, `s14`, `s60`, `s94`, `s95` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "eval/README.md",
+      "line": 96,
+      "unit_sha256": "7f14fbab040db18ed117d2a3c39ce0e6b1d3473740e469393955c54ecf1125c4",
+      "disposition": "reworded",
+      "destination": "eval/README.md",
+      "note": "The manual A/B workflow and its gate outcomes are the suite mode of the shipped [judge guide](../skills/tackle/references/guides/judge.md).",
       "destination_unit_sha256": null
     }
   ]
