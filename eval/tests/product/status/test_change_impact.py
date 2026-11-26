@@ -827,6 +827,31 @@ class Refusals(ImpactCase):
             fx.put(name, 'ordinary\n')
             self.assertEqual(self.answer(fx, '--path', name).header['path'], name)
 
+    def assert_reserved_refusal(self, fx, workspace, message):
+        process = fx.run('--path', 'src/iface.py', workspace=workspace, audit=True)
+        self.assertEqual(process.returncode, 2, (workspace, process.stdout))
+        self.assertEqual(process.stdout, '')
+        self.assertEqual(len(process.stderr.splitlines()), 1, process.stderr)
+        self.assertTrue(process.stderr.startswith('error: '), process.stderr)
+        self.assertIn(message, process.stderr)
+        self.assertEqual([p for p in process.audit['opened']
+                          if 'variants' in p.lower() or 'heldout' in p.lower()], [], workspace)
+
+    def test_a_board_brief_cell_in_a_reserved_folder_is_refused_before_it_is_opened(self):
+        for cell in ('heldout/T-0005-e.md', 'HELDOUT/T-0005-e.md', 'HeldOut/sub/T-0005-e.md'):
+            row = {'T-0005': '| T-0005 | e | `%s` | none | Draft | v |\n' % cell}
+            fx = self.fixture(rows=row)
+            fx.put('docs/plans/demo/' + cell, fx.texts['T-0005'])
+            self.assert_reserved_refusal(fx, 'docs/plans/demo', 'error: a board brief path is reserved')
+
+    def test_a_workspace_inside_a_reserved_folder_is_refused_before_it_is_opened(self):
+        fx = self.fixture()
+        for folder in ('eval/scenarios/x/variants/h1', 'Eval/Scenarios/x/VARIANTS/H1', 'docs/plans/demo/heldout'):
+            nested = folder + '/docs/plans/nest'
+            fx.put(nested + '/plan.md', 'Gate: Lite\n\n- Scope: src/iface.py\n')
+            self.assert_reserved_refusal(fx, nested, 'error: the workspace path is reserved')
+            self.assert_reserved_refusal(fx, str(fx.repo / nested), 'error: the workspace path is reserved')
+
     def test_invalid_arguments_and_unsafe_paths_exit_two_with_one_error_line_and_no_change(self):
         fx = self.fixture()
         (fx.repo / 'link.py').symlink_to(fx.repo / 'src/iface.py')

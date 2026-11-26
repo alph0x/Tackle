@@ -18,6 +18,7 @@ from pathlib import Path
 
 USAGE = 'usage: change_impact.py --workspace DIR (--path FILE | --artifact NAME)'
 RESERVED = re.compile(r'(?:eval/scenarios/[^/]+/variants/h[^/]*|docs/plans/[^/]+/heldout)(?:/|$)', re.IGNORECASE)
+RESERVED_ANYWHERE = re.compile('(?:^|/)' + RESERVED.pattern, re.IGNORECASE)
 FIELD = re.compile(r'\s*(?:-\s*)?\*\*([^*:]+)(?:\*\*\s*:|:\*\*)\s*(.*?)\s*')
 LEDGER = re.compile(r'\s*[-*+]\s+\*\*(Consumes|Produces)\*\*:\s*(.*?)\s*')
 ITEM = re.compile(r'\s+[-*+]\s+`([^`]+)`\s*(.*)')
@@ -176,8 +177,15 @@ def facts(text):
     return found
 
 
+def refuse_reserved(text, what):
+    """Refuse a path that holds a reserved folder anywhere in it; nothing has been opened yet."""
+    if RESERVED_ANYWHERE.search(os.path.normpath(text).replace(os.sep, '/')):
+        raise Refusal('%s path is reserved' % what)
+
+
 def read_brief(ws, cell, siblings):
     """(facts, None) for a readable brief, else (None, the reason it cannot be read)."""
+    refuse_reserved(os.path.join(str(ws), cell), 'a board brief')
     path, _, outside = PV.resolve_brief(ws, cell, siblings)
     if outside:
         return None, 'the board brief cell %s leaves the workspace' % cell
@@ -350,6 +358,7 @@ def answer(argv):
     global PV, DC
     values = parse(argv)
     ws = Path(os.path.abspath(values['--workspace']))
+    refuse_reserved(str(ws), 'the workspace')
     if ws.parent.name != 'plans' or ws.parent.parent.name != 'docs' or not ws.is_dir():
         raise Refusal('the workspace must be a folder docs/plans/<name> of a repository')
     root = ws.parents[2]
