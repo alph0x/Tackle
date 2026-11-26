@@ -69,6 +69,10 @@ Approach guidance separates mechanical preparation from named reviewer judgment:
 collects and validates inputs, while the assigned reviewer decides semantic questions the executor
 cannot infer. State the exact consumer and observable effect for each requirement, including a valid
 alternative where formatting or implementation details are intentionally flexible.
+A workflow mechanism is a tool, check, gate, lifecycle state, role, evidence format or architectural layer.
+The independent reviewer rejects a new mechanism whose Approach names no requirement or observed failure.
+It also rejects a missing, false or unsupported reason that existing mechanisms fall short.
+A local helper, a local variable or a new instance of an existing evidence record needs no justification.
 
 For aggregate gates, state the denominator and required completion explicitly. For example, five passing of six
 is `5 / 6 = 83.333…%`; it is not acceptance when all six are required. Require

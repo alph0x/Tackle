@@ -228,12 +228,13 @@
         "test_judgment_support.py",
         "test_plan_language_declaration.py",
         "test_coordinator_checklists.py",
-        "test_task_template_common_fields.py"
+        "test_task_template_common_fields.py",
+        "test_simplicity_obligation.py"
       ],
-      "tests": 184,
+      "tests": 194,
       "source": "eval/templates",
       "category": "product",
-      "purpose": "Template fields, observed model routing, capability recovery and compiled briefs. The executor-package and prepared-operation consumers verify declared context, actual read examples, replay and child-check propagation. The System One decision script covers original-use parity and bounded recovery/evidence policy; the state script covers consent, durable budget reservations, SDK serialization, fallbacks and bounded history/intake consumers. The intake guide and the workspace template carry the plan-language declaration: ask once, record one line, STATUS never writes it, and a fresh scaffold declares nothing. The communication guide gives the coordinator an ordered owner-answer checklist and a five-part dispatch contract, with a worked example that obeys the contract and a team-template pointer to its anchor. Every compiled brief keeps its common verification fields, with or without a rollout section: the task template places them under the shared acceptance, the plan template's rollout section holds none, and misplaced, missing, prose-only and conflicting fields are rejected while valid alternative layouts pass."
+      "purpose": "Template fields, observed model routing, capability recovery and compiled briefs. The executor-package and prepared-operation consumers verify declared context, actual read examples, replay and child-check propagation. The System One decision script covers original-use parity and bounded recovery/evidence policy; the state script covers consent, durable budget reservations, SDK serialization, fallbacks and bounded history/intake consumers. The intake guide and the workspace template carry the plan-language declaration: ask once, record one line, STATUS never writes it, and a fresh scaffold declares nothing. The communication guide gives the coordinator an ordered owner-answer checklist and a five-part dispatch contract, with a worked example that obeys the contract and a team-template pointer to its anchor. Every compiled brief keeps its common verification fields, with or without a rollout section: the task template places them under the shared acceptance, the plan template's rollout section holds none, and misplaced, missing, prose-only and conflicting fields are rejected while valid alternative layouts pass. The brief template and the design guide make each new workflow mechanism name its requirement or observed failure and a verifiable reason that existing mechanisms fall short, the guide tells the reviewer to reject a missing, false or unsupported reason and exempts a local helper, and fixtures with a misplaced or missing element are rejected while valid alternative wording passes."
     },
     {
       "path": "eval/tests/tooling/protocol-v2",

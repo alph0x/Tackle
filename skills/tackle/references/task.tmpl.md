@@ -114,7 +114,7 @@ from the contract, before reading candidate output.
 
 ## Approach
 
-1. {{grounded step and conditional alternative}}.
+1. {{grounded step and conditional alternative; for each new workflow mechanism, the requirement or observed failure behind it and a verifiable reason that existing mechanisms fall short}}.
 2. {{integration step; preserve protected inputs and expectations}}.
 3. Use the check selected in PLAN over the complete case matrix. Prefer E2E through the real
    consumer as the sole new test; a feasible complex flow requires it. Record its failing red

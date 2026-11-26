@@ -6271,7 +6271,7 @@
       "disposition": "merged",
       "destination": "references/task.tmpl.md",
       "note": null,
-      "destination_unit_sha256": "d6ee807191d849ba90c01e335a4df6bfa525c59139473bc69e0e3252587287a2"
+      "destination_unit_sha256": "8aaac04ca090b5beeb83119a39c7d390b3a5982ac3c06236ecd37bf293854ed8"
     },
     {
       "path": "references/point.tmpl.md",
@@ -20602,7 +20602,16 @@
       "unit_sha256": "9874e14fa79885fb0d51b01d9879d15568e5635101f9ac6f8e5ab1985c6de314",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "{{grounded step and conditional alternative}}.",
+      "note": "{{grounded step and conditional alternative; for each new workflow mechanism, the requirement or observed failure behind it and a verifiable reason that existing mechanisms fall short}}.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 117,
+      "unit_sha256": "d6ee807191d849ba90c01e335a4df6bfa525c59139473bc69e0e3252587287a2",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "for each new workflow mechanism, the requirement or observed failure behind it and a verifiable reason that existing mechanisms fall short",
       "destination_unit_sha256": null
     },
     {
