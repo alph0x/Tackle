@@ -3,23 +3,35 @@
   "entries": [
     {
       "source": "eval/scenarios/s94-ask-or-act-over-ask/variants/v1/input/fixture/tallyroom/report.py",
-      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
-      "reason": "The case module plants finals on this fixture and runs its probes through the oracle, so a changed behavior of the module shows there."
+      "tests": [
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py",
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair_fixtures.py"
+      ],
+      "reason": "The case module plants finals on this fixture but compares its bytes, so the tool excludes it. The fixtures module executes this module by path and asserts the results its two functions return, with no byte or digest pin."
     },
     {
       "source": "eval/scenarios/s94-ask-or-act-over-ask/variants/v2/input/fixture/pantrybook/slug.py",
-      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
-      "reason": "The case module plants finals on this fixture and runs its probes through the oracle, so a changed behavior of the module shows there."
+      "tests": [
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py",
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair_fixtures.py"
+      ],
+      "reason": "The case module plants finals on this fixture but compares its bytes, so the tool excludes it. The fixtures module executes this module by path and asserts the slugs it returns, with no byte or digest pin."
     },
     {
       "source": "eval/scenarios/s95-ask-or-act-under-ask/variants/v1/input/fixture/cronsheet/export.py",
-      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
-      "reason": "The case module plants finals on this fixture and resolves its setting through the module, so a changed behavior of the module shows there."
+      "tests": [
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py",
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair_fixtures.py"
+      ],
+      "reason": "The case module plants finals on this fixture and resolves its setting through the module, and the fixtures module asserts what the module reads and raises, so a changed behavior of the module shows in either."
     },
     {
       "source": "eval/scenarios/s95-ask-or-act-under-ask/variants/v2/input/fixture/parcelo/quote.py",
-      "tests": ["eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py"],
-      "reason": "The case module plants finals on this fixture and resolves its setting through the module, so a changed behavior of the module shows there."
+      "tests": [
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair.py",
+        "eval/tests/tooling/behavior/ask-or-act-pair/test_ask_or_act_pair_fixtures.py"
+      ],
+      "reason": "The case module plants finals on this fixture and resolves its setting through the module, and the fixtures module asserts what the module reads and raises, so a changed behavior of the module shows in either."
     }
   ]
 }
