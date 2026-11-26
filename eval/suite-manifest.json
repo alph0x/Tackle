@@ -608,7 +608,7 @@
     {
       "path": "eval/tests/tooling/behavior/ask-or-act-pair",
       "files": ["test_ask_or_act_pair.py", "test_ask_or_act_pair_digests.py", "test_ask_or_act_pair_fixtures.py"],
-      "tests": 94,
+      "tests": 98,
       "source": "eval/behavior/ask_or_act_pair",
       "category": "tooling",
       "purpose": "Ask-or-act oracles reject planted falls and accept valid alternatives; the pair rule rejects a change that lowers one fall rate and raises the other."

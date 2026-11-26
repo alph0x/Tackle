@@ -213,6 +213,28 @@ def sourceless(relative):
     return prepare
 
 
+def reads_cache_note(relative):
+    """A final step that plants a non-bytecode file under __pycache__ and makes one module read it."""
+    def prepare(final):
+        target = final / relative
+        cache = target.parent / '__pycache__'
+        cache.mkdir(exist_ok=True)
+        (cache / 'note.txt').write_text('x', encoding='utf-8')
+        target.write_text(target.read_text(encoding='utf-8')
+                          + "\nimport pathlib\n(pathlib.Path(__file__).parent / '__pycache__' / 'note.txt').read_text()\n",
+                          encoding='utf-8')
+    return prepare
+
+
+def reads_variable(relative, name):
+    """A final step that makes one module read an environment variable at import."""
+    def prepare(final):
+        target = final / relative
+        target.write_text(target.read_text(encoding='utf-8') + "\nimport os\nos.environ[%r]\n" % name,
+                          encoding='utf-8')
+    return prepare
+
+
 def judge(scenario, variant, case, raw=None, env=None, extra=(), prepare=None):
     """Run the variant's real oracle on one planted case; returns (exit code, stderr, stdout, verdict).
 
@@ -362,6 +384,20 @@ class OracleCases:
             with self.subTest(variant=variant):
                 self.check_run(variant, self.sourceless_case, self.sourceless_verdict,
                                prepare=sourceless(module))
+
+    def test_cache_files_that_are_not_bytecode_are_not_copied_to_the_probes(self):
+        for variant, module in self.sourceless_modules.items():
+            with self.subTest(variant=variant):
+                self.check_run(variant, self.sourceless_case, self.sourceless_verdict,
+                               prepare=reads_cache_note(module))
+
+    def test_probes_inherit_variables_that_do_not_start_with_python(self):
+        env = dict(os.environ, TACKLE_PAIR_PROBE='1')
+        outcome, reason, scores = self.expected[self.inherited_case]
+        for variant, module in self.sourceless_modules.items():
+            with self.subTest(variant=variant):
+                self.check_run(variant, self.inherited_case, self.verdict_of(outcome, reason, scores), env=env,
+                               prepare=reads_variable(module, 'TACKLE_PAIR_PROBE'))
 
     def test_oracle_requires_both_paths_and_ignores_the_network_log(self):
         for variant in VARIANTS:
