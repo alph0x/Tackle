@@ -183,11 +183,16 @@ def refuse_reserved(text, what):
         raise Refusal('%s path is reserved' % what)
 
 
+def guard(path, what):
+    """The one check every read passes first: the resolved path must hold no reserved folder."""
+    refuse_reserved(os.path.realpath(path), what)
+
+
 def read_brief(ws, cell, siblings):
     """(facts, None) for a readable brief, else (None, the reason it cannot be read)."""
     refuse_reserved(os.path.join(str(ws), cell), 'a board brief')
     path, _, outside = PV.resolve_brief(ws, cell, siblings)
-    refuse_reserved(os.path.realpath(path), 'a board brief')
+    guard(path, 'a board brief')
     if outside:
         return None, 'the board brief cell %s leaves the workspace' % cell
     if not path.is_file():
@@ -211,6 +216,7 @@ def origin(ctx, ident, slug):
     if folder is None:
         return member, None, None, 'sibling %s is not declared in AGENTS.md under ## Sibling workspaces' % slug
     if slug not in ctx['boards']:
+        guard(folder / 'task-board.md', 'a sibling task-board.md')
         ctx['boards'][slug] = PV.sibling_board(folder)
     rows = ctx['boards'][slug]
     if rows is None:
@@ -360,7 +366,7 @@ def answer(argv):
     values = parse(argv)
     ws = Path(os.path.abspath(values['--workspace']))
     refuse_reserved(str(ws), 'the workspace')
-    refuse_reserved(os.path.realpath(ws), 'the workspace')
+    guard(ws, 'the workspace')
     if ws.parent.name != 'plans' or ws.parent.parent.name != 'docs' or not ws.is_dir():
         raise Refusal('the workspace must be a folder docs/plans/<name> of a repository')
     root = ws.parents[2]
@@ -373,7 +379,9 @@ def answer(argv):
         token = path
     target = ('path=%s current=%s' % (quote(path), short(data))) if path else 'artifact=' + quote(artifact)
     top = 'change-impact workspace=%s gate=' % quote(values['--workspace'])
+    guard(ws / 'task-board.md', 'the task-board.md')
     if not (ws / 'task-board.md').is_file():
+        guard(ws / 'plan.md', 'the plan.md')
         plan = PV.read(ws, 'plan.md')
         if plan.partition('\n')[0].rstrip() != 'Gate: Lite':
             raise Refusal('the workspace has no task-board.md and no Focused (Lite) plan')
@@ -384,6 +392,7 @@ def answer(argv):
         raise Refusal('the task board cannot be read')
     if not SCHEMA.search(text):
         raise Refusal('migrate first: the board is not tackle-workspace/5 (references/guides/migrate.md#forward-only)')
+    guard(ws / 'AGENTS.md', 'the AGENTS.md')
     siblings = PV.read_siblings(ws)
     tasks = []
     for row in rows:

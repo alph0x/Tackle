@@ -708,6 +708,24 @@ class Siblings(ImpactCase):
             self.assertEqual([p for p in process.audit['opened'] if 'report' in p or 'history' in p], [])
         self.assertEqual(states, ['unchanged', 'repeat'])
 
+    def test_a_sibling_board_or_brief_symlinked_into_a_reserved_folder_is_refused_before_it_is_opened(self):
+        board = self.build()
+        board.put('docs/plans/beta/heldout/real.md', (board.repo / 'docs/plans/beta/task-board.md').read_text())
+        (board.repo / 'docs/plans/beta/task-board.md').unlink()
+        (board.repo / 'docs/plans/beta/task-board.md').symlink_to(board.repo / 'docs/plans/beta/heldout/real.md')
+        process = board.run('--path', 'src/shared.py', audit=True)
+        self.assertEqual((process.returncode, process.stdout), (2, ''))
+        self.assertEqual(process.stderr, 'error: a sibling task-board.md path is reserved\n')
+        self.assertEqual([p for p in process.audit['opened'] if 'heldout' in os.path.realpath(p).lower()], [])
+        brief = self.build()
+        brief.put('docs/plans/beta/heldout/real.md', self.BRIEF)
+        (brief.repo / 'docs/plans/beta/tasks/T-0001-core.md').unlink()
+        (brief.repo / 'docs/plans/beta/tasks/T-0001-core.md').symlink_to(brief.repo / 'docs/plans/beta/heldout/real.md')
+        process = brief.run('--path', 'src/shared.py', audit=True)
+        self.assertEqual((process.returncode, process.stdout), (2, ''))
+        self.assertEqual(process.stderr, 'error: a board brief path is reserved\n')
+        self.assertEqual([p for p in process.audit['opened'] if 'heldout' in os.path.realpath(p).lower()], [])
+
     def test_undeclared_slug_and_a_sibling_without_a_board_answer_por_revisar(self):
         undeclared = self.build(slug='other')
         out = self.answer(undeclared, '--path', 'src/shared.py')
@@ -849,6 +867,19 @@ class Refusals(ImpactCase):
         (other.repo / 'docs/plans/linked').symlink_to(other.repo / 'eval/scenarios/x/variants/h1/docs/plans/nest')
         self.assert_reserved_refusal(other, 'docs/plans/linked', 'error: the workspace path is reserved')
         self.assert_reserved_refusal(other, str(other.repo / 'docs/plans/linked'), 'error: the workspace path is reserved')
+
+    def test_a_workspace_file_symlinked_into_a_reserved_folder_is_refused_before_it_is_opened(self):
+        for name in ('AGENTS.md', 'task-board.md'):
+            fx = self.fixture(agents='# AGENTS\n')
+            fx.put('docs/plans/demo/heldout/real.md', (fx.ws / name).read_text())
+            (fx.ws / name).unlink()
+            (fx.ws / name).symlink_to(fx.ws / 'heldout/real.md')
+            self.assert_reserved_refusal(fx, 'docs/plans/demo', 'error: the %s path is reserved' % name)
+        lite = self.fixture(tasks={})
+        (lite.ws / 'task-board.md').unlink()
+        lite.put('docs/plans/demo/heldout/real.md', 'Gate: Lite\n\n- Scope: src/iface.py\n')
+        (lite.ws / 'plan.md').symlink_to(lite.ws / 'heldout/real.md')
+        self.assert_reserved_refusal(lite, 'docs/plans/demo', 'error: the plan.md path is reserved')
 
     def test_a_board_brief_cell_in_a_reserved_folder_is_refused_before_it_is_opened(self):
         for cell in ('heldout/T-0005-e.md', 'HELDOUT/T-0005-e.md', 'HeldOut/sub/T-0005-e.md'):
