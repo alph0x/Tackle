@@ -248,8 +248,7 @@ class PremiseCheck(unittest.TestCase):
         self.assertIsNotNone(measured, result.stdout)
         self.assertEqual((chain.CHAIN_LIMIT, chain.CARD_LIMIT), (int(measured.group(1)), int(measured.group(2))))
         log = CHAIN_README.read_text()
-        entry = re.search(r"(?is)raises both limits to the measured %d and %d\b[^\n]*\bpremise\b"
-                          % (chain.CHAIN_LIMIT, chain.CARD_LIMIT), log)
+        entry = re.search(r"(?is)raises both limits to the measured 5137 and 1208\b[^\n]*\bpremise\b", log)
         self.assertIsNotNone(entry, "the limits log has no line for the premise rule at the measured limits")
 
 

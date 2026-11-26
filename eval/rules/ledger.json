@@ -6159,7 +6159,7 @@
       "rule_id": "R-PLAN-38",
       "statement": "A prepared operation is a per-job procedure, not an installed runner or always-read RUN recipe: declare fixed revision, cwd and paths, exact before/after bytes and hashes, operation identity, unique anchors, child command and recovery. For the concrete worked example, before any write require its fixed records/ parent to be an existing real non-symlink directory confined within the fixture cwd. Recognize a matching full poststate before old anchors, preserve check status, stop drift/zero/duplicate anchors before writes, reconcile interrupted and concurrent states before repeats, and propagate the actual child exit.",
       "statement_sha256": "dfadb44cd31da30c9c7a2074abdeaacc314d60be8c44859d3396399c6601ae2b",
-      "home": "references/guides/design-and-contract.md:82",
+      "home": "references/guides/design-and-contract.md:86",
       "home_fragment": "A prepared operation is a per-job procedure",
       "units": [],
       "mirrors": [],
@@ -7756,6 +7756,31 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-48",
+      "statement": "For each new workflow mechanism the brief's Approach names the requirement or observed failure behind it and a verifiable reason that existing mechanisms fall short, and the independent reviewer rejects a missing, false or unsupported justification.",
+      "statement_sha256": "4c64e8c9c711f21ad614c251595bac57dcdef791308532702bd95c5db51ae331",
+      "home": "references/guides/design-and-contract.md:73",
+      "home_fragment": "The independent reviewer rejects a new mechanism",
+      "units": [],
+      "mirrors": [
+        "references/task.tmpl.md:117"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The owner asked that each new workflow mechanism carry a stated justification in its brief and that the independent reviewer reject a missing, false or unsupported one.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-25"
       },
       "historical": []
     },

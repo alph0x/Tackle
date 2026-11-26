@@ -63,10 +63,11 @@
         "skills/tackle/references/guides/decompose-and-lint.md"
       ],
       "families": [
-        "eval/tests/product/plan"
+        "eval/tests/product/plan",
+        "eval/tests/product/templates"
       ],
       "exclude": [],
-      "reason": "Owned sources/fixtures and reviewed catalog/exact resource literals; fixture wildcard strings are excluded."
+      "reason": "Owned sources/fixtures and reviewed catalog/exact resource literals; fixture wildcard strings are excluded. The simplicity test loads the controlled-writing script by path, so the templates family follows it."
     },
     {
       "patterns": [
@@ -894,7 +895,8 @@
     {
       "patterns": [
         "eval/tests/product/templates/test_executor_dispatch_contract.py",
-        "eval/tests/product/templates/test_judgment_support.py"
+        "eval/tests/product/templates/test_judgment_support.py",
+        "eval/tests/product/templates/test_simplicity_obligation.py"
       ],
       "families": [
         "eval/tests/product/templates"
