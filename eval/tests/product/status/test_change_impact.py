@@ -835,7 +835,20 @@ class Refusals(ImpactCase):
         self.assertTrue(process.stderr.startswith('error: '), process.stderr)
         self.assertIn(message, process.stderr)
         self.assertEqual([p for p in process.audit['opened']
-                          if 'variants' in p.lower() or 'heldout' in p.lower()], [], workspace)
+                          if 'variants' in os.path.realpath(p).lower() or 'heldout' in os.path.realpath(p).lower()
+                          or 'variants' in p.lower() or 'heldout' in p.lower()], [], workspace)
+
+    def test_a_symlinked_brief_or_workspace_that_resolves_into_a_reserved_folder_is_refused(self):
+        fx = self.fixture()
+        fx.put('docs/plans/demo/heldout/real.md', fx.texts['T-0005'])
+        (fx.ws / 'tasks/T-0005-e.md').unlink()
+        (fx.ws / 'tasks/T-0005-e.md').symlink_to(fx.ws / 'heldout/real.md')
+        self.assert_reserved_refusal(fx, 'docs/plans/demo', 'error: a board brief path is reserved')
+        other = self.fixture()
+        other.put('eval/scenarios/x/variants/h1/docs/plans/nest/plan.md', 'Gate: Lite\n\n- Scope: src/iface.py\n')
+        (other.repo / 'docs/plans/linked').symlink_to(other.repo / 'eval/scenarios/x/variants/h1/docs/plans/nest')
+        self.assert_reserved_refusal(other, 'docs/plans/linked', 'error: the workspace path is reserved')
+        self.assert_reserved_refusal(other, str(other.repo / 'docs/plans/linked'), 'error: the workspace path is reserved')
 
     def test_a_board_brief_cell_in_a_reserved_folder_is_refused_before_it_is_opened(self):
         for cell in ('heldout/T-0005-e.md', 'HELDOUT/T-0005-e.md', 'HeldOut/sub/T-0005-e.md'):

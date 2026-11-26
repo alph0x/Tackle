@@ -187,6 +187,7 @@ def read_brief(ws, cell, siblings):
     """(facts, None) for a readable brief, else (None, the reason it cannot be read)."""
     refuse_reserved(os.path.join(str(ws), cell), 'a board brief')
     path, _, outside = PV.resolve_brief(ws, cell, siblings)
+    refuse_reserved(os.path.realpath(path), 'a board brief')
     if outside:
         return None, 'the board brief cell %s leaves the workspace' % cell
     if not path.is_file():
@@ -359,6 +360,7 @@ def answer(argv):
     values = parse(argv)
     ws = Path(os.path.abspath(values['--workspace']))
     refuse_reserved(str(ws), 'the workspace')
+    refuse_reserved(os.path.realpath(ws), 'the workspace')
     if ws.parent.name != 'plans' or ws.parent.parent.name != 'docs' or not ws.is_dir():
         raise Refusal('the workspace must be a folder docs/plans/<name> of a repository')
     root = ws.parents[2]
