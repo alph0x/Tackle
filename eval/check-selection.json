@@ -644,6 +644,28 @@
     },
     {
       "patterns": [
+        "skills/tackle/scripts/change_impact.py"
+      ],
+      "families": [
+        "eval/tests/product/status",
+        "eval/tests/product/run/evidence-capture",
+        "eval/tests/product/install/inventory"
+      ],
+      "exclude": [],
+      "reason": "The status family runs this script on disposable fixtures, the evidence-capture admission matrix runs every shipped script with no argument and with help, and the install inventory pins its manifest hash and scans it for network use."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/decompose_check.py"
+      ],
+      "families": [
+        "eval/tests/product/status"
+      ],
+      "exclude": [],
+      "reason": "The change-impact script imports the task field reader of this file, and the status family runs that script."
+    },
+    {
+      "patterns": [
         "eval/tests/product/lessons/test_coverage_table.py"
       ],
       "exclude": [],
