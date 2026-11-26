@@ -3200,8 +3200,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:43",
-        "skills/tackle/scripts/README.md:48",
+        "skills/tackle/scripts/README.md:44",
+        "skills/tackle/scripts/README.md:49",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -3245,7 +3245,7 @@
       "rule_id": "R-LEARN-05",
       "statement": "A profile entry's confidence is computed from its own recorded observations (Wilson lower bound, z=1.96), never picked or typed by hand.",
       "statement_sha256": "ec9bda2c95baf971dffc0dff1721e1e9a8bd1fe93abf71286bfff28867a65dbe",
-      "home": "references/guides/retro.md:112",
+      "home": "references/guides/retro.md:118",
       "home_fragment": "No step in this workflow asks a human or agent to pick",
       "units": [],
       "mirrors": [],
@@ -3268,7 +3268,7 @@
       "rule_id": "R-LEARN-06",
       "statement": "An accepted suggestion counts toward a hypothesis's N/M/n only when this retro's own mining independently surfaced supporting or contradicting evidence; a bare acceptance is recorded assumed and never counted.",
       "statement_sha256": "62cbbca2054b62e08955d87c8398b29353cdeaf557443accfcc9fd42031585fd",
-      "home": "references/guides/retro.md:138",
+      "home": "references/guides/retro.md:144",
       "home_fragment": "recorded `assumed` instead (kept for audit, never counted",
       "units": [],
       "mirrors": [],
@@ -3291,7 +3291,7 @@
       "rule_id": "R-LEARN-07",
       "statement": "A profile entry retires when its cross count is at least 3 and its own computed, raw confidence is below 0.3.",
       "statement_sha256": "2013662cc5798c60df4042aa8329b5a11ff5b7517fd35afa1cb90e2578e22a5e",
-      "home": "references/guides/retro.md:141",
+      "home": "references/guides/retro.md:147",
       "home_fragment": "If \u2717 \u2265 3 and the entry's *computed* confidence",
       "units": [],
       "mirrors": [],
@@ -3337,7 +3337,7 @@
       "rule_id": "R-LEARN-09",
       "statement": "Retro's batch-confirmed writes (profile, archetype, seed, retro.md and its history entry) are all outside the installed skill; none is a write under references/ or SKILL.md.",
       "statement_sha256": "c55853324035ee5d27cb52ff28925b4d249da0ea5a4b09fde532134ba0fc2a89",
-      "home": "references/guides/retro.md:246",
+      "home": "references/guides/retro.md:252",
       "home_fragment": "are outside the installed skill; none is a write under",
       "units": [],
       "mirrors": [],
@@ -3360,7 +3360,7 @@
       "rule_id": "R-LEARN-10",
       "statement": "The coverage table's Measured/Eligible/Result is derived from the v2 lifecycle table and its optional sidecar, counts a role token record only when it holds a numeric `input_tokens` or `output_tokens`, and is never read back from an already-computed coverage table.",
       "statement_sha256": "7a7e34f74416da2f1ff50bd3e7c5d24114004a6731ffd6f0117feec95e2ca0f7",
-      "home": "references/guides/retro.md:42",
+      "home": "references/guides/retro.md:48",
       "home_fragment": "`Measured/Eligible` counts distinct `Run ID`",
       "units": [],
       "mirrors": [],
@@ -3437,7 +3437,7 @@
       "rule_id": "R-LEARN-11",
       "statement": "Retro measures successful-role duration only from a valid externally observed start and finish clock pair for the exact Run ID; unknown or malformed clocks are unmeasured.",
       "statement_sha256": "18a7a075ba541127f2a0090a8332b49efe937cacbf2d18c4c40481292c00af1f",
-      "home": "references/guides/retro.md:48",
+      "home": "references/guides/retro.md:54",
       "home_fragment": "The successful role finish must be externally observed;",
       "units": [],
       "mirrors": [],
@@ -5544,7 +5544,7 @@
       "rule_id": "R-LEARN-12",
       "statement": "Recorded clocks take the form `YYYY-MM-DDTHH:MM:SS[.fff](Z|\u00b1HH:MM)`; minute-only and space-separated clocks are unmeasured.",
       "statement_sha256": "57911777df8a1798eb5b6797681b92a39645e7936d02af3c1aab17420c99f2b7",
-      "home": "references/guides/retro.md:50",
+      "home": "references/guides/retro.md:56",
       "home_fragment": "Recorded clocks take the form",
       "units": [],
       "mirrors": [
@@ -7553,7 +7553,7 @@
       "home_fragment": "A role token record is measured only when its metrics hold",
       "units": [],
       "mirrors": [
-        "references/guides/retro.md:45",
+        "references/guides/retro.md:51",
         "references/retro.tmpl.md:19",
         "references/retro.tmpl.md:20"
       ],
@@ -7788,11 +7788,11 @@
       "rule_id": "R-LEARN-13",
       "statement": "Report available usage once per distinct cited session, with measured and eligible sessions for each field. Keep role coverage separate.",
       "statement_sha256": "57a1c2d45b48baf91e1b3145214238134dafa570e56ca018ec573e04a69da86f",
-      "home": "references/guides/retro.md:252",
+      "home": "references/guides/retro.md:258",
       "home_fragment": "Report available usage once per distinct cited session",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:77"
+        "references/retro.tmpl.md:78"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7839,7 +7839,7 @@
       "rule_id": "R-LEARN-15",
       "statement": "The retro proposes seed additions, updates and closures in its owner-confirmed batch, writes a seed only after the owner's yes for that candidate, and does not ask again after a no.",
       "statement_sha256": "12b3e319c089eea3c013e768154b397f991805fe34f71a31bd311996b57352fa",
-      "home": "references/guides/retro.md:219",
+      "home": "references/guides/retro.md:225",
       "home_fragment": "Confirm each seed candidate apart.",
       "units": [],
       "mirrors": [],
@@ -7862,7 +7862,7 @@
       "rule_id": "R-LEARN-16",
       "statement": "A seed candidate that matches an existing seed proposes an update or a closure, never a duplicate addition; a closure cites a revision and a check.",
       "statement_sha256": "669c18b1fb777fd7ca4637ef3d310e8a77152ddeccaa9c699d782a503b000965",
-      "home": "references/guides/retro.md:207",
+      "home": "references/guides/retro.md:213",
       "home_fragment": "A match proposes an update or a closure, never a dup",
       "units": [],
       "mirrors": [],
@@ -7885,7 +7885,7 @@
       "rule_id": "R-LEARN-17",
       "statement": "The seed folder follows the host repository's ignore decision; a missing folder is reported and created only after a yes, and a tracked folder gets evidence by reference only.",
       "statement_sha256": "7280b48854247602a3a02903016897b0edfd7fcd0e13eefefda92e87d3b4b67d",
-      "home": "references/guides/retro.md:231",
+      "home": "references/guides/retro.md:237",
       "home_fragment": "The seed folder follows the host repository's ignore",
       "units": [],
       "mirrors": [],
@@ -7901,6 +7901,31 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-18",
+      "statement": "The retro reports five fluency metrics from named workspace records through a shipped script under script consent; a metric that the records cannot support reads n/a, never zero.",
+      "statement_sha256": "bc05466a35d0e44904fc9fd93876bb6b9e675dd6f5f38d37dd13213db479227c",
+      "home": "references/guides/retro.md:23",
+      "home_fragment": "**Fluency metrics**",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:22"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "Owner request: the retro reports fluency metrics for owner questions, reconfirmations, extension requests, no-progress stops and first-try closing-lint failures.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-25"
       },
       "historical": []
     }

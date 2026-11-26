@@ -20,6 +20,12 @@ Every metric carries a copy-paste recipe; the recipes live in the template's Met
 - **Coverage-gated totals** — cohort totals and rankings only after 100% comparable coverage; otherwise report labeled observations and suppress the aggregate.
 - **Coverage-gated recommendations** — tier/effort recommendations only after 100% coverage plus at least three like-for-like completed runs.
 - **History growth** — lines per session entry, over `history-archive.md` and then `history.md` (recipe in `retro.tmpl.md`): resume cost compounds across every future session, unlike execution cost which is paid once per task; a rising trend routes narrative back to `decisions.md`/`reference-docs/`.
+- **Fluency metrics** — report five fluency metrics for the initiative. Run the shipped script `python3 -I <skill>/scripts/fluency_metrics.py` with no arguments. The run needs the owner's authorization or a grant under script consent. Compare the script's sha256 with its manifest row in `scripts/README.md` before running it. A declined script reports `n/a: script not authorized`, a missing one `n/a: script missing` and a changed one `n/a: script hash differs from the manifest`; no case reports zero. The script excludes fenced blocks, HTML comments and `### State snapshot` blocks. These metrics inform; no rule, gate or threshold reads them.
+  - **owner questions per Complete task** — count the `Q-` entries of `questions.md` (headings or table rows) over the Complete rows in the `Status` column of `task-board.md`. The count covers `questions.md` entries only, so a question asked elsewhere stays uncounted until recorded there.
+  - **reconfirmations** — no record states a reconfirmation, so the line reads `n/a`.
+  - **extension requests** — no record states an extension request, so the line reads `n/a`. A budget packet states why a task stopped, not a request.
+  - **no-progress stops** — count the escalation packets with `reason: no-progress` in `history-archive.md` and `history.md`. The line also prints the total of recorded packets. The count covers recorded packets only, so it is a lower bound; without a packet the line reads `n/a`.
+  - **first-try closing-lint failures** — no record keeps the first closing-lint result, so the line reads `n/a`.
 
 ## Lifecycle-first coverage
 
