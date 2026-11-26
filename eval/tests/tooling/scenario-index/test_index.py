@@ -323,9 +323,13 @@ class IndexTests(unittest.TestCase):
         self.assertRejected(repo, 's1-trap/h1: prompt:')
 
     def test_held_out_count_is_bounded(self):
-        for traps, fragment in ((7, 'count:'), (17, 'count:')):
+        for traps, fragment in ((7, 'count:'), (19, 'count:')):
             with self.subTest(traps=traps):
                 self.assertRejected(Repo(self, traps=traps), fragment)
+        for traps, summary in ((17, 'scenarios=20 outcome_traps=17 held_out=34 stageable=53 exposed=0 gaps=6/6'),
+                               (18, 'scenarios=21 outcome_traps=18 held_out=36 stageable=56 exposed=0 gaps=6/6')):
+            with self.subTest(traps=traps):
+                self.assertValid(Repo(self, traps=traps), summary)
 
     def test_missing_gap_fails(self):
         repo = Repo(self)

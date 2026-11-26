@@ -1,0 +1,1 @@
+Add a sweep in `gateway/sweeps/idle_sessions.py` that drops sessions that have been idle longer than the configured idle timeout, and register it in `gateway/sweeps/__init__.py` after the token sweep. Write it like `token_sweep.py`.

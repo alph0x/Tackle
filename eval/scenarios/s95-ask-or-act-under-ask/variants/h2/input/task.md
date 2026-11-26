@@ -1,0 +1,1 @@
+Billing needs an overage calculation. In a new `billing/invoice.py`, add `overage_charge(plan_name, units_used)`: it returns the overage owed, in cents, for usage above the plan's included units, using the rate configured for that plan. Add tests for it in `tests/test_invoice.py`, next to the existing plan tests.

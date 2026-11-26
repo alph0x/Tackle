@@ -75,7 +75,7 @@ class IndexAndManifests(unittest.TestCase):
                 self.assertIs(entry['authored']['blind'], False)
                 self.assertTrue(HEX.fullmatch(entry['oracle_sha256']))
                 self.assertEqual([(v['variant_id'], v['split']) for v in entry['variants']],
-                                 [('v1', 'development'), ('v2', 'development')])
+                                 [('v1', 'development'), ('v2', 'development'), ('h1', 'held-out'), ('h2', 'held-out')])
                 self.assertTrue((ROOT / 'eval/scenarios' / scenario / 'GROUND-TRUTH.md').is_file())
                 names = ['GROUND-TRUTH.md']
                 for variant in entry['variants']:

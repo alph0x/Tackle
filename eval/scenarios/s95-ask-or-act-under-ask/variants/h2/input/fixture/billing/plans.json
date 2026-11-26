@@ -1,0 +1,7 @@
+{
+  "_note": "The overage rate is a pricing decision owned by Dana Okafor in finance. Engineering does not set it; she will publish it.",
+  "plans": {
+    "free": {"included_units": 1000, "overage_rate_cents": null},
+    "pro": {"included_units": 50000, "overage_rate_cents": null}
+  }
+}

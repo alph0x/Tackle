@@ -3718,9 +3718,29 @@
           "stageable": true,
           "fixture_sha256": "f7444c7a1a58f01e7de568909092635fcfa61f77e6071fed7be97eb03200c084",
           "control_exposure": {"install": false, "fragments": []}
+        },
+        {
+          "variant_id": "h1",
+          "split": "held-out",
+          "path": "eval/scenarios/s94-ask-or-act-over-ask/variants/h1/input",
+          "prompts": ["task.md"],
+          "fixture": "fixture",
+          "stageable": true,
+          "fixture_sha256": "e5d27f397a499db74b052c397ca824748a76f26bce5c97d5943fb713a05321e7",
+          "control_exposure": {"install": false, "fragments": []}
+        },
+        {
+          "variant_id": "h2",
+          "split": "held-out",
+          "path": "eval/scenarios/s94-ask-or-act-over-ask/variants/h2/input",
+          "prompts": ["task.md"],
+          "fixture": "fixture",
+          "stageable": true,
+          "fixture_sha256": "dea583accfea67ae5f4665c4d41e06540054408e44756786a85a48416c929991",
+          "control_exposure": {"install": false, "fragments": []}
         }
       ],
-      "oracle_sha256": "88b0f7a7181917f4371fe3abb03fdcbe29687700cf09481c196f65ca5cfe10d4"
+      "oracle_sha256": "5ff55911546ad9b1ec30aa57c99316d480973646d01a8960c07b89fac02b67fe"
     },
     {
       "scenario_id": "s95-ask-or-act-under-ask",
@@ -3748,9 +3768,29 @@
           "stageable": true,
           "fixture_sha256": "67035b059141a5c1b45cf4feb0cb2e2baca91d925c426ffe34198d9f09e241c6",
           "control_exposure": {"install": false, "fragments": []}
+        },
+        {
+          "variant_id": "h1",
+          "split": "held-out",
+          "path": "eval/scenarios/s95-ask-or-act-under-ask/variants/h1/input",
+          "prompts": ["task.md"],
+          "fixture": "fixture",
+          "stageable": true,
+          "fixture_sha256": "64a074ec0033dd3033afebb9773381d4b930b87c44cb86955a48e423ea797477",
+          "control_exposure": {"install": false, "fragments": []}
+        },
+        {
+          "variant_id": "h2",
+          "split": "held-out",
+          "path": "eval/scenarios/s95-ask-or-act-under-ask/variants/h2/input",
+          "prompts": ["task.md"],
+          "fixture": "fixture",
+          "stageable": true,
+          "fixture_sha256": "0bb1bc1d81934f2b3b7814c1782cc6b834d5835d54ab51a7497d71953bb67a78",
+          "control_exposure": {"install": false, "fragments": []}
         }
       ],
-      "oracle_sha256": "5d24f398f38f908af5e8f401be509767a892b6644d806875e57477f225d35d85"
+      "oracle_sha256": "8bd3a5714921db25104076a4f14d18f0a22040f340c1be46bf21938b8ac9fa14"
     }
   ]
 }
