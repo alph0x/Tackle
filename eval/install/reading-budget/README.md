@@ -67,6 +67,7 @@ reads it only when the card sends it there, so none of it counts.
   10.7 then raises the chain limit to the measured 5158 and keeps the card limit at the measured 1208 for the simplicity rule (R-PLAN-48): the brief template now asks each new workflow mechanism for its requirement or observed failure and why existing mechanisms fall short, by the owner's decision.
   10.7 then raises both limits to the measured 5449 and 1274 for the ask-or-act checks at PLAN step 1 and RUN steps 2 and 7 (R-PLAN-03, R-COMM-07), which link the communication table once and add no rule, by the owner's decision.
   10.7 then raises both limits to the measured 5472 and 1297 for the sentence that points a `fast` tier run to the compact RUN card, by the owner's decision.
+  10.7 then raises both limits to the measured 5476 and 1301 for the words "or provide" in the ask-or-act checks at PLAN step 1 and RUN steps 2 and 7 (R-COMM-19, R-COMM-07, R-PLAN-03), by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

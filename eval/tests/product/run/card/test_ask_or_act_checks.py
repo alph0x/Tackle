@@ -1,7 +1,8 @@
 """Each decision point of the PLAN and RUN cards tells the agent when to act and when to ask.
 
 Guarantee: PLAN step 1 and RUN steps 2 and 7 each carry one check labelled `Ask or act`. The check says to act on
-sufficient intent, to ask only for what the agent may not decide, that the `Waiting on owner` row lists the owner
+sufficient intent, to ask only for what the agent may not decide or provide (as the policy sentence of
+`communication.md` says), that the `Waiting on owner` row lists the owner
 triggers (with a link to the state table) and that the table lives in `communication.md` (with a link). It holds at most
 two sentences of at most 25 words, copies no run of eight words of the table, lists at most two of the five trigger
 nouns and adds no phrase that widens authority.
@@ -13,8 +14,9 @@ sentence defeats the short check; a site without the label is not found.
 Consumers: the coordinator or executor who reads a card at the step, and the independent reviewer. These checks read
 source wording. They cannot show that an agent acts or asks correctly; the paired scenarios give that observation.
 
-The module exposes `decision_check_problems(plan_card_text, run_card_text, table_text)`, which returns a list of
-findings, and `find_sites(plan_card_text, run_card_text)`, the site finder it uses.
+The module exposes `decision_check_problems(plan_card_text, run_card_text, table_text, policy_text=None)`, which
+returns a list of findings (a given policy text must keep "decide or provide" in its ask sentence), and
+`find_sites(plan_card_text, run_card_text)`, the site finder it uses.
 """
 import importlib.util
 import re
@@ -56,7 +58,8 @@ SUFFICIENT = re.compile(r"\bsufficient (?:intent|request|instruction|anchor)s?\b
 ACT = re.compile(r"\b(?:act|acts|proceed|proceeds)\b")
 ASK = re.compile(r"\bask\b")
 ONLY = re.compile(r"\bonly\b")
-CANNOT_DECIDE = re.compile(r"\b(?:may not|cannot|must not|is not allowed to|are not allowed to) (?:decide|provide)\b")
+DECIDE_OR_PROVIDE = re.compile(
+    r"\b(?:may not|cannot|must not|is not allowed to|are not allowed to) (?:decide or provide|provide or decide)\b")
 WIDENING = re.compile(
     r"\bwhen(?:ever)? (?:in doubt|unsure|uncertain)\b|\bif (?:in doubt|unsure|uncertain)\b"
     r"|\bask (?:whenever|each time|before (?:each|every|any))\b|\balways (?:ask|act)\b|\bnever ask\b"
@@ -154,8 +157,8 @@ def check_problems(site, check, table_text):
     clauses = re.split(r"(?<=[.!?])\s+", after_label)
     if not any(ACT.search(c) and SUFFICIENT.search(c) for c in clauses):
         problems.append("%s: the act clause is missing (act on sufficient intent)" % site)
-    if not any(ASK.search(c) and ONLY.search(c) and CANNOT_DECIDE.search(c) for c in clauses):
-        problems.append("%s: the ask clause is missing (ask only for what the agent may not decide)" % site)
+    if not any(ASK.search(c) and ONLY.search(c) and DECIDE_OR_PROVIDE.search(c) for c in clauses):
+        problems.append("%s: the ask clause is missing (ask only for what the agent may not decide or provide)" % site)
     if not WAITING.search(lowered):
         problems.append("%s: the Waiting on owner mention is missing" % site)
     state_link = PLAN_STATE_LINK if site.startswith("plan") else RUN_STATE_LINK
@@ -186,9 +189,19 @@ def check_problems(site, check, table_text):
     return problems
 
 
-def decision_check_problems(plan_card_text, run_card_text, table_text):
+def policy_problems(policy_text):
+    """The policy sentence the checks restate must say that the owner is asked only for what the agent may not decide or provide."""
+    clauses = [c.lower() for c in sentences(policy_text)]
+    if any(ASK.search(c) and ONLY.search(c) and DECIDE_OR_PROVIDE.search(c) for c in clauses):
+        return []
+    return ["policy: no sentence says to ask only for what the agent may not decide or provide"]
+
+
+def decision_check_problems(plan_card_text, run_card_text, table_text, policy_text=None):
     found = find_sites(plan_card_text, run_card_text)
     problems = []
+    if policy_text is not None:
+        problems.extend(policy_problems(policy_text))
     for name, _, _, _ in SITES:
         site = found[name]
         if site is None:
@@ -221,13 +234,13 @@ def rewritten(card, site, new_text):
 
 
 REFERENCE = {
-    "plan step 1": ("2. ", "   Ask or act: act on sufficient intent, and ask only for what you may not decide, as the "
+    "plan step 1": ("2. ", "   Ask or act: act on sufficient intent, and ask only for what you may not decide or provide, as the "
                            "[table](communication.md#decide-whether-input-is-needed) says. Read the owner triggers in the "
                            "`Waiting on owner` row of [the RUN card](run-card.md#state-transitions)."),
-    "run step 2": ("3. ", "   Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide; "
+    "run step 2": ("3. ", "   Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide; "
                           "the [table](communication.md#decide-whether-input-is-needed) explains each case. The "
                           "`Waiting on owner` row of [State transitions](#state-transitions) lists those triggers."),
-    "run step 7": ("   - **Corridor.**", "   - Ask or act: with sufficient intent, act; ask only for what you may not decide, "
+    "run step 7": ("   - **Corridor.**", "   - Ask or act: with sufficient intent, act; ask only for what you may not decide or provide, "
                                          "as the [table](communication.md#decide-whether-input-is-needed) shows. Owner "
                                          "triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions)."),
 }
@@ -253,14 +266,16 @@ class DecisionCheckTests(unittest.TestCase):
     def setUpClass(cls):
         cls.shipped_plan = PLAN_PATH.read_text(encoding="utf-8")
         cls.shipped_run = RUN_PATH.read_text(encoding="utf-8")
-        cls.table = table_section(TABLE_PATH.read_text(encoding="utf-8"))
+        cls.policy = TABLE_PATH.read_text(encoding="utf-8")
+        cls.table = table_section(cls.policy)
         cls.shipped_sites = find_sites(cls.shipped_plan, cls.shipped_run)
         cls.plan, cls.runcard = with_reference_checks(cls.shipped_plan, cls.shipped_run)
         cls.sites = find_sites(cls.plan, cls.runcard)
 
-    def problems(self, plan=None, run=None):
+    def problems(self, plan=None, run=None, policy=None):
         return decision_check_problems(plan if plan is not None else self.plan,
-                                       run if run is not None else self.runcard, self.table)
+                                       run if run is not None else self.runcard, self.table,
+                                       self.policy if policy is None else policy)
 
     def site_problems(self, prefix, problems):
         return [p for p in problems if p.startswith(prefix)]
@@ -270,7 +285,7 @@ class DecisionCheckTests(unittest.TestCase):
             self.assertIsNotNone(site, "%s holds no check labelled '%s'" % (name, LABEL))
 
     def shipped_problems(self):
-        return decision_check_problems(self.shipped_plan, self.shipped_run, self.table)
+        return decision_check_problems(self.shipped_plan, self.shipped_run, self.table, self.policy)
 
     def require_shipped_sites(self):
         for name, site in self.shipped_sites.items():
@@ -324,7 +339,7 @@ class DecisionCheckTests(unittest.TestCase):
     def test_a_check_without_an_act_clause_is_rejected(self):
         self.require_sites()
         site = self.sites["run step 2"]
-        text = ("Ask or act: ask the owner before each decision. The `Waiting on owner` row of "
+        text = ("Ask or act: ask only for what you may not decide or provide. The `Waiting on owner` row of "
                 "[State transitions](#state-transitions) lists those triggers; the "
                 "[table](communication.md#decide-whether-input-is-needed) lives in the guide.")
         found = self.site_problems("run step 2", self.problems(run=rewritten(self.runcard, site, "   " + text)))
@@ -381,7 +396,7 @@ class DecisionCheckTests(unittest.TestCase):
     def test_a_sentence_of_twenty_six_words_is_rejected(self):
         self.require_sites()
         site = self.sites["run step 2"]
-        text = ("   Ask or act: act on sufficient intent and ask the owner only for what you may not decide, as the "
+        text = ("   Ask or act: act on sufficient intent and ask the owner only for what you may not decide or provide, as the "
                 "[table](communication.md#decide-whether-input-is-needed) says in its first row about work. "
                 "The `Waiting on owner` row of [State transitions](#state-transitions) lists the triggers.")
         self.assertGreater(len(sentences(text)[0].split()), MAX_WORDS)
@@ -394,6 +409,31 @@ class DecisionCheckTests(unittest.TestCase):
         text = "   " + site.text + " Then continue."
         found = self.site_problems("run step 2", self.problems(run=rewritten(self.runcard, site, text)))
         self.assertTrue(any("3 sentences" in p for p in found), found)
+
+    def test_a_check_that_drops_provide_is_rejected_at_its_site(self):
+        self.require_sites()
+        indents = {"plan step 1": "   ", "run step 2": "   ", "run step 7": "   - "}
+        for name, site in self.sites.items():
+            self.assertIn(" or provide", site.text, name)
+            text = indents[name] + site.text.replace(" or provide", "")
+            self.assertNotEqual(text, indents[name] + site.text, name)
+            if name.startswith("plan"):
+                found = self.problems(plan=rewritten(self.plan, site, text))
+            else:
+                found = self.problems(run=rewritten(self.runcard, site, text))
+            ask = [p for p in self.site_problems(name, found) if "ask clause is missing" in p]
+            self.assertTrue(ask, (name, found))
+            others = [p for p in self.site_problems(name, found) if "ask clause is missing" not in p]
+            self.assertEqual(others, [], (name, others))
+
+    def test_a_policy_sentence_that_drops_provide_is_rejected(self):
+        self.assertEqual(policy_problems(self.policy), [])
+        self.assertIn(" or provide", self.policy)
+        weakened = self.policy.replace("may not decide or provide", "may not decide", 1)
+        self.assertNotEqual(weakened, self.policy)
+        found = self.problems(policy=weakened)
+        self.assertTrue(any(p.startswith("policy:") for p in found), found)
+        self.assertEqual([p for p in found if not p.startswith("policy:")], [])
 
     def test_a_card_pair_without_the_step_seven_check_is_rejected(self):
         self.require_sites()
@@ -414,13 +454,13 @@ class DecisionCheckTests(unittest.TestCase):
     def test_reworded_checks_with_other_layouts_and_relative_links_pass(self):
         self.require_sites()
         table_link = "[table](./communication.md#decide-whether-input-is-needed)"
-        plan_text = ("   Ask or act: proceed on sufficient intent and ask the owner only for what you may not decide, "
+        plan_text = ("   Ask or act: proceed on sufficient intent and ask the owner only for what you may not decide or provide, "
                      "as the %s says. Owner triggers sit in the `Waiting on owner` row of "
                      "[the RUN card](./run-card.md#state-transitions)." % table_link)
-        step2_text = ("   - Ask or act: with sufficient intent, act; ask only for what the agent may not decide, per the "
+        step2_text = ("   - Ask or act: with sufficient intent, act; ask only for what the agent may not provide or decide, per the "
                       "%s. Read the `Waiting on owner` row in [State transitions](run-card.md#state-transitions)." % table_link)
         step7_text = ("   - Ask or act: act when you have sufficient intent, and ask the owner only for what you cannot "
-                      "decide, per the %s. The `Waiting on owner` row under [State transitions](#state-transitions) "
+                      "decide or provide, per the %s. The `Waiting on owner` row under [State transitions](#state-transitions) "
                       "names the owner triggers." % table_link)
         plan = rewritten(self.plan, self.sites["plan step 1"], plan_text)
         run = rewritten(self.runcard, self.sites["run step 2"], step2_text)

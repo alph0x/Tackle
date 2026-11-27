@@ -15,9 +15,13 @@ Consumers: a lower-tier coordinator or executor reading the compact card, the lo
 independent reviewer. These checks read source wording and word counts. They cannot show that a lower tier follows the
 compact card better, or that any model takes the pointer.
 
-The module exposes `compact_problems(full_text, compact_text, protected, ledger)`, `completeness_problems(ledger,
-protected, not_restated)`, `floor_problems(protected, compact_text=None)`, `link_problems(full_text, compact_text)` and
-`pointer_problems(full_text)`. Each returns a list of findings.
+The step 2 pick rule (the three units of the pick procedure) is kept byte-equal to the full card under step 2, and so are
+the aligned ask-or-act checks, which say "decide or provide" as the policy sentence does.
+
+The module exposes `compact_problems(full_text, compact_text, protected, ledger, pick=PICK_FRAGMENTS)`,
+`completeness_problems(ledger, protected, not_restated)`, `floor_problems(protected, compact_text=None,
+pick=PICK_FRAGMENTS)`, `link_problems(full_text, compact_text)` and `pointer_problems(full_text)`. Each returns a list
+of findings.
 """
 import copy
 import importlib.util
@@ -68,10 +72,18 @@ WORKSPACE_ID = re.compile(r"(?<![A-Za-z0-9_])[PTDQRCMF]-?[0-9]{1,3}(?![A-Za-z0-9
 # Rule id, ledger class, card fragments. Each fragment occurs in exactly one unit of the full card, and that unit must
 # stay in the compact card. Derived by reading every active safety-invariant or hot-path ledger rule against the card.
 ASK_FRAGMENTS = (
-    "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide",
+    "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide",
     "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.",
-    "Ask or act: with sufficient intent, act; ask only for what you may not decide",
+    "Ask or act: with sufficient intent, act; ask only for what you may not decide or provide",
     "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
+)
+# The three units of the step 2 pick procedure. The pick rule has no ledger row, so it sits beside the protected table.
+# Each fragment occurs in exactly one unit of the full card, and that unit must stay in the compact card under step 2.
+PICK_FRAGMENTS = (
+    "Named task: fast path.",
+    "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
+    "In progress, Checking, Interrupted or `Waiting on owner` row.",
+    "If none, report what awaits whom; stop.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -163,15 +175,15 @@ FLOOR = {
         "A capability failure declared in the brief is corrected only once, one tier up",
     ),
     "R-COMM-07": (
-        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide",
+        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide",
         "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.",
-        "Ask or act: with sufficient intent, act; ask only for what you may not decide",
+        "Ask or act: with sufficient intent, act; ask only for what you may not decide or provide",
         "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
     ),
     "R-COMM-19": (
-        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide",
+        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide",
         "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.",
-        "Ask or act: with sufficient intent, act; ask only for what you may not decide",
+        "Ask or act: with sufficient intent, act; ask only for what you may not decide or provide",
         "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
     ),
     "R-STATE-01": (
@@ -190,6 +202,13 @@ FLOOR = {
     ),
 }
 FLOOR_IDS = tuple(FLOOR)
+# The pick floor: a fixed literal beside PICK_FRAGMENTS, so a unit deleted from the table and the compact card still fails.
+PICK_FLOOR = (
+    "Named task: fast path.",
+    "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
+    "In progress, Checking, Interrupted or `Waiting on owner` row.",
+    "If none, report what awaits whom; stop.",
+)
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
 _OTHER_GUIDE = "stated only in a guide other than the card; the card holds no unit of it"
@@ -311,8 +330,10 @@ def describe(unit):
     return "%r under %s" % (unit["text"], where)
 
 
-def floor_problems(protected, compact_text=None):
+def floor_problems(protected, compact_text=None, pick=PICK_FRAGMENTS):
     problems = []
+    if set(PICK_FLOOR) - set(pick):
+        problems.append("the pick table lost floor fragments: %s" % sorted(set(PICK_FLOOR) - set(pick)))
     table = {entry[0]: set(entry[2]) for entry in protected}
     for rule_id, floor in FLOOR.items():
         if rule_id not in table:
@@ -325,6 +346,9 @@ def floor_problems(protected, compact_text=None):
             for fragment in floor:
                 if not any(fragment in unit for unit in units):
                     problems.append("floor sentence of %s is missing from the compact card: %r" % (rule_id, fragment))
+        for fragment in PICK_FLOOR:
+            if not any(fragment in unit for unit in units):
+                problems.append("pick floor sentence is missing from the compact card: %r" % fragment)
     return problems
 
 
@@ -341,8 +365,8 @@ def link_problems(full_text, compact_text):
     return problems
 
 
-def compact_problems(full_text, compact_text, protected, ledger):
-    problems = list(floor_problems(protected, compact_text))
+def compact_problems(full_text, compact_text, protected, ledger, pick=PICK_FRAGMENTS):
+    problems = list(floor_problems(protected, compact_text, pick))
     full, compact = placed_units(full_text), placed_units(compact_text)
     full_keys = {key(u) for u in full}
     full_texts = {u["text"] for u in full}
@@ -389,6 +413,13 @@ def compact_problems(full_text, compact_text, protected, ledger):
                 problems.append("%s fragment occurs in %d units of the full card: %r" % (rule_id, len(homes), fragment))
             elif key(homes[0]) not in compact_keys:
                 problems.append("%s unit is missing from the compact card: %s" % (rule_id, describe(homes[0])))
+
+    for fragment in pick:
+        homes = [u for u in full if fragment in u["text"]]
+        if len(homes) != 1:
+            problems.append("pick fragment occurs in %d units of the full card: %r" % (len(homes), fragment))
+        elif key(homes[0]) not in compact_keys:
+            problems.append("pick unit is missing from the compact card: %s" % describe(homes[0]))
 
     def rows(units, wanted):
         return sorted(u["text"] for u in units if u["row"] and wanted(u["text"]))
@@ -471,6 +502,13 @@ def cut_line(text, needle):
     return text.replace(lines[0] + "\n", "")
 
 
+def cut_unit(text, unit, replacement=""):
+    """Replace one unit, matched across any physical line wrap."""
+    pattern = r"\s+".join(re.escape(word) for word in unit.split())
+    assert len(re.findall(pattern, text)) == 1, unit
+    return re.sub(pattern, lambda _: replacement, text)
+
+
 class CompactCardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -483,12 +521,13 @@ class CompactCardTests(unittest.TestCase):
     def compact(self):
         return COMPACT_PATH.read_text(encoding="utf-8")
 
-    def problems(self, compact=None, protected=None):
+    def problems(self, compact=None, protected=None, pick=None):
         return compact_problems(self.full, self.compact if compact is None else compact,
-                                PROTECTED if protected is None else protected, self.ledger)
+                                PROTECTED if protected is None else protected, self.ledger,
+                                PICK_FRAGMENTS if pick is None else pick)
 
-    def assertRejected(self, compact, needle, protected=None):
-        found = self.problems(compact, protected)
+    def assertRejected(self, compact, needle, protected=None, pick=None):
+        found = self.problems(compact, protected, pick)
         self.assertTrue(found, "the fixture was accepted")
         self.assertIn(needle, "\n".join(found))
 
@@ -552,6 +591,7 @@ class CompactCardTests(unittest.TestCase):
     def test_every_protected_fragment_is_in_exactly_one_full_card_unit(self):
         units = placed_units(self.full)
         listed = list(PROTECTED) + [(rule_id, None, fragments) for rule_id, fragments in FLOOR.items()]
+        listed += [("pick", None, PICK_FRAGMENTS), ("pick floor", None, PICK_FLOOR)]
         for rule_id, _, fragments in listed:
             for fragment in fragments:
                 self.assertEqual(len([u for u in units if fragment in u["text"]]), 1, (rule_id, fragment))
@@ -612,8 +652,60 @@ class CompactCardTests(unittest.TestCase):
     def test_a_unit_moved_under_another_step_is_rejected(self):
         line = [l for l in self.compact.split("\n") if "Ask only when work widens effects or risk" in l][0]
         moved = cut(self.compact, line + "\n", "")
-        moved = cut(moved, "2. **Pick.**\n", "2. **Pick.**\n" + line + "\n")
+        moved = cut(moved, "report what awaits whom; stop.\n", "report what awaits whom; stop.\n" + line + "\n")
         self.assertRejected(moved, "detached unit")
+
+    def test_the_pick_rule_is_kept_as_three_full_card_units_under_step_two(self):
+        compact = {u["text"]: u for u in placed_units(self.compact)}
+        full = {u["text"]: u for u in placed_units(self.full)}
+        self.assertEqual(floor_problems(PROTECTED, self.compact), [])
+        for fragment in PICK_FRAGMENTS:
+            homes = [t for t in compact if fragment in t]
+            self.assertEqual(len(homes), 1, fragment)
+            self.assertEqual(key(compact[homes[0]]), key(full[homes[0]]), fragment)
+            self.assertEqual(compact[homes[0]]["section"], "step 2", fragment)
+            self.assertIsNone(compact[homes[0]]["label"], fragment)
+
+    def test_a_dropped_pick_unit_is_rejected_naming_the_unit(self):
+        for fragment, needle in zip(PICK_FRAGMENTS, ("Named task", "Otherwise choose", "If none, report")):
+            self.assertEqual(fragment[:len(needle)], needle)
+            self.assertRejected(cut_unit(self.compact, fragment), needle)
+
+    def test_a_reworded_pick_unit_is_rejected_naming_the_unit(self):
+        reworded = cut_unit(self.compact, "Complete dependencies and write scope", "write scope")
+        self.assertRejected(reworded, "Otherwise choose")
+        self.assertRejected(reworded, "reworded or added")
+
+    def test_a_pick_unit_moved_under_another_step_is_rejected(self):
+        unit = PICK_FRAGMENTS[2]
+        moved = cut_unit(self.compact, unit)
+        moved = cut(moved, "4. **Preflight.**", "   " + unit + "\n4. **Preflight.**")
+        self.assertRejected(moved, "detached unit")
+        self.assertRejected(moved, "If none, report")
+
+    def test_a_shrunken_pick_table_is_rejected_for_every_floor_fragment(self):
+        for fragment in PICK_FLOOR:
+            shrunk = tuple(f for f in PICK_FRAGMENTS if f != fragment)
+            self.assertEqual(len(shrunk), len(PICK_FRAGMENTS) - 1)
+            self.assertRejected(self.compact, "pick table lost floor fragments", pick=shrunk)
+
+    def test_a_pick_unit_deleted_from_the_table_and_the_compact_card_is_rejected(self):
+        fragment = PICK_FRAGMENTS[1]
+        shrunk = tuple(f for f in PICK_FRAGMENTS if f != fragment)
+        compact = cut_unit(self.compact, fragment)
+        found = self.problems(compact, pick=shrunk)
+        self.assertIn("pick floor sentence is missing from the compact card", "\n".join(found))
+        self.assertIn("pick table lost floor fragments", "\n".join(found))
+
+    def test_a_compact_check_that_drops_provide_is_rejected(self):
+        old = "ask the owner only for what you may not decide or provide;"
+        text = " ".join(self.compact.split())
+        self.assertIn(old, text)
+        weakened = cut_unit(self.compact, "Ask or act: proceed on sufficient intent, and " + old,
+                            "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide;")
+        found = "\n".join(self.problems(weakened))
+        self.assertIn("not a unit of the full card", found)
+        self.assertIn("floor sentence of R-COMM-07 is missing from the compact card", found)
 
     def test_a_unit_that_loses_its_sub_label_is_rejected(self):
         self.assertRejected(cut_line(self.compact, "**Other causes:**"), "detached unit")
@@ -679,6 +771,23 @@ class CompactCardTests(unittest.TestCase):
         reflowed = cut(reflowed, "Rebuild an existing plan view.\n",
                        "Rebuild an existing plan view.\n   - Loop.\n") if "- Loop." not in reflowed else reflowed
         self.assertEqual(self.problems(reflowed), [])
+
+    def test_the_pick_units_reflowed_over_other_lines_and_the_checks_as_bullets_or_one_line_are_accepted(self):
+        text = self.compact
+        begin = text.index("2. **Pick.**")
+        end = text.index("\n3. **Claim.**")
+        block = " ".join(text[begin:end].split())
+        ask = "Ask or act: proceed on sufficient intent"
+        waiting = "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers."
+        self.assertIn(ask, block)
+        self.assertIn(waiting, block)
+        head, rest = block.split(ask, 1)
+        check = ask + rest.split(waiting, 1)[0].rstrip(" -")
+        # The three pick units over two other lines, the first check on one line as a bullet, the trigger line as a bullet.
+        words = head.rstrip(" -").split()
+        reflowed = ("2. **Pick.** " + " ".join(words[2:6]) + "\n   " + " ".join(words[6:]) + "\n   - " + check + "\n   * " + waiting)
+        self.assertNotEqual(reflowed, text[begin:end])
+        self.assertEqual(self.problems(text[:begin] + reflowed + text[end:]), [])
 
 
 if __name__ == "__main__":

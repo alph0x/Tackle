@@ -1056,8 +1056,8 @@
     },
     {
       "rule_id": "R-RUN-48",
-      "statement": "After two failed correction-validation cycles on one check under two different corrections, unless their evidence is identical, the executor writes their shared premise in one attempt-journal line and verifies or drops it against an observation before the next correction; that line is not a cycle.",
-      "statement_sha256": "60610c448dd0f87c44c10f62c5ed2c394a034df8e186d270ed22fe24f29d005c",
+      "statement": "After two failed correction-validation cycles on one check under two different corrections, unless their evidence is identical, the executor writes their shared premise in one attempt-journal line and verifies or drops it against an observation before the next correction; that line is not a cycle, and a premise that an observation refutes is dropped, never kept as verified.",
+      "statement_sha256": "c05fa770edf8fddd50fe7fde199301878eaa8fe90c83b71bfbde5dc76c23b701",
       "home": "references/guides/run.md:186",
       "home_fragment": "Write the shared premise in one journal line",
       "units": [],

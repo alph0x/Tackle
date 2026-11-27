@@ -163,6 +163,7 @@
         "skills/tackle/references/guides/evidence-capture.md",
         "skills/tackle/scripts/evidence_capture.py",
         "skills/tackle/scripts/capture.py",
+        "skills/tackle/scripts/controlled_writing.py",
         "skills/tackle/scripts/lint_runner.py",
         "skills/tackle/scripts/lint.py",
         "skills/tackle/scripts/codex_usage.py",

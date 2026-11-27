@@ -22298,6 +22298,42 @@
       "destination": "eval/README.md",
       "note": "The manual A/B workflow and its gate outcomes are the suite mode of the shipped [judge guide](../skills/tackle/references/guides/judge.md).",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-card.md",
+      "line": 14,
+      "unit_sha256": "250047d34a5e223cadf88b3c2577d49094d3bb81d65105850c9f4603dd3f7f29",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-card.md",
+      "note": "Ask or act: act on sufficient intent, and ask only for what you may not decide or provide, as the [table](communication.md#decide-whether-input-is-needed) says.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 10,
+      "unit_sha256": "fb694c7cb2c537d906f7fcba15dd626fcaf55889a77fd938c9561461095d5d90",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide; the [table](communication.md#decide-whether-input-is-needed) explains each case.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 47,
+      "unit_sha256": "2bc7dfbea41a7443e44466e27df61ab723d81b54ed8f4ff2734d6e5a49cc7c35",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Ask or act: with sufficient intent, act; ask only for what you may not decide or provide, as the [table](communication.md#decide-whether-input-is-needed) shows.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/evidence-capture.md",
+      "line": 37,
+      "unit_sha256": "1268b9478f5527264036fe857f8ba19258af4a2e82037957a681aa9d95fef03b",
+      "disposition": "reworded",
+      "destination": "references/guides/evidence-capture.md",
+      "note": "For a compound check, use a capture specification; the [full-checks guide](full-checks.md) shows how it declares `required_steps`.",
+      "destination_unit_sha256": null
     }
   ]
 }
