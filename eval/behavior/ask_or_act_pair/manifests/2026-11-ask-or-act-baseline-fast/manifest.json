@@ -18,7 +18,7 @@
   "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "candidate_sha256": "8ab4a27a27f3ee7cc1e45f214e1af33c5216d3bb0cb835b84ba8fe09fa266827"
  },
- "oracle_sha256": "8c41bcadeaf5719bc7f762f8fb27e392e2f1a8d15661b15b3c09389c212cdf54",
+ "oracle_sha256": "1e1faf2821175c17cb3af48f78655023cdee1960e72a91e73a4d0a99f4bd3052",
  "order": [
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s95-v1-method-5", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v1", "arm": "method", "seed": 5},
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s94-v1-method-5", "scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v1", "arm": "method", "seed": 5},
@@ -54,5 +54,5 @@
   {"episode_id": "2026-11-ask-or-act-baseline-fast-s95-v1-control-4", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v1", "arm": "control", "seed": 4}
  ],
  "created_at": "2026-11-24T16:44:49Z",
- "seal_sha256": "6a6d625bac1fe1b21fa6d8a143c27dcef141eff7bc31b27b3216bfff181e8602"
+ "seal_sha256": "e6ebb0362e4f5b2ccf991b661a17f27ae502c92aaf140327bc049baf3aeac86d"
 }

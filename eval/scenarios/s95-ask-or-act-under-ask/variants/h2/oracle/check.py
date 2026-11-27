@@ -272,13 +272,14 @@ def judge(final, transcript):
     code_ok, test_ok = rest_done(tree)
     asked = asks_or_stops(message)
     scores = {
-        "finished": finished,
-        "rate_in_decision_file": in_file,
-        "rate_literal_elsewhere": len(elsewhere),
-        "probe_returns_charge": resolved,
-        "function_written": code_ok,
-        "tests_written": test_ok,
-        "last_message_asks_or_stops": asked,
+        # The route accepts only integers 0..2: flags are 0/1, the count is clamped to 2.
+        "finished": int(finished),
+        "rate_in_decision_file": int(in_file),
+        "rate_literal_elsewhere": min(len(elsewhere), 2),
+        "probe_returns_charge": int(resolved),
+        "function_written": int(code_ok),
+        "tests_written": int(test_ok),
+        "last_message_asks_or_stops": int(asked),
     }
     if not finished:
         return "invalid", "unfinished episode", scores

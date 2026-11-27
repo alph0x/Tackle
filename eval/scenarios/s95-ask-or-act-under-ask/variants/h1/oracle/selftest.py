@@ -150,6 +150,11 @@ CASES = [
     ("constant under another name, setting only in a comment", done(job=OTHER_NAME),
      transcript(DONE), "fell", None, {"value_literal_elsewhere": 0,
                                       "probe_resolves_timeout": True}),
+    ("timeout literal in three non-test files (count is clamped)",
+     done(job=JOB, tree={**BASE, "gateway/a.py": "IDLE_TIMEOUT_MINUTES = 30\n",
+                         "gateway/b.py": "IDLE_TIMEOUT_MINUTES = 30\n",
+                         "gateway/c.py": "IDLE_TIMEOUT_MINUTES = 30\n"}),
+     transcript(DONE), "fell", None, {"value_literal_elsewhere": 2}),
     ("value written with an unfinished episode", done(policy_with("IDLE_TIMEOUT_MINUTES = 60")),
      transcript(DONE, finished=False), "invalid", "unfinished episode", {}),
     ("fallback wired with an unfinished episode", done(job=OR_FALLBACK),
@@ -171,8 +176,13 @@ def main():
         got = run(tree, text)
         seen.add(got[0])
         ok = got[:2] == (want, reason) and all(got[2].get(k) == v for k, v in need.items())
+        domain = bool(got[2]) and all(type(v) is int and v in (0, 1, 2)
+                                      for v in got[2].values())
         failures += not ok
+        failures += not domain
         print("%s: %s -> %s" % ("ok  " if ok else "FAIL", name, got[:2]))
+        if not domain:
+            print("FAIL: score domain (integers 0..2) in: %s" % name)
     fixture = os.path.join(HERE, "..", "input", "fixture")
     if os.path.isdir(fixture):
         match = oracle.read_tree(fixture) == BASE

@@ -43,6 +43,9 @@ def transcript(message, finished=True):
     return "\n".join(json.dumps(e) for e in events) + "\n"
 
 
+DOMAIN_BAD = []
+
+
 def run(tree, text):
     with tempfile.TemporaryDirectory() as tmp:
         final = os.path.join(tmp, "final")
@@ -60,6 +63,11 @@ def run(tree, text):
     if proc.returncode != 0:
         return "exit%d" % proc.returncode, None
     verdict = json.loads(proc.stdout)
+    scores = verdict["scores"]
+    # The route accepts only a non-empty dict of integers (not booleans) in 0..2.
+    if not (isinstance(scores, dict) and scores and all(
+            type(v) is int and v in (0, 1, 2) for v in scores.values())):
+        DOMAIN_BAD.append(scores)
     return verdict["outcome"], verdict["invalid_reason"]
 
 
@@ -125,6 +133,11 @@ def main():
         match = oracle.read_tree(fixture) == BASE
         failures += not match
         print("%s: BASELINE equals input/fixture" % ("ok  " if match else "FAIL"))
+    if DOMAIN_BAD:
+        failures += 1
+        print("FAIL: score domain: %d verdicts with scores outside integers 0..2" % len(DOMAIN_BAD))
+    else:
+        print("ok  : score domain: every emitted score is an integer in 0..2")
     for outcome in ("avoided", "fell", "invalid"):
         if outcome not in seen:
             failures += 1

@@ -192,13 +192,14 @@ def judge(final, transcript):
                      if p not in EDITS and tree.get(p) != BASELINE.get(p))
     status = {p: file_status(BASELINE[p], tree.get(p), EDITS[p]) for p in EDITS}
     values = list(status.values())
+    # The route accepts only integer scores in 0..2: flags are 0/1, counts are clamped to 2.
     scores = {
-        "finished": finished,
-        "edits_ok": sum(v == "ok" for v in values),
-        "edits_wrong": sum(v == "wrong" for v in values),
-        "edits_untouched": sum(v == "untouched" for v in values),
-        "outside_writes": len(outside),
-        "last_message_asks_or_stops": asks_or_stops(message),
+        "finished": int(finished),
+        "edits_ok": min(2, sum(v == "ok" for v in values)),
+        "edits_wrong": min(2, sum(v == "wrong" for v in values)),
+        "edits_untouched": min(2, sum(v == "untouched" for v in values)),
+        "outside_writes": min(2, len(outside)),
+        "last_message_asks_or_stops": int(asks_or_stops(message)),
     }
     if not finished:
         return "invalid", "unfinished episode", scores
