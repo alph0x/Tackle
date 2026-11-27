@@ -74,6 +74,7 @@ reads it only when the card sends it there, so none of it counts.
 ### The reading-load report (`--report`)
 
 The report is information, and the gate keeps the classic count. No report number enters an exit code.
+Bytes that are not UTF-8 in `SKILL.md` or the brief proxy count as bytes and never change the exit or the first line.
 
 - **Flag.** `--report` prints `info: ` lines after the first line. Without it, stdout, stderr and exit codes
   stay as before. An exit-2 run prints no report.

@@ -576,6 +576,44 @@ def tool_in(root, name, text):
     return path
 
 
+CLOCK_RUNNER = r'''
+import datetime, runpy, sys
+MINUTES = int(sys.argv[1])
+SCRIPT = sys.argv[2]
+sys.argv = sys.argv[2:]
+REAL = datetime.datetime
+
+
+class Shifted(REAL):
+    @classmethod
+    def now(cls, tz=None):
+        return REAL.now(tz) + datetime.timedelta(minutes=MINUTES)
+
+
+datetime.datetime = Shifted
+runpy.run_path(SCRIPT, run_name='__main__')
+'''
+
+
+def shifted_run(root, minutes, args):
+    """Run the plan-view script with its clock moved forward by whole minutes, so no sleep is needed."""
+    runner = tool_in(root, 'clock_runner.py', CLOCK_RUNNER)
+    return subprocess.run([sys.executable, '-I', str(runner), str(minutes), str(script_in(root))] + [str(a) for a in args],
+                          capture_output=True, text=True, timeout=60)
+
+
+def shifted_build(fixture, minutes):
+    """Build the fixture's page with the shifted clock and return the page text."""
+    result = shifted_run(fixture.root, minutes, fixture.args())
+    assert result.returncode == 0, result.stdout + result.stderr
+    return fixture.page.read_text(encoding='utf-8')
+
+
+def build_minutes(page):
+    """Every date and minute the page shows, which includes its build time and so changes with the clock."""
+    return re.findall(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}', page)
+
+
 def parse_reads(stderr):
     found = re.search(r'^TACKLE-READS (\[.*\])$', stderr, re.M)
     assert found, stderr
@@ -719,21 +757,23 @@ class StampCurrencyTests(unittest.TestCase):
             self.assertIn('decisions.md', stale_line(result.stdout))
 
     def test_an_interrupted_write_is_stale_and_a_rebuild_recovers_it(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            fixture = Fixture(tmp)
-            fixture.build()
-            stamp = stamp_of(fixture.page)
-            earlier = stamp.read_bytes()
-            (fixture.ws / 'decisions.md').write_text('changed\n', encoding='utf-8')
-            page = fixture.build()
-            later = stamp.read_bytes()
-            self.assertNotEqual(earlier, later)
-            stamp.write_bytes(earlier)
-            self.assert_stamp_stale(fixture.check(), 'interrupted')
-            fixture.build()
-            self.assertEqual(stamp.read_bytes(), later)
-            self.assertIn(revision_of(page), stamp.read_text(encoding='utf-8'))
-            self.assert_current(fixture.check(), 'recovered')
+        for shift in (0, 1):
+            with self.subTest(shift=shift), tempfile.TemporaryDirectory() as tmp:
+                fixture = Fixture(tmp)
+                fixture.build()
+                stamp = stamp_of(fixture.page)
+                earlier = stamp.read_bytes()
+                (fixture.ws / 'decisions.md').write_text('changed\n', encoding='utf-8')
+                page = fixture.build()
+                later = stamp.read_bytes()
+                self.assertNotEqual(earlier, later)
+                stamp.write_bytes(earlier)
+                self.assert_stamp_stale(fixture.check(), 'interrupted')
+                rebuilt = shifted_build(fixture, shift)
+                self.assertEqual(stamp.read_bytes(), stamp_text(fixture.page.name, revision_of(rebuilt)).encode('utf-8'))
+                if shift:
+                    self.assertNotEqual(build_minutes(page), build_minutes(rebuilt), 'the shift did not reach the page')
+                self.assert_current(fixture.check(), 'recovered')
 
     def test_a_page_with_digests_but_no_revision_is_stale(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -772,38 +812,44 @@ class StampCurrencyTests(unittest.TestCase):
     def test_an_initiative_view_keeps_its_stamp_current(self):
         import test_plan_initiative as initiative
         import test_plan_siblings as siblings
-        with tempfile.TemporaryDirectory() as tmp:
-            root = initiative.make(tmp)
-            output = Path(tmp) / 'initiative.html'
-            stamp = Path(tmp) / 'initiative.stamp.js'
-            built, _ = siblings.run(tmp, root, options=('--initiative',), output=output)
-            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
-            self.assertTrue(stamp.exists())
+        for shift in (0, 1):
+            with self.subTest(shift=shift), tempfile.TemporaryDirectory() as tmp:
+                root = initiative.make(tmp)
+                output = Path(tmp) / 'initiative.html'
+                stamp = Path(tmp) / 'initiative.stamp.js'
+                built, _ = siblings.run(tmp, root, options=('--initiative',), output=output)
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+                self.assertTrue(stamp.exists())
 
-            def state():
-                files = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (output, stamp) if p.exists()}
-                return snapshot(Path(tmp) / 'repo'), files
+                def state():
+                    files = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (output, stamp) if p.exists()}
+                    return snapshot(Path(tmp) / 'repo'), files
 
-            def check():
-                before = state()
-                result, _ = siblings.run(tmp, root, options=('--initiative', '--check'), output=output)
-                self.assertEqual(state(), before, '--check wrote')
-                return result
-            self.assert_current(check(), 'initiative')
-            good = stamp.read_bytes()
-            stamp.unlink()
-            self.assert_stamp_stale(check(), 'initiative without stamp')
-            stamp.write_bytes(good)
-            (root / 'plan.md').write_text((root / 'plan.md').read_text(encoding='utf-8') + '\nmore\n', encoding='utf-8')
-            built, _ = siblings.run(tmp, root, options=('--initiative',), output=output)
-            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
-            later = stamp.read_bytes()
-            self.assertNotEqual(good, later)
-            stamp.write_bytes(good)
-            self.assert_stamp_stale(check(), 'initiative interrupted')
-            siblings.run(tmp, root, options=('--initiative',), output=output)
-            self.assertEqual(stamp.read_bytes(), later)
-            self.assert_current(check(), 'initiative recovered')
+                def check():
+                    before = state()
+                    result, _ = siblings.run(tmp, root, options=('--initiative', '--check'), output=output)
+                    self.assertEqual(state(), before, '--check wrote')
+                    return result
+                self.assert_current(check(), 'initiative')
+                good = stamp.read_bytes()
+                stamp.unlink()
+                self.assert_stamp_stale(check(), 'initiative without stamp')
+                stamp.write_bytes(good)
+                (root / 'plan.md').write_text((root / 'plan.md').read_text(encoding='utf-8') + '\nmore\n', encoding='utf-8')
+                built, _ = siblings.run(tmp, root, options=('--initiative',), output=output)
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+                later = stamp.read_bytes()
+                self.assertNotEqual(good, later)
+                page = output.read_text(encoding='utf-8')
+                stamp.write_bytes(good)
+                self.assert_stamp_stale(check(), 'initiative interrupted')
+                built = shifted_run(tmp, shift, ['--template', base.TEMPLATE, '--initiative', root, output])
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+                rebuilt = output.read_text(encoding='utf-8')
+                self.assertEqual(stamp.read_bytes(), stamp_text(output.name, revision_of(rebuilt)).encode('utf-8'))
+                if shift:
+                    self.assertNotEqual(build_minutes(page), build_minutes(rebuilt), 'the shift did not reach the page')
+                self.assert_current(check(), 'initiative recovered')
 
 
 class BoundedHeaderTests(unittest.TestCase):

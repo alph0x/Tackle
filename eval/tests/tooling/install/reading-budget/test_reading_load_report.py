@@ -439,6 +439,123 @@ class LimitAndErrorTests(ReportTestCase):
             self.assertTrue(plain.stderr.startswith('error: '), name)
 
 
+def write_bytes(root, name, data):
+    path = Path(root) / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+MARKED = [b'# Heading mark here', b'- list item caf\xe9 now', b'plain \xff\xfe token and na\xc3\xafve word']
+MARKED_CONTENT = 3 + 4 + 6
+CARD_LINES = ['# Card', '', '1. **Read.** ok']
+CARD_FREE = lw('Card', '**Read.** ok')
+
+
+def marked_file(stray=b'\xe9', encoding=None):
+    """(bytes, structure-free words) of a file that holds every kind of byte the report must tolerate."""
+    lines = [line.replace(b'\xe9', stray) for line in MARKED]
+    if encoding is None:
+        return b'\n'.join(lines) + b'\n', MARKED_CONTENT
+    text = b'\n'.join(lines).decode('utf-8', errors='replace') + '\n'
+    data = b'\xff\xfe' + text.encode(encoding)
+    return data, len(data.split())
+
+
+class InputBytesTests(ReportTestCase):
+    def build_marked(self, entry=None, brief=None, card=None, extra=None):
+        build(self.root, card if card is not None else text_of(CARD_LINES), plan_card='# Plan\n', files=extra or {})
+        for name, data in (('SKILL.md', entry), ('references/task.tmpl.md', brief)):
+            if data is not None:
+                write_bytes(self.root, name, data)
+
+    def test_a_default_run_over_a_non_utf8_entry_prints_the_one_line_and_exits_0(self):
+        """Guarantee: the default run counts entry bytes. Failure: a decode error. Consumer: the hot-path gate. Alternative: any byte counter."""
+        data = marked_file()[0]
+        self.build_marked(entry=data)
+        result = self.plain()
+        expected = 'run-chain words=%d card=%d mandatory=%s\n' % (
+            len(data.split()) + lw(*CARD_LINES) + wc(BRIEF_TEXT), lw(*CARD_LINES),
+            ','.join(['SKILL.md', GUIDES + 'run-card.md', 'references/task.tmpl.md']))
+        self.assertEqual((result.stdout, result.stderr), (expected, ''))
+
+    def test_the_report_keeps_the_first_line_and_exit_when_the_entry_or_brief_is_not_utf8(self):
+        """Guarantee: --report matches the plain exit and first line. Failure: exit 2 with no output. Consumer: report readers. Alternative: a byte-level decode."""
+        rows = [('entry latin-1', 'entry', marked_file(b'\xe9')), ('entry cp1252', 'entry', marked_file(b'\x93')),
+                ('entry utf-16le', 'entry', marked_file(encoding='utf-16-le')),
+                ('brief latin-1', 'brief', marked_file(b'\xe9')), ('brief utf-16le', 'brief', marked_file(encoding='utf-16-le')),
+                ('both', 'both', marked_file(b'\xe9'))]
+        for name, where, (data, content) in rows:
+            with self.subTest(name):
+                self.build_marked(entry=data if where != 'brief' else None, brief=data if where != 'entry' else None)
+                plain = run_tool('--repo', self.root)
+                result, found = self.reported(expect=plain.returncode)
+                self.assertEqual(plain.returncode, 0)
+                self.assertEqual(result.stdout.split('\n')[0] + '\n', plain.stdout)
+                self.assertEqual(result.stderr, '')
+                entry_words = len(data.split()) if where != 'brief' else wc(SKILL)
+                brief_words = len(data.split()) if where != 'entry' else wc(BRIEF_TEXT)
+                entry_free = content if where != 'brief' else wc(SKILL)
+                brief_free = content if where != 'entry' else wc(BRIEF_TEXT)
+                self.assertEqual((found['entry'], found['brief']), (entry_words, brief_words))
+                self.assertEqual(found['free'], entry_free + CARD_FREE + brief_free)
+                self.assert_sum(found)
+                self.assertNotIn('unavailable', found)
+                self.assertEqual(found['plan'], (GUIDES + 'plan-card.md', entry_words + wc('# Plan') + brief_words,
+                                                 wc('# Plan'), entry_free + 1 + brief_free))
+
+    def test_a_non_utf8_chain_over_a_limit_exits_1_with_the_full_report(self):
+        """Guarantee: a limit decides exit 1, not a decode. Failure: exit 2 with no output. Consumer: the release gate. Alternative: a smaller limit."""
+        data = marked_file()[0]
+        over_chain = data + (filler(load_chain.CHAIN_LIMIT) + '\n').encode()
+        self.build_marked(entry=over_chain, brief=data)
+        plain = run_tool('--repo', self.root)
+        self.assertEqual(plain.returncode, 1)
+        result, found = self.reported(expect=1)
+        self.assertEqual(result.stdout.split('\n')[0] + '\n', plain.stdout)
+        self.assertEqual(found['entry'], len(over_chain.split()))
+        self.assert_sum(found)
+        big_card = text_of(['# Card', '', '1. **One.** ' + filler(load_chain.CARD_LIMIT + 1)])
+        self.build_marked(entry=data, brief=data, card=big_card)
+        plain = run_tool('--repo', self.root)
+        self.assertEqual(plain.returncode, 1)
+        result, found = self.reported(expect=1)
+        self.assertEqual(result.stdout.split('\n')[0] + '\n', plain.stdout)
+        self.assertEqual(result.stderr, '')
+        self.assertEqual(len(found['steps']), 1)
+        self.assert_sum(found)
+
+    def test_a_non_utf8_card_or_linked_file_still_exits_2_with_no_output(self):
+        """Guarantee: a bad card or link target stays an error. Failure: a relaxed decode. Consumer: the gate. Alternative: a clearer message."""
+        linked = text_of(['# Card', '', '1. **Read.** Read [alpha](a.md) now.'])
+        cases = [('card', b'# Card\n\n1. **Read.** caf\xe9 now\n', {}),
+                 ('linked', linked.encode(), {GUIDES + 'a.md': 'alpha words\n'})]
+        for name, card_bytes, extra in cases:
+            with self.subTest(name):
+                self.build_marked(extra=extra)
+                write_bytes(self.root, GUIDES + 'run-card.md', card_bytes)
+                if name == 'linked':
+                    write_bytes(self.root, GUIDES + 'a.md', b'alpha caf\xe9 words\n')
+                plain = run_tool('--repo', self.root)
+                result = run_tool('--repo', self.root, '--report')
+                self.assertEqual(plain.returncode, 2)
+                self.assertTrue(plain.stderr.startswith('error: '), plain.stderr)
+                self.assertEqual((plain.stdout, result.returncode, result.stdout, result.stderr),
+                                 ('', 2, '', plain.stderr))
+
+    def test_a_non_utf8_plan_card_makes_only_the_plan_chain_line_unavailable(self):
+        """Guarantee: a bad PLAN card changes one line. Failure: a hidden report or exit. Consumer: report readers. Alternative: a count of its bytes."""
+        self.build_marked()
+        write_bytes(self.root, PLAN_CARD, b'# Plan caf\xe9\n')
+        plain = run_tool('--repo', self.root)
+        result, found = self.reported(expect=plain.returncode)
+        self.assertEqual(plain.returncode, 0)
+        self.assertEqual(result.stdout.split('\n')[0] + '\n', plain.stdout)
+        self.assertEqual(found['kinds'][-1], 'unavailable')
+        self.assertIn('utf-8', found['unavailable'])
+        self.assert_sum(found)
+
+
 class RepeatabilityTests(ReportTestCase):
     def test_the_report_is_deterministic_and_writes_no_file(self):
         build(self.root, text_of(['# Card', '', '1. **One.** Read [x](x.md).']), plan_card='# Plan\n')

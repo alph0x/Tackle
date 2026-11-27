@@ -330,7 +330,7 @@
         "test_hot_path.py",
         "test_reading_load_report.py"
       ],
-      "tests": 45,
+      "tests": 50,
       "source": "eval/install/reading-budget",
       "category": "tooling",
       "purpose": "Reading costs, load chains, reading-load reports and duplication floors."

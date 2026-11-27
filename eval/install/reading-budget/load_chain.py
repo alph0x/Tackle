@@ -24,6 +24,7 @@ The lines give the entry words, the words and link words of each numbered card s
 outside every step. They also give the brief proxy, the structure-free words of the RUN chain, and the
 PLAN chain. `--plan-card` selects the PLAN card, by default references/guides/plan-card.md.
 The report is information, and the gate keeps the classic count.
+Bytes that are not UTF-8 in SKILL.md or the brief proxy count as bytes and never change the exit or the first line.
 
 A step opens at a line outside code fences that matches `^\\d+\\.\\s`. It ends at the next step, the next
 heading, or a blank line followed by a column-0 line that opens no step. Fence lines stay in their step.
@@ -270,7 +271,7 @@ def structural_words(lines):
 
 
 def file_lines(path):
-    return path.read_bytes().decode('utf-8').split('\n')
+    return path.read_bytes().decode('utf-8', errors='surrogateescape').split('\n')
 
 
 def analyze(repo, card):
