@@ -72,12 +72,14 @@
     {
       "patterns": [
         "eval/install/reading-budget/README.md",
+        "eval/install/reading-budget/duplicates.py",
         "eval/install/reading-budget/load_chain.py",
         "eval/rules/ledger.json",
         "eval/run/card/**",
         "skills/tackle/references/AGENTS.tmpl.md",
         "skills/tackle/references/current-work.tmpl.md",
         "skills/tackle/references/guides/plan-card.md",
+        "skills/tackle/references/guides/run-card-compact.md",
         "skills/tackle/references/guides/run-card.md",
         "skills/tackle/references/guides/run.md",
         "skills/tackle/references/guides/status.md",
@@ -85,7 +87,8 @@
         "skills/tackle/references/retro.tmpl.md",
         "skills/tackle/references/team.tmpl.md",
         "skills/tackle/scripts/adversary_checkpoints.py",
-        "skills/tackle/scripts/attempts_over_budget.py"
+        "skills/tackle/scripts/attempts_over_budget.py",
+        "skills/tackle/scripts/controlled_writing.py"
       ],
       "families": [
         "eval/tests/product/run/card"

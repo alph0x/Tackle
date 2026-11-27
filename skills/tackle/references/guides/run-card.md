@@ -1,6 +1,6 @@
 # RUN card
 
-RUN starts only after explicit execution intent, including a scoped PLAN+RUN request.
+RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. A run on the `fast` tier of the workspace model map follows `run-card-compact.md` in the same folder, a shorter form of this card.
 
 1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
    declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)).

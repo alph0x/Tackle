@@ -1,0 +1,99 @@
+# RUN card (compact)
+
+RUN starts only after explicit execution intent, including a scoped PLAN+RUN request.
+
+1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
+   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)).
+2. **Pick.**
+   - Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide;
+     the [table](communication.md#decide-whether-input-is-needed) explains each case.
+   - The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
+3. **Claim.** Re-read board; reconcile changed hashes without overwrite. Set In progress; append
+   the start row with Run ID. Skip another run's claim without retry.
+4. **Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and
+   contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's
+   [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an
+   unconfirmed binding leaves the task `Waiting on owner`.
+   Also check the row's `ready:` citation. A stale input goes back to Draft or to Blocked.
+   If the task requires write confinement, apply [the boundary check](full-checks.md#establish-the-boundary-first) before its first task-scope write; a failed launcher does not replace executor/channel evaluation.
+5. **Intent, then work.** Write the INTENT line before any mutation, then work only inside the write
+   scope. Protected expectations change only by a prior superseding decision; protected test files
+   stay byte-identical, so add coverage in a new file.
+6. **Check.** Run the checks PLAN selected (`testing.md`): the task check and related regression
+   checks, then, after merge, the affected integration checks on the merged tree, with raw records.
+   Before running or importing a script to make a record, get the owner's explicit authorization.
+   Without it, use a harness capability or the project's tools, or report the record unavailable.
+   A task is Complete only after they pass.
+   Every required assertion propagates failure. Validators take expected values and
+   valid equivalents from the contract, never the candidate's output, and never modify real outputs or
+   inputs.
+7. **Correct within budget.**
+   - Classify each failure: implementation; missing or ambiguous requirement; incomplete output;
+     required edge case; dependency or integration; contradictory spec; validator; environment;
+     capability; or undetermined.
+   - An implementation fault is corrected.
+   - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
+   - **Task pool.**
+     - At most three failed correction-validation cycles per task.
+     - Count cycles in one pool, shared across the executor, reviewer, checker, interruptions, resumptions and sessions.
+     - The first validation of an implementation fault is not a cycle.
+     - A successful correction resets no counter.
+   - **Unowned integration.** One pool of two cycles per initiative, shared by all unowned integration
+     faults.
+   - Ask or act: with sufficient intent, act; ask only for what you may not decide, as the
+     [table](communication.md#decide-whether-input-is-needed) shows. Owner triggers sit in the
+     `Waiting on owner` row of [State transitions](#state-transitions).
+   - **Corridor.**
+     - A declared `**Corridor**:` budget is the task pool across all roles.
+     - Correct and revalidate an in-corridor defect without asking.
+     - Ask only when work widens effects or risk (other files, public code, permissions, publication, acceptance, total budget, larger verification).
+     - A review without a verdict in its reserved time stays `incomplete`, never PASS or HOLD.
+   - **No progress.**
+     - Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.
+     - Identical means the same signature: command, failure class, failing assertion and normalized output, with timestamps, paths and durations removed.
+   - **Other causes:**
+     - Produce an escalation packet.
+     - The task becomes Blocked, or `Waiting on owner` when the owner must act.
+8. **Close.**
+   - A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.
+   - The coordinator decides.
+   - The report ends with a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.
+   - Set a Complete task's `map-delta.json` changes to `done` before any view rebuild.
+   - [Update the board](run.md#close-lint) with hash-before-write.
+   - Then append one history line.
+   - Append the usage row.
+   - Rebuild an existing plan view.
+   - Loop.
+   - When no task remains, deliverable acceptance precedes initiative completion.
+   - Before closing the initiative:
+     - Read every Complete task's brief, report and cited records as prose.
+     - An unmet owner request is an `Open` obligation raised with the owner.
+     - With a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
+   - Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason for unavailable fields.
+   - Never substitute validation end.
+   - At each role's finish the coordinator writes the finish row with its usage record. The record holds exact token metrics when the harness exposes them for that Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
+   - An executor cannot observe its own tokens.
+   - **Self-check before the report says done:**
+     - Task checks passed.
+     - Task, unowned and no-progress pools stay within their limits.
+     - A receipt closes the report.
+     - `map-delta.json` changes read `done`.
+     - Board, history line and usage row are written.
+     - Existing plan view rebuilt.
+     - `finishAt` recorded for each role.
+
+## State transitions
+
+Entry state: the state held before. A blank budget cell spends nothing; no transition resets spent
+cycles.
+
+| From | To | Trigger | Budget effect |
+|---|---|---|---|
+| Checking | Complete | Every mandatory task obligation passed | |
+| Interrupted | Entry state | `observe-incomplete` reconciled before any effect repeats | |
+| Draft, Ready to run, In progress, Checking | Waiting on owner | Needs the owner's product decision, authorization, spending approval, credential or prerequisite the agent may not provide | None; an unchanged wait is no new no-progress observation |
+| Waiting on owner | Entry state | Owner acts | |
+
+## Depth (on demand)
+
+[Full RUN card](run-card.md)
