@@ -11,6 +11,9 @@ tasks and stops before source execution.`
    the [learning-loop read](intake-and-gate.md#learning-loop-read-if-enabled) and reference-plan offer
    are in [intake-and-gate.md](intake-and-gate.md#step-1--intake-infer-first-then-ask), Step 1
    through [Step 1.5](intake-and-gate.md#step-15--anchor-the-intake-before-sizing).
+   Ask or act: act on sufficient intent, and ask only for what you may not decide, as the
+   [table](communication.md#decide-whether-input-is-needed) says. Read the owner triggers in the
+   `Waiting on owner` row of [the RUN card](run-card.md#state-transitions).
 2. **Sizing and routing**, before any route-specific loading:
 
    | Gate | Use for |

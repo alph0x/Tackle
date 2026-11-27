@@ -65,6 +65,7 @@ reads it only when the card sends it there, so none of it counts.
   10.7 then raises both limits to the measured 5103 and 1174 for the close-step rules (R-RUN-07, R-RUN-25, R-RUN-35, R-EVID-28) now stated one per line with a self-check list, by the owner's decision.
   10.7 then raises both limits to the measured 5137 and 1208 for the premise-check rule (R-RUN-48): the RUN card now says to write the shared premise in one journal line after two failed cycles on one check, by the owner's decision.
   10.7 then raises the chain limit to the measured 5158 and keeps the card limit at the measured 1208 for the simplicity rule (R-PLAN-48): the brief template now asks each new workflow mechanism for its requirement or observed failure and why existing mechanisms fall short, by the owner's decision.
+  10.7 then raises both limits to the measured 5449 and 1274 for the ask-or-act checks at PLAN step 1 and RUN steps 2 and 7 (R-PLAN-03, R-COMM-07), which link the communication table once and add no rule, by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

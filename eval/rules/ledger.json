@@ -320,7 +320,7 @@
       "rule_id": "R-INTAKE-06",
       "statement": "Risk triggers precede task count, and small work needs no milestone, archive or storage machinery.",
       "statement_sha256": "c7765ac82b5a374fed81b2dfe2a0d2f8b8d260f30e0e54cde011868be3c44d36",
-      "home": "references/guides/plan-card.md:22",
+      "home": "references/guides/plan-card.md:25",
       "home_fragment": "risk precedence before reducing ceremony by task count",
       "units": [],
       "mirrors": [],
@@ -476,7 +476,9 @@
       "home": "references/guides/plan-card.md:9",
       "home_fragment": "A sufficient request needs no reconfirmation.",
       "units": [],
-      "mirrors": [],
+      "mirrors": [
+        "references/guides/plan-card.md:14"
+      ],
       "class": "behavioral",
       "hot_path": false,
       "origin": {
@@ -610,7 +612,7 @@
       "rule_id": "R-PLAN-06",
       "statement": "PLAN validates coverage, dependencies, interfaces and semantic counterexamples.",
       "statement_sha256": "a46fb72de469b3c53649cac3eaf84fcc223ce869b64948a3bcb7499c0b2ef663",
-      "home": "references/guides/plan-card.md:79",
+      "home": "references/guides/plan-card.md:82",
       "home_fragment": "Readiness validation",
       "units": [],
       "mirrors": [],
@@ -662,7 +664,7 @@
       "rule_id": "R-PLAN-07",
       "statement": "A workspace PLAN verifies its scaffold files and runs all 19 lint rows with `scripts/lint.py`, and reports and fixes failures before handoff.",
       "statement_sha256": "f7980e3617ac3a2c7c0eb1092117ce7f631c25d3e6ea4ef80d36d5a5cd0702e6",
-      "home": "references/guides/plan-card.md:68",
+      "home": "references/guides/plan-card.md:71",
       "home_fragment": "with [`scripts/lint.py`](../../scripts/lint.py)",
       "units": [],
       "mirrors": [],
@@ -922,7 +924,7 @@
       "rule_id": "R-RUN-04",
       "statement": "RUN records the pinned procedure, current contract, dependency outputs, environment and write scope.",
       "statement_sha256": "3d941d8a043ac1fe820d1a8b83192066db567139bff0127a70bd525ba84a230d",
-      "home": "references/guides/run-card.md:12",
+      "home": "references/guides/run-card.md:15",
       "home_fragment": "Check the pinned procedure, which never changes silently",
       "units": [],
       "mirrors": [],
@@ -991,11 +993,11 @@
       "rule_id": "R-RUN-07",
       "statement": "Task, related regression and affected merged-tree integration checks pass before a task becomes Complete, and deliverable acceptance precedes initiative completion.",
       "statement_sha256": "d3301a1f5ebbba1c848bc0b74aecc74ef0aa2bbce18ca99a6a237e8064424f42",
-      "home": "references/guides/run-card.md:66",
+      "home": "references/guides/run-card.md:72",
       "home_fragment": "deliverable acceptance precedes initiative completion",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:27"
+        "references/guides/run-card.md:30"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1033,7 +1035,7 @@
       "home_fragment": "The three-cycle ceiling is the default",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:38"
+        "references/guides/run-card.md:41"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1060,7 +1062,7 @@
       "home_fragment": "Write the shared premise in one journal line",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:52"
+        "references/guides/run-card.md:58"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1369,7 +1371,7 @@
       "rule_id": "R-RUN-18",
       "statement": "A declared capability failure is corrected exactly once, at the model map's next tier with effort unchanged, spends one task-pool cycle always, never applies to an unbound tier, a next tier whose bound model id matches the model actually used for the failed attempt, or a further escalation, never skips to a further tier, never beyond the topmost bound tier, and never for an evaluation control arm.",
       "statement_sha256": "394cbc57ad5d115fcaa220a84036a0fcb79cdca4fb5f1ce83b281f90173a61e9",
-      "home": "references/guides/run-card.md:36",
+      "home": "references/guides/run-card.md:39",
       "home_fragment": "declared in the brief is corrected only once, one tier up",
       "units": [],
       "mirrors": [
@@ -2780,7 +2782,7 @@
       "rule_id": "R-COMM-05",
       "statement": "Reuse the gitignore choice of authorized plans or seeds; otherwise ask once.",
       "statement_sha256": "89b3ae53e8eaa9f7af4d3daecabb42db1eefd303a7a8d1eb79de63d00e685f74",
-      "home": "references/guides/plan-card.md:36",
+      "home": "references/guides/plan-card.md:39",
       "home_fragment": "docs/plans/` and `docs/seeds/`",
       "units": [],
       "mirrors": [],
@@ -2835,7 +2837,10 @@
       "units": [
         "Ask only when input changes affected work."
       ],
-      "mirrors": [],
+      "mirrors": [
+        "references/guides/run-card.md:10",
+        "references/guides/run-card.md:47"
+      ],
       "class": "behavioral",
       "hot_path": true,
       "origin": {
@@ -3221,7 +3226,7 @@
         "references/guides/context-lifecycle.md:77",
         "references/guides/evidence-capture.md:62",
         "references/guides/plan-view.md:16",
-        "references/guides/plan-card.md:99",
+        "references/guides/plan-card.md:102",
         "references/guides/architecture-map.md:60"
       ],
       "class": "safety-invariant",
@@ -3591,9 +3596,9 @@
       "mirrors": [
         "references/guides/plan-view.md:35",
         "references/guides/plan-view.md:135",
-        "references/guides/run-card.md:64",
+        "references/guides/run-card.md:70",
         "references/guides/plan-view.md:16",
-        "references/guides/plan-card.md:99"
+        "references/guides/plan-card.md:102"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3618,7 +3623,7 @@
       "home_fragment": "only the owner's request or a confirmed closure fold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:70"
+        "references/guides/run-card.md:76"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3722,7 +3727,7 @@
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:68",
+        "references/guides/run-card.md:74",
         "references/guides/status.md:86"
       ],
       "class": "behavioral",
@@ -4206,7 +4211,7 @@
       "units": [],
       "mirrors": [
         "references/guides/plan-view.md:67",
-        "references/guides/plan-card.md:101"
+        "references/guides/plan-card.md:104"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -4526,7 +4531,7 @@
       "rule_id": "R-RUN-25",
       "statement": "Closing a Complete task sets its map delta changes to done before any view rebuild.",
       "statement_sha256": "63123fa9f2c6cd6a7386247812b9f677fa94a2a95b651238865145ad81f2076c",
-      "home": "references/guides/run-card.md:60",
+      "home": "references/guides/run-card.md:66",
       "home_fragment": "Set a Complete task's `map-delta.json` changes to `done`",
       "units": [],
       "mirrors": [
@@ -4647,7 +4652,7 @@
       "home_fragment": "every WHEN/THEN scenario names its Check",
       "units": [],
       "mirrors": [
-        "references/guides/plan-card.md:82",
+        "references/guides/plan-card.md:85",
         "references/task.tmpl.md:104"
       ],
       "class": "behavioral",
@@ -5070,7 +5075,7 @@
       "rule_id": "R-REL-06",
       "statement": "Before running or importing a script to make a record, get the owner's explicit authorization. Without it, use a harness capability or the project's tools, or report the record unavailable.",
       "statement_sha256": "a99850aa1a6e566a14a3a9d4c917d354ba6f031b2039b4ca6740d576f9ec0b38",
-      "home": "references/guides/run-card.md:25",
+      "home": "references/guides/run-card.md:28",
       "home_fragment": "Before running or importing a script",
       "units": [],
       "mirrors": [
@@ -5448,7 +5453,7 @@
       "rule_id": "R-RUN-29",
       "statement": "When Full RUN requires write confinement, its preflight loads and applies the boundary check before the first task-scope write; a failed launcher does not replace executor/channel evaluation.",
       "statement_sha256": "893431f083d5bd13ce4dbbf57fe69b2ff83a51d2b7d8f7018958f8ceb0f453e3",
-      "home": "references/guides/run-card.md:18",
+      "home": "references/guides/run-card.md:21",
       "home_fragment": "If the task requires write confinement",
       "units": [],
       "mirrors": [],
@@ -5496,7 +5501,7 @@
       "rule_id": "R-RUN-31",
       "statement": "In a multi-repository workspace, also check that the task's repository path exists and is a git repository, and record its revision; a missing repository blocks only its tasks.",
       "statement_sha256": "9789295115389a9cff5ef0138428ea1be03407e47bcaa3df1b661325ac1fea67",
-      "home": "references/guides/run-card.md:19",
+      "home": "references/guides/run-card.md:22",
       "home_fragment": "In a multi-repository workspace, also check that",
       "units": [],
       "mirrors": [],
@@ -5839,7 +5844,7 @@
       "mirrors": [
         "references/guides/verify.md:191",
         "references/guides/verify.md:198",
-        "references/guides/plan-card.md:104"
+        "references/guides/plan-card.md:107"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6027,7 +6032,7 @@
       "home_fragment": "Fix internal detail, such as exact type, case or",
       "units": [],
       "mirrors": [
-        "references/guides/plan-card.md:66"
+        "references/guides/plan-card.md:69"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6182,7 +6187,7 @@
       "rule_id": "R-RUN-35",
       "statement": "At task close record the role\u2019s observed finish clock as `finishAt` with its Run ID; when either is unavailable use `n/a` with the reason, and never substitute validation end time.",
       "statement_sha256": "f149794a131d150f921d25f5da586911e4b98b55db3516ef26e81f2f96cec4dd",
-      "home": "references/guides/run-card.md:71",
+      "home": "references/guides/run-card.md:77",
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
@@ -6702,7 +6707,7 @@
       "home_fragment": "a declared repair corridor is one budget across roles",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:45",
+        "references/guides/run-card.md:51",
         "references/task.tmpl.md:22",
         "references/guides/communication.md:30"
       ],
@@ -7526,7 +7531,7 @@
       "rule_id": "R-EVID-28",
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
-      "home": "references/guides/run-card.md:73",
+      "home": "references/guides/run-card.md:79",
       "home_fragment": "At each role's finish the coordinator writes the finish row",
       "units": [],
       "mirrors": [],

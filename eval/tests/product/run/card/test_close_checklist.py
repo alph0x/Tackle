@@ -32,6 +32,7 @@ INVENTORY = [
     (("first validation of an implementation fault is not a cycle",), "task pool"),
     (("a successful correction resets no counter",), "task pool"),
     (("one pool of two cycles per initiative",), "unowned integration"),
+    (("ask or act", "sufficient intent"), None),
     (("budget is the task pool across all roles",), "corridor"),
     (("correct and revalidate an in-corridor defect without asking",), "corridor"),
     (("ask only when work widens effects or risk",

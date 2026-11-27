@@ -7,6 +7,9 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
    `Waiting on owner` row. If none, report what awaits whom; stop.
+   Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide;
+   the [table](communication.md#decide-whether-input-is-needed) explains each case. The
+   `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
 3. **Claim.** Re-read board; reconcile changed hashes without overwrite. Set In progress; append
    the start row with Run ID. Skip another run's claim without retry.
 4. **Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and
@@ -41,6 +44,9 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - A successful correction resets no counter.
    - **Unowned integration.** One pool of two cycles per initiative, shared by all unowned integration
      faults.
+   - Ask or act: with sufficient intent, act; ask only for what you may not decide, as the
+     [table](communication.md#decide-whether-input-is-needed) shows. Owner triggers sit in the
+     `Waiting on owner` row of [State transitions](#state-transitions).
    - **Corridor.**
      - A declared `**Corridor**:` budget is the task pool across all roles.
      - Correct and revalidate an in-corridor defect without asking.

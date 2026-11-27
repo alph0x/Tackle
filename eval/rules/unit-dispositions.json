@@ -7296,7 +7296,7 @@
       "unit_sha256": "ac124b366dda50dbd3007743019b14374f1d8eeaa59d887f4e68fba9288cded6",
       "disposition": "reworded",
       "destination": "references/guides/plan-card.md",
-      "note": "procedure, the owner-prerequisite probe, the [Judgement Layer check](intake-and-gate.md#system-one-check),\n   the [learning-loop read](intake-and-gate.md#learning-loop-read-if-enabled) and reference-plan offer\n   are in [intake-and-gate.md](intake-and-gate.md#step-1--intake-infer-first-then-ask), Step 1\n   through [Step 1.5](intake-and-gate.md#step-15--anchor-the-intake-before-sizing).\n2. **Sizing and routing**, before any route-specific loading:",
+      "note": "procedure, the owner-prerequisite probe, the [Judgement Layer check](intake-and-gate.md#system-one-check),\n   the [learning-loop read](intake-and-gate.md#learning-loop-read-if-enabled) and reference-plan offer\n   are in [intake-and-gate.md](intake-and-gate.md#step-1--intake-infer-first-then-ask), Step 1\n   through [Step 1.5](intake-and-gate.md#step-15--anchor-the-intake-before-sizing).",
       "destination_unit_sha256": null
     },
     {
