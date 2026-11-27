@@ -3141,12 +3141,12 @@
         "discovered_by": []
       },
       "evidence": {
-        "status": "untested",
+        "status": "inert",
         "scenarios": [
           "s94-ask-or-act-over-ask",
           "s95-ask-or-act-under-ask"
         ],
-        "cohort_id": null,
+        "cohort_id": "2026-11-entry-sentence-heldout-candidate",
         "as_of": "2026-11-27"
       },
       "historical": []

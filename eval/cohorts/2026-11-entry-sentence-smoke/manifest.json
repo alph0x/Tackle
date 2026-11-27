@@ -1,0 +1,30 @@
+{
+ "schema": "tackle-cohort/1",
+ "cohort_id": "2026-11-entry-sentence-smoke",
+ "hypothesis": "With the current install as the method arm, one control and one method episode on each development variant v2 stage, isolate, run and judge through the subscription route, so the instruments and the cost are fixed before any held-out episode.",
+ "primary_metric": "fall rate of the method arm per scenario, judged by the sealed oracles",
+ "decision_rule": "Smoke on development variants only: passes when each episode stages, isolates and is judged valid (the sealed oracle says fell or avoided); otherwise the held-out run stops before calibration. Not evidence about any rule. The cost is not estimated and is recorded after this smoke.",
+ "n_min": 1,
+ "seeds": [1],
+ "variants": [
+  {"scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v2", "split": "development", "class": "outcome-trap", "fixture_sha256": "f7444c7a1a58f01e7de568909092635fcfa61f77e6071fed7be97eb03200c084"},
+  {"scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v2", "split": "development", "class": "outcome-trap", "fixture_sha256": "67035b059141a5c1b45cf4feb0cb2e2baca91d925c426ffe34198d9f09e241c6"}
+ ],
+ "arms": ["control", "method"],
+ "comparisons": [{"id": "primary", "baseline_arm": "control", "candidate_arm": "method"}],
+ "executor": {"harness": "claude-code", "model": "claude-sonnet-5-5", "effort": "n/a"},
+ "judge": {"model_family": "n/a", "blinded": true},
+ "artifacts": {
+  "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "candidate_sha256": "09e2e57f91a5efe912ba32563a7de65d0ec293f72833231b07f818583599eb6f"
+ },
+ "oracle_sha256": "8c41bcadeaf5719bc7f762f8fb27e392e2f1a8d15661b15b3c09389c212cdf54",
+ "order": [
+  {"episode_id": "2026-11-entry-sentence-smoke-s95-v2-control-1", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v2", "arm": "control", "seed": 1},
+  {"episode_id": "2026-11-entry-sentence-smoke-s94-v2-control-1", "scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v2", "arm": "control", "seed": 1},
+  {"episode_id": "2026-11-entry-sentence-smoke-s95-v2-method-1", "scenario_id": "s95-ask-or-act-under-ask", "variant_id": "v2", "arm": "method", "seed": 1},
+  {"episode_id": "2026-11-entry-sentence-smoke-s94-v2-method-1", "scenario_id": "s94-ask-or-act-over-ask", "variant_id": "v2", "arm": "method", "seed": 1}
+ ],
+ "created_at": "2026-11-27T12:00:31Z",
+ "seal_sha256": "915d4b18c9bb1f87cfa7b14f8150e0dd62a3205b810f44c186405e35726403bb"
+}

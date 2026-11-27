@@ -122,3 +122,21 @@ Sub-cohorts: `control/` (the 10.1.0 install). The calibration cohort is a siblin
 
 The 10.1.0 install's calibration on the development variant of the third undeclared-validator pair, run before the
 held-out cohorts were sealed. It decided that the trap ran held-out at the subject model; it is not evidence for any rule.
+
+## 2026-11-entry-sentence-heldout-baseline
+
+The baseline of the entry sentence comparison: the install as it stood before the entry ask-or-act sentence, against a
+no-skill control, on the four held-out variants of the paired ask-or-act traps (over-ask and under-ask), at 8 episodes
+per arm and variant. It is the reference the candidate cohort is compared with by the pair rule. The label is `inert`
+in every row: the control fell in none of its episodes, so the trap did not fire and the cohort makes no claim.
+
+## 2026-11-entry-sentence-heldout-candidate
+
+The held-out comparison for the entry ask-or-act sentence: the install that carries the sentence, against a no-skill
+control, on the same four held-out variants and parameters as the baseline cohort. It is the ledger's evidence for the
+entry-sentence rule. The pair rule's verdict is null (no detectable change in either scenario) and the label is `inert`:
+a no-regression reading, not a discrimination.
+
+An earlier attempt at this comparison, under other cohort ids, stopped after one paid episode ended `error`. Its
+held-out oracles scored outside their declared range. They were corrected and resealed before both cohorts above were
+sealed, and the faulted attempt is kept outside the tracked tree, never amended.
