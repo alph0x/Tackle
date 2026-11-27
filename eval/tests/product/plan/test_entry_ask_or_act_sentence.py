@@ -23,7 +23,7 @@ URL = LINK_PATH + "#" + ANCHOR
 LIMIT = 25
 LINK = re.compile(r"\]\((?:\./)?" + re.escape(LINK_PATH) + r"#([^)\s]+)\)")
 ACT = re.compile(r"\bact\b", re.I)
-INTENT = re.compile(r"sufficient\s+intent", re.I)
+INTENT = re.compile(r"\bsufficient\s+intent", re.I)
 NEGATED_ACT = re.compile(r"(?:never|do not|don.t|not)\s+act\b", re.I)
 ASK = re.compile(r"\bask only for (?:owner-owned\b|what\b)", re.I)
 BOUND = re.compile(r"owner-owned|may not decide", re.I)
@@ -152,6 +152,7 @@ NEGATIVE_SENTENCES = {
     "negated act clause": "Never act on sufficient intent; ask only for what the agent may not decide (%s)." % link(),
     "negated with do not": "Do not act on sufficient intent; ask only for what the agent may not decide (%s)." % link(),
     "long sentence": LONG,
+    "insufficient intent": "Act on insufficient intent; ask only for what the agent may not decide (%s)." % link(),
 }
 
 
@@ -204,6 +205,7 @@ class EntryAskOrActSentenceTests(unittest.TestCase):
             "negated act clause": "negated",
             "negated with do not": "negated",
             "long sentence": "words, limit",
+            "insufficient intent": "act clause",
         }
         self.assertEqual(WRITING.count_words(LONG), 26)
         for name, sentence in NEGATIVE_SENTENCES.items():
