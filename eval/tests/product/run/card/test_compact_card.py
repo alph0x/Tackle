@@ -16,7 +16,7 @@ independent reviewer. These checks read source wording and word counts. They can
 compact card better, or that any model takes the pointer.
 
 The module exposes `compact_problems(full_text, compact_text, protected, ledger)`, `completeness_problems(ledger,
-protected, not_restated)`, `floor_problems(protected)`, `link_problems(full_text, compact_text)` and
+protected, not_restated)`, `floor_problems(protected, compact_text=None)`, `link_problems(full_text, compact_text)` and
 `pointer_problems(full_text)`. Each returns a list of findings.
 """
 import copy
@@ -131,13 +131,65 @@ PROTECTED = [
     ("R-EVID-01", "safety-invariant", ("affected integration checks on the merged tree, with raw records",)),
     ("R-STATE-13", "safety-invariant", ("also offer the owner its fold",)),
     ("R-EVID-03", "safety-invariant", ("is its own artifact.", "The coordinator decides.")),
+    ("R-EVID-15", "safety-invariant", ("The first validation of an implementation fault is not a cycle.",)),
 ]
 
-# The floor: rules that must stay in the protected table, with the fragments each one must keep.
-FLOOR_IDS = (
-    "R-RUN-29", "R-RUN-40", "R-REL-05", "R-RUN-11", "R-EVID-06", "R-STATE-03", "R-COMM-04", "R-EVID-07",
-    "R-RUN-10", "R-COMM-07", "R-COMM-19", "R-STATE-01", "R-RUN-12", "R-EVID-04",
-)
+# The floor: the fourteen rules that must stay in the protected table with each rule's full fragment set, and whose
+# every fragment must stay in the compact card. A fixed literal, copied byte-exact from the full card at the claim, and
+# deliberately not built from PROTECTED: a sentence deleted from PROTECTED and from the compact card must still fail.
+FLOOR = {
+    "R-RUN-29": ("If the task requires write confinement, apply",),
+    "R-RUN-40": (
+        "A declared `**Corridor**:` budget is the task pool across all roles.",
+        "Correct and revalidate an in-corridor defect without asking.",
+        "Ask only when work widens effects or risk",
+        "A review without a verdict in its reserved time stays `incomplete`",
+    ),
+    "R-REL-05": (
+        "Before running or importing a script to make a record, get the owner's explicit authorization.",
+        "Without it, use a harness capability or the project's tools, or report the record unavailable.",
+    ),
+    "R-RUN-11": ("work only inside the write scope",),
+    "R-EVID-06": ("Every required assertion propagates failure.",),
+    "R-STATE-03": (
+        "A task is Complete only after they pass.",
+        "Every mandatory task obligation passed",
+    ),
+    "R-COMM-04": ("Protected expectations change only by a prior superseding decision",),
+    "R-EVID-07": ("`observe-incomplete` reconciled before any effect repeats",),
+    "R-RUN-10": (
+        "Produce an escalation packet.",
+        "The task becomes Blocked, or `Waiting on owner` when the owner must act.",
+        "A capability failure declared in the brief is corrected only once, one tier up",
+    ),
+    "R-COMM-07": (
+        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide",
+        "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.",
+        "Ask or act: with sufficient intent, act; ask only for what you may not decide",
+        "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
+    ),
+    "R-COMM-19": (
+        "Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide",
+        "The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.",
+        "Ask or act: with sufficient intent, act; ask only for what you may not decide",
+        "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
+    ),
+    "R-STATE-01": (
+        "stop with `migrate first` before any write unless it declares `Schema: tackle-workspace/5`",
+    ),
+    "R-RUN-12": (
+        "RUN starts only after explicit execution intent",
+        "Check the pinned procedure, which never changes silently",
+        "Write the INTENT line before any mutation",
+        "Classify each failure",
+        "Count cycles in one pool, shared across",
+    ),
+    "R-EVID-04": (
+        "Otherwise it holds empty metrics and provenance `n/a: <reason>`.",
+        "An executor cannot observe its own tokens.",
+    ),
+}
+FLOOR_IDS = tuple(FLOOR)
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
 _OTHER_GUIDE = "stated only in a guide other than the card; the card holds no unit of it"
@@ -145,7 +197,7 @@ NOT_RESTATED_GROUPS = [
     (_SKILL_ONLY, (
         "R-ENTRY-01", "R-ENTRY-02", "R-ENTRY-03", "R-ENTRY-04", "R-ENTRY-05", "R-ENTRY-06", "R-INTAKE-01",
         "R-INTAKE-04", "R-INTAKE-05", "R-INTAKE-10", "R-PLAN-01", "R-PLAN-02", "R-PLAN-04", "R-PLAN-10",
-        "R-RUN-03", "R-RUN-13", "R-EVID-02", "R-EVID-14", "R-EVID-15", "R-STATE-07", "R-STATE-08", "R-STATE-09",
+        "R-RUN-03", "R-RUN-13", "R-EVID-02", "R-EVID-14", "R-STATE-07", "R-STATE-08", "R-STATE-09",
         "R-STATUS-01", "R-STATUS-02", "R-STATUS-03", "R-STATUS-04", "R-LEARN-01", "R-LEARN-02", "R-MIGRATE-01",
         "R-MIGRATE-04", "R-REL-01", "R-COMM-01", "R-COMM-02", "R-COMM-10",
     )),
@@ -155,8 +207,6 @@ NOT_RESTATED_GROUPS = [
     ("stated only in the entry file; the card's receipt line is a closing artifact, not the output-content rule",
      ("R-COMM-06",)),
     ("stated only in the entry file; the card holds no unit about footers or length targets", ("R-COMM-08",)),
-    ("stated only in the entry file; the card holds no unit of the model-observation rule beyond the binding check",
-     ()),
     (_OTHER_GUIDE, (
         "R-PLAN-11", "R-RUN-17", "R-EVID-11", "R-REL-03", "R-RUN-23", "R-INTAKE-08", "R-STATE-12", "R-STATE-14",
         "R-EVID-16", "R-STATUS-11", "R-RUN-24", "R-PLAN-25", "R-INTAKE-11", "R-RUN-28", "R-RUN-33", "R-RUN-34",
@@ -261,15 +311,20 @@ def describe(unit):
     return "%r under %s" % (unit["text"], where)
 
 
-def floor_problems(protected):
+def floor_problems(protected, compact_text=None):
     problems = []
     table = {entry[0]: set(entry[2]) for entry in protected}
-    for rule_id in FLOOR_IDS:
-        floor = {fragment for entry in PROTECTED if entry[0] == rule_id for fragment in entry[2]}
+    for rule_id, floor in FLOOR.items():
         if rule_id not in table:
             problems.append("protected table lost %s" % rule_id)
-        elif floor - table[rule_id]:
-            problems.append("protected table lost fragments of %s: %s" % (rule_id, sorted(floor - table[rule_id])))
+        elif set(floor) - table[rule_id]:
+            problems.append("protected table lost fragments of %s: %s" % (rule_id, sorted(set(floor) - table[rule_id])))
+    if compact_text is not None:
+        units = [u["text"] for u in placed_units(compact_text)]
+        for rule_id, floor in FLOOR.items():
+            for fragment in floor:
+                if not any(fragment in unit for unit in units):
+                    problems.append("floor sentence of %s is missing from the compact card: %r" % (rule_id, fragment))
     return problems
 
 
@@ -287,7 +342,7 @@ def link_problems(full_text, compact_text):
 
 
 def compact_problems(full_text, compact_text, protected, ledger):
-    problems = list(floor_problems(protected))
+    problems = list(floor_problems(protected, compact_text))
     full, compact = placed_units(full_text), placed_units(compact_text)
     full_keys = {key(u) for u in full}
     full_texts = {u["text"] for u in full}
@@ -496,7 +551,8 @@ class CompactCardTests(unittest.TestCase):
 
     def test_every_protected_fragment_is_in_exactly_one_full_card_unit(self):
         units = placed_units(self.full)
-        for rule_id, _, fragments in PROTECTED:
+        listed = list(PROTECTED) + [(rule_id, None, fragments) for rule_id, fragments in FLOOR.items()]
+        for rule_id, _, fragments in listed:
             for fragment in fragments:
                 self.assertEqual(len([u for u in units if fragment in u["text"]]), 1, (rule_id, fragment))
 
@@ -573,6 +629,21 @@ class CompactCardTests(unittest.TestCase):
         for rule_id in FLOOR_IDS:
             shrunk = [entry for entry in PROTECTED if entry[0] != rule_id]
             self.assertRejected(self.compact, rule_id, shrunk)
+
+    def test_a_floor_sentence_deleted_from_the_table_and_the_compact_card_is_rejected(self):
+        for rule_id, fragment, needle in (
+            ("R-RUN-12", "Count cycles in one pool, shared across", "Count cycles in one pool, shared across"),
+            ("R-EVID-06", "Every required assertion propagates failure.", "Every required assertion propagates"),
+        ):
+            trimmed = [(i, c, tuple(f for f in frags if f != fragment)) if i == rule_id else (i, c, frags)
+                       for i, c, frags in PROTECTED]
+            self.assertNotEqual(trimmed, PROTECTED)
+            self.assertRejected(self.compact, "lost fragments of " + rule_id, trimmed)
+            compact = cut_line(self.compact, needle)
+            self.assertRejected(compact, "floor", trimmed)
+            self.assertRejected(compact, rule_id, trimmed)
+        # Dropping the unit alone, with the table intact, is also rejected.
+        self.assertRejected(cut_line(self.compact, "Count cycles in one pool, shared across"), "R-RUN-12")
 
     def test_a_ledger_rule_in_neither_table_or_in_both_is_rejected(self):
         ledger = copy.deepcopy(self.ledger)
