@@ -3122,6 +3122,36 @@
       "historical": []
     },
     {
+      "rule_id": "R-COMM-19",
+      "statement": "Act on sufficient intent and ask only for what the agent may not decide or provide, as the decision table says.",
+      "statement_sha256": "b9aa309def98570156f01d4148d90854d6fe2dd8c90f4587f3a3339478bef9c2",
+      "home": "SKILL.md:39",
+      "home_fragment": "Act on sufficient intent; [ask only for what you",
+      "units": [
+        "Act on sufficient intent; [ask only for what you"
+      ],
+      "mirrors": [
+        "references/guides/communication.md:7"
+      ],
+      "class": "behavioral",
+      "hot_path": true,
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "The owner asked for one entry sentence that names the ask-or-act table, so a model reads the act-on-intent and ask-only-for-owner-decisions policy without following a pointer chain.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s94-ask-or-act-over-ask",
+          "s95-ask-or-act-under-ask"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-11-27"
+      },
+      "historical": []
+    },
+    {
       "rule_id": "R-EVID-13",
       "statement": "A high-risk point may declare Lenses: distinct verification lenses run as independent skeptic checks, and a finding survives on majority vote.",
       "statement_sha256": "d580844cc8e9ed18ef38f6ebca038b4c47803f45bf99325f1453fc912e44a72d",
@@ -7968,10 +7998,6 @@
     {
       "unit": "Check named owner prerequisites first, in a tool",
       "reason": "Short reminder; the full owner-prerequisite procedure is R-INTAKE-02/R-INTAKE-03's new home, intake-and-gate.md Step 1."
-    },
-    {
-      "unit": "The PLAN card's seven steps take a Coordinated r",
-      "reason": "Routing pointer to the PLAN card; the seven steps are procedure, not a restatement."
     },
     {
       "unit": "A Coordinated RUN follows the [RUN card](referen",

@@ -35,8 +35,8 @@ retained records before guides; reuse routing or read intake-and-gate.md alone t
 [lite-plan.tmpl.md](references/lite-plan.tmpl.md); **Coordinated (Full)** loads the [PLAN
 card](references/guides/plan-card.md). More guidance requires a specific unresolved capability.
 
-The PLAN card's seven steps take a Coordinated request from intake through readiness validation. `Acceptance validator:` counts only when `decisions.md` records the owner's request ([verify.md](references/guides/verify.md#project-validator)).
-Follow the shared [decision and communication policy](references/guides/communication.md).
+`Acceptance validator:` counts only when `decisions.md` records the owner's request ([verify.md](references/guides/verify.md#project-validator)).
+Follow the shared [decision and communication policy](references/guides/communication.md). Act on sufficient intent; [ask only for what you may not decide or provide](references/guides/communication.md#decide-whether-input-is-needed).
 Operational diagnosis uses permitted tools; recovery never widens access, product requirements or
 authorization.
 

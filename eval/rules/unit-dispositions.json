@@ -3368,6 +3368,15 @@
     },
     {
       "path": "SKILL.md",
+      "line": 38,
+      "unit_sha256": "3cca6a50c470449de1a18b91afd1f0c556fb445886351b9990b15efd3e3e7148",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "routing pointer to the PLAN card whose reach the entry's PLAN card link and the full guide map keep; it carries no rule and no normative token, and the ledger listed it as non-normative",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "SKILL.md",
       "line": 39,
       "unit_sha256": "67fc903a87d69a822836aac7d233f8e2949158f11830d6dbca17390a71a88669",
       "disposition": "reworded",

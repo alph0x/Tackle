@@ -15,12 +15,13 @@
         "test_intake_requests.py",
         "test_plan.py",
         "test_horizon_readiness.py",
-        "test_writing_obligations.py"
+        "test_writing_obligations.py",
+        "test_entry_ask_or_act_sentence.py"
       ],
-      "tests": 22,
+      "tests": 29,
       "source": "eval/plan",
       "category": "product",
-      "purpose": "Plan section order, the controlled-writing script and guide for owner texts and specifications, the seven writing obligations each assigned to the script or to review, horizon-scoped readiness and the MEDIUM severity sentence. Source-wording predicates do not establish agent compliance with verification rounds."
+      "purpose": "Plan section order, the controlled-writing script and guide for owner texts and specifications, the seven writing obligations each assigned to the script or to review, horizon-scoped readiness, the MEDIUM severity sentence and the entry sentence that tells a model to act on sufficient intent, to ask only for what it may not decide and to follow the ask-or-act table link. Source-wording predicates do not establish agent compliance with verification rounds."
     },
     {
       "path": "eval/tests/product/run/card",
