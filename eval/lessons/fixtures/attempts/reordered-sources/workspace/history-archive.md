@@ -21,4 +21,3 @@ Correction: Correct the implementation
 Check: python3 -I check.py; exit 1
 Result: failed; exit 1
 Cycle count: 1
-
