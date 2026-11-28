@@ -84,7 +84,7 @@ For Cursor, use `~/.cursor/skills/tackle/`. Other agents use their own skill dir
 The install contains only `SKILL.md`, `references/` and `scripts/`, with 90 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill.
 The checkout copy commands above copy those files into the selected directory and leave any other files already there.
 
-Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 86 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.6.0. To pin a release, install by tag:
+Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 90 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.6.0. To pin a release, install by tag:
 
 ```sh
 npx --yes skills@1.7.0 add 'https://github.com/alph0x/Tackle.git#v10.6.0' --skill tackle -a claude-code codex -y -g
@@ -155,7 +155,8 @@ The [`scripts/`](skills/tackle/scripts/README.md) folder holds the programs the 
 | Controlled writing | `controlled_writing.py` |
 | System One state and decisions | `system_one_state.py`, `system_one_decide.py` |
 | Usage capture (native Codex Desktop and `codex exec --json` records) | `codex_usage.py` |
-| Retro confidence | `retro_confidence.py` |
+| Retro confidence and metrics | `retro_confidence.py`, `attempts_over_budget.py`, `fluency_metrics.py` |
+| Change impact (what to re-verify after a change) | `change_impact.py` |
 | Workspace lookup and reversible archive | `workspace_archive.py` |
 | Evaluation rounds | `evaluation_rounds.py` |
 | Prepared job example (interrupted apply-and-check recovery) | `prepared_job_example.py` |
