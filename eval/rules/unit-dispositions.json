@@ -22334,6 +22334,15 @@
       "destination": "references/guides/evidence-capture.md",
       "note": "For a compound check, use a capture specification; the [full-checks guide](full-checks.md) shows how it declares `required_steps`.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "MAINTAINING.md",
+      "line": 177,
+      "unit_sha256": "7c5d9b70a2abb36043da6d7b4b5215860970b909a9396661859f0178623dfb4b",
+      "disposition": "reworded",
+      "destination": "MAINTAINING.md",
+      "note": "During PLAN, rehearse every standing phase of `maintaining/release/steps.py`, `candidate-rows` and the sweep included, on a disposable main copy that carries copies of the real `docs/plans` and `docs/seeds` trees and on a separate disposable candidate clone, and record each incompatibility before any brief locks.",
+      "destination_unit_sha256": null
     }
   ]
 }

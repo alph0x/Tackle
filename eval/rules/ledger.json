@@ -7420,8 +7420,8 @@
     },
     {
       "rule_id": "R-REL-34",
-      "statement": "During PLAN, rehearse every standing phase of `maintaining/release/steps.py`, `candidate-rows` and the sweep included, on a disposable main copy that carries a copy of the real `docs/plans` tree and on a separate disposable candidate clone, and record each incompatibility before any brief locks.",
-      "statement_sha256": "7c5d9b70a2abb36043da6d7b4b5215860970b909a9396661859f0178623dfb4b",
+      "statement": "During PLAN, rehearse every standing phase of `maintaining/release/steps.py`, `candidate-rows` and the sweep included, on a disposable main copy that carries copies of the real `docs/plans` and `docs/seeds` trees and on a separate disposable candidate clone, and record each incompatibility before any brief locks.",
+      "statement_sha256": "a284425f0941b88f60369a865e857515f9b056ab398b9fc5e9e23c01d425352b",
       "home": "MAINTAINING.md:177",
       "home_fragment": "During PLAN, rehearse every standing phase",
       "units": [],

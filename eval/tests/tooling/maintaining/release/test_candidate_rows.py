@@ -257,3 +257,152 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn('unsupported workspace entry', result.stderr)
         self.assertFalse((records / 'workspace-sweep').exists())
+
+    def seed_plan(self, text):
+        (self.workspace / 'plan.md').write_text('docs/seeds/x.md:1 — "%s"\n' % text)
+
+    def seed_row(self, records):
+        return json.loads((records / 'workspace-sweep/results.json').read_text())[0]['rows'][3]
+
+    def leftover_overlays(self):
+        return list(self.root.glob('tackle-candidate-rows-*'))
+
+    OBSERVE_OVERLAY = """
+import json, os, pathlib, runpy, shutil, sys
+old = shutil.rmtree
+def inspect(path, **kw):
+    root = pathlib.Path(path)
+    seeds = root / 'docs/seeds'
+    source = pathlib.Path(os.environ['SOURCE_SEEDS'])
+    data = {'seeds_present': seeds.exists()}
+    if seeds.is_dir():
+        data.update({
+            'linked': (seeds / 'a.md').stat().st_ino == (source / 'a.md').stat().st_ino,
+            'nested': (seeds / 'dir/b.md').is_file(),
+            'nested_dot': (seeds / 'dir/.hidden').is_file(),
+            'symlink': os.path.islink(seeds / 'dir/out') and os.readlink(seeds / 'dir/out'),
+            'top_dot_absent': not (seeds / '.top').exists(),
+            'excluded': not (seeds / ('held' + 'out')).exists()})
+    pathlib.Path(os.environ['OBSERVATION']).write_text(json.dumps(data))
+    old(path, **kw)
+shutil.rmtree = inspect
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+    def test_seed_citation_passes_on_candidate_tree(self):
+        """A pinned seed citation passes row 4 on both trees; an overlay without seeds reports it stale. Alternative: read the overlay listing."""
+        seeds = self.main / 'docs/seeds'
+        seeds.mkdir()
+        (seeds / 'x.md').write_text('seed text\n')
+        self.seed_plan('seed text')
+        main, main_records = self.sweep('main', 'seed-main-records')
+        candidate, candidate_records = self.sweep('candidate', 'seed-candidate-records')
+        self.assertIn(main.returncode, (0, 1), main.stderr)
+        self.assertIn(candidate.returncode, (0, 1), candidate.stderr)
+        self.assertTrue(self.seed_row(main_records)['passed'])
+        self.assertTrue(self.seed_row(candidate_records)['passed'])
+        row = json.loads((candidate_records / 'workspace-sweep/results.json').read_text())[0]
+        self.assertEqual(row['rows_tree'], 'candidate')
+
+    def test_stale_seed_citation_still_fails(self):
+        """A wrong seed citation fails row 4 on both trees; skipping seed paths would hide it. Alternative: cite a wrong line number."""
+        seeds = self.main / 'docs/seeds'
+        seeds.mkdir()
+        (seeds / 'x.md').write_text('seed text\n')
+        self.seed_plan('other text')
+        main, main_records = self.sweep('main', 'stale-main-records')
+        candidate, candidate_records = self.sweep('candidate', 'stale-candidate-records')
+        self.assertIn(main.returncode, (0, 1), main.stderr)
+        self.assertIn(candidate.returncode, (0, 1), candidate.stderr)
+        self.assertFalse(self.seed_row(main_records)['passed'])
+        self.assertFalse(self.seed_row(candidate_records)['passed'])
+
+    def test_absent_seeds_leave_overlay_unchanged(self):
+        """Without main seeds the overlay stays unchanged; an invented docs/seeds, refusal or stderr notice fails. Alternative: diff results.json."""
+        self.seed_plan('seed text')
+        observation = self.root / 'absent-seeds.json'
+        result, records = self.sweep('candidate', 'absent-seeds-records', self.OBSERVE_OVERLAY,
+                                     {'TMPDIR': str(self.root), 'SOURCE_SEEDS': str(self.main / 'docs/seeds'),
+                                      'OBSERVATION': str(observation)})
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(result.stderr, '')
+        self.assertFalse(self.seed_row(records)['passed'])
+        self.assertEqual(json.loads(observation.read_text()), {'seeds_present': False})
+        self.assertFalse(self.leftover_overlays())
+        (self.workspace / 'plan.md').write_text('citation.txt:1 — "main text"\n')
+        main, main_records = self.sweep('main', 'absent-seeds-main-records')
+        self.assertIn(main.returncode, (0, 1), main.stderr)
+        self.assertTrue(self.seed_row(main_records)['passed'])
+
+    def test_seed_copy_follows_plan_rules_and_cleans_up(self):
+        """The overlay copies seeds by the plan rules and vanishes; copying, followed links, deep dot filters or leaks fail. Alternative: custom row."""
+        seeds = self.main / 'docs/seeds'
+        (seeds / 'dir').mkdir(parents=True)
+        (seeds / ('held' + 'out')).mkdir()
+        (seeds / ('held' + 'out') / 'hidden').write_text('excluded\n')
+        (seeds / 'a.md').write_text('seed a\n')
+        (seeds / 'dir/b.md').write_text('seed b\n')
+        (seeds / 'dir/.hidden').write_text('nested dot\n')
+        (seeds / '.top').write_text('top dot\n')
+        (seeds / 'dir/out').symlink_to('../../outside.md')
+        inode = (seeds / 'a.md').stat().st_ino
+        observation = self.root / 'seed-copy.json'
+        result, _ = self.sweep('candidate', 'seed-copy-records', self.OBSERVE_OVERLAY,
+                               {'TMPDIR': str(self.root), 'SOURCE_SEEDS': str(seeds),
+                                'OBSERVATION': str(observation)})
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(json.loads(observation.read_text()),
+                         {'seeds_present': True, 'linked': True, 'nested': True, 'nested_dot': True,
+                          'symlink': '../../outside.md', 'top_dot_absent': True, 'excluded': True})
+        self.assertFalse(self.leftover_overlays())
+        self.assertEqual((seeds / 'a.md').stat().st_ino, inode)
+        self.assertEqual((seeds / 'a.md').read_text(), 'seed a\n')
+        self.assertEqual((seeds / 'dir/b.md').read_text(), 'seed b\n')
+
+    def test_candidate_tracking_seeds_is_refused(self):
+        """The overlay refuses a candidate that tracks docs/seeds; a tracked seed would collide with the copy. Alternative: assert the full line."""
+        (self.candidate / 'docs/seeds').mkdir(parents=True)
+        (self.candidate / 'docs/seeds/tracked.md').write_text('tracked\n')
+        self.git('add', 'docs/seeds/tracked.md')
+        self.git('commit', '-qm', 'track seed')
+        self.head = self.git('rev-parse', 'HEAD')
+        result, records = self.sweep('candidate', 'tracked-seed-records', env={'TMPDIR': str(self.root)})
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('candidate overlay:', result.stderr)
+        self.assertIn('unsafe archive path', result.stderr)
+        self.assertFalse((records / 'workspace-sweep').exists())
+        self.assertFalse(self.leftover_overlays())
+
+    def test_unsafe_seeds_directory_is_refused(self):
+        """The overlay refuses a symlinked or non-directory docs/seeds; following it copies outside files. Alternative: skip with a warning."""
+        seeds = self.main / 'docs/seeds'
+        elsewhere = self.root / 'elsewhere'
+        elsewhere.mkdir()
+        (elsewhere / 'x.md').write_text('seed text\n')
+
+        def symlink_to_directory():
+            seeds.symlink_to(elsewhere)
+
+        def dangling_symlink():
+            seeds.symlink_to(self.root / 'missing')
+
+        def regular_file():
+            seeds.write_text('not a directory\n')
+
+        observed = {}
+        for name, build in (('directory-symlink', symlink_to_directory), ('dangling-symlink', dangling_symlink),
+                            ('regular-file', regular_file)):
+            build()
+            try:
+                result, records = self.sweep('candidate', 'unsafe-seeds-%s-records' % name,
+                                             env={'TMPDIR': str(self.root)})
+            finally:
+                seeds.unlink()
+            observed[name] = {'exit': result.returncode,
+                              'refused': 'candidate overlay: docs/seeds is not a real directory' in result.stderr,
+                              'records': (records / 'workspace-sweep').exists(),
+                              'leaked': bool(self.leftover_overlays())}
+        refusal = {'exit': 2, 'refused': True, 'records': False, 'leaked': False}
+        self.assertEqual(observed, {name: refusal for name in observed})
+        self.assertEqual(len(observed), 3)

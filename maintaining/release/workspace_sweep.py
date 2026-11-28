@@ -10,6 +10,7 @@ same pattern.
 
 Arguments: --config --repo --workspace --candidate --records --version --rows-tree
   Discovery is rooted at the explicit workspace repository; rows use the main or candidate tree.
+  The candidate overlay also carries the main tree's docs/seeds when it is a real directory, so a pinned seed citation resolves.
 Writes <records dir>/workspace-sweep/<slug>/NN.stdout|NN.stderr per row, results.json per workspace and overall;
 exit 1 when a gating workspace fails a mandatory row, 2 when the sweep itself cannot run.
 """
@@ -103,7 +104,7 @@ if args.rows_tree == 'candidate':
                 raise ValueError('archive docs directory is a symlink')
             for member in members:
                 name = Path(member.name)
-                if name.is_absolute() or '..' in name.parts or name.parts[:2] == ('docs', 'plans'):
+                if name.is_absolute() or '..' in name.parts or name.parts[:2] in (('docs', 'plans'), ('docs', 'seeds')):
                     raise ValueError('unsafe archive path: ' + member.name)
                 if not (member.isfile() or member.isdir() or member.issym()):
                     raise ValueError('unsupported archive member: ' + member.name)
@@ -141,7 +142,15 @@ if args.rows_tree == 'candidate':
                     os.chmod(target, stat.S_IMODE(os.lstat(entry.path).st_mode))
                 else:
                     raise ValueError('unsupported workspace entry: ' + entry.path)
+        def copy_seeds(source, destination):
+            if not os.path.lexists(source):
+                return
+            if source.is_symlink() or not source.is_dir():
+                raise ValueError('docs/seeds is not a real directory')
+            destination.mkdir()
+            copy_entries(source, destination, True)
         copy_entries(MAIN / 'docs' / 'plans', plans, True)
+        copy_seeds(MAIN / 'docs' / 'seeds', overlay / 'docs' / 'seeds')
         ROW_ROOT = overlay
     except Exception as error:
         if overlay is not None:
