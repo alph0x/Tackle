@@ -21356,7 +21356,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `d49b17cfe91f7945ce8f1fa5069102c7699e2580c235f7cb13908962bb2e0180` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `f2fd67f07642ed8e85430d213e01e9973c45c147ff1a8361f29955e4e2f007b8` |",
       "destination_unit_sha256": null
     },
     {
@@ -22342,6 +22342,15 @@
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
       "note": "During PLAN, rehearse every standing phase of `maintaining/release/steps.py`, `candidate-rows` and the sweep included, on a disposable main copy that carries copies of the real `docs/plans` and `docs/seeds` trees and on a separate disposable candidate clone, and record each incompatibility before any brief locks.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 24,
+      "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `f2fd67f07642ed8e85430d213e01e9973c45c147ff1a8361f29955e4e2f007b8` |",
       "destination_unit_sha256": null
     }
   ]

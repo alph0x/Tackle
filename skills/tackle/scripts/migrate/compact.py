@@ -1275,7 +1275,7 @@ def _lint_preflight(root, tree, plan):
         return report
     install = Path(__file__).resolve().parents[2]
     script = install / "scripts" / "lint.py"
-    temporary = Path(tempfile.mkdtemp())
+    temporary = Path(os.path.realpath(tempfile.mkdtemp()))
     try:
         parent = temporary / "docs" / "plans"
         parent.mkdir(parents=True)

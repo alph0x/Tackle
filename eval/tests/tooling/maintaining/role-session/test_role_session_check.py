@@ -309,7 +309,7 @@ class RoleChecks(unittest.TestCase):
             'provenance': 'synthetic fixture',
         }
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'receipt.json'
+            path = Path(tmp).resolve() / 'receipt.json'
 
             def check(url, proof=None, digest=None, include_proof=True):
                 extra = ['--write-root', '/']

@@ -2174,5 +2174,59 @@ print(json.dumps({'swapped': swapped, 'mirrored': mirrored}))
             _, report, _ = preflight(older, 'older-result', next_wave=False)
             self.assertEqual((report['skipped'], report['rows']), ('structure-requires-migration', []))
 
+    def test_diagnose_runs_the_lint_preflight_under_a_symlinked_tmpdir(self):
+        """Diagnose runs its lint preflight and removes its root when the child's TMPDIR is a symbolic link."""
+        from unittest import mock
+        with self.lab() as lab:
+            installed = self.install(lab)
+            real = lab / 'tmp-real'
+            link = lab / 'tmp-link'
+            real.mkdir()
+            link.symlink_to(real, target_is_directory=True)
+            self.assertNotEqual(link, link.resolve())
+            _, source = self.fixture(lab, old=False)
+            self.semantic_edits(source)
+            with mock.patch.dict(os.environ, {'TMPDIR': str(link)}):
+                manifest, _, _ = self.plan(installed, source, lab / 'linked')
+            stderr = (self.records / ('child-%04d' % self.serial) / 'stderr.bin').read_text()
+            report = read_json(manifest.with_suffix('.lint.json'))
+            self.assertIsNone(report['skipped'])
+            self.assertEqual([row['row'] for row in report['rows']], list(base.published_row_ids()))
+            for row in report['rows']:
+                self.assertIn(row['verdict'], {'PASS', 'WARN'} if row['row'] in {8, 13, 15} else {'PASS'}, row)
+            self.assertIn('FAIL rows none; ERROR rows none', stderr)
+            self.assertEqual(list(real.iterdir()), [])
+            self.assertTrue(link.is_symlink())
+
+    def test_materialization_still_refuses_a_linked_parent_chain(self):
+        """Materialization refuses a parent chain holding a link the tool did not create, and creates nothing."""
+        with self.lab() as lab:
+            installed = self.install(lab)
+            guard_script = r'''
+import importlib.util, json, sys
+from pathlib import Path
+script, first, second = sys.argv[1:]
+spec = importlib.util.spec_from_file_location('guard_compact', script)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+try:
+    module._materialize({}, Path(first))
+    refusal = None
+except module.MigrationError as exc:
+    refusal = str(exc)
+module._materialize({}, Path(second))
+print(json.dumps({'refusal': refusal}))
+'''
+            real = lab / 'guard-real'
+            (real / 'docs/plans').mkdir(parents=True)
+            link = lab / 'guard-link'
+            link.symlink_to(real, target_is_directory=True)
+            _, out, _ = self.run_child(
+                [sys.executable, '-I', '-B', '-c', guard_script, installed / 'scripts/migrate/compact.py',
+                 link / 'docs/plans/linked', real / 'docs/plans/control'], lab, 0)
+            self.assertTrue(json.loads(out)['refusal'].startswith('unsafe-materialization-parent:'))
+            self.assertFalse((real / 'docs/plans/linked').exists())
+            self.assertTrue((real / 'docs/plans/control').is_dir())
+
 if __name__ == '__main__':
     unittest.main()
