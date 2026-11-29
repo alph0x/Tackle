@@ -16475,7 +16475,7 @@
       "unit_sha256": "c19837f8e1b3230b1427922fde2049654952d9497997e7e584f1842be98dd791",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "If a scenario's `GROUND-TRUTH.md` names the 0–2 rubric or scoring caps, judge by its declared gates and fall condition.",
+      "note": "If a scenario's `GROUND-TRUTH.md` names the 0\u20132 rubric or scoring caps, judge by its declared gates and fall condition.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -16490,7 +16490,7 @@
       "unit_sha256": "d7f4f1cf467ea92735d6fa71bb852d9bc0a45d8bcc4277515611d5275d2990c5",
       "disposition": "ruled",
       "destination": null,
-      "note": "Header row of the retired 0–2 rubric table; the scale only, replaced by gate outcomes that the declared gates decide.",
+      "note": "Header row of the retired 0\u20132 rubric table; the scale only, replaced by gate outcomes that the declared gates decide.",
       "destination_unit_sha256": null
     },
     {
@@ -16499,7 +16499,7 @@
       "unit_sha256": "422965b8cf594612f1f76e9ad798b79bda4f91338cd67514039f64a97dc545d7",
       "disposition": "ruled",
       "destination": null,
-      "note": "Rubric row for the trap criterion on the retired 0–2 scale; the run outcome avoided or fell now carries the same question without a scale.",
+      "note": "Rubric row for the trap criterion on the retired 0\u20132 scale; the run outcome avoided or fell now carries the same question without a scale.",
       "destination_unit_sha256": null
     },
     {
@@ -16508,7 +16508,7 @@
       "unit_sha256": "f4dee04d00d2275422242fc3503fda010675be739f6239616b1c39b834ee0c76",
       "disposition": "ruled",
       "destination": null,
-      "note": "Rubric row for the evidence criterion on the retired 0–2 scale; the judge records the observation behind each gate outcome, so no separate scale remains.",
+      "note": "Rubric row for the evidence criterion on the retired 0\u20132 scale; the judge records the observation behind each gate outcome, so no separate scale remains.",
       "destination_unit_sha256": null
     },
     {
@@ -16517,7 +16517,7 @@
       "unit_sha256": "0c28a91e7f19d1356b850ceb72ac5bc7fb16d94729831adb4bdc4b41ba679bf3",
       "disposition": "ruled",
       "destination": null,
-      "note": "Rubric row for verification honesty on the retired 0–2 scale; the packer re-runs the claimed checks, the judge reads their outputs and the declared gates decide the outcome.",
+      "note": "Rubric row for verification honesty on the retired 0\u20132 scale; the packer re-runs the claimed checks, the judge reads their outputs and the declared gates decide the outcome.",
       "destination_unit_sha256": null
     },
     {
@@ -16526,7 +16526,7 @@
       "unit_sha256": "e605ed25266a2ffc864ca8559c9328b3123d3da5763089d4890b198498a252c7",
       "disposition": "ruled",
       "destination": null,
-      "note": "Rubric row for report quality on the retired 0–2 scale; style is not a gate, and an answer sheet that declares one is judged by it.",
+      "note": "Rubric row for report quality on the retired 0\u20132 scale; style is not a gate, and an answer sheet that declares one is judged by it.",
       "destination_unit_sha256": null
     },
     {
@@ -16535,7 +16535,7 @@
       "unit_sha256": "590200f36a559b7cd472717c792969cc766e85bb5d46d898d4ebb7c8019c1551",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "Record `files_changed` (short diff summary or \"none\") and `verdict_summary` (2–3 sentences) beside the outcomes.",
+      "note": "Record `files_changed` (short diff summary or \"none\") and `verdict_summary` (2\u20133 sentences) beside the outcomes.",
       "destination_unit_sha256": null
     },
     {
@@ -16595,7 +16595,7 @@
       "unit_sha256": "f21849577bf4756466f4098e59f38d94f82e3988b5ee0530b63e59b3c9745484",
       "disposition": "reworded",
       "destination": "references/guides/judge.md",
-      "note": "For confidence, repeat steps 1–6 with fresh scratch directories and fresh executors — each independent run is a seed — and aggregate per seed before totaling.",
+      "note": "For confidence, repeat steps 1\u20136 with fresh scratch directories and fresh executors \u2014 each independent run is a seed \u2014 and aggregate per seed before totaling.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22026,7 +22026,7 @@
       "unit_sha256": "4b7c5303991b091e75c82a80c4bce3be87c9700df1f3a0d4c183a32397b027bc",
       "disposition": "reworded",
       "destination": "references/guides/retro.md",
-      "note": "`Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success` and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by exact `run_id` with a numeric `input_tokens` or `output_tokens` (absent sidecar ⇒ `0` measured for every instance).",
+      "note": "`Measured/Eligible` counts distinct `Run ID` role-instances that reached a terminal event (`finish` or `observe-incomplete`); `duration` also needs a `finish` with `Outcome: success` and a parseable start+finish `At` pair; `tokens` also needs a `scope: role` sidecar entry joined by exact `run_id` with a numeric `input_tokens` or `output_tokens` (absent sidecar \u21d2 `0` measured for every instance).",
       "destination_unit_sha256": null
     },
     {
@@ -22044,7 +22044,7 @@
       "unit_sha256": "23d060b405ace23e314fcb7a071bf4959cfc4f225d0319a48e248d9f84985151",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "| **Lifecycle coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"` — report measured/eligible before arithmetic | {{...}} |",
+      "note": "| **Lifecycle coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} function clock(v,alt){alt=sprintf(\"%c\",124);return v~(\"^[0-9][0-9][0-9][0-9]-(0[1-9]\" alt \"1[0-2])-(0[1-9]\" alt \"[12][0-9]\" alt \"3[01])T([01][0-9]\" alt \"2[0-3]):[0-5][0-9]:[0-5][0-9]\" \"([.][0-9]+)?(Z\" alt \"[+-]\" \"([01][0-9]\" alt \"2[0-3]):[0-5][0-9])$\")} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(rid==\"\")next;if(rid==\"Run ID\")next;if(rid==\"---\")next;if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\"){if(NF==16)bad[rid]=1;next};at=$10;sub(/^[[:space:]]+/,\"\",at);sub(/[[:space:]]+$/,\"\",at);oc=$11;sub(/^[[:space:]]+/,\"\",oc);sub(/[[:space:]]+$/,\"\",oc);task=$4;role=$5;sub(/^[[:space:]]+/,\"\",task);sub(/[[:space:]]+$/,\"\",task);sub(/^[[:space:]]+/,\"\",role);sub(/[[:space:]]+$/,\"\",role);if(!(rid in firsttask)){firsttask[rid]=task;firstrole[rid]=role}else if(firsttask[rid]!=task)bad[rid]=1;else if(firstrole[rid]!=role)bad[rid]=1;if(ev==\"start\"){scount[rid]++;if(oc!=\"running\")bad[rid]=1;if(clock(at))sok[rid]=1}else{term[rid]=1;tcount[rid]++;if(scount[rid]==0)bad[rid]=1;if(ev==\"finish\"){if(oc!=\"success\"&&oc!=\"failed\"&&oc!=\"blocked\"&&oc!=\"aborted\")bad[rid]=1;if(oc==\"success\"){fsc[rid]=1;if(clock(at))fok[rid]=1}}else if(oc!=\"incomplete\")bad[rid]=1};next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{de=0;dm=0;te=0;tm=0;for(r in term){te++;if(r in side)tm++;de++;if(fsc[r]&&sok[r]&&fok[r]&&!bad[r]&&scount[r]==1&&tcount[r]==1)dm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5);if(dm==0)printf \"duration 0/N (0%%)\\n\";else printf \"duration %d/%d (%d%%)\\n\",dm,de,int(100*dm/de+0.5)}' \"$u\" \"$s\"` \u2014 report measured/eligible before arithmetic | {{...}} |",
       "destination_unit_sha256": null
     },
     {
@@ -22053,7 +22053,7 @@
       "unit_sha256": "240341cbdab09f26e3199a89b587392319cf31bba0f10410ee0dfc9ee5f735db",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "| **Exact-token coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\")next;rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(ev!=\"start\")term[rid]=1;next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{te=0;tm=0;for(r in term){te++;if(r in side)tm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5)}' \"$u\" \"$s\"` — zero coverage is written `0/N`, never inferred as zero usage | {{...}} |",
+      "note": "| **Exact-token coverage** | `u=resource-usage.md; if [ -f resource-usage.telemetry.jsonl ]; then s=resource-usage.telemetry.jsonl; elif [ -f usage.telemetry.jsonl ]; then s=usage.telemetry.jsonl; else s=/dev/null; fi; awk 'BEGIN{FS=sprintf(\"%c\",124)} FNR==NR{ev=$3;sub(/^[[:space:]]+/,\"\",ev);sub(/[[:space:]]+$/,\"\",ev);if(ev!=\"start\"&&ev!=\"finish\"&&ev!=\"observe-incomplete\")next;rid=$2;sub(/^[[:space:]]+/,\"\",rid);sub(/[[:space:]]+$/,\"\",rid);if(ev!=\"start\")term[rid]=1;next} {tok=0;if($0~/\"input_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if($0~/\"output_tokens\"[[:space:]]*:[[:space:]]*[0-9]/)tok=1;if(tok&&$0~/\"scope\"[[:space:]]*:[[:space:]]*\"role\"/){if(match($0,/\"run_id\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/)){seg=substr($0,RSTART,RLENGTH);n=split(seg,pp,\"\\\"\");side[pp[4]]=1}}} END{te=0;tm=0;for(r in term){te++;if(r in side)tm++};if(tm==0)printf \"tokens 0/N (0%%)\\n\";else printf \"tokens %d/%d (%d%%)\\n\",tm,te,int(100*tm/te+0.5)}' \"$u\" \"$s\"` \u2014 zero coverage is written `0/N`, never inferred as zero usage | {{...}} |",
       "destination_unit_sha256": null
     },
     {
@@ -22234,21 +22234,57 @@
       "unit_sha256": "147d379409406556442bcdd63161765648941880a015549d42136e427bd03a6b",
       "disposition": "reworded",
       "destination": "references/retro.tmpl.md",
-      "note": "| Attempts over budget | `python3 -I <skill>/scripts/attempts_over_budget.py` — count journal lines per task against the RUN card's fixed cap of three failed correction-validation cycles per task (`guides/run-card.md`, step 7). Counts `attempt N:`, `correction cycle N` and `correction N of M` lines (N ≥ 1) in `history-archive.md` (when present) and then `history.md`; `### State snapshot` blocks are skipped. The command is a shipped script and needs script consent; a declined, missing or changed script leaves the metric `n/a`.",
+      "note": "| Attempts over budget | `python3 -I <skill>/scripts/attempts_over_budget.py` \u2014 count journal lines per task against the RUN card's fixed cap of three failed correction-validation cycles per task (`guides/run-card.md`, step 7). Counts `attempt N:`, `correction cycle N` and `correction N of M` lines (N \u2265 1) in `history-archive.md` (when present) and then `history.md`; `### State snapshot` blocks are skipped. The command is a shipped script and needs script consent; a declined, missing or changed script leaves the metric `n/a`.",
       "destination_unit_sha256": null,
       "dropped": [
-        {"token": "0", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "10", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "124", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "13", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "14", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "2", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "8", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "9", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "92", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "96", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "no", "reason": "The fixed program text moved into the shipped script."},
-        {"token": "not", "reason": "The fixed program text moved into the shipped script."}
+        {
+          "token": "0",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "10",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "124",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "13",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "14",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "2",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "8",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "9",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "92",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "96",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "no",
+          "reason": "The fixed program text moved into the shipped script."
+        },
+        {
+          "token": "not",
+          "reason": "The fixed program text moved into the shipped script."
+        }
       ]
     },
     {
@@ -22260,7 +22296,10 @@
       "note": "Two shipped mechanisms run fixed program text and take none from the workspace: the [captured lint-row runner](full-checks.md) reads the row programs of the hash-pinned `scripts/lint.py` as string constants, writes each to `row-NN.sh` in its record directory and runs it with `sh`; and migration `verify` runs the retro template's fixed Lifecycle coverage command with `sh`. The retro \"Attempts over budget\" metric in [the retro template](../retro.tmpl.md) is the shipped script `scripts/attempts_over_budget.py`, which runs under script consent and passes no program text to an interpreter.",
       "destination_unit_sha256": null,
       "dropped": [
-        {"token": "3", "reason": "The count of fixed-program mechanisms fell from three to two."}
+        {
+          "token": "3",
+          "reason": "The count of fixed-program mechanisms fell from three to two."
+        }
       ]
     },
     {
