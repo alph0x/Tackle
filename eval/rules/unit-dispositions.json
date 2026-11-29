@@ -7677,7 +7677,7 @@
       "unit_sha256": "aaf35bbbd4225f125291dee02dbe34d5d0ca595aa494afae739b0402e1e18c66",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -7696,7 +7696,7 @@
       "unit_sha256": "f1cc43ab2f94087d243f10bd5d65ad3bf5159204f6fb3d110bfb5b3eb54036a7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0**",
+      "note": "**Methodology: Tackle 10.7.0**",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -9747,7 +9747,7 @@
       "unit_sha256": "e9a9512d5a13e4376aa551a7ee3b7b522b6ba0a4217c72dcb25b90ae20d83714",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -9762,7 +9762,7 @@
       "unit_sha256": "53452d01b6e4408fe6277a97c52d32cca2876996a890d66a9bcbb6c9e9386fe7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17330,7 +17330,7 @@
       "unit_sha256": "e3c6960f34d37cbf7b81664620943dc235d16a5fef4d4137087d3f1404f4093b",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17386,7 +17386,7 @@
       "unit_sha256": "2a10f42dd013c833ddc1d6f7ec2a1d4a1a0130ac962fd4318d50faacd709e3e7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17498,7 +17498,7 @@
       "unit_sha256": "e6fdbe7ab537e8b2e9dc96f43015487c28b7011bde64804d1735f9eea0a08832",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17517,7 +17517,7 @@
       "unit_sha256": "9ca5dc313b649c12b17ed43db2de94e1755a059a254840ec570b1a800ef25095",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17536,7 +17536,7 @@
       "unit_sha256": "4908bdd887c8458721a6a2bc05395449ce45da9f44aa784174e5daa42199a5de",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17930,7 +17930,7 @@
       "unit_sha256": "49f69e79dd2d0afb17aeec44c6e5d9628663d449015df96d40c0eae79fe3d046",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17945,7 +17945,7 @@
       "unit_sha256": "5f79565715dac771f0d67af6302b54876022f7ab3c717ba6e5f753694efb57be",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17960,7 +17960,7 @@
       "unit_sha256": "2d78760b8585c154abecf53aac009b94fcdd4dae1d437ae48c914979a96ab790",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20178,7 +20178,7 @@
       "unit_sha256": "d530f748c658cde9b13a8b60aee622f0a1c52250b89328ff6c43d61739685f1d",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20193,7 +20193,7 @@
       "unit_sha256": "bc890db92f09c7834178a9d154a4d31fca91f204ceb49b2d83fea205a8b64aa0",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20208,7 +20208,7 @@
       "unit_sha256": "7edb02df011d8789eb6ea290556dc22a270e74722176d809ae9845bd25bdb7f1",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20304,7 +20304,7 @@
       "unit_sha256": "a60173494539d6fc761c64f632e977e76fd717b18ae01eb4bd991e9b0dde095c",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20319,7 +20319,7 @@
       "unit_sha256": "5cc0730e9af3796e59814225d1c43e637cc9f843d4580bcd3b6629258617bc87",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20334,7 +20334,7 @@
       "unit_sha256": "27ddffcad8f839aa20ece475d8cff17298985e29cca06adb62850eba8645f7db",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20629,7 +20629,7 @@
       "unit_sha256": "3e8b47cf4b50028a7afbc56b813987453d857c4023441410c0703011994892d3",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20648,7 +20648,7 @@
       "unit_sha256": "82585494fc93ac06726e6484be8e1bebbdae57ad382ec2f0c5494099e6423fc0",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20667,7 +20667,7 @@
       "unit_sha256": "fdb852da60a2dd80e48e847945269f4dbad0bed2801c058cd80d738ac4230a91",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20804,7 +20804,7 @@
       "unit_sha256": "7a5e4e50559b096e6db98a7c8ca60b1eaafaab0e6341873be5fb21fedd08de8a",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20819,7 +20819,7 @@
       "unit_sha256": "7476f98228a94f4b927b7fc0aae95ca6d4030d6792f0ca5934ea557583a2ef53",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20834,7 +20834,7 @@
       "unit_sha256": "6ecb982bc0cd8b818c596faa5abd0245cccb057bf52868caebf1630deade5604",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20927,7 +20927,7 @@
       "unit_sha256": "d804115be2fd7253c8cc187d4fbfffe2cfbf54d1f3c1fd825540e616aedacab8",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20942,7 +20942,7 @@
       "unit_sha256": "8f1920d6ef55bf8976188b8c72d9e090d94932dbd89723bc5c9588a6cd3d9bbe",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20957,7 +20957,7 @@
       "unit_sha256": "40a117fe86a63eb671b33d0ca9266b4778d49deea1189a75481c91a3b5175ba7",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21224,7 +21224,7 @@
       "unit_sha256": "128556804f6e618f1c5c5f25c15df34556f9ae82fe28806d0f4c57798498d474",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21239,7 +21239,7 @@
       "unit_sha256": "13b3ceaefa057a813fad7e197e1fa71dd17312274a34f77a6c195780a816590a",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21254,7 +21254,7 @@
       "unit_sha256": "fb623eb0f135243a6b5fcd10ccaa096fac114af2113b0f9b898f1e2a8d92baef",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21803,7 +21803,7 @@
       "unit_sha256": "1fcc992b3a9d446eed25207d70d03ab2e44724dd68b96637cf109910d3cf516f",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.6.0** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21822,7 +21822,7 @@
       "unit_sha256": "ba0ff8c8fb4beabc6ca23954d18d26e221933d0f515cfd3cc131e56105ec3e56",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.6.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21841,7 +21841,7 @@
       "unit_sha256": "2faafe5725e08aeb10808dd745fe33c7084306f1000baef8efcadee4ab6d1acf",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.6.0.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22391,6 +22391,51 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [migrate/compact.py](migrate/compact.py) | `f2fd67f07642ed8e85430d213e01e9973c45c147ff1a8361f29955e4e2f007b8` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "SKILL.md",
+      "line": 4,
+      "unit_sha256": "9d5ca8f91525e5f0ef88a649c6a7c6017519fd0261f1e75230bb11db8d110195",
+      "disposition": "reworded",
+      "destination": "SKILL.md",
+      "note": "**Tackle 10.7.0** is a model-agnostic planning and execution method.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "10.6",
+          "reason": "release version stamp bumped to 10.7.0"
+        }
+      ]
+    },
+    {
+      "path": "references/AGENTS.tmpl.md",
+      "line": 3,
+      "unit_sha256": "ec7a6997c2c2ca4a1f9cfb58e03534c2eee20d1e6857a3bf07e624fa16740ef2",
+      "disposition": "reworded",
+      "destination": "references/AGENTS.tmpl.md",
+      "note": "**Methodology: Tackle 10.7.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "10.6",
+          "reason": "release version stamp bumped to 10.7.0"
+        }
+      ]
+    },
+    {
+      "path": "references/README.tmpl.md",
+      "line": 3,
+      "unit_sha256": "895bcd8d871a753a0aecefc67af0815c868046b5fe5c11fbaf6501897f0ffbae",
+      "disposition": "reworded",
+      "destination": "references/README.tmpl.md",
+      "note": "> **Methodology: Tackle 10.7.0.** See `AGENTS.md` for the workspace contract.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "10.6",
+          "reason": "release version stamp bumped to 10.7.0"
+        }
+      ]
     }
   ]
 }
