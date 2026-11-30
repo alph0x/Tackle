@@ -7212,8 +7212,8 @@
     },
     {
       "rule_id": "R-STATE-24",
-      "statement": "Lint row 21 warns on each history.md or reports line, outside fences and comments, that cites a path under /tmp/ or /private/tmp/.",
-      "statement_sha256": "a4c7503fdda3ad5096d6cf2b5f15b727490788f05dbf30acf4dd79e2fe3cf0d6",
+      "statement": "Lint row 21 warns on each history.md or reports line, outside fences and comments, that cites a path under /tmp/ or its macOS alias.",
+      "statement_sha256": "fbc0ec91d9d070d99011e93ca999c171226cfe32b6e7dbad2efaf3ac07b5c32e",
       "home": "references/guides/lint-spec.md:60",
       "home_fragment": "| 21 · Session temporary paths",
       "units": [],
