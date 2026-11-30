@@ -15413,12 +15413,115 @@
       "unit_sha256": "205d10d58e2435bc09a0b01118a7d1eb199249966a47dea237b3d94482faf32d",
       "disposition": "reworded",
       "destination": "references/guides/status.md",
-      "note": "The ordinary legacy path keeps the newest five sessions in `history.md` and older entries in `history-archive.md`; never silently rewrite existing archives.",
+      "note": "The ordinary legacy path applies only over the archive threshold. It keeps the newest entries that fit within the threshold together with the rest of `history.md`, never fewer than one and never more than five. It moves older entries to `history-archive.md`; never silently rewrite existing archives.",
       "destination_unit_sha256": null,
       "dropped": [
         {
           "token": "not",
           "reason": "negation restated as never, no, neither/nor or without; same prohibition"
+        }
+      ]
+    },
+    {
+      "path": "references/AGENTS.tmpl.md",
+      "line": 70,
+      "unit_sha256": "72669ec3f27816dcf07f67bfa508bae9baba31772388f2063310111ae735b268",
+      "disposition": "reworded",
+      "destination": "references/AGENTS.tmpl.md",
+      "note": "**History maintenance policy** (the default for this workspace; it authorizes RUN to archive, and STATUS never archives). Trigger: at a RUN session boundary, `history.md` is over the archive threshold (400 lines, or the `Log archive threshold: N` line of this file). Keep the newest session entries that fit within the threshold together with the rest of `history.md`, never fewer than one and never more than five. Move every older entry, verbatim and in order, to `history-archive.md`. Keep the newest State snapshot and record the before and after sizes once. Resume an interrupted move as recoverable maintenance (`references/guides/context-lifecycle.md`).",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "sessions",
+          "reason": "the retained count is now stated as session entries that fit within the threshold, never fewer than one and never more than five"
+        }
+      ]
+    },
+    {
+      "path": "references/AGENTS.tmpl.md",
+      "line": 70,
+      "unit_sha256": "e41778606340e277eb7456caecb48952824f08c0a0b0f9a240693d676443f961",
+      "disposition": "reworded",
+      "destination": "references/AGENTS.tmpl.md",
+      "note": "A session entry over 120 lines (or the `History entry budget: N` line of this file) is a lint row 13 warning. Keep the next entry to record references and archive an older one under this policy.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "sessions",
+          "reason": "the entry budget sentence is split in two without changing its meaning"
+        }
+      ]
+    },
+    {
+      "path": "references/history.tmpl.md",
+      "line": 3,
+      "unit_sha256": "8c78634fa226c9defadab539352530b5d05223b6c99cee7f3d3c1ad6c2207a35",
+      "disposition": "reworded",
+      "destination": "references/history.tmpl.md",
+      "note": "Each session opens one terse entry, `## YYYY-MM-DD · session N · <title>`, where N counts sessions across the whole initiative and never repeats.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/history.tmpl.md",
+      "line": 10,
+      "unit_sha256": "5e46f73cbea160b08b9a1f6c28602d89ef2a8cc44306b7557f2d091da7c0ac4c",
+      "disposition": "reworded",
+      "destination": "references/history.tmpl.md",
+      "note": "RUN may archive. Over the archive threshold, keep the newest entries that fit within the threshold, never fewer than one and never more than five. Count the rest of `history.md` with them.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "sessions",
+          "reason": "the retained count is now stated as entries that fit within the threshold, never fewer than one and never more than five"
+        }
+      ]
+    },
+    {
+      "path": "references/history.tmpl.md",
+      "line": 87,
+      "unit_sha256": "80135a916ac5748e4f09ef47f5778a3fe72aaaae0f86da772e6d3b1a19d3bafe",
+      "disposition": "reworded",
+      "destination": "references/history.tmpl.md",
+      "note": "A resume after a stop opens a new session entry; `### Continuation` only continues the same run (after compaction or a retry).",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "never",
+          "reason": "the no-duplicate-heading prohibition is restated as a new entry for every resume after a stop"
+        },
+        {
+          "token": "sessions",
+          "reason": "singular session entry in the restated rule"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/context-lifecycle.md",
+      "line": 41,
+      "unit_sha256": "238c6eb5ee45f25bf0a902b4e18930df8da4fe6432fdaf196ba7ed300e96fc63",
+      "disposition": "reworded",
+      "destination": "references/guides/context-lifecycle.md",
+      "note": "A new workspace's `AGENTS.md` carries a default policy line. Its trigger is history over the archive threshold at a RUN session boundary. It keeps the newest entries that fit within the threshold together with the rest of `history.md`, never fewer than one and never more than five. Recovery follows this section; record a different policy only to depart from it.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "sessions",
+          "reason": "the retained count is now stated as entries that fit within the threshold, never fewer than one and never more than five"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/status.md",
+      "line": 100,
+      "unit_sha256": "4181fd1af3f4658440cff1f74241ad1ed5258342626c6dee0d835a4c2c842799",
+      "disposition": "reworded",
+      "destination": "references/guides/status.md",
+      "note": "The ordinary legacy path applies only over the archive threshold. It keeps the newest entries that fit within the threshold together with the rest of `history.md`, never fewer than one and never more than five. It moves older entries to `history-archive.md`; never silently rewrite existing archives.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "sessions",
+          "reason": "the retained count is now stated as entries that fit within the threshold, never fewer than one and never more than five"
         }
       ]
     },

@@ -97,8 +97,8 @@ covered by authorized RUN. The policy names paths, observable triggers, retained
 and recovery. A new workspace's `AGENTS.md` carries that policy as a default line, so RUN may
 archive without a separate request. STATUS may recommend maintenance but never performs it.
 
-Preserve closed entries verbatim, ascending, including failed attempts. The ordinary legacy path
-keeps the newest five sessions in `history.md` and older entries in `history-archive.md`; never silently
+Preserve closed entries verbatim, ascending, including failed attempts. The ordinary legacy path applies only over the archive threshold.
+It keeps the newest entries that fit within the threshold together with the rest of `history.md`, never fewer than one and never more than five. It moves older entries to `history-archive.md`; never silently
 rewrite existing archives. When a single archive becomes unwieldy, use the indexed immutable
 segments and recoverable rotation in [context-lifecycle.md](context-lifecycle.md#maintenance-and-interruption).
 Keep the newest State snapshot, stable event references/original-heading lookup and one bounded

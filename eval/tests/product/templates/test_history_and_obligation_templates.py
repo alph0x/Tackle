@@ -100,7 +100,7 @@ class ScaffoldPolicyTests(unittest.TestCase):
         line = one_line(self.policy_line(self.scaffolded()))
         for phrase, why in (('over the archive threshold', 'trigger'), ('RUN session boundary', 'trigger'),
                             ('`history.md`', 'path'), ('`history-archive.md`', 'path'), ('verbatim', 'archive form'),
-                            ('newest five', 'retained sessions'), ('context-lifecycle.md', 'recovery'),
+                            ('newest', 'retained sessions'), ('never more than five', 'retained sessions'), ('context-lifecycle.md', 'recovery'),
                             ('STATUS never archives', 'authority')):
             self.assertIn(phrase, line, why)
 
@@ -440,6 +440,131 @@ class CountAgreementTests(unittest.TestCase):
         self.assertTrue(stale.findall(old))
         archived = archive.split('## v9.0 → v9.1 checklist', 1)[1].split('\n## ', 1)[0]
         self.assertEqual(stale.findall(archived), [])
+
+
+class HistoryBoundTests(unittest.TestCase):
+    PREAMBLE = 40
+    NUMBERS = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
+
+    def policy_flat(self):
+        lines = [l for l in text(REF / 'AGENTS.tmpl.md').splitlines() if 'History maintenance policy' in l]
+        self.assertEqual(len(lines), 1, lines)
+        return one_line(lines[0])
+
+    def shipped_bounds(self):
+        """(threshold, upper bound) as the shipped policy line states them; None where it states none."""
+        flat = self.policy_flat()
+        threshold = re.search(r'archive threshold \((\d+) lines', flat)
+        upper = re.search(r'never more than (\w+)', flat)
+        return (int(threshold.group(1)) if threshold else None,
+                self.NUMBERS.get(upper.group(1)) if upper else None)
+
+    @staticmethod
+    def oracle(preamble, entries, threshold, upper):
+        """How many of the oldest entries the default policy moves."""
+        if preamble + sum(entries) <= threshold:
+            return 0
+        used, kept = preamble, 0
+        for size in reversed(entries):
+            if kept >= upper or used + size > threshold:
+                break
+            used, kept = used + size, kept + 1
+        return len(entries) - max(kept, 1)
+
+    def test_the_default_policy_moves_the_oldest_entries_until_the_newest_fit_within_the_threshold(self):
+        threshold, upper = self.shipped_bounds()
+        self.assertEqual(threshold, 400)
+        self.assertIsNotNone(upper, 'the policy line states no upper bound')
+        cases = (
+            ('few long entries', [124, 125, 724], 2),
+            ('many entries over', [60] * 8, 3),
+            ('many entries under', [40] * 8, 0),
+            ('under the threshold', [50] * 3, 0),
+            ('fit beats five at the boundary', [90] * 6, 2),
+            ('the preamble counts', [95] * 4, 1),
+            ('trigger equality', [60] * 6, 0),
+            ('stop at the first misfit', [20, 350, 30], 2),
+        )
+        for name, entries, moved in cases:
+            with self.subTest(case=name):
+                self.assertEqual(self.oracle(self.PREAMBLE, entries, threshold, upper), moved)
+
+    @staticmethod
+    def session_problems(history):
+        flat = one_line(history)
+        found = []
+        if not re.search(r'N counts sessions across the (whole )?initiative and never repeats', flat):
+            found.append('numbering')
+        if not re.search(r'resume after the coordinator stopped is a new session', flat):
+            found.append('resume')
+        if not re.search(r'`### Continuation` only continues the same run', flat):
+            found.append('continuation')
+        if 'A resumed session appends' in flat:
+            found.append('old continuation rule')
+        return found
+
+    def test_the_history_template_defines_a_session_and_its_number(self):
+        self.assertEqual(self.session_problems(text(REF / 'history.tmpl.md')), [])
+        base = ('**Append-only** history, oldest first (newest at the bottom). One terse entry per session:\n'
+                '`## YYYY-MM-DD · session N · <title>` with **Did / Decisions / Blockers / Next** and, at the end of the\n'
+                'A resumed session appends a uniquely labelled continuation, never a duplicate session heading. Write changed')
+        self.assertEqual(self.session_problems(base), ['numbering', 'resume', 'continuation', 'old continuation rule'])
+
+    @staticmethod
+    def bound_problems(sentence):
+        flat = one_line(sentence)
+        found = [p for p in ('fit within the threshold', 'never fewer than one', 'never more than five',
+                             'the rest of `history.md`') if p not in flat]
+        if not re.search(r'keeps? the newest (session )?entries|the newest (session )?entries [^.;]*\bstay', flat, re.I):
+            found.append('newest kept')
+        if re.search(r'the oldest (session )?entries|moves? (every |the )?newest', flat, re.I):
+            found.append('wrong direction')
+        if re.search(r'newest five sessions|last five sessions|at or over', flat):
+            found.append('old wording')
+        if not re.search(r'over the (archive )?threshold', flat, re.I):
+            found.append('trigger')
+        return found
+
+    def consumers(self):
+        def paragraph(path, anchor):
+            return next(p for p in re.split(r'\n\s*\n', text(path)) if anchor in p)
+        return {
+            'AGENTS.tmpl.md': self.policy_flat(),
+            'history.tmpl.md': paragraph(REF / 'history.tmpl.md', '**Archive policy**'),
+            'context-lifecycle.md': paragraph(GUIDES / 'context-lifecycle.md', 'default policy line'),
+            'status.md': paragraph(GUIDES / 'status.md', 'ordinary legacy path'),
+        }
+
+    def test_every_consumer_of_the_default_policy_states_the_same_bounds(self):
+        for name, sentence in self.consumers().items():
+            with self.subTest(consumer=name):
+                self.assertEqual(self.bound_problems(sentence), [])
+
+    def test_the_consumer_reader_rejects_policies_that_drop_or_invert_a_bound(self):
+        good = ('when history is over the archive threshold, keep the newest entries that fit within the threshold '
+                'together with the rest of `history.md`, never fewer than one and never more than five')
+        self.assertEqual(self.bound_problems(good), [])
+        shipped = self.policy_flat()
+        context = one_line(self.consumers()['context-lifecycle.md'])
+        swapped = shipped.replace('Keep the newest session entries', 'Keep the oldest session entries')
+        swapped = swapped.replace('Move every older entry', 'Move every newer entry')
+        self.assertNotEqual(swapped, shipped)
+        negatives = {
+            'newest five only': 'when history is over the archive threshold, keep the newest five sessions',
+            'oldest kept': good.replace('the newest', 'the oldest'),
+            'upper bound six': good.replace('more than five', 'more than six'),
+            'no preamble clause': good.replace(' together with the rest of `history.md`', ''),
+            'inverted': ('when history is over the archive threshold, keeps the oldest entries that fit within the '
+                         'threshold together with the rest of `history.md`, never fewer than one and never more '
+                         'than five, and moves the newest'),
+            'shipped line direction swapped': swapped,
+            'shipped line without the preamble clause': shipped.replace(' together with the rest of `history.md`', ''),
+            'guide inverted': context.replace('It keeps the newest entries', 'It keeps the oldest entries'),
+        }
+        self.assertNotEqual(negatives['guide inverted'], context)
+        for name, sentence in negatives.items():
+            with self.subTest(negative=name):
+                self.assertNotEqual(self.bound_problems(sentence), [])
 
 
 if __name__ == '__main__':

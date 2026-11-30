@@ -3595,8 +3595,8 @@
     },
     {
       "rule_id": "R-STATE-11",
-      "statement": "A new workspace's AGENTS.md carries a default history-maintenance policy that authorizes RUN, never STATUS, to archive entries older than the newest five sessions verbatim from history.md to history-archive.md when it is over the archive threshold at a session boundary.",
-      "statement_sha256": "3d55bf36b57e762f849dd892f2da30d37ba1933074bd3289782eefbccb623aaa",
+      "statement": "A new workspace's AGENTS.md carries a default history-maintenance policy that authorizes RUN, never STATUS, to keep the newest session entries that fit within the archive threshold with the rest of history.md, never fewer than one and never more than five, and to move older entries verbatim to history-archive.md when it is over the threshold at a session boundary.",
+      "statement_sha256": "94d4341cd41e19102823d14f97a304f9f38f076eea60235179aba89960c870ab",
       "home": "references/AGENTS.tmpl.md:70",
       "home_fragment": "**History maintenance policy**",
       "units": [],
@@ -3612,7 +3612,7 @@
         "status": "untested",
         "scenarios": [],
         "cohort_id": null,
-        "as_of": "2026-10-02"
+        "as_of": "2026-11-30"
       },
       "historical": []
     },
@@ -7161,6 +7161,29 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-10-29"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-STATE-22",
+      "statement": "Each coordinator session opens one history entry whose number counts sessions across the initiative and never repeats; a resume after a stop is a new session, and a Continuation subsection only continues the same run.",
+      "statement_sha256": "92b957ee2e806502c90383dbc73ee27494afb4ede3462f256d3766253f70f63c",
+      "home": "references/history.tmpl.md:4",
+      "home_fragment": "where N counts sessions across the whole",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "A coordinator reused one session entry across six days in 10.7.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-30"
       },
       "historical": []
     },

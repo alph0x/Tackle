@@ -1,15 +1,15 @@
 # History — {{TITLE}}
 
-**Append-only** history, oldest first (newest at the bottom). One terse entry per session:
-`## YYYY-MM-DD · session N · <title>` with **Did / Decisions / Blockers / Next** and, at the end of the
-**newest** entry, a **State snapshot** sufficient to resume without re-reading history. Never rewrite old
+**Append-only** history, oldest first (newest at the bottom). A session is one coordinator run from its start to its stop. A resume after the coordinator stopped is a new session.
+Each session opens one terse entry, `## YYYY-MM-DD · session N · <title>`, where N counts sessions across the whole initiative and never repeats. The entry has **Did / Decisions / Blockers / Next**.
+The **newest** entry ends with a **State snapshot**, sufficient to resume without re-reading history, as its last block. Never rewrite old
 entries. Each entry carries what a later session needs to resume, preserving material constraints and record references, and leads with the compact block — tasks touched, decisions by D-id, status deltas, verification commands + pass/fail. Reasoning and narrative route to `decisions.md` / `reference-docs/`; the history indexes them, it never re-narrates.
 Never log secrets. **The task board `task-board.md` is canonical current state; this file preserves original history.**
 
 **Archive policy** — the legacy ~400-line warning is workspace-overridable in `AGENTS.md`
 (`Log archive threshold: N`, lint row 13). An explicit archive request or a recorded policy within authorized
-RUN may move entries older than the last five sessions **verbatim** to `history-archive.md`, or to indexed
-immutable segments when growth warrants. STATUS never archives. Preserve original order, headings, event
+RUN may archive. Over the archive threshold, keep the newest entries that fit within the threshold, never fewer than one and never more than five.
+Count the rest of `history.md` with them. Move older entries **verbatim** to `history-archive.md`, or to indexed immutable segments when growth warrants. STATUS never archives. Preserve original order, headings, event
 references, failed attempts and budgets; never edit moved entries. Retain the newest State snapshot and record
 before/after sizes once. Follow recoverable maintenance (`references/guides/context-lifecycle.md#maintenance-and-interruption`);
 archival never permits retiring verification data. Measure read, rewrite and retained bytes separately.
@@ -84,6 +84,6 @@ output), the task becomes Blocked and the entry carries the escalation packet:
 - Checkpoint: {{authoritative state revision; last fully recorded event and hash; source membership}}
 - Active obligations: {{every `Open` `O-NN` id of the board's obligations table, comma-separated on this one line (`none` when there is none), then applicable old decisions, blockers, failure lineage and spent cycles}}
 
-A resumed session appends a uniquely labelled continuation, never a duplicate session heading. Write changed
+A resume after a stop opens a new session entry; `### Continuation` only continues the same run (after compaction or a retry). Write changed
 events once, with stable references; never append the full plan, task board, repeated reasoning or duplicate
 command transcripts. Current-work projections are rebuilt separately.
