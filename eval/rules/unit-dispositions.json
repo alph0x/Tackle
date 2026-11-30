@@ -22995,6 +22995,15 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [lint.py](lint.py) | `5677a7330f5392387b1d1498ae91caf8e9fca2c09968a71282dc6f11a1a5854e` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/decompose-and-lint.md",
+      "line": 90,
+      "unit_sha256": "6a6cebc5ca8454cc869a0945c611416b6888eef53c88ebc2cc80b0139f5913bc",
+      "disposition": "reworded",
+      "destination": "references/guides/decompose-and-lint.md",
+      "note": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation; the standing gates its write scope triggers, such as the unit-disposition gate for a manifest-tracked file, have run on a scratch application of the edit;",
+      "destination_unit_sha256": null
     }
   ]
 }

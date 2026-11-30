@@ -45,7 +45,7 @@ Ground the current state with exact citations:
 
 - `{{path/File.ext:NN}} — "{{literal fragment}}"` — {{what it proves}}.
   <!-- Fragment: verbatim from line NN (or NN-MM), ≤60 chars, no double quotes, unique in the file;
-       cite a first-line anchor when the rule is defined there. -->
+       cite a first-line anchor when the rule is defined there. Cite a line inside the brief's own write scope as path@<base>:NN, pinned from the first draft. -->
 - {{additional citation or input, if needed}}.
 
 This file includes all worker obligations. `plan.md`, `task-board.md`, `AGENTS.md`, conversation

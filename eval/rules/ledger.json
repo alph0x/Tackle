@@ -4750,8 +4750,8 @@
     },
     {
       "rule_id": "R-PLAN-23",
-      "statement": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation;",
-      "statement_sha256": "6a6cebc5ca8454cc869a0945c611416b6888eef53c88ebc2cc80b0139f5913bc",
+      "statement": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation; the standing gates its write scope triggers, such as the unit-disposition gate for a manifest-tracked file, have run on a scratch application of the edit;",
+      "statement_sha256": "a00097117575978975678c142b5a84dcc783abfc48db27f593d536bc470d97c9",
       "home": "references/guides/decompose-and-lint.md:90",
       "home_fragment": "every brief command, extracted by its label and not",
       "units": [],
@@ -4767,7 +4767,7 @@
         "status": "untested",
         "scenarios": [],
         "cohort_id": null,
-        "as_of": "2026-10-18"
+        "as_of": "2026-11-30"
       },
       "historical": []
     },
@@ -7885,6 +7885,29 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-25"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-49",
+      "statement": "Cite a line inside the brief's own write scope as path@<base>:NN, pinned from the first draft.",
+      "statement_sha256": "d5f1c7bacb036cdb5136bd2fb65935f8178732564563f025bd6b367501227da2",
+      "home": "references/task.tmpl.md:48",
+      "home_fragment": "Cite a line inside the brief's own write scope",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Pinning errata at four task closures in 10.7.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-30"
       },
       "historical": []
     },
