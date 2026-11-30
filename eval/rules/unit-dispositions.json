@@ -88,7 +88,7 @@
       "unit_sha256": "1a54bdf402a4fec935c0ea3bef5baf038bf6f8ddebb3f788dc7bc732234f71de",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201319 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
+      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201321 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
       "destination_unit_sha256": null
     },
     {
@@ -3381,7 +3381,7 @@
       "unit_sha256": "67fc903a87d69a822836aac7d233f8e2949158f11830d6dbca17390a71a88669",
       "disposition": "reworded",
       "destination": "references/guides/plan-card.md",
-      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 19 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
+      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 21 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6749,7 +6749,7 @@
       "unit_sha256": "1a54bdf402a4fec935c0ea3bef5baf038bf6f8ddebb3f788dc7bc732234f71de",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201319 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
+      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201321 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6764,7 +6764,7 @@
       "unit_sha256": "f5b060ffe3d3c9a3963b416d49575e5675ce935739391b3d463520f52b9ded70",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "Run all 19 rows.",
+      "note": "Run all 21 rows.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6779,7 +6779,7 @@
       "unit_sha256": "f027b0486830190455b39b11a9594c5b71784b866489463f6abf8332ecce1ad5",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "**M** = rows run (19 for this table; more if the workspace adds rows).",
+      "note": "**M** = rows run (21 for this table; more if the workspace adds rows).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6794,7 +6794,7 @@
       "unit_sha256": "190adfaa4f0c584c29099a90baa0cd8e87ad554726044ce003f8b46430205e43",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "Rows 8, 13 and 15 are warn-severity: they lower N and are reported, but block nothing by themselves; a failure in rows 1\u20137, 9\u201312, 14 and 16\u201319 blocks execution until fixed or explicitly waived by the user.",
+      "note": "Rows 8, 13, 15, 20 and 21 are warn-severity: they lower N and are reported, but block nothing by themselves; a failure in rows 1\u20137, 9\u201312, 14 and 16\u201319 blocks execution until fixed or explicitly waived by the user.",
       "destination_unit_sha256": null
     },
     {
@@ -6812,7 +6812,7 @@
       "unit_sha256": "d66feeed9b26d4afdaf9c526fbbfaa0fe7866004efa3846f0a60f57c76bc2bb0",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "All nineteen commands still execute; row 5 retains its empty-output exit 1.",
+      "note": "All twenty-one commands still execute; row 5 retains its empty-output exit 1.",
       "destination_unit_sha256": null
     },
     {
@@ -6830,7 +6830,7 @@
       "unit_sha256": "a24ab0eeaa64730e11e976de7e1d9ba6f21732c8ec3702a8e5fc910f475373a5",
       "disposition": "reworded",
       "destination": "references/guides/plan-card.md",
-      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 19 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
+      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 21 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -6878,7 +6878,7 @@
       "unit_sha256": "f869ce87836fc3351dc2aca5753581d7d0b724bc914f28488ad74a893dab96a3",
       "disposition": "reworded",
       "destination": "references/guides/scaffold.md",
-      "note": "After completing the brief and core files, run all 19 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
+      "note": "After completing the brief and core files, run all 21 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -7488,7 +7488,7 @@
       "unit_sha256": "64ae6dc5f3c28df848ffad35859422d57276de00f9e2237e5e83890a036f75e5",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201319 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
+      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201321 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -9786,7 +9786,7 @@
       "unit_sha256": "8047b8f1035f900ada17f1dbc390fc95f8643b6237e84b51306435d66cce479a",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Run all 19 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-19 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
       "destination_unit_sha256": null
     },
     {
@@ -9880,7 +9880,7 @@
       "unit_sha256": "f22bf872c9a89d78349392b01a00395018820b72e8c3d8a316fef3061ae9500b",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "This table specifies the 19 mechanical checks; [`scripts/lint.py`](../../scripts/lint.py) holds each row's program and runs it with `sh -c` from the **repo root**",
+      "note": "This table specifies the 21 mechanical checks; [`scripts/lint.py`](../../scripts/lint.py) holds each row's program and runs it with `sh -c` from the **repo root**",
       "destination_unit_sha256": null
     },
     {
@@ -10516,7 +10516,7 @@
       "unit_sha256": "6e51987d95a3678daef89ce59b1b9535a7f0d8236cd7e88a5e3fef78ff420c8c",
       "disposition": "reworded",
       "destination": "references/guides/plan-card.md",
-      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 19 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
+      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 21 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
       "destination_unit_sha256": null
     },
     {
@@ -10525,7 +10525,7 @@
       "unit_sha256": "bfd0821d0ac3051937c3c005dd6363fad48a47099d1754413e05872f147bea53",
       "disposition": "reworded",
       "destination": "references/guides/scaffold.md",
-      "note": "After completing the brief and core files, run all 19 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
+      "note": "After completing the brief and core files, run all 21 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
       "destination_unit_sha256": null
     },
     {
@@ -11692,7 +11692,7 @@
       "unit_sha256": "f857e7a32c0dc8713826f78ae226dced9b771261171a087d19e0130a1fd69876",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null
     },
     {
@@ -11728,7 +11728,7 @@
       "unit_sha256": "9bdd8e41175fdd74ba4359ba1fac951a7afa0b32889e938c3a9e7532eb84aae1",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Run `python3 -I scripts/lint.py <slug>` on the copy and expect 19 of 19 rows silent. Repair a finding from another row as its own guide states, and a closed brief only by erratum. Retain documented non-gating WARN exceptions instead of treating this expected silent control as permission to suppress warnings. Capture native raw bytes/exit and the distinct pre-stamp phase before the final Z stamp/post-stamp check.",
+      "note": "Run `python3 -I scripts/lint.py <slug>` on the copy and expect 21 of 21 rows silent. Repair a finding from another row as its own guide states, and a closed brief only by erratum. Retain documented non-gating WARN exceptions instead of treating this expected silent control as permission to suppress warnings. Capture native raw bytes/exit and the distinct pre-stamp phase before the final Z stamp/post-stamp check.",
       "destination_unit_sha256": null
     },
     {
@@ -11737,7 +11737,7 @@
       "unit_sha256": "69b2523a9f8145aca6217126e8a9cca73f50cccdfff0234cf9aadbacd384a129",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -13190,7 +13190,7 @@
       "unit_sha256": "bfd0821d0ac3051937c3c005dd6363fad48a47099d1754413e05872f147bea53",
       "disposition": "reworded",
       "destination": "references/guides/scaffold.md",
-      "note": "After completing the brief and core files, run all 19 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
+      "note": "After completing the brief and core files, run all 21 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
       "destination_unit_sha256": null
     },
     {
@@ -17685,7 +17685,7 @@
       "unit_sha256": "a5a6ba1fc840d5e6b2e57946c179b21eec24f4a3bb45f5d7c9624c0bbc545de7",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201319 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
+      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201321 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17700,7 +17700,7 @@
       "unit_sha256": "56acc10042d64de5eada4c24960e4e119f60b772db6cc6728fca3b6763d0bded",
       "disposition": "reworded",
       "destination": "eval/README.md",
-      "note": "| **Readiness lint**: lint rows 1\u201319, task identity, task contracts and citation grounding | `lint/rows`, `lint/task-identity`, `lint/task-contracts` | `s7`, `s29`, `s35`, `s46` |",
+      "note": "| **Readiness lint**: lint rows 1\u201321, task identity, task contracts and citation grounding | `lint/rows`, `lint/task-identity`, `lint/task-contracts` | `s7`, `s29`, `s35`, `s46` |",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17715,7 +17715,7 @@
       "unit_sha256": "c3e71800c5ba98c9c736e7abb85d056fb5e5483b6027bc871530f19c9fbc8020",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Run all 19 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-19 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17730,7 +17730,7 @@
       "unit_sha256": "7240cb5fd389bd1ebaba31f145495f5a44389700937efb2ed7868d8f5b72eeca",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Check that all 19 returned rows are scheduled before initial execution.",
+      "note": "Check that all 21 returned rows are scheduled before initial execution.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17745,7 +17745,7 @@
       "unit_sha256": "653db456d7c2fc8fdae5405549f7725f150c0f9247ca2da3019ed11cc3bc2ce2",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Optional `rows` selects affected checks; omission runs all 19.",
+      "note": "Optional `rows` selects affected checks; omission runs all 21.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17760,7 +17760,7 @@
       "unit_sha256": "df0ca8991435beac66db16472d2d842c0b8ac013c7098b32901533d4b50adce9",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Initial PLAN still requires all 19.",
+      "note": "Initial PLAN still requires all 21.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17775,7 +17775,7 @@
       "unit_sha256": "8b94d43fbace548a4734768092e1e118c27dcadc3d2bcd9a747d1ca2845548a0",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "| Lint source, command interpreter/tools or policy relevant to its execution | All affected rows; all 19 if impact cannot be established |",
+      "note": "| Lint source, command interpreter/tools or policy relevant to its execution | All affected rows; all 21 if impact cannot be established |",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17790,7 +17790,7 @@
       "unit_sha256": "6932fdf97ac8d27219876152e7811be221a489d1f3c7bab581c0f425e627ce9c",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "The final index still accounts for all 19 canonical rows, distinguishing fresh executions from reused current records; report `lint: N/19 checks passed` from their actual pass conditions (and any additional workspace rows in the denominator).",
+      "note": "The final index still accounts for all 21 canonical rows, distinguishing fresh executions from reused current records; report `lint: N/21 checks passed` from their actual pass conditions (and any additional workspace rows in the denominator).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17805,7 +17805,7 @@
       "unit_sha256": "531ca1ef295bdb778afa0adb905f7a27664fbc788b6c50e39b28708b3b9e2dfb",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "A selection of custom checks is not 19/19.",
+      "note": "A selection of custom checks is not 21/21.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17820,7 +17820,7 @@
       "unit_sha256": "ee0dfd00f53be05d945fb0c06c90df2717df66468872959b56c0770008fcaf15",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "During release, execute all nineteen commands even for Focused and accept Coordinated-only checked skips only after row 1 passes.",
+      "note": "During release, execute all twenty-one commands even for Focused and accept Coordinated-only checked skips only after row 1 passes.",
       "destination_unit_sha256": null
     },
     {
@@ -17829,7 +17829,7 @@
       "unit_sha256": "a3dc1eb175cea6838da28d77c1fe03e1999c27583eaf29068b0c380c2c72c1d4",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "This table specifies the 19 mechanical checks; [`scripts/lint.py`](../../scripts/lint.py) holds each row's program and runs it with `sh -c` from the **repo root**: `python3 -I <skill>/scripts/lint.py [--row N] <slug>`, where `<slug>` is the initiative directory name (workspace = `docs/plans/<slug>/`).",
+      "note": "This table specifies the 21 mechanical checks; [`scripts/lint.py`](../../scripts/lint.py) holds each row's program and runs it with `sh -c` from the **repo root**: `python3 -I <skill>/scripts/lint.py [--row N] <slug>`, where `<slug>` is the initiative directory name (workspace = `docs/plans/<slug>/`).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17853,7 +17853,7 @@
       "unit_sha256": "c79ba0dc30260e7c942b67a24b494e0b88096865587c581827817bab82321c92",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "Run all 19 rows.",
+      "note": "Run all 21 rows.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17868,7 +17868,7 @@
       "unit_sha256": "0e7716ad067d0cec9daf89f2226cf26ce73885073a7dc9c487ecbff02418f1ae",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "The script's `lint: K/19 rows silent` line counts silent rows and is not this score line: the agent computes the numerator and denominator from the observed row results; this **agent-computed summary** closes the lint digest with exactly:",
+      "note": "The script's `lint: K/21 rows silent` line counts silent rows and is not this score line: the agent computes the numerator and denominator from the observed row results; this **agent-computed summary** closes the lint digest with exactly:",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17883,7 +17883,7 @@
       "unit_sha256": "d10b8a1a5c83ed1770c38ad4194a0a8af6b65addd308ca60de4409d6fb1c561a",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "**M** = rows run (19 for this table; more if the workspace adds rows).",
+      "note": "**M** = rows run (21 for this table; more if the workspace adds rows).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17898,7 +17898,7 @@
       "unit_sha256": "2c738c2ab90a4c0051d3bc369bcb8e30625c40f01269e3178dfd0c2ef7398803",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "Rows 8, 13 and 15 are warn-severity: they lower N and are reported, but block nothing by themselves; a failure in rows 1\u20137, 9\u201312, 14 and 16\u201319 blocks execution until fixed or explicitly waived by the user.",
+      "note": "Rows 8, 13, 15, 20 and 21 are warn-severity: they lower N and are reported, but block nothing by themselves; a failure in rows 1\u20137, 9\u201312, 14 and 16\u201319 blocks execution until fixed or explicitly waived by the user.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17922,7 +17922,7 @@
       "unit_sha256": "a104cd8a8403f35cf32696d5e55488ce7eb354c52274bf15a134056f9f385be4",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "All nineteen commands still execute; row 5 retains its empty-output exit 1.",
+      "note": "All twenty-one commands still execute; row 5 retains its empty-output exit 1.",
       "destination_unit_sha256": null
     },
     {
@@ -17931,7 +17931,7 @@
       "unit_sha256": "11adc90e6e24cb6341696911735d348f8ce33bce20cf0ac203edb72fbab6242a",
       "disposition": "reworded",
       "destination": "references/guides/plan-card.md",
-      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 19 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
+      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 21 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17946,7 +17946,7 @@
       "unit_sha256": "eb9b551ed4ce4ba8d3c9856c433c566b0afd07bae92da7ca7dd07e66ff1464ad",
       "disposition": "reworded",
       "destination": "references/guides/scaffold.md",
-      "note": "After completing the brief and core files, run all 19 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
+      "note": "After completing the brief and core files, run all 21 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18661,7 +18661,7 @@
       "unit_sha256": "ceaf6e4d88862610f70c86f3eac4e2b45bea546cd0cc54eac3ce563d37485a0e",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "`verify` checks the candidate's exact inventory, source and install identities, required manual decisions, pre-stamp and post-stamp captures, current lint rows 1\u201319, read-only upcoming-task readiness, restoration rehearsal, and a separate `semantic-review.json` receipt. Caller declarations, a successful stage, or a same-version stamp do not establish permission or acceptance. Missing required evidence remains pending or unknown and blocks adoption. The writing Check in the next task's brief runs only after a separately verified and completed adoption.",
+      "note": "`verify` checks the candidate's exact inventory, source and install identities, required manual decisions, pre-stamp and post-stamp captures, current lint rows 1\u201321, read-only upcoming-task readiness, restoration rehearsal, and a separate `semantic-review.json` receipt. Caller declarations, a successful stage, or a same-version stamp do not establish permission or acceptance. Missing required evidence remains pending or unknown and blocks adoption. The writing Check in the next task's brief runs only after a separately verified and completed adoption.",
       "destination_unit_sha256": null
     },
     {
@@ -18833,7 +18833,7 @@
       "unit_sha256": "4f3a1f62330225792aa09b24dc03684aa80137ef6f655bc209e8594e2c46e481",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201319 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
+      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201321 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18848,7 +18848,7 @@
       "unit_sha256": "f2750fdad0c65df8928afc8ad67f9526e7a31821e28c049bf2635f4a2e5e462f",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201319 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
+      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201321 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18867,7 +18867,7 @@
       "unit_sha256": "4fe9197c490627b76b997d1e9d164f5b8310c779cfb1f7e3bea0e48df73bbded",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201319 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
+      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201321 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
       "destination_unit_sha256": null
     },
     {
@@ -18876,7 +18876,7 @@
       "unit_sha256": "9f6393db87081ba9133a811985df384151bd31cdbfea93e41070c67975ddea22",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201319 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
+      "note": "Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted briefs wait for their own deliberate boundary and closed work stays unchanged. Run the current rows 1\u201321 on the candidate. For an applicable open brief whose Effort is not low and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from the default. Use current **Write scope** and Acceptance check labels instead of forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual portable level supported by the observed map. Preserve original fields and refuse conflicting aliases rather than silently preferring one.",
       "destination_unit_sha256": null
     },
     {
@@ -19463,7 +19463,7 @@
       "disposition": "merged",
       "destination": "references/guides/migration-catalog.json",
       "note": null,
-      "destination_unit_sha256": "f3e56f847c8852c3294bd92fc04272a4c7a01b02e6af87c8df84647f70b1d25a"
+      "destination_unit_sha256": "db5f95f9a7857b5f3588f1e7c44a2c0de26663ab400dead6f8c306f5a7313a1a"
     },
     {
       "path": "references/guides/migrate.md",
@@ -19543,7 +19543,7 @@
       "unit_sha256": "484d1adffc4f554ddc54c32de90661f2346201de6daec0628ae11ab7d0ba069e",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19562,7 +19562,7 @@
       "unit_sha256": "5519e4102233b606c1cdca3f4fabf83b31233a7e0604d50597d9c36fc98092e6",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null
     },
     {
@@ -20371,7 +20371,7 @@
       "unit_sha256": "e283d001d96640609fde67dafd3def052a858c6780d17c6313230561c5f2bcee",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Run `python3 -I scripts/lint.py <slug>` on the copy and expect 19 of 19 rows silent.",
+      "note": "Run `python3 -I scripts/lint.py <slug>` on the copy and expect 21 of 21 rows silent.",
       "destination_unit_sha256": null
     },
     {
@@ -20380,7 +20380,7 @@
       "unit_sha256": "2cd08c8e0319eb169907a6006d30e2ff7ca50d873a512b101bd7b9b1d2557c6d",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 rows silent, retaining non-gating WARN exceptions.",
+      "note": "Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions.",
       "destination_unit_sha256": null
     },
     {
@@ -21459,7 +21459,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `ab01cb78913711b4f38ab8ae53c5924062970523b970cc134c99598fb72cd407` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
       "destination_unit_sha256": null
     },
     {
@@ -22201,7 +22201,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2996c07ef34b56f08530ef38265b413d806a788eaf9975e22376931e3de79cf3` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3b6857e11d5762f501eb84f4c8da17d37b2daed44d77f9c3543cea74d7a03317` |",
       "destination_unit_sha256": null
     },
     {
@@ -22492,7 +22492,7 @@
       "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `ab01cb78913711b4f38ab8ae53c5924062970523b970cc134c99598fb72cd407` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
       "destination_unit_sha256": null
     },
     {
@@ -22599,6 +22599,402 @@
           "reason": "migration catalog target bumped to 10.7.0"
         }
       ]
+    },
+    {
+      "path": "MAINTAINING.md",
+      "line": 41,
+      "unit_sha256": "810a0de4a46e68ccdac37768edbdf2a07ccf5013f6350361bf4dcdec294ebc27",
+      "disposition": "reworded",
+      "destination": "MAINTAINING.md",
+      "note": "The release sweep is a direct, ordered procedure: (1) record the explicit release scope and run self-lint gates 1\u20139 below; (2) run catalog integrity checks over `eval/scenarios/` and answer-sheet roots; (3) run rows 1\u201321 over every workspace; (4) run each initiative's done-signal; (5) apply the release-scope rule: every active or selected workspace must pass its mandatory rows and done-signal.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "eval/README.md",
+      "line": 19,
+      "unit_sha256": "3a3a5d1494f666d6ea1c4e9244cebd3a1090c25044639a063910f3c3eb1c9db9",
+      "disposition": "reworded",
+      "destination": "eval/README.md",
+      "note": "| **Readiness lint**: lint rows 1\u201321, task identity, task contracts and citation grounding | `lint/rows`, `lint/task-identity`, `lint/task-contracts` | `s7`, `s29`, `s35`, `s46` |",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 85,
+      "unit_sha256": "0c9ac41bb5c4cba070b8590f5da4181f1b152faf5c72390500e0da3e9c4debec",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 106,
+      "unit_sha256": "ef30464174d72a1cd8c8f90f868f746578a9a6820ea8d723a20f139b969e661c",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Check that all 21 returned rows are scheduled before initial execution.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 120,
+      "unit_sha256": "dfc7188f03f1a9dba50229969eed30fbba0e3edcc9e997bacf496b93c8e438e9",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Optional `rows` selects affected checks; omission runs all 21.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 121,
+      "unit_sha256": "29b698174a9944bc0e7ec8271eabfe89b6c9002c8d9a25c7d24449367ee691f1",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Initial PLAN still requires all 21.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 138,
+      "unit_sha256": "d0d9186442198bf7ec42764c7e88cf6762aad65758e4a5c25ca9fc8045fffa1b",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "| 8, 13, 20, 21 | stdout/stderr empty, exit 0 | stdout with exit 0: WARN | stderr, timeout, signal or nonzero exit: ERROR |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 168,
+      "unit_sha256": "8a30df14766628ae6f97939e5c9f9b2d6c287f175f3f73c4d3f33fd2e4dd681c",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "| History (`history.md` or `history-archive.md`) content/membership | 6; active history also 13, 17, 20 and 21 |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 176,
+      "unit_sha256": "e7b562209e994b36216a6c427ebd16f7a55ce72bbf85241214f8ca959c6deab5",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "| Lint source, command interpreter/tools or policy relevant to its execution | All affected rows; all 21 if impact cannot be established |",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 183,
+      "unit_sha256": "eb8f6828c08f2737d84647c6dcaf48bbc93cf4b28581dce6f0482133089411a0",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "The final index still accounts for all 21 canonical rows, distinguishing fresh executions from reused current records; report `lint: N/21 checks passed` from their actual pass conditions (and any additional workspace rows in the denominator).",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 186,
+      "unit_sha256": "a5d49112cbcef740f54ed3013c325acb423a3bad97cad8c0d9319034dd26fc7e",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "A selection of custom checks is not 21/21.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 198,
+      "unit_sha256": "0a76ec2d306a032ce7abc5f068118b9025c1acc92b97da0c9b1c59c5d5839fbe",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "During release, execute all twenty-one commands even for Focused and accept Coordinated-only checked skips only after row 1 passes.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 3,
+      "unit_sha256": "bd6a074bc46c610adaf625dc117444aa6ea805e89885afeb53eaded1240307f0",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "This table specifies the 21 mechanical checks; [`scripts/lint.py`](../../scripts/lint.py) holds each row's program and runs it with `sh -c` from the **repo root**: `python3 -I <skill>/scripts/lint.py [--row N] <slug>`, where `<slug>` is the initiative directory name (workspace = `docs/plans/<slug>/`).",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 68,
+      "unit_sha256": "9563ff878528e36068f7ae737cb3ace79ac346d731b5cd72b8dcfb8d6e91ed13",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "Run all 21 rows.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 68,
+      "unit_sha256": "105adeb00d4774fb889d35458dbfbe73feacbfd34ddcfe1175a5caf6b5c10ebc",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "The script's `lint: K/21 rows silent` line counts silent rows and is not this score line: the agent computes the numerator and denominator from the observed row results; this **agent-computed summary** closes the lint digest with exactly:",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 73,
+      "unit_sha256": "eca6de99221e575e4dce260d2bb59b8a8e0430911d77c7e5264d8737f0a9e63b",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "**M** = rows run (21 for this table; more if the workspace adds rows).",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 78,
+      "unit_sha256": "602f300561b37484d671ef0fe05531e93003160372df09370285f3efdf19bbbb",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "Rows 8, 13, 15, 20 and 21 are warn-severity: they lower N and are reported, but block nothing by themselves; a failure in rows 1\u20137, 9\u201312, 14 and 16\u201319 blocks execution until fixed or explicitly waived by the user.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 95,
+      "unit_sha256": "6769cce3eed0ea73532bb366cb63712a7326df9753b744e7120c64ff8ed79993",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "All twenty-one commands still execute; row 5 retains its empty-output exit 1.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/migrate.md",
+      "line": 30,
+      "unit_sha256": "a8bcce9edfda678371dd18e938897f45bbfc7d897ea0342e4b3dc68f587cd4f0",
+      "disposition": "reworded",
+      "destination": "references/guides/migrate.md",
+      "note": "`diagnose` also writes an advisory lint preflight, the manifest path with suffix `.lint.json`, with the verdicts lint rows 1\u201321 give on an isolated copy of the workspace; it changes neither the manifest nor the exit code, and `verify` remains the gate.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migrate.md",
+      "line": 44,
+      "unit_sha256": "24f820446f5d1bd8561fb52b7bf8e583150b51dfe3c8e901558af35cf661fbc5",
+      "disposition": "reworded",
+      "destination": "references/guides/migrate.md",
+      "note": "`verify` checks the candidate's exact inventory, source and install identities, required manual decisions, pre-stamp and post-stamp captures, current lint rows 1\u201321, read-only upcoming-task readiness, restoration rehearsal, and a separate `semantic-review.json` receipt.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "af32dee9bdd64abf48a1ced4adde2f1a40df67b2f16d1836556b31c098dc7cd0",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Run the current rows 1\u201321 on the candidate.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "f3e56f847c8852c3294bd92fc04272a4c7a01b02e6af87c8df84647f70b1d25a",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Run `python3 -I scripts/lint.py <slug>` on the copy and expect 21 of 21 rows silent.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "e4a992779668e31c5360dc94535f3fd8e5495556ec0e48d37aae26f37be524ae",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Capture the current installed canonical lint rows1\u201321 on unchanged source and selected candidate, preserving exact program/catalog/input/workspace identities, raw stdout/stderr and native child exit/signal/timeout.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "c129b6dcfa2c914e6e896cff9e26a9dd7699888ace05812b8e5bf0c61746c4dc",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Required candidate FAIL/ERROR holds adoption; documented WARN rows8/13/15/20/21 stay nongating.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "0418795aaef152fedc3fa85de5d7fb6a76f76111bcbb844408e7d3638791e5d5",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-card.md",
+      "line": 71,
+      "unit_sha256": "8f51ce6e84096f8fce7de0f73ac62c7e6f72e5021a27417c9fc57f0c37bb9cdd",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-card.md",
+      "note": "**Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)) \u2014 the 21 mechanical checks that decide wiring, grounding, statuses, citations, seals and collisions \u2014 and report the agent-computed summary.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/scaffold.md",
+      "line": 70,
+      "unit_sha256": "ac7b07f342fad0c28eb83e5b11378676c149bd32fc1c5d65e5538aa8c142a7aa",
+      "disposition": "reworded",
+      "destination": "references/guides/scaffold.md",
+      "note": "After completing the brief and core files, run all 21 direct lint rows in `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request authorizes ([script consent](../../scripts/README.md#consent)), before any PLAN handoff, even when a task stays Draft or a product question is unanswered.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "19",
+          "reason": "the lint table gained rows 20 and 21, so the count is now twenty-one"
+        }
+      ]
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 24,
+      "unit_sha256": "8da472210df07f34b829b4ad553e7e674d8289617d070b3e5be7680ff185fa0c",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 28,
+      "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `3b6857e11d5762f501eb84f4c8da17d37b2daed44d77f9c3543cea74d7a03317` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `5677a7330f5392387b1d1498ae91caf8e9fca2c09968a71282dc6f11a1a5854e` |",
+      "destination_unit_sha256": null
     }
   ]
 }

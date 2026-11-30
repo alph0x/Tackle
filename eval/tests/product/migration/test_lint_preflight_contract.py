@@ -172,7 +172,7 @@ class LintPreflightContractTests(unittest.TestCase):
             self.assertEqual([item['bucket'] for item in probe], ['5', 'lite', '4', '6', '', 'Lite'])
             for item in probe[:2]:
                 self.assertIsNone(item['report']['skipped'], item['bucket'])
-                self.assertEqual(len(item['report']['rows']), 19, item['bucket'])
+                self.assertEqual(len(item['report']['rows']), 21, item['bucket'])
             for item in probe[2:]:
                 self.assertEqual(item['report'], {
                     'schema': 'tackle-migration-lint-preflight/1', 'operation_id': 'op-probe',
@@ -182,7 +182,7 @@ class LintPreflightContractTests(unittest.TestCase):
                 self.assertEqual(item['listing'], [], item['bucket'])
 
     def test_lint_preflight_report_pins_every_row_and_stability_input(self):
-        """The bucket 5 report holds the exact header and rows 1 to 19, each with argv, outcome, stability and digests."""
+        """The bucket 5 report holds the exact header and rows 1 to 21, each with argv, outcome, stability and digests."""
         with tempfile.TemporaryDirectory() as temporary:
             lab = Path(temporary).resolve()
             item = self.preflight_probe(lab, 'rows', ['5'])[0]
@@ -192,7 +192,7 @@ class LintPreflightContractTests(unittest.TestCase):
                 'schema': 'tackle-migration-lint-preflight/1', 'operation_id': 'op-probe',
                 'source_sha256': SOURCE_SHA, 'workspace': root, 'skipped': None,
                 'mirrored': ['mirror-a', 'mirror-b']})
-            expected = [clean_row(row) for row in range(1, 20)]
+            expected = [clean_row(row) for row in range(1, 22)]
             expected[2].update(verdict='FAIL', stdout='finding',
                                stdout_sha256='8bf18252cb6dadd5f42fca108271e688696209cdb6fae22e32318b204e6eb37d')
             expected[3].update(verdict='ERROR', stderr='oops �',
@@ -207,15 +207,15 @@ class LintPreflightContractTests(unittest.TestCase):
             expected[11].update(verdict='ERROR', inputs_stable=False)
             self.assertEqual(report['rows'], expected)
             calls = item['rows']
-            self.assertEqual([call['row'] for call in calls], list(range(1, 20)))
+            self.assertEqual([call['row'] for call in calls], list(range(1, 22)))
             self.assertEqual(len({call['cwd'] for call in calls}), 1)
             temp_root = Path(calls[0]['cwd'])
             workspace = str(temp_root / 'docs' / 'plans' / 'ws')
             self.assertTrue(all(call['present'] for call in calls))
             self.assertEqual(item['materialize'], [[workspace, 'FILES', 'INVENTORY']])
             self.assertEqual(item['mirror'], [[root, workspace]])
-            self.assertEqual(item['inventory'], [workspace] * 20)
-            self.assertEqual(item['identity'], [INSTALL] * 17)
+            self.assertEqual(item['inventory'], [workspace] * 22)
+            self.assertEqual(item['identity'], [INSTALL] * 19)
             self.assertEqual(item['mkdtemp'], 1)
             self.assertEqual(item['listing'], [])
 
@@ -224,7 +224,7 @@ class LintPreflightContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             lab = Path(temporary).resolve()
             item = self.preflight_probe(lab, 'cleanup', ['5'])[0]
-            self.assertEqual(len(item['report']['rows']), 19)
+            self.assertEqual(len(item['report']['rows']), 21)
             self.assertEqual(item['listing'], [])
             self.assertEqual(sorted(item['fchmod']),
                              [[0o400, 0o700], [0o400, 0o700], [0o755, 0o755], [0o755, 0o755], [0o755, 0o755]])

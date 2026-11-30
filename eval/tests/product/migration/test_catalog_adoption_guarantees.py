@@ -159,7 +159,7 @@ class ChecklistText(unittest.TestCase):
         steps = ' '.join(steps_of(self.text).split())
         for phrase in ('`sha256sum <brief>`', '`shasum -a 256 <brief>`', '`**Brief sha256**:', '`**Brief erratum**:',
                        '`- **Detail**: full`', '`- **Detail**: interface`', '`**Produces**`', '`**Consumes**`',
-                       '`**Owner**:', '**Clauses**:', '19 of 19', '`tackle-workspace/5`', 'Skipped'):
+                       '`**Owner**:', '**Clauses**:', '21 of 21', '`tackle-workspace/5`', 'Skipped'):
             self.assertIn(phrase, steps)
         items = numbered(self.text)
         self.assertGreaterEqual(len(items), 9)
@@ -215,8 +215,8 @@ class ChecklistText(unittest.TestCase):
                       'as `⤴ superseded by D-NN`. Row 19 fails a heading that names another, and a still-active predecessor is no finding.', seven)
         self.assertIn("The owner's brief must cite the decision id and, at `full` detail, carry each named clause compiled.", seven)
 
-    def test_step_eight_expects_19_silent_rows_and_repairs_a_closed_brief_only_by_erratum(self):
-        self.assertIn('expect 19 of 19 rows silent. Repair a finding from another row as its own guide states, '
+    def test_step_eight_expects_21_silent_rows_and_repairs_a_closed_brief_only_by_erratum(self):
+        self.assertIn('expect 21 of 21 rows silent. Repair a finding from another row as its own guide states, '
                       'and a closed brief only by erratum.', step(self.text, 8))
 
     def test_step_nine_states_what_keeps_working_and_the_two_row_two_repairs(self):
@@ -251,7 +251,7 @@ class ChecklistText(unittest.TestCase):
 
     def test_the_last_step_stamps_then_lints_again(self):
         last = step(self.text, len(numbered(self.text)))
-        self.assertLess(last.index('Methodology: Tackle ' + catalog_value()['target_methodology']), last.index('19 of 19'))
+        self.assertLess(last.index('Methodology: Tackle ' + catalog_value()['target_methodology']), last.index('21 of 21'))
         self.assertIn('again', last)
 
     def test_each_step_is_a_short_sentence_group_without_workspace_ids(self):

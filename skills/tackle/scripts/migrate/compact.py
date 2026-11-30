@@ -1283,7 +1283,7 @@ def _lint_preflight(root, tree, plan):
         _materialize(tree.files, workspace, tree.inventory)
         report["mirrored"] = _mirror_citations(root, workspace)
         before = _inventory_sha(_inventory(workspace))
-        for row in range(1, 20):
+        for row in range(1, 22):
             argv = [sys.executable, "-I", str(script), "--row", str(row), root.name]
             stdout, stderr, child_exit, child_signal, timed_out, launch_error, _, _, _ = _run_lint_row(argv, temporary)
             stable = before == _inventory_sha(_inventory(workspace)) and _install_identity(install) == plan["install_sha256"]
@@ -1863,7 +1863,7 @@ def _check_native(install, cwd, workspace_name, job, stage, workspace, source_ha
     rowspec = canonical_rows(source, source_hash_actual, workspace_name)
     checks = []
     before = _inventory_sha(_inventory(workspace))
-    for row in range(1, 20):
+    for row in range(1, 22):
         argv = [sys.executable, "-I", str(script), "--row", str(row), workspace_name]
         prefix = "receipts/" + stage + "/row-%02d-" % row
         result_path = Path(job) / (prefix + "result.json")
@@ -2173,7 +2173,7 @@ def _native_results(job, state, capture, workspace, cwd, stage, expected_hash):
         raise PendingError("native-capture-binding-conflict:" + stage)
     for entry in capture["mirrored"]:
         _validate_mirror(entry, cwd, stage)
-    if type(capture["checks"]) is not list or [x.get("row") for x in capture["checks"]] != list(range(1, 20)):
+    if type(capture["checks"]) is not list or [x.get("row") for x in capture["checks"]] != list(range(1, 22)):
         raise PendingError("native-capture-row-coverage:" + stage)
     script = Path(__file__).resolve().parents[2] / "scripts/lint.py"
     script_hash = _sha(script.read_bytes())
@@ -2501,7 +2501,7 @@ def _physical_findings(job, state, manifest, catalog):
     if manifest["observed"]["classification"] == "unknown": failures["A"].append("workspace-closure-or-state-unknown")
     for label, results in (("pre-stamp", pre_results), ("post-stamp", post_results)):
         for result in results:
-            allowed_verdicts = {"PASS", "WARN"} if result["row"] in {8, 13, 15} else {"PASS"}
+            allowed_verdicts = {"PASS", "WARN"} if result["row"] in {8, 13, 15, 20, 21} else {"PASS"}
             if result["verdict"] not in allowed_verdicts:
                 failures["V"].append(label + ":row" + str(result["row"]) + ":" + result["verdict"])
     readiness = _readiness(candidate, manifest, post_results)

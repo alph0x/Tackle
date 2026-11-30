@@ -10,10 +10,10 @@ This file holds each row's program, byte for byte, as the constant ROW_NN. A run
 for every <slug> in the program and runs it with `sh -c` in the current directory.
 
 With --row N, it runs row N and passes the row's stdout, stderr and exit status through unchanged.
-Without --row, it runs rows 1-19 in order, prints each row's stdout under a `row N` header line (its
-stderr goes to stderr), and ends with `lint: K/19 rows silent`, where K counts the rows that printed
+Without --row, it runs rows 1-21 in order, prints each row's stdout under a `row N` header line (its
+stderr goes to stderr), and ends with `lint: K/21 rows silent`, where K counts the rows that printed
 nothing. It then exits 0 only when every row passes: no stderr, an allowed exit (0; 0 or 1 for rows 5,
-6, 11, 15 and 16), no output except a warn finding (rows 8, 13 and 15), and exit 1 for a silent row 5
+6, 11, 15 and 16), no output except a warn finding (rows 8, 13, 15, 20 and 21), and exit 1 for a silent row 5
 or 0 for any other silent row except 15. It exits 1 otherwise and 2 on a usage error or an invalid slug.
 
 The programs use plain sh, grep, sed and awk only, and none of them contains the pipe character:
@@ -329,6 +329,8 @@ END {
       a=owner[d]; b=owner[e]; if ((!open_task(a)) + (!open_task(b)) + anc(a,b) + anc(b,a)) continue
       for (i=1;i<=nc[d];i++) for (m=1;m<=nc[e];m++) if (clause[d,i]==clause[e,m]) printf "seal race: %s %s %s\n", clause[d,i], a, b } }
 }' "$@"'''
+ROW_20 = r'''LC_ALL=C; export LC_ALL; h=docs/plans/<slug>/history.md; if [ -f "$h" ]; then awk 'function skipped(   t){t=$0; sub(/^[[:space:]]+/,"",t); t=substr(t,1,3); if(cm){if(index($0,"-->")) cm=0; return 1} if(fc){if((t=="```")+(t=="~~~")) fc=0; return 1} if((t=="```")+(t=="~~~")){fc=1; return 1} if(index($0,"<!--")){if(!index($0,"-->")) cm=1; return 1} return 0} {sk=skipped(); if(!sk && index($0,"### State snapshot")==1){start=NR; cnt=0; ib=1; next} if(!sk && ((substr($0,1,3)=="## ")+(substr($0,1,4)=="### "))){ib=0; next} if(ib && $0 ~ /[^[:space:]]/) cnt++} END{if(start && cnt>12) printf "snapshot block over budget: history.md:%d (%d lines > 12)\n", start, cnt}' "$h"; fi; exit 0'''
+ROW_21 = r'''LC_ALL=C; export LC_ALL; ws=docs/plans/<slug>; for f in "$ws/history.md" "$ws"/reports/*.md; do if [ -f "$f" ]; then awk -v n="${f#"$ws"/}" 'function skipped(   t){t=$0; sub(/^[[:space:]]+/,"",t); t=substr(t,1,3); if(cm){if(index($0,"-->")) cm=0; return 1} if(fc){if((t=="```")+(t=="~~~")) fc=0; return 1} if((t=="```")+(t=="~~~")){fc=1; return 1} if(index($0,"<!--")){if(!index($0,"-->")) cm=1; return 1} return 0} function found(s,p,   pos,i,a){pos=1; while(pos<=length(s)){i=index(substr(s,pos),p); if(!i) return 0; a=pos+i-1; if(a==1) return 1; if(index(D,substr(s,a-1,1))) return 1; pos=a+1} return 0} BEGIN{D=" " sprintf("%c",9) "`" sprintf("%c",39) sprintf("%c",34) "(="} {if(skipped()) next; if(found($0,"/tmp/")+found($0,"/private/tmp/")) print "session tmp path: " n ":" NR}' "$f"; fi; done; exit 0'''
 
 
 SLUG = re.compile(r'[a-z0-9][a-z0-9.-]*')
@@ -343,13 +345,13 @@ def passes(number, code, stdout, stderr):
     if stderr or code not in ((0, 1) if number in (5, 6, 11, 15, 16) else (0,)):
         return False
     if stdout:
-        return number in (8, 13, 15)
+        return number in (8, 13, 15, 20, 21)
     return code == 1 if number == 5 else (number == 15 or code == 0)
 
 
 def main(argv):
     number = None
-    if len(argv) == 4 and argv[1] == '--row' and argv[2].isdigit() and 1 <= int(argv[2]) <= 19:
+    if len(argv) == 4 and argv[1] == '--row' and argv[2].isdigit() and 1 <= int(argv[2]) <= 21:
         number = int(argv[2])
     elif len(argv) != 2:
         print('usage: python3 -I <skill>/scripts/lint.py [--row N] <slug>', file=sys.stderr)
@@ -366,7 +368,7 @@ def main(argv):
         return code
     silent = 0
     ok = True
-    for number in range(1, 20):
+    for number in range(1, 22):
         result = subprocess.run([b'sh', b'-c', program(number, slug)], capture_output=True)
         sys.stdout.buffer.write(b'row %d\n' % number + result.stdout)
         sys.stdout.buffer.flush()
@@ -374,7 +376,7 @@ def main(argv):
         sys.stderr.buffer.flush()
         silent += not (result.stdout or result.stderr)
         ok = ok and passes(number, result.returncode, result.stdout, result.stderr)
-    print('lint: %d/19 rows silent' % silent)
+    print('lint: %d/21 rows silent' % silent)
     return 0 if ok else 1
 
 

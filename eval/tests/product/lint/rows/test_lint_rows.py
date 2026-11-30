@@ -28,7 +28,7 @@ TEMPLATE = INSTALL / 'references/task.tmpl.md'
 SLUG = 'demo'
 NAMESPACE = lint_namespace()
 
-WARN_ROWS = {8, 13, 15}
+WARN_ROWS = {8, 13, 15, 20, 21}
 EXTRACTOR = ('function cell(i,c){c=$i; sub(/^[[:space:]]+/,"",c); sub(/[[:space:]]+$/,"",c); return c} '
              'function colof(name,i){for(i=2;i<=NF;i++) if(cell(i)==name) return i; return 0} '
              'FNR==1{col=0; pend=0} pend && $2 ~ /^[[:space:]]*:?-+:?[[:space:]]*$/ {col=pend} {pend=0} '
@@ -123,6 +123,9 @@ GENERATED = {
                 .replace('- **Detail**: full', '- **Detail**: someday')},
     'fail-19': {'decisions.md': lambda: (FIXTURES / 'pass-full/docs/plans/demo/decisions.md').read_text(encoding='utf-8')
                 + '\n## {}-{:02d} · Owned · ✅ active · 2026-10-20, session 1\n\n**Decision**: x\n**Supersedes**: none · **From**: —\n**Owner**: T-0099\n'.format('D', 3)},
+    'fail-20': {'history.md': lambda: (FIXTURES / 'pass-full/docs/plans/demo/history.md').read_text(encoding='utf-8')
+                + '\n### State snapshot (demo)\n\n' + ''.join('- event number %d\n' % number for number in range(13))},
+    'fail-21': {'reports/tmp-note.md': lambda: 'Output kept at `/tmp/x.txt`.\n'},
     'fail-2d': {'plan.md': lambda: (FIXTURES / 'pass-full/docs/plans/demo/plan.md').read_text(encoding='utf-8')
                                  + '| T-0042 | Planted missing task |\n'},
 }
@@ -138,6 +141,8 @@ FAILS = [
     ('fail-2d', 'pass-full', 2, 'missing board task: T-0042', 'FAIL'),
     ('fail-18', 'pass-full', 18, 'invalid detail: {}-{:02d} someday'.format('T', 2), 'FAIL'),
     ('fail-19', 'pass-full', 19, 'unknown owner: {}-{:02d} T-0099'.format('D', 3), 'FAIL'),
+    ('fail-20', 'pass-full', 20, 'snapshot block over budget: history.md:', 'WARN'),
+    ('fail-21', 'pass-full', 21, 'session tmp path: reports/', 'WARN'),
     ('fail-3', 'pass-full', 3, 'bad status', 'FAIL'),
     ('fail-4', 'pass-full', 4, 'malformed', 'FAIL'),
     ('fail-4b', 'pass-full', 4, 'stale: decisions.md:1', 'FAIL'),
@@ -245,7 +250,7 @@ class LintRowTests(unittest.TestCase):
         for awk_name, awk in awk_variants():
             for fixture, base in PASSES:
                 root = self.workspace(fixture, base)
-                for number in range(1, 20):
+                for number in range(1, 22):
                     with self.subTest(awk=awk_name, fixture=fixture, row=number):
                         verdict, child = run_row(number, root, awk)
                         self.assertEqual(verdict, 'PASS', (child.returncode, child.stdout[:400], child.stderr[:400]))
@@ -262,7 +267,7 @@ class LintRowTests(unittest.TestCase):
     def test_every_row_has_a_planted_defect(self):
         published = published_row_ids()
         self.assertEqual(published, (1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-                                     11, 12, 13, 14, 15, 16, 17, 18, 19))
+                                     11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21))
         synthetic = ('| Check | Pass condition |\n|---|---|\n'
                      '| 1 · First | pass |\n| 2 · Second | pass |\n| 3 · Third | pass |\n')
         self.assertEqual(published_row_ids(synthetic), (1, 2, 3))

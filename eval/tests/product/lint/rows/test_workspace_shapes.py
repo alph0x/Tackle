@@ -99,7 +99,7 @@ class DottedSlugTests(ShapeCase):
         for slug in ['demo', 'release-8.1', 'v8.1.0', 'a..b']:
             with self.subTest(slug=slug):
                 rows = NAMESPACE['canonical_rows'](SOURCE, DIGEST, slug)
-                self.assertEqual(set(rows), set(range(1, 20)))
+                self.assertEqual(set(rows), set(range(1, 22)))
                 self.assertIn(('ws=docs/plans/' + slug + '; usage="$ws/resource-usage.md"').encode(), rows[16]['command'])
                 self.assertEqual(rows[16]['command_sha256'], hashlib.sha256(rows[16]['command']).hexdigest())
 

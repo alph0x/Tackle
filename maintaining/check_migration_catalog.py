@@ -59,7 +59,7 @@ EXCEPTIONS = {'I': ['Already-current installation produces no install action; ow
  'W': ['No standing request means no view rebuild.'],
  'O': ['Optional artifacts and profiles are not created without a concrete upcoming consumer and existing '
        'authorization.'],
- 'V': ['A legacy source may correctly report migrate-first; documented WARN rows 8, 13, and 15 remain '
+ 'V': ['A legacy source may correctly report migrate-first; documented WARN rows 8, 13, 15, 20, and 21 remain '
        'non-gating.'],
  'Z': ['Any failed or interrupted cutover leaves the original authoritative unless exact recorded physical '
        'states permit reconciliation.']}
@@ -230,7 +230,7 @@ CURRENT_RECIPES = {'I-owner-archetypes': 'Before any separately owner-controlled
                        'required evidence holds its owning open-work closure.',
  'B-scope-effort': 'Prepare only caller-declared upcoming unstarted work; started/Checking/Interrupted '
                    'briefs wait for their own deliberate boundary and closed work stays unchanged. Run the '
-                   'current rows 1–19 on the candidate. For an applicable open brief whose Effort is not low '
+                   'current rows 1–21 on the candidate. For an applicable open brief whose Effort is not low '
                    'and has neither Tier nor Tier reason, add **Tier reason** explaining the departure from '
                    'the default. Use current **Write scope** and Acceptance check labels instead of '
                    'forward-facing Touches and Done-signal aliases; replace inherit Effort with an actual '
@@ -554,12 +554,12 @@ CURRENT_RECIPES = {'I-owner-archetypes': 'Before any separately owner-controlled
  'V-warn13': 'Expect lint row13 WARN lines for dated entries after the newest State snapshot and for undated '
              'session headings. Preserve those diagnostics without promoting them to mandatory failures, '
              'inventing dates, dropping entries or editing history to obtain silence.',
- 'V-current-lint': 'Run `python3 -I scripts/lint.py <slug>` on the copy and expect 19 of 19 rows silent. Repair a '
+ 'V-current-lint': 'Run `python3 -I scripts/lint.py <slug>` on the copy and expect 21 of 21 rows silent. Repair a '
                    'finding from another row as its own guide states, and a closed brief only by erratum. '
                    'Retain documented non-gating WARN exceptions instead of treating this expected silent '
                    'control as permission to suppress warnings. Capture native raw bytes/exit and the '
                    'distinct pre-stamp phase before the final Z stamp/post-stamp check.',
- 'V-native-diagnostic': 'Capture the current installed canonical lint rows1–19 on unchanged source and '
+ 'V-native-diagnostic': 'Capture the current installed canonical lint rows1–21 on unchanged source and '
                         'selected candidate, preserving exact program/catalog/input/workspace identities, '
                         'raw stdout/stderr and native child exit/signal/timeout. A below5 source may '
                         'correctly report migrate first; retain it as a failed source diagnostic, never call '
@@ -568,7 +568,7 @@ CURRENT_RECIPES = {'I-owner-archetypes': 'Before any separately owner-controlled
                         'history/archive order and lifecycle usage where applicable. Correct prospective '
                         'source-backed findings only in the authorized copy; reanchor changed-source '
                         'citations at an explicit revision and keep inherited raw/replay inputs. Required '
-                        'candidate FAIL/ERROR holds adoption; documented WARN rows8/13/15 stay nongating. '
+                        'candidate FAIL/ERROR holds adoption; documented WARN rows8/13/15/20/21 stay nongating. '
                         'Read-only schema/next-wave/readiness/precondition/admission checks must prove '
                         'actual current S/A/V/Z mappings, not echo declarations; never run the upcoming '
                         'writing Check before adoption. Compare exact history/evidence/checkpoint/neighbor '
@@ -639,7 +639,7 @@ CURRENT_RECIPES = {'I-owner-archetypes': 'Before any separately owner-controlled
                   'unchanged adopted workspace through its verified sibling stage. A completed repeat '
                   'validates its recorded physical/admission identity and changes no bytes. Last, set the '
                   '`**Methodology: Tackle 10.7.0**` line in the candidate AGENTS.md only after the baseline '
-                  'covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 19 of 19 '
+                  'covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 '
                   'rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line '
                   'in each Complete report. The stamped candidate remains unadopted until separate verified '
                   'cutover; the source stamp is never silently changed. This target keeps '

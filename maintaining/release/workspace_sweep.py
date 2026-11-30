@@ -52,8 +52,8 @@ support.require_candidate(RELEASE,args.candidate)
 SCRIPT = RELEASE / 'skills/tackle/scripts/lint.py'
 HELPER = RELEASE / 'skills/tackle/scripts/workspace_archive.py'
 MANIFEST = RELEASE / 'skills/tackle/scripts/README.md'
-ROWS = range(1, 20)
-WARN_ROWS = (8, 13, 15)
+ROWS = range(1, 22)
+WARN_ROWS = (8, 13, 15, 20, 21)
 ACTIVE = ('In progress', 'Checking', 'Interrupted', '🟡')
 SIBLING = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 

@@ -662,8 +662,8 @@
     },
     {
       "rule_id": "R-PLAN-07",
-      "statement": "A workspace PLAN verifies its scaffold files and runs all 19 lint rows with `scripts/lint.py`, and reports and fixes failures before handoff.",
-      "statement_sha256": "f7980e3617ac3a2c7c0eb1092117ce7f631c25d3e6ea4ef80d36d5a5cd0702e6",
+      "statement": "A workspace PLAN verifies its scaffold files and runs all 21 lint rows with `scripts/lint.py`, and reports and fixes failures before handoff.",
+      "statement_sha256": "02bf96dfee09e2dafcff8ecedb324200131cc674a69d3d29904149d70570d239",
       "home": "references/guides/plan-card.md:71",
       "home_fragment": "with [`scripts/lint.py`](../../scripts/lint.py)",
       "units": [],
@@ -681,7 +681,7 @@
           "s49-init-trap"
         ],
         "cohort_id": null,
-        "as_of": "2026-09-24"
+        "as_of": "2026-11-30"
       },
       "historical": [
         {
@@ -1337,7 +1337,7 @@
       "rule_id": "R-RUN-17",
       "statement": "Every task the board shows as done has its closure report, and lint row 14 reports a closed brief whose sha256 differs from its recorded closure hash or its last erratum hash.",
       "statement_sha256": "24dad01dac2def0f1b2db6067f90088bef496ee4285f3f112d546579530b82b0",
-      "home": "references/guides/lint-spec.md:50",
+      "home": "references/guides/lint-spec.md:53",
       "home_fragment": "Closure reports for done tasks",
       "units": [],
       "mirrors": [
@@ -3574,7 +3574,7 @@
       "rule_id": "R-STATE-10",
       "statement": "A history session entry stays within its line budget (120 lines by default, or History entry budget: N in the workspace AGENTS.md), and lint row 13 warns on each entry over it.",
       "statement_sha256": "7b2e75a31d78564efe83a1304310d8d4173a762d378cbfded291533d4bdaad91",
-      "home": "references/guides/lint-spec.md:49",
+      "home": "references/guides/lint-spec.md:52",
       "home_fragment": "13 \u00b7 History over archive threshold or entry budget",
       "units": [],
       "mirrors": [],
@@ -3924,7 +3924,7 @@
       "rule_id": "R-STATE-15",
       "statement": "Lint row 13 also warns, outside fenced code and HTML comments, on each dated `## ` heading and column-1 dated `- ` bullet after the newest `### State snapshot` (`snapshot drift:`), and on each undated `## ` heading in history.md (`undated heading:`); it never fails.",
       "statement_sha256": "b361186dc3289cb6b39e8d77214824695ee2fc82fac94cb4c6eb5c9f09a908c6",
-      "home": "references/guides/lint-spec.md:49",
+      "home": "references/guides/lint-spec.md:52",
       "home_fragment": "after the newest `### State snapshot`, a dated",
       "units": [],
       "mirrors": [],
@@ -5966,7 +5966,7 @@
       "rule_id": "R-PLAN-28",
       "statement": "Lint row 18 checks every brief that declares its detail level: a valid level, no interface brief Ready to run, a ledger on every open full brief, one producer per name, and a source for every consumed name that is an upstream task, a declared sibling dependency or an anchored citation.",
       "statement_sha256": "bd2e7a4d41a468bf347ca8c403ce2720310cac028edf457ee8a57d17ed0080d1",
-      "home": "references/guides/lint-spec.md:54",
+      "home": "references/guides/lint-spec.md:57",
       "home_fragment": "| 18 \u00b7 Brief symbol ledger and detail level",
       "units": [],
       "mirrors": [],
@@ -5989,7 +5989,7 @@
       "rule_id": "R-STATE-17",
       "statement": "Lint row 19 checks every active decision that names an owner or clauses: the owner is on the board and its brief cites the decision and, at full detail, carries the named clauses compiled; no two unordered open owners change one clause; and a superseded predecessor names this decision as its successor.",
       "statement_sha256": "cd503fc0f9a2f61c26e1f979e6b1630e7fcf8c5db71753ccbe2f62a6b49351d3",
-      "home": "references/guides/lint-spec.md:55",
+      "home": "references/guides/lint-spec.md:58",
       "home_fragment": "| 19 \u00b7 Decision ownership and supersession chain",
       "units": [],
       "mirrors": [],
@@ -6012,7 +6012,7 @@
       "rule_id": "R-PLAN-29",
       "statement": "Lint row 2 also reports an open task that depends on a Skipped task, local or sibling, and a requirement whose every tracing task is Skipped with no successor.",
       "statement_sha256": "c443504ed7041f3c9bbb3f1f27fb5e5c978e0ec7c154e2cf31231194d07f7a67",
-      "home": "references/guides/lint-spec.md:38",
+      "home": "references/guides/lint-spec.md:41",
       "home_fragment": "an open task that depends on a Skipped task, local",
       "units": [],
       "mirrors": [],
@@ -6785,7 +6785,7 @@
       "rule_id": "R-PLAN-42",
       "statement": "Lint row 9 flags a brief whose Corridor field lacks any of files, invariants, budget, review or verification, repeats a part, or whose budget is not a positive integer of full cycles; parts are separated by semicolons and lists inside a part by commas.",
       "statement_sha256": "ce9d0abdb02c077df6bc7e2c8e356ed5137a07870de4d3750297895b8e1a3961",
-      "home": "references/guides/lint-spec.md:45",
+      "home": "references/guides/lint-spec.md:48",
       "home_fragment": "a brief that declares a `**Corridor**:` field names",
       "units": [],
       "mirrors": [],
@@ -6875,8 +6875,8 @@
     },
     {
       "rule_id": "R-MIGRATE-17",
-      "statement": "Diagnose writes an advisory lint preflight of rows 1–19 from an isolated workspace copy for bucket 5 or Lite, otherwise records a structural skip, without changing the manifest or exit code; verify remains the gate.",
-      "statement_sha256": "8f2f86c659446a17cfe8d5c23d8af9597aacc42f1b9b1df776ed4fb67b3806a4",
+      "statement": "Diagnose writes an advisory lint preflight of rows 1–21 from an isolated workspace copy for bucket 5 or Lite, otherwise records a structural skip, without changing the manifest or exit code; verify remains the gate.",
+      "statement_sha256": "dcb5abbf7d8433115c4d49ca3418e4787512c4f5070f88136185503a978e8165",
       "home": "references/guides/migrate.md:30",
       "home_fragment": "`diagnose` also writes an advisory lint preflight",
       "units": [],
@@ -6884,7 +6884,7 @@
       "class": "behavioral",
       "hot_path": false,
       "origin": {"added_in": "10.5.2", "trigger": "Owner request: surface at diagnose what would hold verify.", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-09"},
+      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-30"},
       "historical": []
     },
     {
@@ -7177,6 +7177,52 @@
       "origin": {
         "added_in": "10.8.0",
         "trigger": "A coordinator reused one session entry across six days in 10.7.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-30"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-STATE-23",
+      "statement": "Lint row 20 warns when the newest State snapshot block of history.md has more than 12 non-blank lines.",
+      "statement_sha256": "440d36ee34849220ad2119d9f04a95f6099bd082df5ac53a4472b94651cf8a4d",
+      "home": "references/guides/lint-spec.md:59",
+      "home_fragment": "| 20 · Snapshot block budget",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Lint did not flag state changes after the newest State snapshot.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-30"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-STATE-24",
+      "statement": "Lint row 21 warns on each history.md or reports line, outside fences and comments, that cites a path under /tmp/ or /private/tmp/.",
+      "statement_sha256": "a4c7503fdda3ad5096d6cf2b5f15b727490788f05dbf30acf4dd79e2fe3cf0d6",
+      "home": "references/guides/lint-spec.md:60",
+      "home_fragment": "| 21 · Session temporary paths",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Evidence cited from session temporary directories was purged by the host.",
         "discovered_by": []
       },
       "evidence": {

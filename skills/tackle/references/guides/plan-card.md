@@ -69,7 +69,7 @@ tasks and stops before source execution.`
    Prepare only the next wave at `**Detail**: full`; later tasks stay at `interface`, as
    [milestone readiness](verify.md#milestone-readiness) defines.
 6. **Lint.** Run every row of `lint-spec.md` with [`scripts/lint.py`](../../scripts/lint.py), which the plan request
-   authorizes ([script consent](../../scripts/README.md#consent)) — the 19 mechanical checks that decide
+   authorizes ([script consent](../../scripts/README.md#consent)) — the 21 mechanical checks that decide
    wiring, grounding, statuses, citations, seals and collisions — and report the agent-computed
    summary. Structural lint alone does not establish readiness: a passing board can still hold a
    Draft task or an unanswered product question, reported as a separate blocker, not a lint finding.

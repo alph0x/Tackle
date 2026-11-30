@@ -241,7 +241,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertEqual(json.loads(observation.read_text()), {'fifo': True, 'mode': 0o600})
         row = json.loads((records / 'workspace-sweep/results.json').read_text())[0]
         self.assertEqual(row['rows_tree'], 'candidate')
-        self.assertEqual(len(row['rows']), 19)
+        self.assertEqual(len(row['rows']), 21)
         self.assertTrue(stat.S_ISFIFO(os.lstat(fifo).st_mode))
 
     def test_overlay_refuses_other_special_entries(self):

@@ -431,7 +431,7 @@ class CompactMigrationTests(unittest.TestCase):
                          signal=actual['signal'], inputs_stable=True, artifacts_present=True),
                     (job / actual['stdout']['path']).read_bytes(), (job / actual['stderr']['path']).read_bytes())
                 self.assertEqual(actual['verdict'], observed)
-                self.assertIn(observed, {'PASS', 'WARN'} if check['row'] in {8, 13, 15} else {'PASS'})
+                self.assertIn(observed, {'PASS', 'WARN'} if check['row'] in {8, 13, 15, 20, 21} else {'PASS'})
         observation = job / 'manual-review.json'
         write_json(observation, dict(candidate_sha256=frozen, source_sha256=plan['source']['sha256'],
             consumer='isolated-fixture-reviewer', check_sentinel_absent=True,
@@ -826,6 +826,22 @@ runpy.run_path(module,run_name='__main__')
                         self.cli(installed, 'verify', ['--job', cut_job], 1)
                         self.cli(installed, 'adopt', ['--job', cut_job], 1)
                         (cut_neighbor / 'notes').write_text('original')
+
+    def test_verify_accepts_warnings_from_the_snapshot_and_tmp_rows(self):
+        with self.lab() as lab:
+            installed = self.install(lab)
+            _, source = self.fixture(lab, old=False)
+            job = lab / 'warning-rows'
+            plan, candidate = self.prepared(installed, source, job)
+            self.semantic_edits(candidate)
+            history = candidate / 'history.md'
+            history.write_text(history.read_text().rstrip('\n') + '\n\n### State snapshot (demo)\n'
+                               + ''.join('- event number %d\n' % number for number in range(13)))
+            (candidate / 'reports/scratch.md').write_text('Scratch output.\n`/tmp/x`\n')
+            self.final_receipt(installed, source, job, candidate, plan)
+            capture = read_json(job / 'receipts/post-stamp.json')
+            verdicts = {check['row']: read_json(job / check['result']['path'])['verdict'] for check in capture['checks']}
+            self.assertEqual((verdicts.get(20), verdicts.get(21)), ('WARN', 'WARN'))
 
     def test_verify_retains_the_lifecycle_diagnostic(self):
         with self.lab() as lab:
@@ -1972,7 +1988,7 @@ runpy.run_path(module,run_name='__main__')
                 self.assertEqual(capture['mirrored'], expected)
                 for check in capture['checks']:
                     result = read_json(job / check['result']['path'])
-                    self.assertIn(result['verdict'], {'PASS', 'WARN'} if check['row'] in {8, 13, 15} else {'PASS'})
+                    self.assertIn(result['verdict'], {'PASS', 'WARN'} if check['row'] in {8, 13, 15, 20, 21} else {'PASS'})
             (job / 'candidate-project/docs/notes/brief.md').write_bytes(b'drift\n')
             _, _, err = self.cli(installed, 'verify', ['--job', job], 1)
             self.assertIn(b'mirrored-citation-drift:', err)
@@ -2101,7 +2117,7 @@ print(json.dumps({'swapped': swapped, 'mirrored': mirrored}))
             self.assertIsNone(report['skipped'])
             self.assertEqual([row['row'] for row in report['rows']], list(base.published_row_ids()))
             for row in report['rows']:
-                self.assertIn(row['verdict'], {'PASS', 'WARN'} if row['row'] in {8, 13, 15} else {'PASS'}, row)
+                self.assertIn(row['verdict'], {'PASS', 'WARN'} if row['row'] in {8, 13, 15, 20, 21} else {'PASS'}, row)
             self.assertIn('FAIL rows none; ERROR rows none', stderr)
             self.assertNotIn('reconcile', stderr)
             pure = self.pure(installed, source, result['context'])
@@ -2193,7 +2209,7 @@ print(json.dumps({'swapped': swapped, 'mirrored': mirrored}))
             self.assertIsNone(report['skipped'])
             self.assertEqual([row['row'] for row in report['rows']], list(base.published_row_ids()))
             for row in report['rows']:
-                self.assertIn(row['verdict'], {'PASS', 'WARN'} if row['row'] in {8, 13, 15} else {'PASS'}, row)
+                self.assertIn(row['verdict'], {'PASS', 'WARN'} if row['row'] in {8, 13, 15, 20, 21} else {'PASS'}, row)
             self.assertIn('FAIL rows none; ERROR rows none', stderr)
             self.assertEqual(list(real.iterdir()), [])
             self.assertTrue(link.is_symlink())

@@ -29,13 +29,13 @@ def canonical_rows(source, expected_sha256, slug):
             raise ValueError('duplicate or malformed row')
         command = node.value.value.replace('<slug>', slug).encode('utf-8')
         rows[number] = dict(command=command, command_sha256=hashlib.sha256(command).hexdigest())
-    if sorted(rows) != list(range(1, 20)):
-        raise ValueError('expected exactly rows 1 through 19')
+    if sorted(rows) != list(range(1, 22)):
+        raise ValueError('expected exactly rows 1 through 21')
     return rows
 
 
 def lint_verdict(row, record, stdout, stderr):
-    if row not in range(1, 20):
+    if row not in range(1, 22):
         raise ValueError('unknown row')
     code = record['child_exit']
     if type(code) is not int or any(type(record.get(key)) is not bool
@@ -47,7 +47,7 @@ def lint_verdict(row, record, stdout, stderr):
             or not record['artifacts_present']):
         return 'ERROR'
     if stdout:
-        return 'WARN' if row in (8, 13, 15) else 'FAIL'
+        return 'WARN' if row in (8, 13, 15, 20, 21) else 'FAIL'
     if (row == 5 and code != 1) or (row != 5 and row != 15 and code != 0):
         return 'ERROR'
     return 'PASS'
@@ -91,7 +91,7 @@ def prepare_lint(config_path):
     """Read and validate the whole configuration before any directory is created."""
     root = Path.cwd().resolve()
     trusted_capture_sha256 = '6916733f6f8858212455e08151d08a9eefa86fc79ee0783ed5c0c05ce929bea6'
-    trusted_lint_sha256 = 'bfccde4c1ae400b6327049edff0c9b1c5e350a6c7a5e539d7bc1aaebc82c8755'
+    trusted_lint_sha256 = '5677a7330f5392387b1d1498ae91caf8e9fca2c09968a71282dc6f11a1a5854e'
     def local(name):
         path = (root / name).resolve()
         path.relative_to(root)
@@ -190,7 +190,7 @@ def execute_lint(plan, config_path):
                                observation=str(observation.relative_to(root)) if observation else None)
     summary = dict(rows=results, total=len(results),
                    passed=sum(r['verdict'] == 'PASS' for r in results.values()),
-                   complete=len(results) == 19 and all(r['verdict'] in ('PASS', 'WARN') for r in results.values()))
+                   complete=len(results) == 21 and all(r['verdict'] in ('PASS', 'WARN') for r in results.values()))
     if programs:
         summary['programs'] = programs
     summary_path = batch / 'summary.json'
