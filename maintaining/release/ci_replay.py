@@ -35,7 +35,7 @@ stamp_match=re.search(r'^\*\*Tackle ([0-9]+[.][0-9]+[.][0-9]+)\*\*',(tree/'skill
 if stamp_match is None or stamp_match[1]!=args.version:raise SystemExit('candidate methodology/version argument mismatch')
 if subprocess.check_output(['git','rev-parse','HEAD'],cwd=tree,text=True).strip()!=args.candidate:raise SystemExit('candidate HEAD mismatch')
 out,reg310,reg314=(Path(x).resolve() for x in (args.records,args.registry310,args.registry314))
-env=dict(os.environ);runtime_bin=out/'runtime-bin'
+env=dict(os.environ)
 support.require_candidate(tree,args.candidate)
 if reg310==reg314:raise SystemExit('registry records must be distinct')
 expected_records={reg310:(cfg['runtimes']['py310']['version'],args.interpreter310),reg314:(cfg['runtimes']['py314']['version'],args.interpreter314)}
@@ -43,8 +43,8 @@ for label, interpreter in (('py310', args.interpreter310), ('py314', args.interp
     if Path(interpreter).resolve() != Path(cfg['runtimes'][label]['path']).resolve():raise SystemExit('runtime path mismatch')
 for record,(version,interpreter) in expected_records.items():support.registry(record,version,interpreter,args.candidate)
 out.mkdir(parents=True, exist_ok=False)
-runtime_bin.mkdir();(runtime_bin/'python3').symlink_to(Path(args.interpreter314).resolve());(runtime_bin/'python3.10').symlink_to(Path(args.interpreter310).resolve())
-env['PATH']=str(runtime_bin)+os.pathsep+env.get('PATH','')
+binding=support.runtime_path(out,{'python3':Path(args.interpreter314).resolve(),'python3.10':Path(args.interpreter310).resolve()})
+env['PATH']=str(binding)+os.pathsep+env.get('PATH','')
 workflow = (tree / '.github/workflows/ci.yml').read_text()
 _mechanical_spec=importlib.util.spec_from_file_location('ci_mechanical',Path(__file__).resolve().parents[1]/'ci_mechanical.py')
 ci_mechanical=importlib.util.module_from_spec(_mechanical_spec);_mechanical_spec.loader.exec_module(ci_mechanical)

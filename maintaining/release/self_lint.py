@@ -19,7 +19,7 @@ stamp_match=re.search(r'^\*\*Tackle ([0-9]+[.][0-9]+[.][0-9]+)\*\*',(root/'skill
 if stamp_match is None or stamp_match[1]!=args.version:raise SystemExit('candidate methodology/version argument mismatch')
 if subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()!=args.candidate:raise SystemExit('candidate HEAD mismatch')
 if subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True):raise SystemExit('candidate must be clean')
-out.mkdir(parents=True,exist_ok=False);binding=out/'runtime-bin';binding.mkdir();(binding/'python3').symlink_to(Path(args.interpreter).resolve(strict=True))
+out.mkdir(parents=True,exist_ok=False);binding=support.runtime_path(out,{'python3':Path(args.interpreter).resolve(strict=True)})
 env=dict(os.environ);env['PATH']=str(binding)+os.pathsep+env.get('PATH','')
 def run(name,argv,silent=False):
     return support.capture(name,argv,root,out,env=env,timeout=600,silent=silent)

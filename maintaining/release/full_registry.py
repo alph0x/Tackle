@@ -21,7 +21,7 @@ if not re.fullmatch('[A-Za-z0-9_-]+',args.label):raise SystemExit('invalid regis
 records=Path(args.records).resolve();records.mkdir(parents=True,exist_ok=False)
 identity=support.probe(args.interpreter);interpreter=identity['resolved']
 if args.label not in cfg['runtimes'] or Path(args.interpreter).resolve()!=Path(cfg['runtimes'][args.label]['path']).resolve() or not config.runtime_ok(cfg,args.label,identity['version']):raise SystemExit('selected interpreter version or path mismatch')
-binding=records/'runtime-bin';binding.mkdir();(binding/'python3').symlink_to(interpreter)
+binding=support.runtime_path(records,{'python3':interpreter})
 environment=dict(os.environ);environment['PATH']=str(binding)+os.pathsep+environment.get('PATH','')
 stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');name='registry-'+args.label+'-'+stamp;out=records/name
 argv=[interpreter,'-I','-B','eval/run_suites.py','--phase','release','--output',str(out)]

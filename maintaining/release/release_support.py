@@ -1,6 +1,6 @@
 """Owned local release processes and explicit candidate/runtime bindings."""
 from pathlib import Path
-import datetime,hashlib,importlib.util,json,os,signal,stat,subprocess,sys,time
+import atexit,datetime,hashlib,importlib.util,json,os,shutil,signal,stat,subprocess,sys,tempfile,time
 
 _receipt_spec=importlib.util.spec_from_file_location('git_status_receipt',Path(__file__).with_name('git_status_receipt.py'))
 _receipt=importlib.util.module_from_spec(_receipt_spec);_receipt_spec.loader.exec_module(_receipt)
@@ -40,6 +40,26 @@ def probe(interpreter):
     output=subprocess.check_output([str(selected),'-I','-B','-c','import json,sys; print(json.dumps(list(sys.version_info[:3])))'],text=True,timeout=30)
     version=json.loads(output)
     return {'resolved':str(selected),'version':version,'binary_sha256':sha(selected)}
+
+def runtime_path(records,links):
+    """Bind the pinned interpreters from a temporary directory and record their identity as data.
+
+    Writes records/runtime.json, links each name in a fresh directory under the temporary directory, removes
+    that directory when the process ends and returns it. Refuses before any write when the temporary directory
+    lies inside the records or their repository, or when runtime.json exists.
+    """
+    records=Path(os.path.realpath(records));temp=Path(os.path.realpath(tempfile.gettempdir()))
+    repo=next((path for path in (records,*records.parents) if os.path.lexists(path/'.git')),None)
+    if temp.is_relative_to(records) or (repo is not None and temp.is_relative_to(repo)):
+        raise ValueError('temporary directory lies inside the records or their repository')
+    target=records/'runtime.json'
+    if os.path.lexists(target):raise ValueError('runtime identity already recorded')
+    identities={name:probe(path) for name,path in links.items()}
+    with target.open('x') as handle:handle.write(json.dumps({'links':identities},indent=2,sort_keys=True)+'\n')
+    shim=Path(tempfile.mkdtemp(prefix='tackle-runtime-',dir=temp))
+    atexit.register(shutil.rmtree,shim,ignore_errors=True)
+    for name,identity in identities.items():(shim/name).symlink_to(identity['resolved'])
+    return shim
 
 def stop_group(child,grace):
     errors=[]
