@@ -562,6 +562,110 @@ class CompactMigrationTests(unittest.TestCase):
                         self.semantic_edits(paired)
                         self.final_receipt(installed, source, paired_job, paired, plan)
 
+    def test_special_mode_bits_are_refused_before_any_copy(self):
+        policy = '''
+import runpy
+import stat
+import sys
+
+compact = runpy.run_path(sys.argv[1])
+admitted, refusal = compact['_admitted_mode'], compact['MigrationError']
+for mode in range(0o10000):
+    if mode & 0o7000:
+        try:
+            admitted(mode, 'x')
+        except refusal as exc:
+            assert str(exc) == 'special-mode-refused:x', (mode, str(exc))
+        else:
+            raise AssertionError(mode)
+    else:
+        assert admitted(mode, 'x') == mode
+assert admitted(stat.S_IFREG | 0o644, 'x') == 0o644
+try:
+    admitted(stat.S_IFDIR | 0o1755, 'x')
+except refusal:
+    pass
+else:
+    raise AssertionError('sticky directory admitted')
+'''
+        sentinel = '''
+import json
+import runpy
+import sys
+
+compact = runpy.run_path(sys.argv[1])
+print(json.dumps(compact['_neighbor_sentinel'](sys.argv[2]), sort_keys=True))
+'''
+
+        def set_mode(path, mode):
+            if mode & 0o2000:
+                os.chown(path, -1, os.getgid())
+            os.chmod(path, mode)
+            self.assertEqual(stat.S_IMODE(path.lstat().st_mode), mode)
+
+        with self.lab() as lab:
+            installed = self.install(lab)
+            compact = installed / 'scripts/migrate/compact.py'
+            self.run_child([sys.executable, '-I', '-B', '-c', policy, compact], lab, 0)
+
+            def refuses(name, entries, expected):
+                _, source = self.fixture(lab, name)
+                for relative, mode in entries:
+                    (source / relative).parent.mkdir(parents=True, exist_ok=True)
+                    if not (source / relative).exists():
+                        (source / relative).write_bytes(b'special')
+                    set_mode(source / relative, mode)
+                before = inventory(source)
+                context, _ = self.context(source)
+                write_json(lab / (name + '-context.json'), context)
+                manifest = lab / (name + '-manifest.json')
+                _, _, err = self.cli(installed, 'diagnose', ['--workspace', source, '--target', catalog_target(),
+                                     '--context', lab / (name + '-context.json'), '--output', manifest], 2)
+                self.assertEqual(err, ('compact:special-mode-refused:' + expected + '\n').encode())
+                self.assertFalse(manifest.exists())
+                self.assertEqual(inventory(source), before)
+                for relative, mode in entries:
+                    self.assertEqual(stat.S_IMODE((source / relative).lstat().st_mode), mode)
+
+            refuses('setuid', [('legacy-kept/raw.bin', 0o4644)], 'legacy-kept/raw.bin')
+            refuses('setgid', [('legacy-kept/raw.bin', 0o2644)], 'legacy-kept/raw.bin')
+            refuses('sticky', [('legacy-kept', 0o1755)], 'legacy-kept')
+            refuses('order', [('legacy-kept/raw.bin', 0o4644), ('legacy-kept', 0o1755)], 'legacy-kept')
+            refuses('sorted', [('legacy-kept/a/b', 0o4644), ('legacy-kept/a-c', 0o4644)], 'legacy-kept/a-c')
+
+            _, source = self.fixture(lab, 'admitted')
+            set_mode(source / 'legacy-kept', 0o750)
+            set_mode(source / 'legacy-kept/raw.bin', 0o640)
+            job = lab / 'admitted-job'
+            self.ready(installed, source, job)
+            self.cli(installed, 'adopt', ['--job', job], 0)
+            self.assertEqual(inventory(source)['legacy-kept']['mode'], 0o750)
+            self.assertEqual(inventory(source)['legacy-kept/raw.bin']['mode'], 0o640)
+            self.cli(installed, 'restore', ['--job', job], 0)
+            self.assertEqual(inventory(source)['legacy-kept']['mode'], 0o750)
+            self.assertEqual(inventory(source)['legacy-kept/raw.bin']['mode'], 0o640)
+
+            _, source = self.fixture(lab, 'neighbor')
+            neighbor = source.parent / 'neighbor-dir'
+            neighbor.mkdir()
+            (neighbor / 'tool').write_bytes(b'tool')
+            set_mode(neighbor / 'tool', 0o4755)
+            _, special, _ = self.run_child([sys.executable, '-I', '-B', '-c', sentinel, compact, source], lab, 0)
+            self.prepared(installed, source, lab / 'neighbor-job')
+            set_mode(neighbor / 'tool', 0o755)
+            _, plain, _ = self.run_child([sys.executable, '-I', '-B', '-c', sentinel, compact, source], lab, 0)
+            self.assertNotEqual(special, plain)
+
+            _, source = self.fixture(lab, 'tamper')
+            job = lab / 'tamper-job'
+            _, candidate = self.prepared(installed, source, job)
+            self.semantic_edits(candidate)
+            set_mode(candidate / 'legacy-kept/raw.bin', 0o4644)
+            state = (job / 'state.json').read_bytes()
+            _, _, err = self.cli(installed, 'verify', ['--job', job], 1)
+            self.assertEqual(err, b'compact:existing-operation-conflict:special-mode-refused:legacy-kept/raw.bin\n')
+            self.assertEqual((job / 'state.json').read_bytes(), state)
+
     def test_prepare_retains_selection_and_neighbor_sentinel(self):
         with self.lab() as lab:
             installed = self.install(lab)
@@ -579,14 +683,27 @@ root = Path(sys.argv[2]) / 'atomic-mode-probe'
 root.mkdir()
 compact = runpy.run_path(str(installed / 'scripts/migrate/compact.py'))
 
+def refused(call, label):
+    try:
+        call()
+    except compact['MigrationError'] as exc:
+        assert str(exc) == 'special-mode-refused:' + label, str(exc)
+        return
+    raise AssertionError('not refused: ' + label)
+
 for mode in (0o640, 0o4644):
     preserved = root / ('preserved-' + str(mode))
     preserved.write_bytes(b'before')
     os.chmod(preserved, mode)
     assert stat.S_IMODE(preserved.stat().st_mode) == mode
-    compact['_atomic_preserve'](preserved, b'preserved')
-    assert preserved.read_bytes() == b'preserved'
-    assert stat.S_IMODE(preserved.stat().st_mode) == mode
+    if mode == 0o640:
+        compact['_atomic_preserve'](preserved, b'preserved')
+        assert preserved.read_bytes() == b'preserved'
+        assert stat.S_IMODE(preserved.stat().st_mode) == mode
+    else:
+        refused(lambda: compact['_atomic_preserve'](preserved, b'preserved'), preserved.name)
+        assert preserved.read_bytes() == b'before'
+        assert stat.S_IMODE(preserved.stat().st_mode) == mode
 
     explicit = root / ('explicit-' + str(mode))
     explicit.write_bytes(b'before')
@@ -604,9 +721,19 @@ for mode in (0o640, 0o4644):
     inv = {'file': {'type': 'file', 'mode': mode,
                     'sha256': hashlib.sha256(data).hexdigest()}}
     destination = root / ('materialized-' + str(mode))
-    compact['_materialize']({'file': data}, destination, inv)
-    assert (destination / 'file').read_bytes() == data
-    assert stat.S_IMODE((destination / 'file').stat().st_mode) == mode
+    if mode == 0o640:
+        compact['_materialize']({'file': data}, destination, inv)
+        assert (destination / 'file').read_bytes() == data
+        assert stat.S_IMODE((destination / 'file').stat().st_mode) == mode
+    else:
+        refused(lambda: compact['_materialize']({'file': data}, destination, inv), 'file')
+        assert not destination.exists()
+
+for label, entry in (('directory', {'type': 'directory', 'mode': 0o1755, 'sha256': None}),
+                     ('symlink', {'type': 'symlink', 'mode': 0o4755, 'sha256': None, 'target': 'elsewhere'})):
+    destination = root / ('materialized-special-' + label)
+    refused(lambda: compact['_materialize']({}, destination, {label: entry}), label)
+    assert not destination.exists()
 
 missing = root / 'missing'
 assert not missing.exists()

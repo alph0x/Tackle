@@ -184,5 +184,11 @@
     "statement_sha256": "98e5ad63cd0f12bc8bc2fa1474ab60dec097a8a0576bdbc0ff5d63d9780652de",
     "reason": "The rule is mechanical: planted fixtures, tests and mutants in the migration family prove it, and a held-out behavioral cohort cannot give it honest evidence. Accepted by the owner on 2026-11-10.",
     "accepted": "2026-11-10"
+  },
+  {
+    "rule_id": "R-MIGRATE-23",
+    "statement_sha256": "41eb29df72e117839c7934e4aba75a6dcf48caa40ff97f115d82f988c8c72994",
+    "reason": "The rule is mechanical: planted fixtures, tests and mutants in the migration family prove it, and a held-out behavioral cohort cannot give it honest evidence. Accepted by the owner on 2026-12-01.",
+    "accepted": "2026-12-01"
   }
 ]

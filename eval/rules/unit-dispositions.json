@@ -21459,7 +21459,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `5365750a0d06f89d43050b3cbebe9b3875b1071c0c1e99d8cea0468f0ad367b4` |",
       "destination_unit_sha256": null
     },
     {
@@ -22492,7 +22492,7 @@
       "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `5365750a0d06f89d43050b3cbebe9b3875b1071c0c1e99d8cea0468f0ad367b4` |",
       "destination_unit_sha256": null
     },
     {
@@ -22975,7 +22975,7 @@
       "unit_sha256": "8da472210df07f34b829b4ad553e7e674d8289617d070b3e5be7680ff185fa0c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `68f396b4cad16e96c6dcf587860063b6e3c23df5792554ea98fab6ba69350c5e` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `5365750a0d06f89d43050b3cbebe9b3875b1071c0c1e99d8cea0468f0ad367b4` |",
       "destination_unit_sha256": null
     },
     {
@@ -23003,6 +23003,15 @@
       "disposition": "reworded",
       "destination": "references/guides/decompose-and-lint.md",
       "note": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation; the standing gates its write scope triggers, such as the unit-disposition gate for a manifest-tracked file, have run on a scratch application of the edit;",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 24,
+      "unit_sha256": "2c2c2ee53cb9ad3638d7a74496c2118cdfd8e2bb99571572835d4bd483184ae9",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `5365750a0d06f89d43050b3cbebe9b3875b1071c0c1e99d8cea0468f0ad367b4` |",
       "destination_unit_sha256": null
     }
   ]

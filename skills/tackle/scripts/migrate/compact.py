@@ -351,6 +351,13 @@ def _refuse_required_links(links, files, workspace):
             if hit is not None:
                 raise MigrationError("required-regular-link:" + hit)
 
+def _admitted_mode(mode, label):
+    """Admit permission bits only; a setuid, setgid or sticky bit is refused."""
+    mode = stat.S_IMODE(mode)
+    if mode & (stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX):
+        raise MigrationError("special-mode-refused:" + label)
+    return mode
+
 def _scan(root, *, allow_root_missing=False):
     base = Path(root) if Path(root).is_absolute() else Path.cwd() / root
     try:
@@ -367,6 +374,8 @@ def _scan(root, *, allow_root_missing=False):
             if stat.S_ISLNK(os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode):
                 raise MigrationError("root-link-refused:" + _checked_utf8(name, name))
         _scan_dir(fd, "", files, inventory)
+        for rel in sorted(inventory):
+            _admitted_mode(inventory[rel]["mode"], rel)
     finally:
         os.close(fd)
     links = sorted(rel for rel, meta in inventory.items() if meta["type"] == "symlink")
@@ -808,6 +817,7 @@ def _materialize_plan(files, inventory):
             raise MigrationError("materialization-collision:" + rel)
         if type(meta.get("mode")) is not int or not 0 <= meta["mode"] <= 0o7777:
             raise MigrationError("invalid-materialization-entry:" + rel)
+        _admitted_mode(meta["mode"], rel)
         if meta["type"] == "symlink":
             if type(meta.get("target")) is not str:
                 raise MigrationError("invalid-materialization-entry:" + rel)
@@ -2103,7 +2113,7 @@ def _append_marker_and_stamp(candidate, state, manifest, catalog, job):
 def _atomic_preserve(path, data):
     path = Path(path)
     if path.is_symlink() or not path.is_file(): raise PendingError("candidate-carrier-not-regular")
-    mode = stat.S_IMODE(path.lstat().st_mode)
+    mode = _admitted_mode(path.lstat().st_mode, path.name)
     fd, temporary = tempfile.mkstemp(prefix="." + path.name + ".", dir=str(path.parent))
     try:
         stream = os.fdopen(fd, "wb")
