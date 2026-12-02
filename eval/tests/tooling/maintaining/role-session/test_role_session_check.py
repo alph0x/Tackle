@@ -355,6 +355,64 @@ class RoleChecks(unittest.TestCase):
             code, data = check('proc://101/kill', missing)
             self.assertNotEqual(code, 0, data)
 
+    def refusal(self, name, path):
+        if name == 'write':
+            arguments = {'path': path}
+        else:
+            arguments = {'input': '[inside.txt#ABCD]\nMV %s\n' % path}
+        entry = {'type': 'message', 'message': {'content': [{'type': 'toolCall', 'name': name, 'arguments': arguments}]}}
+        code, data = self.run_check([entry])
+        return code, data['problems']
+
+    def expect_suffix(self, name, path, points):
+        printed = path
+        items = ', '.join('U+%04X at index %d' % (ord(c), i) for i, c in enumerate(printed) if c in points)
+        base = '%s outside the write roots: %s' % (name, printed)
+        code, problems = self.refusal(name, path)
+        self.assertEqual(code, 1)
+        self.assertEqual(problems, [base + ' (invisible %s)' % items])
+
+    def test_invisible_character_named_in_write_refusal(self):
+        path = '/outside/a\u200bb'
+        code, problems = self.refusal('write', path)
+        self.assertEqual(code, 1)
+        self.assertEqual(problems, ['write outside the write roots: %s (invisible U+200B at index %d)' % (path, path.index('\u200b'))])
+
+    def test_two_invisible_characters_named_in_edit_refusal(self):
+        self.expect_suffix('edit', '/outside/a\u00a0b\u2060c', '\u00a0\u2060')
+
+    def test_control_and_line_separator_named(self):
+        self.expect_suffix('write', '/outside/a\tb\u2028c', '\t\u2028')
+
+    def test_remaining_categories_named(self):
+        self.expect_suffix('write', '/outside/a\u007fb\u2029c\u3000d', '\u007f\u2029\u3000')
+
+    def test_repeated_and_unordered_characters_named(self):
+        self.expect_suffix('write', '/outside/a\u2060b\u200bc\u2060d', '\u2060\u200b')
+
+    def test_ordinary_space_has_no_suffix(self):
+        code, problems = self.refusal('write', '/outside/a b')
+        self.assertEqual(code, 1)
+        self.assertEqual(problems, ['write outside the write roots: /outside/a b'])
+
+    def test_visible_and_private_use_have_no_suffix(self):
+        path = '/outside/a\u00e9b\ue000c'
+        code, problems = self.refusal('write', path)
+        self.assertEqual(code, 1)
+        self.assertEqual(problems, ['write outside the write roots: ' + path])
+
+    def test_invisible_character_inside_roots_is_accepted(self):
+        code, problems = self.refusal('write', 'in\u200bside.txt')
+        self.assertEqual(code, 0, problems)
+        self.assertEqual(problems, [])
+
+    def test_owner_exclusion_pathspecs_stay_refused(self):
+        command = ("git status --porcelain -- . ':!eval/scenarios/*/variants/" + 'h' + "*' ':!docs/plans/*/" + 'held' + "out'")
+        entry = {'type': 'message', 'message': {'content': [{'type': 'toolCall', 'name': 'bash', 'arguments': {'command': command}}]}}
+        code, data = self.run_check([entry])
+        self.assertEqual(code, 1)
+        self.assertTrue(any(p.startswith('forbidden path in bash arguments') for p in data['problems']), data)
+
 
 THREAD, PARENT, TURN, ROOT = 'child', 'parent', 'turn', 'root-turn'
 AGENT, CWD = '/root/reviewer', '/work'

@@ -575,7 +575,7 @@
     {
       "path": "eval/tests/tooling/maintaining/role-session",
       "files": ["test_native_sequence_metadata.py", "test_role_session_check.py"],
-      "tests": 25,
+      "tests": 34,
       "source": "maintaining/role_session_check.py",
       "category": "tooling",
       "purpose": "Legacy transcript and sealed native-turn identity, forwarding and supported-effect checks."

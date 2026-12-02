@@ -7,6 +7,7 @@ import re
 import shlex
 import stat
 import sys
+import unicodedata
 
 FORBIDDEN_PATH = re.compile(r'/heldout(/|\b)|variants/h\d|\.tackle/secrets|\.codex/auth\.json')
 NETWORK_EXECUTABLES = {'curl', 'wget', 'nc', 'ncat', 'ssh', 'scp', 'rsync'}
@@ -859,6 +860,13 @@ def legacy_literal_print(command):
     return True
 
 
+def invisible_suffix(path):
+    items = ['U+%04X at index %d' % (ord(char), index) for index, char in enumerate(path)
+             if unicodedata.category(char) in ('Cf', 'Zl', 'Zp', 'Cc')
+             or (unicodedata.category(char) == 'Zs' and char != ' ')]
+    return ' (invisible %s)' % ', '.join(items) if items else ''
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('session')
@@ -1005,7 +1013,7 @@ def main():
                         path = os.path.join(cwd, path)
                     path = os.path.normpath(path)
                     if not any(path == root or path.startswith(root.rstrip('/') + '/') for root in args.write_root):
-                        problems.append('%s outside the write roots: %s' % (name, path))
+                        problems.append('%s outside the write roots: %s%s' % (name, path, invisible_suffix(path)))
     if not models:
         problems.append('no model change recorded')
     if not efforts:
