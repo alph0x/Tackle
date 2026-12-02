@@ -77,3 +77,17 @@ For scripts other than `record.py`:
 On Windows, run a script with `py -3` (or `python`) in place of `python3`, for example
 `py -3 -I <skill>/scripts/plan_view.py ...`. The lint rows, which `lint.py` runs with `sh`, and the
 release self-lint gates are POSIX shell programs: run them in a POSIX shell such as Git Bash or WSL. For `record.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available.
+
+## Execution surfaces
+
+These scripts start a child process. The [Consent](#consent) section decides whether a run is allowed. A test keeps this table equal to that set.
+
+| Script | Starts | Decided by | Consent | Confinement |
+|---|---|---|---|---|
+| [`lint.py`](./lint.py) | `sh -c` with one lint row program per row | constant template plus validated argument | [Consent](#consent) | none |
+| [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |
+| [`capture.py`](./capture.py) | the argv a capture specification declares | caller's specification | [Consent](#consent) | working directory is the current directory at start; timeout from the specification |
+| [`evidence_capture.py`](./evidence_capture.py) | the argv configured at the top of the script; by default an isolated unittest discovery | constant in the script | [Consent](#consent) | working directory is the current directory at start; timeout set in the script |
+| [`attempts_over_budget.py`](./attempts_over_budget.py) | `awk` with a fixed program over the history files | constant in the script | [Consent](#consent) | none |
+| [`prepared_job_example.py`](./prepared_job_example.py) | an isolated Python one-line check of the example job | environment switch between constants | [Consent](#consent) | isolated interpreter; working directory is the current directory at start |
+| [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, and the lifecycle `sh -c` command from the shipped retro template | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |

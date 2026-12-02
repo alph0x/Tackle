@@ -7558,6 +7558,20 @@
       "historical": []
     },
     {
+      "rule_id": "R-REL-39",
+      "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
+      "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
+      "home": "skills/tackle/scripts/README.md:81",
+      "home_fragment": "## Execution surfaces",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {"added_in": "10.8.0", "trigger": "Trust Hub audit of 2026-11-04 rated COMMAND_EXECUTION and DYNAMIC_EXECUTION.", "discovered_by": []},
+      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-12-02"},
+      "historical": []
+    },
+    {
       "rule_id": "R-STATUS-33",
       "statement": "The static plan view marks sessions with a start and no finish or observe-incomplete event as open. It reports current activity as unconfirmed and distinguishes the session label from the task state in both languages.",
       "statement_sha256": "12bf1c707185eb797402b7f6178c03638fd636f2d15eaf5c26aed7fbb3f6e836",

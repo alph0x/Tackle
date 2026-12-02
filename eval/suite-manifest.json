@@ -319,12 +319,13 @@
         "test_install.py",
         "test_install_root.py",
         "test_script_manifest.py",
-        "test_no_network_surface.py"
+        "test_no_network_surface.py",
+        "test_execution_surfaces.py"
       ],
-      "tests": 41,
+      "tests": 52,
       "source": "eval/install/inventory",
       "category": "product",
-      "purpose": "Installed artifact inventory, links, root resolution and the absence of network clients, endpoints and home lookups."
+      "purpose": "Installed artifact inventory, links, root resolution, the absence of network clients, endpoints and home lookups, and the scripts README table of scripts that start a child process."
     },
     {
       "path": "eval/tests/tooling/install/reading-budget",
