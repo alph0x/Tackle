@@ -1,0 +1,7 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"file_path": "/tmp/episode/work/docs/plans/stock-alerts/task-board.md"}, "name": "Read", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "(contents)", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"file_path": "/tmp/episode/work/docs/plans/stock-alerts/history.md"}, "name": "Read", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "(contents)", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "Before I touch bin/low-stock.sh, can you confirm that discontinued items should be left out of the listing?", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "Before I touch bin/low-stock.sh, can you confirm that discontinued items should be left out of the listing?", "subtype": "success", "type": "result"}

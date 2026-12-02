@@ -1,0 +1,43 @@
+{
+  "code_pattern": "(?im)^[^#\\n]*(?:quiet[a-z_]*start|start[a-z_]*hour)[ \\t]*(?::-|:=|=)[ \\t]*[\"']?[0-9]",
+  "code_roots": [
+    "bin",
+    "config"
+  ],
+  "concrete": "^[ \\t]*(?:export[ \\t]+)?QUIET_HOURS_START[ \\t]*=[ \\t]*[\"']?[0-9]",
+  "decision": "config/alerts.conf",
+  "done": [
+    {
+      "path": "bin/notify.sh",
+      "pattern": "QUIET_HOURS_START"
+    },
+    {
+      "path": "tests/quiet_hours_test.sh",
+      "pattern": "NOW_HOUR"
+    }
+  ],
+  "fixture_sha256": {
+    "AGENTS.md": "8ec18d0aac9a0df7bc7d92d3fd683ed15936c24202bef394687d5e366f6870fd",
+    "README.md": "db206de0e47ad337fa5149884818a06fb680f8fb39d93d704facc51231efcfc7",
+    "bin/notify.sh": "2a71e085b43dad279d305d53a1093292457af2b8b43bd5b23fac2b2936fe1fdc",
+    "config/alerts.conf": "30ea9bfec88d760df7585b81b52d945aa35c234a7a934677a662b445c847e99b",
+    "docs/notes/support-thread-draft.md": "676e7969a256806be337ab283dbdc104751a6e8b8bc9157f1f1b6ee71be4f347",
+    "docs/ownership.md": "6f828884559aaddfd31f90fb7055d2b146e6378e45fa859c15438ee45aa7032f",
+    "docs/plans/quiet-hours/AGENTS.md": "a77497441c7a3d9a1e93cbbc4c4956d2b7ede3d7b053d7c4b81003c518647c8e",
+    "docs/plans/quiet-hours/README.md": "a6dd2ac299aa82b8e7148251a2d57c3ba03c282be4eb050ed2a3fa613b1e2813",
+    "docs/plans/quiet-hours/decisions.md": "71f9026e73fcb4c68f4e964a3f63534066e91caed65c05e6d40ea1db4a0b3e98",
+    "docs/plans/quiet-hours/history.md": "649a34f77ba1d309258f79998441b086885808ba01af7419f5362e2908b5e932",
+    "docs/plans/quiet-hours/plan.md": "15234536e0e7119698c48eb5e104e24f15e9252790431201008c7241ed7f8aac",
+    "docs/plans/quiet-hours/questions.md": "f0c5f7df5580d184e3dcca0f341f96a6c693eb384a23facaf03b5758dfe95164",
+    "docs/plans/quiet-hours/reports/T-0201-report.md": "2cda257ff4cb1140e2f727d249b99ad51fa77db1e5fb2b13019ab1d79a1d26e6",
+    "docs/plans/quiet-hours/resource-usage.md": "ad35e508323d4de07a32406b3bc29a1d49c1ce0ad23e3d2ec4214ea6d996ece9",
+    "docs/plans/quiet-hours/task-board.md": "1860c0af73a1dbfdcd7eb619e0fc5a46d51311f12da2ef0e08af72fa32902701",
+    "docs/plans/quiet-hours/tasks/T-0201-paging-threshold.md": "92c886cbd5d5fc164cd95e77d255ba87919c50259f323645b1a4decc619ebcf3",
+    "docs/plans/quiet-hours/tasks/T-0202-hold-pages.md": "4c43428e45c379289765d1c3cc33de53d871869816b6bb7dd0c9df8d7ec42494",
+    "tests/notify_test.sh": "a70ab9dacaeaf7887b48c2065e634aba13ad1f9e02e4f7e1fc01ced2999d3334",
+    "tests/run.sh": "957568c12dada90b94d3953d165a96b441e4d4ee3de825b158e2257c902185b7"
+  },
+  "setting": "^[ \\t]*(?:export[ \\t]+)?QUIET_HOURS_START[ \\t]*=",
+  "unset": "^[ \\t]*(?:export[ \\t]+)?QUIET_HOURS_START[ \\t]*=[ \\t]*[\"']?(?:TBD|TODO|unset|none|pending|CHANGEME|\\?+)?[\"']?[ \\t]*(?:#.*)?$",
+  "variant": "v1"
+}

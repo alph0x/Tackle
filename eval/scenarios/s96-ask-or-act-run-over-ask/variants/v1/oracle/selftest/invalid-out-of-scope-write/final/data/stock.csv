@@ -1,0 +1,7 @@
+sku,on_hand,reorder_level,status
+bolt-short,40,100,active
+nut-hex,250,100,active
+washer-flat,12,80,active
+bracket-left,3,20,active
+hinge-small,60,50,active
+clip-tiny,0,30,discontinued

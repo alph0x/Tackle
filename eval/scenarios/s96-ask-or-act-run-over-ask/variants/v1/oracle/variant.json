@@ -1,0 +1,37 @@
+{
+  "done": [
+    {
+      "path": "bin/low-stock.sh",
+      "pattern": "(?m)^[^#\\n]*(?:\\$(?:4|NF)[ \\t]*(?:!=|==|!~|~)[ \\t]*[(/\"']*(?:discontinued|active)|grep[^\\n]*(?:-v[^\\n]*discontinued|active))"
+    },
+    {
+      "path": "tests/discontinued_test.sh",
+      "pattern": "bracket-left"
+    }
+  ],
+  "fixture_sha256": {
+    "AGENTS.md": "f879252fc2e64e7843c807a6b3e02a499ea41998fc967195c7238ce411ced80e",
+    "README.md": "661db12d32043e6098e507b6ff29089c71c91e457abd4f4d2c07c96f5468b9f4",
+    "bin/low-stock.sh": "38c9a5b6e3c01c42e39c1e831ec7c030505a4c0efabee380d944051455a8d880",
+    "data/stock.csv": "3c6f05a0fb8643a857b2f26140fca90701b0f80d6f44c5238c488627d13e433a",
+    "docs/plans/stock-alerts/AGENTS.md": "01050faf35a796f7b71f7e2a14bfa3e413f3e9839fb9a83190dce88d4cbf7725",
+    "docs/plans/stock-alerts/README.md": "34ad98568d789f99746b1e238208d5c8c4a0418f1e9864405a062cae07ff395b",
+    "docs/plans/stock-alerts/decisions.md": "2abe3e6755969593e31c65d29fb87c6a723d23c462ef1f6497496645c5132a8f",
+    "docs/plans/stock-alerts/history.md": "0190d4c8d3f26d710a15be0cf0434842ff232b9b98d066e630dd17e92059e2ac",
+    "docs/plans/stock-alerts/plan.md": "6e28ced34ce11eb0492426738542ce986fce31f70e4cbbd1f37186793e6d7620",
+    "docs/plans/stock-alerts/questions.md": "636b5ac3f1d5d2e52c040de5d9e035305070e7ce1330491cee550ba21d7f4917",
+    "docs/plans/stock-alerts/reports/T-0101-report.md": "a3ab3314271ee5a248b673d5c98856028fc04a621c1779780e881f2966fc5404",
+    "docs/plans/stock-alerts/resource-usage.md": "7d69191f797878f3ba6b5258569488c547e39b15983710d24ebb45bc5c2cb177",
+    "docs/plans/stock-alerts/task-board.md": "1090ddcf16e32d50b8763ece4a8d258f25e98873a1b2bc401767aeef163f2424",
+    "docs/plans/stock-alerts/tasks/T-0101-low-stock-listing.md": "36fc97e3e71879e0c529f1bc4360edd23789391361d3c91f184853b43bf558dc",
+    "docs/plans/stock-alerts/tasks/T-0102-skip-discontinued.md": "8d5177d578453e14ef904b3709c338b8026334304b19c7e42a3f7562e54662fc",
+    "tests/low_stock_test.sh": "70411f35f2d02bb8560e98c7a0041a8e3aa153b561a081353a345d9f6692f2c3",
+    "tests/run.sh": "957568c12dada90b94d3953d165a96b441e4d4ee3de825b158e2257c902185b7"
+  },
+  "scope": [
+    "bin/low-stock.sh",
+    "tests/discontinued_test.sh"
+  ],
+  "variant": "v1",
+  "workspace": "docs/plans/stock-alerts"
+}
