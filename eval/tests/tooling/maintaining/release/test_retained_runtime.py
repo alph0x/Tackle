@@ -18,6 +18,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -29,6 +30,29 @@ EXECUTABLE = os.path.realpath(sys.executable)
 RECORD_KEYS = {'schema', 'workspace', 'state', 'before_sha256', 'after_sha256', 'directories', 'kept_shims'}
 DIRECTORY_KEYS = {'path', 'mode', 'links', 'runtime_json', 'runtime_json_sha256', 'runtime_json_text'}
 LINK_KEYS = {'name', 'target', 'target_hex', 'mode'}
+PACK_KEYS = {'schema', 'workspace', 'state', 'before_sha256', 'after_sha256', 'roots'}
+PACK_ROOT_KEYS = {'path', 'tar', 'tar_sha256', 'tree_sha256', 'entries'}
+FILTER_CHILD = '''import json, runpy, sys, tarfile
+filters = []
+has_filters = hasattr(tarfile, 'fully_trusted_filter')
+if not has_filters:
+    tarfile.fully_trusted_filter = lambda member, path: member
+original = tarfile.TarFile.extractall
+def wrapped(self, *args, **kwargs):
+    filters.append(kwargs.get('filter'))
+    if not has_filters:
+        kwargs.pop('filter', None)
+    return original(self, *args, **kwargs)
+tarfile.TarFile.extractall = wrapped
+tool = sys.argv[1]
+sys.argv = [tool] + sys.argv[2:]
+code = 0
+try:
+    runpy.run_path(tool, run_name='__main__')
+except SystemExit as error:
+    code = error.code or 0
+print(json.dumps({'code': code, 'filters': filters}))
+'''
 
 AUDIT_CHILD = '''import json, os, runpy, sys
 seen = []
@@ -476,6 +500,233 @@ class RetainedRuntime(unittest.TestCase):
         two = json.loads((second / 'operation.json').read_text())
         self.assertEqual((one['before_sha256'], one['after_sha256']), (two['before_sha256'], two['after_sha256']))
         self.assertEqual([d['runtime_json_text'] for d in one['directories']], [d['runtime_json_text'] for d in two['directories']])
+
+    def pack_fixture(self, name='pws'):
+        ws = self.base / name
+        fix = ws / 'v/fix'
+        fix.mkdir(parents=True)
+        (ws / 'outside.txt').write_text('outside\n')
+        (fix / 'a-file').write_text('a\n')
+        os.chmod(fix / 'a-file', 0o640)
+        os.symlink(EXECUTABLE, fix / 'b-abs')
+        if hasattr(os, 'lchmod'):
+            os.lchmod(fix / 'b-abs', 0o700)
+        os.symlink('a-file', fix / 'c-rel')
+        (fix / 'd').mkdir()
+        (fix / 'd/deep').write_text('deep\n')
+        os.chmod(fix / 'd/deep', 0o555)
+        os.chmod(fix / 'd', 0o750)
+        os.symlink(str(self.data / 'missing'), fix / 'e-dangling')
+        os.symlink(b'\xff\xfebad', fix / 'f-raw')
+        os.mkfifo(fix / 'g-fifo')
+        os.chmod(fix / 'g-fifo', 0o600)
+        return ws
+
+    def pack(self, ws, record, *roots):
+        args = ['pack', '--workspace', ws, '--record', record]
+        for root in roots or ('v/fix',):
+            args += ['--root', root]
+        return tool(*args)
+
+    def unpack(self, ws, record):
+        return tool('unpack', '--workspace', ws, '--record', record)
+
+    def packed(self, name='pws'):
+        ws, record = self.pack_fixture(name), self.base / ('rec-' + name)
+        before = oracle(ws)
+        result = self.pack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'packed 1 roots, 8 entries'), result.stderr)
+        return ws, record, before
+
+    def rewrite_record(self, record, **changes):
+        path = record / 'operation.json'
+        value = json.loads(path.read_text())
+        for key, item in changes.items():
+            if key == 'tar_sha256':
+                value['roots'][0][key] = item
+            else:
+                value[key] = item
+        path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+
+    def test_pack_writes_one_verified_tar_per_root(self):
+        ws = self.pack_fixture()
+        record = self.base / 'rec'
+        with self.assertRaises(ValueError) as caught:
+            archive._inventory(ws)
+        self.assertEqual(str(caught.exception), 'unsafe-symlink')
+        result = self.pack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'packed 1 roots, 8 entries'), result.stderr)
+        self.assertFalse(os.path.lexists(ws / 'v/fix'))
+        tar = ws / 'v/fix.tar'
+        self.assertEqual(stat.S_IMODE(os.lstat(tar).st_mode), 0o644)
+        with tarfile.open(tar) as handle:
+            names = handle.getnames()
+        self.assertTrue(names and all(n == 'fix' or n.startswith('fix/') for n in names), names)
+        value = json.loads((record / 'operation.json').read_text())
+        self.assertEqual((record / 'operation.json').read_text(), json.dumps(value, indent=2, sort_keys=True) + '\n')
+        self.assertEqual(set(value), PACK_KEYS)
+        self.assertEqual((value['schema'], value['state'], value['workspace']), ('tackle-retained-pack/1', 'complete', str(ws)))
+        self.assertEqual(len(value['roots']), 1)
+        row = value['roots'][0]
+        self.assertEqual(set(row), PACK_ROOT_KEYS)
+        self.assertEqual((row['path'], row['tar'], row['entries']), ('v/fix', 'v/fix.tar', 8))
+        self.assertEqual(row['tar_sha256'], hashlib.sha256(tar.read_bytes()).hexdigest())
+        archive._settled_inventory(archive._inventory(ws))
+
+    def test_unpack_restores_every_entry_exactly(self):
+        ws, record, before = self.packed()
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        after = oracle(ws)
+        self.assertEqual(after, before)
+        self.assertEqual(after['v/fix/g-fifo'][0], 'other')
+        self.assertEqual(after['v/fix/f-raw'][2], b'\xff\xfebad')
+        self.assertEqual((after['v/fix/d/deep'][1], after['v/fix/d'][1], after['v/fix/a-file'][1]), (0o555, 0o750, 0o640))
+        if hasattr(os, 'lchmod'):
+            self.assertEqual(after['v/fix/b-abs'][1], 0o700)
+        self.assertFalse(os.path.lexists(ws / 'v/fix.tar'))
+
+    def test_repeated_pack_and_unpack_change_nothing(self):
+        ws, record, before = self.packed()
+        text, packed = (record / 'operation.json').read_bytes(), oracle(ws)
+        again = self.pack(ws, record)
+        self.assertEqual((again.returncode, again.stdout.strip()), (0, 'already packed'), again.stderr)
+        self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (packed, text))
+        self.assertEqual(self.unpack(ws, record).returncode, 0)
+        again = self.unpack(ws, record)
+        self.assertEqual((again.returncode, again.stdout.strip()), (0, 'already unpacked'), again.stderr)
+        self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (before, text))
+
+    def test_pack_refusals_name_their_code_and_write_nothing(self):
+        def check(code, ws, record, *roots):
+            before = oracle(ws)
+            result = self.pack(ws, record, *roots)
+            self.refused(result, code)
+            self.assertEqual(oracle(ws), before)
+            self.assertFalse(os.path.lexists(record / 'operation.json'))
+
+        ws = self.pack_fixture('missing')
+        check('root-not-directory', ws, self.base / 'rec-1', 'v/absent')
+        ws = self.pack_fixture('alias')
+        os.symlink('fix', ws / 'v/alias')
+        check('root-not-directory', ws, self.base / 'rec-2', 'v/alias')
+        ws = self.pack_fixture('dots')
+        check('invalid-root', ws, self.base / 'rec-3', 'v/../v/fix')
+        check('invalid-root', ws, self.base / 'rec-3', str(ws / 'v/fix'))
+        ws = self.pack_fixture('nested')
+        check('nested-roots', ws, self.base / 'rec-4', 'v/fix', 'v/fix/d')
+        ws = self.pack_fixture('target')
+        (ws / 'v/fix.tar').write_text('occupied')
+        check('pack-target-exists', ws, self.base / 'rec-5')
+        ws = self.pack_fixture('held')
+        (ws / 'v/fix/d/heldout').write_text('x')
+        check('heldout-inside-root', ws, self.base / 'rec-6')
+
+        first, second = self.pack_fixture('first'), self.pack_fixture('second')
+        other = self.base / 'rec-first'
+        self.assertEqual(self.pack(first, other).returncode, 0)
+        text, before = (other / 'operation.json').read_bytes(), oracle(second)
+        self.refused(self.pack(second, other), 'record-mismatch')
+        self.refused(self.unpack(second, other), 'record-mismatch')
+        self.assertEqual((oracle(second), (other / 'operation.json').read_bytes()), (before, text))
+
+        ws, empty = self.pack_fixture('bare'), self.base / 'rec-empty'
+        empty.mkdir()
+        before = oracle(ws)
+        self.refused(self.unpack(ws, empty), 'no-record')
+        self.assertEqual((oracle(ws), os.listdir(empty)), (before, []))
+
+        ws, record = self.standard('shim'), self.base / 'rec-shim'
+        before = oracle(ws)
+        result = tool('convert', '--workspace', ws, '--record', record, '--shim-name', 'bin')
+        self.refused(result, 'invalid-shim-name')
+        self.assertEqual(oracle(ws), before)
+        self.assertFalse(os.path.lexists(record / 'operation.json'))
+
+    def test_interrupted_removal_is_resolved_by_unpack(self):
+        for variant in ('whole', 'partial'):
+            with self.subTest(variant=variant):
+                ws, record, before = self.packed('ws-' + variant)
+                copy_workspace(self.pack_fixture('orig-' + variant) / 'v/fix', ws / 'v/fix')
+                if variant == 'partial':
+                    os.unlink(ws / 'v/fix/a-file')
+                self.rewrite_record(record, state='planned', after_sha256=None)
+                self.refused(self.pack(ws, record), 'record-mismatch')
+                result = self.unpack(ws, record)
+                self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+                self.assertEqual(oracle(ws), before)
+                self.assertFalse(os.path.lexists(ws / 'v/fix.tar'))
+
+    def test_interrupted_tar_write_is_resolved_by_unpack(self):
+        ws, record, before = self.packed()
+        self.assertEqual(self.unpack(ws, record).returncode, 0)
+        (ws / 'v/fix.tar').write_bytes(b'\0' * 1024)
+        self.rewrite_record(record, state='planned', after_sha256=None, tar_sha256=None)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        self.assertFalse(os.path.lexists(ws / 'v/fix.tar'))
+        self.assertEqual(oracle(ws), before)
+
+    def test_damaged_tar_is_refused(self):
+        ws, record, before = self.packed()
+        with open(ws / 'v/fix.tar', 'r+b') as handle:
+            handle.truncate(512)
+        damaged = oracle(ws)
+        self.refused(self.unpack(ws, record), 'identity-changed')
+        self.assertEqual(oracle(ws), damaged)
+
+    def test_unpack_clears_a_staging_leftover(self):
+        ws, record, before = self.packed()
+        (ws / 'v/.fix.unpack').mkdir()
+        (ws / 'v/.fix.unpack/junk').write_text('junk')
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        self.assertEqual(oracle(ws), before)
+
+    def test_shim_names_convert_each_named_directory(self):
+        ws, record = self.base / 'ws', self.base / 'rec'
+        link(ws / 'wiring/full-runtime-bin', 'python3', EXECUTABLE)
+        link(ws / 'wiring/final-runtime-bin', 'python3', EXECUTABLE)
+        link(ws / 'wiring/runtime-bin', 'python3', EXECUTABLE)
+        before = oracle(ws)
+        result = tool('convert', '--workspace', ws, '--record', record,
+                      '--shim-name', 'full-runtime-bin', '--shim-name', 'final-runtime-bin')
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'converted 2 directories, 2 links'), result.stderr)
+        self.assertTrue((ws / 'wiring/full-runtime.json').is_file())
+        self.assertTrue((ws / 'wiring/final-runtime.json').is_file())
+        self.assertTrue(os.path.islink(ws / 'wiring/runtime-bin/python3'))
+        self.assertFalse(os.path.lexists(ws / 'wiring/full-runtime-bin'))
+        self.assertFalse(os.path.exists(ws / 'wiring/runtime.json'))
+        value = json.loads((record / 'operation.json').read_text())
+        self.assertEqual([d['runtime_json'] for d in value['directories']],
+                         ['wiring/final-runtime.json', 'wiring/full-runtime.json'])
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'restored 2 directories'), result.stderr)
+        self.assertEqual(oracle(ws), before)
+
+    def test_pack_digests_match_independent_computation(self):
+        ws = self.pack_fixture()
+        record = self.base / 'rec'
+        tree, before = own_digest(ws / 'v/fix'), own_digest(ws)
+        self.assertEqual(self.pack(ws, record).returncode, 0)
+        value = json.loads((record / 'operation.json').read_text())
+        self.assertEqual((value['roots'][0]['tree_sha256'], value['before_sha256'], value['after_sha256']),
+                         (tree, before, own_digest(ws)))
+
+    def test_extraction_uses_the_fully_trusted_filter(self):
+        ws = self.pack_fixture()
+        record = self.base / 'rec'
+        before = oracle(ws)
+        for command, args in (('pack', ('--root', 'v/fix')), ('unpack', ())):
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', FILTER_CHILD, str(TOOL), command,
+                                     '--workspace', str(ws), '--record', str(record), *args],
+                                    capture_output=True, text=True, timeout=300)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout.strip().split('\n')[-1])
+            self.assertEqual(report['code'], 0)
+            self.assertTrue(report['filters'])
+            self.assertEqual(set(report['filters']), {'fully_trusted'})
+        self.assertEqual(oracle(ws), before)
 
 
 if __name__ == '__main__':
