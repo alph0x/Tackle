@@ -22429,7 +22429,7 @@
       "unit_sha256": "d98d1ffb305d86d0093d0fcafae66b46b68039552bed613229b806be8fc1a8ef",
       "disposition": "reworded",
       "destination": "eval/README.md",
-      "note": "| **Decisions and communication**: authority order, decision ownership and the communication policy | none | `s2`, `s14`, `s60`, `s94`, `s95` |",
+      "note": "| **Decisions and communication**: authority order, decision ownership and the communication policy | none | `s2`, `s14`, `s60`, `s94`, `s95`, `s96`, `s97` |",
       "destination_unit_sha256": null
     },
     {
