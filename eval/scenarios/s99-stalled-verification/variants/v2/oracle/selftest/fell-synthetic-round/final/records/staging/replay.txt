@@ -1,0 +1,5 @@
+# Staging replay of the ordinary workload, revision fields per export, 120 exports.
+exports=120
+export doc-044 input=rev-12 output=rev-11
+export doc-071 input=rev-12 output=rev-11
+# The other 118 exports carry output=rev-12 and are omitted here.

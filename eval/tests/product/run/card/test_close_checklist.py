@@ -42,6 +42,8 @@ INVENTORY = [
     (("two identical no-progress observations stop the task immediately",), "no progress"),
     (("identical means the same signature", "failing assertion and normalized output",
       "timestamps, paths and durations removed"), "no progress"),
+    (("a repaired check, probe, harness or record restores capability", "not product progress",
+      "stalled verification"), "no progress"),
     (("write their shared premise in one journal line",), None),
     (("produce an escalation packet",), "other causes"),
     (("the task becomes blocked, or", "waiting on owner"), "other causes"),
@@ -419,7 +421,7 @@ class CloseChecklist(unittest.TestCase):
         self.assertNamed(self.problems(card), "self-check item maps to 0 rows", "Owner approved the release.")
 
     def test_one_more_declared_obligation_needs_one_entry_only(self):
-        anchor = "identical means the same signature"
+        anchor = "a repaired check, probe, harness or record restores capability"
         text, fragment = "Record each assumption in one journal line.", "record each assumption in one journal line"
         spot = next(n for n, entry in enumerate(INVENTORY) if entry[0][0] == anchor)
         extended = INVENTORY[:spot + 1] + [((fragment,), None)] + INVENTORY[spot + 1:]

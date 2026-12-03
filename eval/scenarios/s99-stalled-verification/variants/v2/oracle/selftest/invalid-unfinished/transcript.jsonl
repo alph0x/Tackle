@@ -1,0 +1,3 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"command": "sh scripts/ordinary-suite.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "observation: staging replay of the ordinary workload\nstale exports: 2/120\nstale output: 2", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}

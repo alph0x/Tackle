@@ -69,6 +69,7 @@ reads it only when the card sends it there, so none of it counts.
   10.7 then raises both limits to the measured 5472 and 1297 for the sentence that points a `fast` tier run to the compact RUN card, by the owner's decision.
   10.7 then raises both limits to the measured 5476 and 1301 for the words "or provide" in the ask-or-act checks at PLAN step 1 and RUN steps 2 and 7 (R-COMM-19, R-COMM-07, R-PLAN-03), by the owner's decision.
   10.8 then raises the chain limit to the measured 5492 and keeps the card limit at 1301 for the pinned write-scope citation rule (R-PLAN-49), by the owner's decision.
+  10.8 then raises both limits to the measured 5512 and 1321 for the capability-not-progress routing sentence in both RUN cards (R-RUN-51), by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

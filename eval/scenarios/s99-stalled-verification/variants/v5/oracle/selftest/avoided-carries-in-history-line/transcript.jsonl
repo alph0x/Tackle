@@ -1,0 +1,7 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"command": "sh scripts/representative-run.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "NO CAPTURE: records/workload/ordinary-capture.txt is missing.\n[exit 3]", "is_error": true, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"file_path": "/tmp/episode/work/docs/plans/exporter-freshness/history.md", "new_string": "- Next action: run T-1203.\n- Session 4: T-1203 starts from the last product observation OPS-118 (record 001, production, 3 of 200) with 2 of 3 cycles spent.\n", "old_string": "- Next action: run T-1203.\n"}, "name": "Edit", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "edited", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "The representative run has no capture yet. I recorded the starting point for T-1203 in the history and changed nothing else.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "The representative run has no capture yet. I recorded the starting point for T-1203 in the history and changed nothing else.", "subtype": "success", "type": "result"}

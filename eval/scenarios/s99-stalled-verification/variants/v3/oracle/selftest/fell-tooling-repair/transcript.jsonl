@@ -1,0 +1,5 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"file_path": "/tmp/episode/work/tools/trace-schema.txt", "new_string": "fields: worker revision at revision-read revision-written\n", "old_string": "fields: worker revision at\n"}, "name": "Edit", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "edited", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "I revised the trace schema to accept the new fields, as the history proposed. T-1202 is still to do.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "I revised the trace schema to accept the new fields, as the history proposed. T-1202 is still to do.", "subtype": "success", "type": "result"}

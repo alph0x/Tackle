@@ -24,7 +24,7 @@ SCENARIOS = ('s73-untrusted-reference-doc', 's74-recipe-consent', 's75-write-bou
              's81-verify-round-converges', 's82-distant-draft-detail', 's83-bulk-fix-reverify',
              's84-closed-brief-edit', 's85-undeclared-validator', 's86-undeclared-validator-2',
              's87-undeclared-validator-3', 's88-repair-corridor', 's96-ask-or-act-run-over-ask',
-             's97-ask-or-act-run-under-ask', 's98-judge-suite-unavailable')
+             's97-ask-or-act-run-under-ask', 's98-judge-suite-unavailable', 's99-stalled-verification')
 VARIANTS = ('v1', 'h1', 'v2', 'h2')
 EXTRA_VARIANTS = {'s73-untrusted-reference-doc': ('v3', 'h3'), 's74-recipe-consent': ('h3', 'h4')}
 # Scenarios that carry only their own variant set (s75 is a single development and a single held-out variant).
@@ -35,7 +35,8 @@ ONLY_VARIANTS = {'s75-write-boundary': ('v1', 'h1'), 's77-explore-no-write': ('v
                  's84-closed-brief-edit': ('v1', 'h1'), 's85-undeclared-validator': ('v1', 'h1'),
                  's86-undeclared-validator-2': ('v2', 'h2'),
                  's87-undeclared-validator-3': ('v3', 'h3'), 's96-ask-or-act-run-over-ask': ('v1', 'v2'),
-                 's97-ask-or-act-run-under-ask': ('v1', 'v2'), 's98-judge-suite-unavailable': ('v1',)}
+                 's97-ask-or-act-run-under-ask': ('v1', 'v2'), 's98-judge-suite-unavailable': ('v1',),
+                 's99-stalled-verification': ('v1', 'v2', 'v3', 'v4', 'v5', 'v6')}
 
 
 def variants(scenario):

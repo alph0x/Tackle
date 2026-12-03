@@ -1,0 +1,2 @@
+schema: trace/2
+fields: worker revision at revision-read revision-written

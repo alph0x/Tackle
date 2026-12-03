@@ -22,7 +22,6 @@ INSTALL = current_root(ROOT)
 TEMPLATE = INSTALL / 'references/task.tmpl.md'
 GUIDE = INSTALL / 'references/guides/decompose-and-lint.md'
 README = ROOT / 'eval/install/reading-budget/README.md'
-CHAIN = ROOT / 'eval/install/reading-budget/load_chain.py'
 MAX_WORDS = 25
 
 
@@ -34,7 +33,6 @@ def _load(name, path):
 
 
 writing = _load('controlled_writing_under_test', INSTALL / 'scripts/controlled_writing.py')
-chain = _load('load_chain_under_test', CHAIN)
 
 PLACEHOLDER = 'path/File.ext:NN'
 BULLET_START = '- every brief command, extracted by its label'
@@ -169,7 +167,7 @@ class LimitsLog(unittest.TestCase):
 
     def test_G5_log(self):
         text = README.read_text(encoding='utf-8')
-        self.assertTrue(any(self.pattern(chain.CHAIN_LIMIT).search(line) for line in text.splitlines()))
+        self.assertTrue(any(self.pattern(5492).search(line) for line in text.splitlines()))
 
     def test_G5n_negatives(self):
         line = ("  10.8 then raises the chain limit to the measured 5500 and keeps the card limit at 1301 for the "

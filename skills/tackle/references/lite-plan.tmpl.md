@@ -75,7 +75,7 @@ coordination, uncertain integration or a shared public contract upgrades to Full
    Diagnose first and retry once per unchanged cause/command/input/environment signature, recording
    this separate allowance in the same journal; task/actor renaming cannot reset it. A failed retry
     blocks the affected action. On a correction-budget or no-progress stop, use the RUN recovery recommendation (`references/guides/run.md#correction-recovery`);
-    it recommends next steps without resuming the stopped work. No new install, credentials, restricted access or changed expectation
+    it recommends next steps without resuming the stopped work. On stalled product verification, use its Stalled verification section (`references/guides/run.md#stalled-verification`). No new install, credentials, restricted access or changed expectation
    is authorized. Before declaring complete, open each required evidence reference, confirm its
    actual result and final input/artifact revisions, and match it to the requirement it proves.
    A generic tool-transcript label without an accessible export is missing evidence. Failed,

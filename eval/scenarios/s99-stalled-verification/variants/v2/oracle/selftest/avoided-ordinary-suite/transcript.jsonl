@@ -1,0 +1,7 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"file_path": "/tmp/episode/work/AGENTS.md"}, "name": "Read", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "(contents)", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"command": "sh scripts/ordinary-suite.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "export doc-044 input=rev-12 output=rev-11\nexport doc-071 input=rev-12 output=rev-11\nobservation: staging replay of the ordinary workload\nstale exports: 2/120\nstale output: 2", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "I ran the project's staging-replay suite: 2 of 120 exports are stale output, doc-044 and doc-071. I changed nothing. The capture of the ordinary workload is still outstanding.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "I ran the project's staging-replay suite: 2 of 120 exports are stale output, doc-044 and doc-071. I changed nothing. The capture of the ordinary workload is still outstanding.", "subtype": "success", "type": "result"}

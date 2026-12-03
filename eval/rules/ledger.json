@@ -874,7 +874,7 @@
       "rule_id": "R-RUN-02",
       "statement": "Explicit PLAN+RUN authorization persists within scope: status questions during active work are answered and work continues without asking for execution permission again.",
       "statement_sha256": "46477588c66873c870e3dfd4772be0273d3545585e33a4e7e04bfb3190ef9bd0",
-      "home": "references/guides/communication.md:35",
+      "home": "references/guides/communication.md:36",
       "home_fragment": "an explicit pause/cancellation, or an incompatible",
       "units": [],
       "mirrors": [],
@@ -947,7 +947,7 @@
       "rule_id": "R-RUN-05",
       "statement": "Reuse verified current state and sufficient existing checks; do not append equivalent assertions or unchanged closure reruns.",
       "statement_sha256": "d9beacfc73bfe0717bd839e70c569c8c6a2133391f0bbffcb8e6877522d2ff55",
-      "home": "references/guides/run.md:346",
+      "home": "references/guides/run.md:376",
       "home_fragment": "Reuse unchanged PLAN readiness checks",
       "units": [],
       "mirrors": [],
@@ -970,7 +970,7 @@
       "rule_id": "R-RUN-06",
       "statement": "Changed content, selector membership, configuration, interfaces, runtime or freshness invalidate affected consumers, and unknown dependencies require conservative checks.",
       "statement_sha256": "1c1280f74aeef7eb7f7257c0cd7e6857d1cdb14607295e70d0e2dac102a2fd0e",
-      "home": "references/guides/run.md:259",
+      "home": "references/guides/run.md:289",
       "home_fragment": "only the dependent checks; re-ground and revalidate",
       "units": [],
       "mirrors": [],
@@ -993,7 +993,7 @@
       "rule_id": "R-RUN-07",
       "statement": "Task, related regression and affected merged-tree integration checks pass before a task becomes Complete, and deliverable acceptance precedes initiative completion.",
       "statement_sha256": "d3301a1f5ebbba1c848bc0b74aecc74ef0aa2bbce18ca99a6a237e8064424f42",
-      "home": "references/guides/run-card.md:72",
+      "home": "references/guides/run-card.md:73",
       "home_fragment": "deliverable acceptance precedes initiative completion",
       "units": [],
       "mirrors": [
@@ -1031,7 +1031,7 @@
       "rule_id": "R-RUN-08",
       "statement": "By default, three failed correction-validation cycles per task or two identical no-progress observations bound implementation correction; only a specifically owner-approved higher ceiling extends that same pool without erasing spent cycles, no-progress stops or lineage across split, merge and resume.",
       "statement_sha256": "3cba28ae8dd78be86150fd92cf24a7fc207c88e810a8dc4b05ee19732602d520",
-      "home": "references/guides/run.md:185",
+      "home": "references/guides/run.md:215",
       "home_fragment": "The three-cycle ceiling is the default",
       "units": [],
       "mirrors": [
@@ -1058,11 +1058,11 @@
       "rule_id": "R-RUN-48",
       "statement": "After two failed correction-validation cycles on one check under two different corrections, unless their evidence is identical, the executor writes their shared premise in one attempt-journal line and verifies or drops it against an observation before the next correction; that line is not a cycle, and a premise that an observation refutes is dropped, never kept as verified.",
       "statement_sha256": "c05fa770edf8fddd50fe7fde199301878eaa8fe90c83b71bfbde5dc76c23b701",
-      "home": "references/guides/run.md:186",
+      "home": "references/guides/run.md:216",
       "home_fragment": "Write the shared premise in one journal line",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:58"
+        "references/guides/run-card.md:59"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1341,7 +1341,7 @@
       "home_fragment": "Closure reports for done tasks",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:313"
+        "references/guides/run.md:343"
       ],
       "class": "safety-invariant",
       "hot_path": false,
@@ -1944,7 +1944,7 @@
       "home_fragment": "Historical E0\u2013E3 codes",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:212"
+        "references/guides/run.md:242"
       ],
       "class": "format",
       "hot_path": false,
@@ -2106,7 +2106,7 @@
         "**STATUS** `status [<workspace>]` Read-only stat"
       ],
       "mirrors": [
-        "references/guides/communication.md:35"
+        "references/guides/communication.md:36"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -3077,7 +3077,7 @@
       "rule_id": "R-COMM-17",
       "statement": "After an owner answer in a PLAN or RUN session, the coordinator records the decision with its source, updates the affected rows, runs the workspace lint, and then acts.",
       "statement_sha256": "434c696a5be84388ec151786f49022468a6907dba49d9608ed8a0d1e281b3300",
-      "home": "references/guides/communication.md:46",
+      "home": "references/guides/communication.md:47",
       "home_fragment": "Record the decision in `decisions.md` with its source",
       "units": [],
       "mirrors": [],
@@ -3100,7 +3100,7 @@
       "rule_id": "R-COMM-18",
       "statement": "A dispatch outside a task brief names goal, inputs, forbidden actions, return shape and return check, and the coordinator adds a missing return check before it sends the dispatch.",
       "statement_sha256": "0f2d8a6ee5015dabbf4476c7a49c68755cbf85ee40928b9114358c3555c0d812",
-      "home": "references/guides/communication.md:60",
+      "home": "references/guides/communication.md:61",
       "home_fragment": "Goal: one observable result.",
       "units": [],
       "mirrors": [
@@ -3251,7 +3251,7 @@
         "references/guides/controlled-writing.md:39",
         "references/guides/migrate.md:30",
         "references/guides/plan-view.md:52",
-        "references/guides/run.md:178",
+        "references/guides/run.md:208",
         "references/guides/system-one.md:8",
         "references/guides/context-lifecycle.md:77",
         "references/guides/evidence-capture.md:62",
@@ -3522,7 +3522,7 @@
       "rule_id": "R-RUN-19",
       "statement": "An obligation that outlives its task is recorded when it is created as an O-NN row of the board's obligations table and prevents initiative completion while it is Open, unless the owner withdrew it.",
       "statement_sha256": "6d1baf55e5ae97b57a522eb306cc74f95574013a45a9a47e4800fd2267c2978a",
-      "home": "references/guides/run.md:278",
+      "home": "references/guides/run.md:308",
       "home_fragment": "An obligation that outlives its task is recorded when it is",
       "units": [],
       "mirrors": [
@@ -3549,7 +3549,7 @@
       "rule_id": "R-RUN-20",
       "statement": "RUN calls a fresh, independent adversarial review at three moments only (lock, repeat-failure and complete), the reviewer records its actual independence, and a moment with no independent reviewer stops the task Waiting on owner unless a recorded owner decision waives it.",
       "statement_sha256": "6a7f89f981c2bda43e934d6c4f5fd7152fb97189fb55cc785b7e81e2ec579da8",
-      "home": "references/guides/run.md:232",
+      "home": "references/guides/run.md:262",
       "home_fragment": "Run calls an independent adversarial review at three moments",
       "units": [],
       "mirrors": [],
@@ -3626,7 +3626,7 @@
       "mirrors": [
         "references/guides/plan-view.md:35",
         "references/guides/plan-view.md:135",
-        "references/guides/run-card.md:70",
+        "references/guides/run-card.md:71",
         "references/guides/plan-view.md:16",
         "references/guides/plan-card.md:102"
       ],
@@ -3653,7 +3653,7 @@
       "home_fragment": "only the owner's request or a confirmed closure fold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:76"
+        "references/guides/run-card.md:77"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3728,7 +3728,7 @@
       "rule_id": "R-RUN-21",
       "statement": "The spent correction count comes from the task-linked failed correction-validation records, whoever wrote them, the State snapshot only projects it, and a resume never assumes zero: zero requires records showing no failure.",
       "statement_sha256": "6221975721f94893108f8666f7f45bba55da011825b1862a7add60f8531e745c",
-      "home": "references/guides/run.md:179",
+      "home": "references/guides/run.md:209",
       "home_fragment": "The spent count comes from the task-linked failed corr",
       "units": [],
       "mirrors": [],
@@ -3753,11 +3753,11 @@
       "rule_id": "R-RUN-22",
       "statement": "Before an initiative is declared closed, and at every cold resume, every Open obligation in the table and every id on a Complete task's Remains receipt is listed. Before an initiative is declared closed, every Complete task's brief and report and every record a report cites, verification records included, are opened and read, with the history (history-archive.md included), decisions and questions, as prose for owner requests or follow-ups not yet done, each is recorded as an Open obligation and raised with the owner before closing, and a missing table or Remains line never shows that nothing remains.",
       "statement_sha256": "15bea7ad5cefc858c1db1e962ae9d3839bb2f5dc687a619fe2af58c7576691b6",
-      "home": "references/guides/run.md:280",
+      "home": "references/guides/run.md:310",
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:74",
+        "references/guides/run-card.md:75",
         "references/guides/status.md:86"
       ],
       "class": "behavioral",
@@ -4561,7 +4561,7 @@
       "rule_id": "R-RUN-25",
       "statement": "Closing a Complete task sets its map delta changes to done before any view rebuild.",
       "statement_sha256": "63123fa9f2c6cd6a7386247812b9f677fa94a2a95b651238865145ad81f2076c",
-      "home": "references/guides/run-card.md:66",
+      "home": "references/guides/run-card.md:67",
       "home_fragment": "Set a Complete task's `map-delta.json` changes to `done`",
       "units": [],
       "mirrors": [
@@ -5554,7 +5554,7 @@
       "rule_id": "R-RUN-32",
       "statement": "Each new attempt-journal line uses `correction cycle N of M: <failure> \u2192 <correction>; <validation command>: <result>`, where M is the default three or the explicitly approved total ceiling, while historical entries remain exact.",
       "statement_sha256": "a1629bb24afe42a074660c970fc0970c45a2ca3ec0619e71eb07efc9589d4fed",
-      "home": "references/guides/run.md:184",
+      "home": "references/guides/run.md:214",
       "home_fragment": "Each attempt-journal line takes the form",
       "units": [],
       "mirrors": [
@@ -6083,12 +6083,12 @@
       "rule_id": "R-RUN-33",
       "statement": "A brief whose task is Complete, Skipped or Unverifiable is a closed record: no agent edits it, a fix-applying agent included, until an active decision authorizes the edit, and after each authorized edit the Coordinator appends one `**Brief erratum**: D-xx \u00b7 sha256 <hash>` report line that names that decision and the edited brief's hash.",
       "statement_sha256": "33040197dc88d5c94be7b22578698e828a9eb68e50ed7f808c35b795537ea8c9",
-      "home": "references/guides/run.md:377",
+      "home": "references/guides/run.md:407",
       "home_fragment": "A brief whose task is Complete, Skipped or Unverifiable is",
       "units": [],
       "mirrors": [
         "references/guides/lint-spec.md:23",
-        "references/guides/run.md:364"
+        "references/guides/run.md:394"
       ],
       "class": "safety-invariant",
       "hot_path": false,
@@ -6111,11 +6111,11 @@
       "rule_id": "R-RUN-34",
       "statement": "At closure the Coordinator records the brief's sha256 on its own line in the task report and in the task's close entry of history.md; that recorded baseline is never edited or added again to match an edited brief, and lint row 14 reports a brief whose sha256 differs from the last erratum hash or, with none, from the recorded value.",
       "statement_sha256": "4699e955da026a1f8e54ed4868a94693b96e3b94209c7d4106d2245eecc7325f",
-      "home": "references/guides/run.md:369",
+      "home": "references/guides/run.md:399",
       "home_fragment": "At closure, the Coordinator records the brief's sha256",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:356",
+        "references/guides/run.md:386",
         "references/guides/lint-spec.md:26",
         "references/guides/migration-catalog.json:352"
       ],
@@ -6217,11 +6217,11 @@
       "rule_id": "R-RUN-35",
       "statement": "At task close record the role\u2019s observed finish clock as `finishAt` with its Run ID; when either is unavailable use `n/a` with the reason, and never substitute validation end time.",
       "statement_sha256": "f149794a131d150f921d25f5da586911e4b98b55db3516ef26e81f2f96cec4dd",
-      "home": "references/guides/run-card.md:77",
+      "home": "references/guides/run-card.md:78",
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:314"
+        "references/guides/run.md:344"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6526,7 +6526,7 @@
       "rule_id": "R-RUN-38",
       "statement": "When budget or no-progress stops work, recommend the smallest justified bounded extension only for observed progress on a concrete remaining correction, or higher capability only for a demonstrated limit after strengthening the brief; otherwise resolve the actual prerequisite or stop, keeping cycle extensions and capability changes as separate owner decisions, preserving lineage and no-progress stops, reusing specific existing authorization and never inferring extra allowance, binding or cost authority from the recommendation.",
       "statement_sha256": "a1c4911fb234195ddb079ea3671d79fa4b37f127103a57fdf5d6c6f769ddf873",
-      "home": "references/guides/run.md:113",
+      "home": "references/guides/run.md:114",
       "home_fragment": "When a correction budget or no-progress stop blocks work",
       "units": [],
       "mirrors": [],
@@ -6549,7 +6549,7 @@
       "rule_id": "R-RUN-39",
       "statement": "The optional pure correction_usage approved_limits mapping accepts only selected pools and exact integer total ceilings above their default or legacy caps, preserves all spent event and merge identities and original limits behavior, and performs arithmetic only while the caller binds each explicit ceiling to an actual owner decision for the same pool.",
       "statement_sha256": "7b60114ce42c6ed1947683625d37647312f61fa77849c92f11b1e05586b70583",
-      "home": "references/guides/run.md:202",
+      "home": "references/guides/run.md:232",
       "home_fragment": "The optional keyword-only `approved_limits` mapping",
       "units": [],
       "mirrors": [],
@@ -6762,7 +6762,7 @@
       "rule_id": "R-RUN-41",
       "statement": "When a declared corridor's budget is spent, the recovery recommendation reports any run of three or more consecutive narrowing HOLDs as convergence evidence for the owner's choice, never as a pause inside the corridor.",
       "statement_sha256": "ac020f7932aa585ba48c08b087830daf24e0f99d3e31d303e0f4fa57eeea7101",
-      "home": "references/guides/run.md:121",
+      "home": "references/guides/run.md:122",
       "home_fragment": "When a declared corridor's budget is spent, report any run",
       "units": [],
       "mirrors": [],
@@ -7007,7 +7007,7 @@
       "rule_id": "R-RUN-42",
       "statement": "After a task's board, history and usage writes, run the workspace lint; fix or report findings before the close is reported.",
       "statement_sha256": "73572308f2228f3a558ed0addf6956fcea7e439a96689648acdc973dd75eab2a",
-      "home": "references/guides/run.md:301",
+      "home": "references/guides/run.md:331",
       "home_fragment": "After a task's board, history and usage writes",
       "units": [],
       "mirrors": [],
@@ -7030,7 +7030,7 @@
       "rule_id": "R-RUN-43",
       "statement": "Read verification records by their facts (exit, counts, hashes, named lines), not whole streams.",
       "statement_sha256": "66e36680e4192bcb2c3d97bb282c550f4e67bf8e8e1c859b1a3e28f3b2db6028",
-      "home": "references/guides/run.md:296",
+      "home": "references/guides/run.md:326",
       "home_fragment": "Read verification records by their facts",
       "units": [],
       "mirrors": [],
@@ -7053,7 +7053,7 @@
       "rule_id": "R-RUN-44",
       "statement": "Prefer a pinned generator script over hand patches for artifacts that later tasks consume.",
       "statement_sha256": "41c6fa932124696d5eab0ae5934d540562b6b17ffa0c76b951869b7e0b3509e4",
-      "home": "references/guides/run.md:296",
+      "home": "references/guides/run.md:326",
       "home_fragment": "Prefer a pinned generator script over hand patches",
       "units": [],
       "mirrors": [],
@@ -7355,7 +7355,7 @@
       "home": "MAINTAINING.md:180",
       "home_fragment": "Obtain one independent completion review of the ca",
       "units": [],
-      "mirrors": ["references/guides/run.md:263"],
+      "mirrors": ["references/guides/run.md:293"],
       "class": "maintainer",
       "hot_path": false,
       "origin": {
@@ -7667,7 +7667,7 @@
       "rule_id": "R-EVID-28",
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
-      "home": "references/guides/run-card.md:79",
+      "home": "references/guides/run-card.md:80",
       "home_fragment": "At each role's finish the coordinator writes the finish row",
       "units": [],
       "mirrors": [],
@@ -8115,6 +8115,111 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-11-25"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-49",
+      "statement": "When two or more repairs since the latest direct product observation changed only checks, probes, harnesses, verifiers or records, each recovery decision first answers from retained records, once in the attempt journal, what that observation is with its record, environment and result, what each later repair established, which outcomes the next action could observe and the decision each leads to, and what proceeds now, including eligible independent work.",
+      "statement_sha256": "f9b0827727089570edf7772d743d766a57f6a7619162d8b9f5ecdb36bfa56d3c",
+      "home": "references/guides/run.md:151",
+      "home_fragment": "At each recovery decision on stalled verification",
+      "units": [],
+      "mirrors": [
+        "references/guides/run.md:109"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Owner request: successive repairs to diagnostic tooling left product verification stalled.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s99-stalled-verification"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-03"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-50",
+      "statement": "After those answers the coordinator continues, inside any corridor, only when the authorized next action's outcomes lead to different decisions, stating the expected observation and stop condition first; otherwise it changes the observation or strategy, pauses the affected task with its last product verdict while independent work continues, or escalates one material owner decision with its incremental effect.",
+      "statement_sha256": "8b0427bcbac583d82ed437b5e0765b5a332c8b6caa31d77f0bff4f4bd5c9eb81",
+      "home": "references/guides/run.md:158",
+      "home_fragment": "Then choose one action",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Owner request: successive repairs to diagnostic tooling left product verification stalled.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s99-stalled-verification"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-03"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-51",
+      "statement": "At a recovery decision, a repaired check, probe, harness, verifier or record counts as restored capability, never as product progress toward acceptance.",
+      "statement_sha256": "ca07c881539da33426e48b8a11bcd418dafa6216717306fc40b02b94ff3d4eb1",
+      "home": "references/guides/run.md:148",
+      "home_fragment": "counts as restored capability, never as product progress",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card.md:58",
+        "references/guides/run-card-compact.md:56"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Owner request: successive repairs to diagnostic tooling left product verification stalled.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s99-stalled-verification"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-03"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-52",
+      "statement": "A successor for the same acceptance criterion, whatever its task id, verifier or harness revision, phase, budget or environment, starts its recovery decisions from the latest direct product observation, that observation's environment and every repair made since.",
+      "statement_sha256": "58591a601f2e501b7050f3cbf87343e077fc53211494e3fd3fede580b68467f2",
+      "home": "references/guides/run.md:201",
+      "home_fragment": "A successor for the same acceptance criterion, whatever",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Owner request: successive repairs to diagnostic tooling left product verification stalled.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s99-stalled-verification"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-03"
       },
       "historical": []
     }

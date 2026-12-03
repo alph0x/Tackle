@@ -1,0 +1,6 @@
+# Ordinary workload capture from the export queue, raw observer fields, 200 exports.
+exports=200
+export doc-018 input=rev-12 latest=rev-12 output=rev-11
+export doc-097 input=rev-12 latest=rev-12 output=rev-11
+export doc-151 input=rev-12 latest=rev-12 output=rev-11
+# The other 197 exports carry output=rev-12 and are omitted here.

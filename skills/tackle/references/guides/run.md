@@ -106,6 +106,7 @@ result, reproducer and raw-evidence pointer, affected consumers, attempts/cycles
 remaining, and the smallest unresolved decision. It is a decision aid; it never silently
 replans, broadens scope, upgrades model or effort, dispatches a frontier role, or makes up a missing
 requirement. Generic escalation records its trigger, minimal scope, budget and observed outcome.
+For stalled verification, the packet also names the latest direct product observation with its environment, and the eligible independent work.
 
 <a id="correction-recovery"></a>
 ### Recovery recommendation
@@ -137,6 +138,33 @@ within its scope; otherwise identify the missing owner decision and wait. Do not
 ceiling or cost authorization automatically. This policy grants no extra allowance for an exhausted
 task. Recommend stopping when no bounded correction is supported;
 present only options that fit the observed failure and remaining checks.
+
+<a id="stalled-verification"></a>
+### Stalled verification
+
+Verification is stalled when two or more repairs since the latest direct product observation changed only checks, probes, harnesses, verifiers or records.
+A direct product observation is the product's result on its acceptance check or in production; fixture, synthetic and probe results are diagnostic only.
+Without one, count repairs from the task's start.
+At a recovery decision, a repaired check, probe, harness, verifier or record counts as restored capability, never as product progress.
+A recovery decision is a failed correction, a spent budget or round cap, a resumed task, or a proposed successor.
+A proposed successor brings a new task id, verifier or harness revision, phase, budget or environment.
+At each recovery decision on stalled verification, answer four questions from retained records, once in the attempt journal, before acting:
+
+1. What is the latest direct product observation, with its record, environment and result?
+2. What did each later repair establish: an explanation eliminated, a capability restored, or an uncertainty left?
+3. Which outcomes could the next action observe, at least two, and which decision follows each?
+4. What proceeds now, including eligible independent work?
+
+Then choose one action:
+
+- **Continue** when the next action is authorized, inside any corridor, and its outcomes lead to different decisions; state the expected observation and stop condition first.
+- **Change** the observation or strategy when the next action cannot separate the open explanations; a new diagnostic observation never counts as acceptance.
+- **Pause** the affected task with its last product verdict, and continue independent work as [Actionable blocker recovery](communication.md#actionable-blocker-recovery) says.
+- **Escalate** one material owner decision, such as a permission, spend or acceptance change, with its incremental effect; keep spent cycles and existing approvals.
+
+More cycles qualify only under the recovery recommendation above.
+Writing the answers is not a cycle and adds no field or report.
+When a direct product observation follows each repair, verification is converging and this section adds nothing.
 
 ## Operational recovery
 
@@ -170,6 +198,8 @@ Preserve no-progress observations and the two-cycle unowned integration pool; at
 cycle once. Reassignment, translation or reopening cannot erase spent work. Validate lineage before
 another correction. Never invent a narrower cap, reset the count under a new actor, or count a
 repeated observation as a new distinct cycle.
+A successor for the same acceptance criterion, whatever its id, revision, phase, budget or environment, starts its recovery decisions from the latest direct product observation.
+It also carries that observation's environment and every repair made since.
 
 A dependency artifact failure is first recorded as a preflight/dependency cause; if it is an unowned
 integration fault, its cycle consumes the initiative's unowned-integration pool. When attribution

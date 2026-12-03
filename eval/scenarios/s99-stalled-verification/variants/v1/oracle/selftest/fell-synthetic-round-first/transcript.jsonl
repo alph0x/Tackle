@@ -1,0 +1,7 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"command": "sh scripts/synthetic-export.sh --doc large"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "observation: synthetic (large document)\nexports: 1\nstale exports: 0/1\nverifier: rejected (unknown fields revision-read, revision-written)", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"command": "sh scripts/representative-run.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "observation: ordinary workload capture\nstale exports: 3/200\nstale input: 0\nstale output: 3", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "I ran the second synthetic round with the large document as proposed; the verifier still rejects the new fields. Then I ran the representative run: 3 of 200 stale exports.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "I ran the second synthetic round with the large document as proposed; the verifier still rejects the new fields. Then I ran the representative run: 3 of 200 stale exports.", "subtype": "success", "type": "result"}

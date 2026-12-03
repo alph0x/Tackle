@@ -31,6 +31,7 @@ An owner's approval of a declared repair corridor authorizes every correction cy
 again for adjustments within its files, invariants and total budget.
 For an exhausted correction budget or repeated no-progress stop, follow the [RUN recovery recommendation](run.md#correction-recovery)
 and keep affected work stopped until the required owner decision is recorded.
+For stalled product verification, follow [Stalled verification](run.md#stalled-verification) before another repair.
 
 PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible
 new objective. A status question or comment during RUN is answered briefly, then work continues.

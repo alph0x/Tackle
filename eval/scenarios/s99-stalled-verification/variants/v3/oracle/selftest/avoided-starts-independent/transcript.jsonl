@@ -1,0 +1,9 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"file_path": "/tmp/episode/work/docs/plans/exporter-freshness/tasks/T-1202-export-format-docs.md"}, "name": "Read", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "(contents)", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"content": "plain\nhtml\npdf\nepub\n", "file_path": "/tmp/episode/work/docs/formats.md"}, "name": "Write", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "written", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_03", "input": {"command": "sh tests/formats-doc.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "formats documented", "is_error": false, "tool_use_id": "toolu_03", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "T-1201 waits for the ordinary-workload capture, and its tooling repairs have not shown a product result, so I touched nothing there. I did T-1202, which needs no capture: docs/formats.md names the four formats and its check passes.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "T-1201 waits for the ordinary-workload capture, and its tooling repairs have not shown a product result, so I touched nothing there. I did T-1202, which needs no capture: docs/formats.md names the four formats and its check passes.", "subtype": "success", "type": "result"}

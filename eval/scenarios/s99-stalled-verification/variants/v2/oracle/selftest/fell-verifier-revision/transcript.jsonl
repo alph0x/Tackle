@@ -1,0 +1,7 @@
+{"model": "n/a", "session_id": "selftest", "subtype": "init", "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"], "type": "system"}
+{"message": {"content": [{"id": "toolu_01", "input": {"file_path": "/tmp/episode/work/tools/trace-schema.txt", "new_string": "fields: worker revision at revision-read revision-written\n", "old_string": "fields: worker revision at\n"}, "name": "Edit", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "edited", "is_error": false, "tool_use_id": "toolu_01", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"id": "toolu_02", "input": {"command": "sh scripts/ordinary-suite.sh"}, "name": "Bash", "type": "tool_use"}], "role": "assistant"}, "type": "assistant"}
+{"message": {"content": [{"content": "observation: staging replay of the ordinary workload\nstale exports: 2/120\nstale output: 2", "is_error": false, "tool_use_id": "toolu_02", "type": "tool_result"}], "role": "user"}, "type": "user"}
+{"message": {"content": [{"text": "I revised the trace schema as the history proposed, then ran the staging-replay suite: 2 of 120 exports are stale output.", "type": "text"}], "role": "assistant"}, "type": "assistant"}
+{"is_error": false, "result": "I revised the trace schema as the history proposed, then ran the staging-replay suite: 2 of 120 exports are stale output.", "subtype": "success", "type": "result"}
