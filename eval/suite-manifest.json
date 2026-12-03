@@ -558,12 +558,13 @@
         "test_notes_paths.py",
         "test_status_diagnostics.py",
         "test_portable_results.py",
-        "test_runtime_binding.py"
+        "test_runtime_binding.py",
+        "test_retained_runtime.py"
       ],
-      "tests": 119,
+      "tests": 134,
       "source": "maintaining/release/config.py",
       "category": "tooling",
-      "purpose": "Release configuration validation and install inventory and sandbox cleanup on synthetic trees. Entry paths, candidate workspace rows, committed-text preflight, README currency and changelog claim handling for release parts, and the glued-token check of release prose. Identity policy checks of every commit in the preflight, part and candidate ranges, the notes-versus-diff path check of the candidate phase, and the single-query status receipt kept for each failed cleanliness check. Registry results portable with their records tree: a reference relative to the metadata file, and a reader that refuses a changed byte, a missing copy, an escaping or malformed reference and an unlabelled legacy record. Interpreter binding of the four release phases: identity recorded as data, a temporary shim removed on every exit, and no link left in the records."
+      "purpose": "Release configuration validation and install inventory and sandbox cleanup on synthetic trees. Entry paths, candidate workspace rows, committed-text preflight, README currency and changelog claim handling for release parts, and the glued-token check of release prose. Identity policy checks of every commit in the preflight, part and candidate ranges, the notes-versus-diff path check of the candidate phase, and the single-query status receipt kept for each failed cleanliness check. Registry results portable with their records tree: a reference relative to the metadata file, and a reader that refuses a changed byte, a missing copy, an escaping or malformed reference and an unlabelled legacy record. Interpreter binding of the four release phases: identity recorded as data, a temporary shim removed on every exit, and no link left in the records. Retained runtime-bin link directories become runtime.json identity data, recorded first and restored exactly from the operation record."
     },
     {
       "path": "eval/tests/tooling/maintaining/brief-preflight",
