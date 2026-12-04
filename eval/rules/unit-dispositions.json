@@ -3414,7 +3414,7 @@
       "unit_sha256": "d68ed34a6ea822c24a5449e1dddd4585d8540b2abd222b32e883a1ced4da922f",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible new objective.",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
       "destination_unit_sha256": null
     },
     {
@@ -3579,7 +3579,7 @@
       "unit_sha256": "fe1bcde8fdaff00519a6c49511f60358a4372743c0a4b358e895d7b2620d8464",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible new objective.",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
       "destination_unit_sha256": null
     },
     {
@@ -3709,7 +3709,7 @@
       "unit_sha256": "9b843f663fbbab944cab921b3d87aae4d267a2e1cd1a7d29cd486f9e2e42370c",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible new objective.",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
       "destination_unit_sha256": null
     },
     {
@@ -3733,7 +3733,7 @@
       "unit_sha256": "5fc1162466bf832f499eef289eb325e089aec265c497fe6f15fc572e018f185c",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible new objective.",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
       "destination_unit_sha256": null
     },
     {
@@ -5088,7 +5088,7 @@
       "unit_sha256": "3d941d8a043ac1fe820d1a8b83192066db567139bff0127a70bd525ba84a230d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null
     },
     {
@@ -5097,7 +5097,7 @@
       "unit_sha256": "cb47145b2b55084ee8fa84821a54f89a72f0cd0fe27ae73e0de0b253cd1edcea",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null
     },
     {
@@ -5151,7 +5151,7 @@
       "unit_sha256": "667aa5cb028132d6393635b0863c5d26f201103e260caa3434f78ef1d843c1c8",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible new objective.",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -5166,7 +5166,7 @@
       "unit_sha256": "c00a1a3972b6461e802a2ea98c8b12a50dac933e63baa548291046f43656d500",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -5181,7 +5181,7 @@
       "unit_sha256": "c1b36e120fb419a006fdc812e62dde4cc7d8f37d7dbd53576965683faa4a6c14",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null
     },
     {
@@ -6145,7 +6145,7 @@
       "disposition": "merged",
       "destination": "references/task.tmpl.md",
       "note": null,
-      "destination_unit_sha256": "aa8492db537e242041dc8abe3e87ed0a68887126bbbb775f5c2bfd2b68c981f4"
+      "destination_unit_sha256": "18e951f51d2d78dc345c247b17c8966fa5b399654d980822a3e0e144ae486934"
     },
     {
       "path": "references/point.tmpl.md",
@@ -7259,7 +7259,7 @@
       "unit_sha256": "bd6d5fa11ba8f630d81bc45f11092da26d80e9c3b33cc29a098bbbe7357fb4e3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null
     },
     {
@@ -18171,7 +18171,7 @@
       "unit_sha256": "bc4977a312823cf73777cadda8bbe18cfaf16828cff52c22acdc1cde7b51b867",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none qualifies, report what awaits whom; stop.",
       "destination_unit_sha256": null
     },
     {
@@ -20539,7 +20539,7 @@
       "unit_sha256": "a35fa704d1d40a2cbcf345d25e6ba4a070f3b84b81f5e3e166438cffd18704ea",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "**Depends on**: {{none / T-NN \u2014 name the artifact consumed}}.",
+      "note": "**Depends on**: {{none / T-NN \u2014 predecessors that must be Complete; name artifact-only prerequisites under Consumes}}.",
       "destination_unit_sha256": null
     },
     {
@@ -23013,6 +23013,174 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [migrate/compact.py](migrate/compact.py) | `5365750a0d06f89d43050b3cbebe9b3875b1071c0c1e99d8cea0468f0ad367b4` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 3,
+      "unit_sha256": "1506210e51f760ba38a3b14067b80605c424f6d39e80e73066e79b20c8763fac",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 9,
+      "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "If none qualifies, report what awaits whom; stop.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 15,
+      "unit_sha256": "b076477674b4b5dd1027db807f831e9e88d949c4884f8cf58250b71d02cf3c86",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 65,
+      "unit_sha256": "8a7fdabaa415df5fa01238a52d550ecb23555d302d27107ae47f6dc6643dec02",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "The coordinator chooses the next action; pending required proof cannot support Complete.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 72,
+      "unit_sha256": "a45277a530722f56b0db559309f731f94d3c25932b28ae1d646286899d13bcfd",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Return to Pick within the authorized scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 3,
+      "unit_sha256": "1506210e51f760ba38a3b14067b80605c424f6d39e80e73066e79b20c8763fac",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 9,
+      "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "If none qualifies, report what awaits whom; stop.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 15,
+      "unit_sha256": "b076477674b4b5dd1027db807f831e9e88d949c4884f8cf58250b71d02cf3c86",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 62,
+      "unit_sha256": "8a7fdabaa415df5fa01238a52d550ecb23555d302d27107ae47f6dc6643dec02",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "The coordinator chooses the next action; pending required proof cannot support Complete.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 69,
+      "unit_sha256": "a45277a530722f56b0db559309f731f94d3c25932b28ae1d646286899d13bcfd",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Return to Pick within the authorized scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 14,
+      "unit_sha256": "c495a6793859f45c23eaca3c86cc9da79c9fb60f939bee27e89d4559f1aceb6a",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "| Existing user instruction or sufficient intent anchors | Record the applicable objective, result, scope and exclusions; proceed within that authorization. On RUN resumption, recover the active order and its limits from the original record. Do not reconfirm existing authorization. |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 36,
+      "unit_sha256": "4d8770eb125441c256346311e396893b35bc3e12813167954675e3af968460eb",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and sessions until completion, explicit pause or cancellation, or an incompatible new objective.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 9,
+      "unit_sha256": "aa8492db537e242041dc8abe3e87ed0a68887126bbbb775f5c2bfd2b68c981f4",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "**Depends on**: {{none / T-NN — predecessors that must be Complete; name artifact-only prerequisites under Consumes}}.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 89,
+      "unit_sha256": "58c2b7ede358377b354228f39c7153cdc77c87552fd9871cab2a499b0e6aef18",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "`{{name}}` at `{{path.ext:NN}} — \"{{fragment}}\"`; {{required revision, start check and pass condition}}",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 94,
+      "unit_sha256": "46d45090ebed02ac951eab8da3478763267a5a0c25d275b92db7da1212db0bcf",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "**Dependencies**: {{why each input gates start or needs full acceptance; label ordering-only edges}}.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/decompose-and-lint.md",
+      "line": 84,
+      "unit_sha256": "c9de191cfe22b420d4735377cfb70a4914f10d2f81b39ca0d41d85933d4bbfd7",
+      "disposition": "reworded",
+      "destination": "references/guides/decompose-and-lint.md",
+      "note": "interfaces and dependency crossings are coherent, including configuration consumers.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/decompose-and-lint.md",
+      "line": 194,
+      "unit_sha256": "4220ac2c4f92d085cb1487db0564b2e6d068f28c514f8d91a6fb87ee26c17caf",
+      "disposition": "reworded",
+      "destination": "references/guides/decompose-and-lint.md",
+      "note": "For lock or completion review, recommend one tier above the Executor.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/decompose-and-lint.md",
+      "line": 195,
+      "unit_sha256": "63e8ffbeb371b1246a26daed986a1f95917aafdab70913473a678806840ffe2d",
+      "disposition": "reworded",
+      "destination": "references/guides/decompose-and-lint.md",
+      "note": "Use the observed owner-confirmed binding, and record any limitation.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "not",
+          "reason": "A missing preferred tier remains a recorded limitation; actual owner-confirmed binding governs review."
+        }
+      ]
     }
   ]
 }

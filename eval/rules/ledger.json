@@ -723,7 +723,7 @@
       "rule_id": "R-PLAN-09",
       "statement": "Long initiatives may prepare milestones; every requirement keeps an owner, and deferred tasks stay Draft until verified Ready.",
       "statement_sha256": "69a94acb2074238280e8a2ac7a65098bcad79386d4384fc83f55ce0c84a13d05",
-      "home": "references/guides/decompose-and-lint.md:121",
+      "home": "references/guides/decompose-and-lint.md:127",
       "home_fragment": "Long initiatives may use optional milestones",
       "units": [],
       "mirrors": [],
@@ -822,7 +822,7 @@
       "rule_id": "R-PLAN-12",
       "statement": "Planning always runs on a more capable tier than the Executor's whenever more than one suitable tier binds; a one-tier harness records its limitation. These are role proposals, not claims that a host binding occurred.",
       "statement_sha256": "f2516914cd7def40bbf47bf3973d6b24cd128e5ac88a7d378b148c84cc53d2ff",
-      "home": "references/guides/decompose-and-lint.md:174",
+      "home": "references/guides/decompose-and-lint.md:180",
       "home_fragment": "Planning always runs on a more capable tier",
       "units": [],
       "mirrors": [],
@@ -872,13 +872,13 @@
     },
     {
       "rule_id": "R-RUN-02",
-      "statement": "Explicit PLAN+RUN authorization persists within scope: status questions during active work are answered and work continues without asking for execution permission again.",
-      "statement_sha256": "46477588c66873c870e3dfd4772be0273d3545585e33a4e7e04bfb3190ef9bd0",
-      "home": "references/guides/communication.md:36",
-      "home_fragment": "an explicit pause/cancellation, or an incompatible",
+      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone.",
+      "statement_sha256": "cb057a4d81c66493032fc18f80628d60919ae9a185e2623b0dbda1424707bc48",
+      "home": "references/guides/communication.md:45",
+      "home_fragment": "An explicit RUN order, including PLAN+RUN",
       "units": [],
       "mirrors": [],
-      "class": "behavioral",
+      "class": "safety-invariant",
       "hot_path": false,
       "origin": {
         "added_in": "8.2.0",
@@ -888,7 +888,8 @@
       "evidence": {
         "status": "untested",
         "scenarios": [
-          "s60-communication-policy"
+          "s60-communication-policy",
+          "s100-run-continuity"
         ],
         "cohort_id": null,
         "as_of": "2026-09-24"
@@ -922,8 +923,8 @@
     },
     {
       "rule_id": "R-RUN-04",
-      "statement": "RUN records the pinned procedure, current contract, dependency outputs, environment and write scope.",
-      "statement_sha256": "3d941d8a043ac1fe820d1a8b83192066db567139bff0127a70bd525ba84a230d",
+      "statement": "RUN records the pinned procedure, current contract, hard dependency status, verified start inputs, environment and write scope.",
+      "statement_sha256": "5a42e1399bee06285c11483ada9d5147d49a6e3c180868c8e511b44fa27333d3",
       "home": "references/guides/run-card.md:15",
       "home_fragment": "Check the pinned procedure, which never changes silently",
       "units": [],
@@ -947,7 +948,7 @@
       "rule_id": "R-RUN-05",
       "statement": "Reuse verified current state and sufficient existing checks; do not append equivalent assertions or unchanged closure reruns.",
       "statement_sha256": "d9beacfc73bfe0717bd839e70c569c8c6a2133391f0bbffcb8e6877522d2ff55",
-      "home": "references/guides/run.md:376",
+      "home": "references/guides/run.md:378",
       "home_fragment": "Reuse unchanged PLAN readiness checks",
       "units": [],
       "mirrors": [],
@@ -970,7 +971,7 @@
       "rule_id": "R-RUN-06",
       "statement": "Changed content, selector membership, configuration, interfaces, runtime or freshness invalidate affected consumers, and unknown dependencies require conservative checks.",
       "statement_sha256": "1c1280f74aeef7eb7f7257c0cd7e6857d1cdb14607295e70d0e2dac102a2fd0e",
-      "home": "references/guides/run.md:289",
+      "home": "references/guides/run.md:291",
       "home_fragment": "only the dependent checks; re-ground and revalidate",
       "units": [],
       "mirrors": [],
@@ -1303,7 +1304,7 @@
       "home_fragment": "deduplicate against everything seen",
       "units": [],
       "mirrors": [
-        "references/guides/decompose-and-lint.md:33"
+        "references/guides/decompose-and-lint.md:37"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -1341,7 +1342,7 @@
       "home_fragment": "Closure reports for done tasks",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:343"
+        "references/guides/run.md:345"
       ],
       "class": "safety-invariant",
       "hot_path": false,
@@ -2106,7 +2107,7 @@
         "**STATUS** `status [<workspace>]` Read-only stat"
       ],
       "mirrors": [
-        "references/guides/communication.md:36"
+        "references/guides/communication.md:52"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -3077,7 +3078,7 @@
       "rule_id": "R-COMM-17",
       "statement": "After an owner answer in a PLAN or RUN session, the coordinator records the decision with its source, updates the affected rows, runs the workspace lint, and then acts.",
       "statement_sha256": "434c696a5be84388ec151786f49022468a6907dba49d9608ed8a0d1e281b3300",
-      "home": "references/guides/communication.md:47",
+      "home": "references/guides/communication.md:61",
       "home_fragment": "Record the decision in `decisions.md` with its source",
       "units": [],
       "mirrors": [],
@@ -3100,7 +3101,7 @@
       "rule_id": "R-COMM-18",
       "statement": "A dispatch outside a task brief names goal, inputs, forbidden actions, return shape and return check, and the coordinator adds a missing return check before it sends the dispatch.",
       "statement_sha256": "0f2d8a6ee5015dabbf4476c7a49c68755cbf85ee40928b9114358c3555c0d812",
-      "home": "references/guides/communication.md:61",
+      "home": "references/guides/communication.md:75",
       "home_fragment": "Goal: one observable result.",
       "units": [],
       "mirrors": [
@@ -3243,7 +3244,7 @@
         "references/guides/full-checks.md:109",
         "references/guides/full-checks.md:111",
         "references/guides/evidence-capture.md:22",
-        "references/guides/decompose-and-lint.md:124",
+        "references/guides/decompose-and-lint.md:130",
         "references/guides/context-lifecycle.md:86",
         "references/guides/record-lifecycle.md:67",
         "references/guides/codex-native-usage.md:10",
@@ -3522,7 +3523,7 @@
       "rule_id": "R-RUN-19",
       "statement": "An obligation that outlives its task is recorded when it is created as an O-NN row of the board's obligations table and prevents initiative completion while it is Open, unless the owner withdrew it.",
       "statement_sha256": "6d1baf55e5ae97b57a522eb306cc74f95574013a45a9a47e4800fd2267c2978a",
-      "home": "references/guides/run.md:308",
+      "home": "references/guides/run.md:310",
       "home_fragment": "An obligation that outlives its task is recorded when it is",
       "units": [],
       "mirrors": [
@@ -3753,7 +3754,7 @@
       "rule_id": "R-RUN-22",
       "statement": "Before an initiative is declared closed, and at every cold resume, every Open obligation in the table and every id on a Complete task's Remains receipt is listed. Before an initiative is declared closed, every Complete task's brief and report and every record a report cites, verification records included, are opened and read, with the history (history-archive.md included), decisions and questions, as prose for owner requests or follow-ups not yet done, each is recorded as an Open obligation and raised with the owner before closing, and a missing table or Remains line never shows that nothing remains.",
       "statement_sha256": "15bea7ad5cefc858c1db1e962ae9d3839bb2f5dc687a619fe2af58c7576691b6",
-      "home": "references/guides/run.md:310",
+      "home": "references/guides/run.md:312",
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
@@ -4046,7 +4047,7 @@
       "home_fragment": "readiness fixtures call it with the acceptance script's",
       "units": [],
       "mirrors": [
-        "references/guides/decompose-and-lint.md:87"
+        "references/guides/decompose-and-lint.md:93"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -4067,7 +4068,7 @@
       "rule_id": "R-PLAN-14",
       "statement": "Scoping a change to a count, literal or row set searches the value and its consumers across the repository, not chosen phrases in chosen directories.",
       "statement_sha256": "62e05232e40d92f2b38952735ee81b0422eb3910c1dd0335394bdeff33ff5455",
-      "home": "references/guides/decompose-and-lint.md:11",
+      "home": "references/guides/decompose-and-lint.md:15",
       "home_fragment": "Scope a change to a count, literal or row set by searching",
       "units": [],
       "mirrors": [],
@@ -4090,7 +4091,7 @@
       "rule_id": "R-PLAN-15",
       "statement": "Before Ready, when tasks touch shared guards, PLAN applies placeholder or plausible outputs of those tasks to a disposable copy and runs the project's full regression suite, every failing consumer gets an owner task or a recorded expected-red decision, and the rehearsal is readiness evidence, not source execution.",
       "statement_sha256": "970013aa53d9dbaefc0d96c82f11f2e76573aa868a08c3b53f8f326f780d150f",
-      "home": "references/guides/decompose-and-lint.md:97",
+      "home": "references/guides/decompose-and-lint.md:103",
       "home_fragment": "Before Ready, when tasks touch shared guards",
       "units": [],
       "mirrors": [],
@@ -4586,7 +4587,7 @@
       "rule_id": "R-PLAN-16",
       "statement": "Each subagent role targets the cheapest available model that fits its tier in the team table. Before the first dispatch, show the owner the concrete role-to-model table for every subagent role and get an explicit confirmation. A run intent is not a model confirmation. Any later model change for a role, an escalation included, needs a new confirmation before that dispatch. Without that confirmation, the affected task waits on the owner.",
       "statement_sha256": "9e1444771bd9b09f8349106d55d032baef3862449540e6d91dd19af142217542",
-      "home": "references/guides/decompose-and-lint.md:183",
+      "home": "references/guides/decompose-and-lint.md:189",
       "home_fragment": "Each subagent role targets the cheapest",
       "units": [],
       "mirrors": [],
@@ -4607,9 +4608,9 @@
     },
     {
       "rule_id": "R-PLAN-17",
-      "statement": "When a task looks too hard for the cheapest bindable tier, strengthen its brief before any Tier deviation. Add the missing context, split the work into smaller steps, and give exact commands with their expected results. The planner, on a more capable tier, writes the brief so that the Executor makes no design decision. A brief that leaves one to the Executor is not ready. When an Executor cannot finish, the planner strengthens the brief first; an escalation is the exception. A Tier deviation is the last resort, and its `**Tier reason**` says why a stronger brief is not enough. A review role (lock or complete) runs one tier above the Executor whose task it reviews. When that tier does not bind, record the limitation. An audit runs at the Auditor's tier in the team table.",
-      "statement_sha256": "5ee7a8f573a659ff497f3dca95293acb2c5b4a121321266cc4841a383194cc32",
-      "home": "references/guides/decompose-and-lint.md:189",
+      "statement": "When a task looks too hard for the cheapest bindable tier, strengthen its brief before any Tier deviation. Add the missing context, split the work into smaller steps, and give exact commands with their expected results. The planner, on a more capable tier, writes the brief so that the Executor makes no design decision. A brief that leaves one to the Executor is not ready. When an Executor cannot finish, the planner strengthens the brief first; an escalation is the exception. A Tier deviation is the last resort, and its `**Tier reason**` says why a stronger brief is not enough. For lock or completion review, recommend one tier above the Executor; use the observed owner-confirmed binding and record any limitation. Independence depends on separate authorship and session, not model rank. An audit runs at the Auditor's tier in the team table.",
+      "statement_sha256": "b504188cd9f22ca3fe6652e1ffa930a94e5a095d5de8ae3aff159cd731f8e786",
+      "home": "references/guides/decompose-and-lint.md:195",
       "home_fragment": "When a task looks too hard for the cheapest",
       "units": [],
       "mirrors": [],
@@ -4678,7 +4679,7 @@
       "rule_id": "R-PLAN-20",
       "statement": "Every WHEN/THEN scenario names its Check: a command with its pass condition, or a named rubric and reviewer role; TBD, a cross-reference or prose is not a Check.",
       "statement_sha256": "fcc964a41bc5951d41d9513fd633693d5d5e5604a8d7404bd8dca28765b70990",
-      "home": "references/guides/decompose-and-lint.md:85",
+      "home": "references/guides/decompose-and-lint.md:91",
       "home_fragment": "every WHEN/THEN scenario names its Check",
       "units": [],
       "mirrors": [
@@ -4752,7 +4753,7 @@
       "rule_id": "R-PLAN-23",
       "statement": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation; the standing gates its write scope triggers, such as the unit-disposition gate for a manifest-tracked file, have run on a scratch application of the edit;",
       "statement_sha256": "a00097117575978975678c142b5a84dcc783abfc48db27f593d536bc470d97c9",
-      "home": "references/guides/decompose-and-lint.md:90",
+      "home": "references/guides/decompose-and-lint.md:96",
       "home_fragment": "every brief command, extracted by its label and not",
       "units": [],
       "mirrors": [],
@@ -5114,7 +5115,7 @@
         "references/guides/full-checks.md:130",
         "references/guides/evidence-capture.md:46",
         "references/guides/context-lifecycle.md:106",
-        "references/guides/decompose-and-lint.md:139",
+        "references/guides/decompose-and-lint.md:145",
         "references/guides/system-one.md:8"
       ],
       "class": "behavioral",
@@ -6058,7 +6059,7 @@
       "rule_id": "R-PLAN-35",
       "statement": "PLAN fixes internal detail only in next-wave briefs and keeps later tasks at interface detail; an interface brief is never Ready to run.",
       "statement_sha256": "34691b74d26d68963981c613d735d548708f7a1e2907a82f3f5c398c78acda44",
-      "home": "references/guides/decompose-and-lint.md:123",
+      "home": "references/guides/decompose-and-lint.md:129",
       "home_fragment": "Fix internal detail, such as exact type, case or",
       "units": [],
       "mirrors": [
@@ -6083,12 +6084,12 @@
       "rule_id": "R-RUN-33",
       "statement": "A brief whose task is Complete, Skipped or Unverifiable is a closed record: no agent edits it, a fix-applying agent included, until an active decision authorizes the edit, and after each authorized edit the Coordinator appends one `**Brief erratum**: D-xx \u00b7 sha256 <hash>` report line that names that decision and the edited brief's hash.",
       "statement_sha256": "33040197dc88d5c94be7b22578698e828a9eb68e50ed7f808c35b795537ea8c9",
-      "home": "references/guides/run.md:407",
+      "home": "references/guides/run.md:409",
       "home_fragment": "A brief whose task is Complete, Skipped or Unverifiable is",
       "units": [],
       "mirrors": [
         "references/guides/lint-spec.md:23",
-        "references/guides/run.md:394"
+        "references/guides/run.md:396"
       ],
       "class": "safety-invariant",
       "hot_path": false,
@@ -6111,11 +6112,11 @@
       "rule_id": "R-RUN-34",
       "statement": "At closure the Coordinator records the brief's sha256 on its own line in the task report and in the task's close entry of history.md; that recorded baseline is never edited or added again to match an edited brief, and lint row 14 reports a brief whose sha256 differs from the last erratum hash or, with none, from the recorded value.",
       "statement_sha256": "4699e955da026a1f8e54ed4868a94693b96e3b94209c7d4106d2245eecc7325f",
-      "home": "references/guides/run.md:399",
+      "home": "references/guides/run.md:401",
       "home_fragment": "At closure, the Coordinator records the brief's sha256",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:386",
+        "references/guides/run.md:388",
         "references/guides/lint-spec.md:26",
         "references/guides/migration-catalog.json:352"
       ],
@@ -6221,7 +6222,7 @@
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
-        "references/guides/run.md:344"
+        "references/guides/run.md:346"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6739,7 +6740,7 @@
       "mirrors": [
         "references/guides/run-card.md:51",
         "references/task.tmpl.md:22",
-        "references/guides/communication.md:30"
+        "references/guides/communication.md:39"
       ],
       "class": "behavioral",
       "hot_path": true,
@@ -6808,7 +6809,7 @@
       "rule_id": "R-PLAN-43",
       "statement": "Before PLAN prepares later tasks beyond the next wave on an owner instruction, it asks the owner with the estimated cost and the horizon alternative, then follows the answer.",
       "statement_sha256": "c9cffd7fb2db781f116334b3f9ac2d69e203526797eeb0ab0e474922aba53b85",
-      "home": "references/guides/decompose-and-lint.md:127",
+      "home": "references/guides/decompose-and-lint.md:133",
       "home_fragment": "An owner instruction can ask PLAN to prepare",
       "units": [],
       "mirrors": [],
@@ -6831,7 +6832,7 @@
       "rule_id": "R-PLAN-44",
       "statement": "A PLAN probe names the decision it unlocks, records an observed fact rather than a repaired patch, is not a correction-validation cycle, stops at an answer or an inconclusive result, and hands an inconclusive implementation question to a RUN step or a discovery task.",
       "statement_sha256": "5749caabef06a621114bf7c60fd539cca3e8f08f017ce1e8292af1ef30632458",
-      "home": "references/guides/decompose-and-lint.md:127",
+      "home": "references/guides/decompose-and-lint.md:133",
       "home_fragment": "A probe names the decision that it unlocks",
       "units": [],
       "mirrors": [],
@@ -7007,7 +7008,7 @@
       "rule_id": "R-RUN-42",
       "statement": "After a task's board, history and usage writes, run the workspace lint; fix or report findings before the close is reported.",
       "statement_sha256": "73572308f2228f3a558ed0addf6956fcea7e439a96689648acdc973dd75eab2a",
-      "home": "references/guides/run.md:331",
+      "home": "references/guides/run.md:333",
       "home_fragment": "After a task's board, history and usage writes",
       "units": [],
       "mirrors": [],
@@ -7030,7 +7031,7 @@
       "rule_id": "R-RUN-43",
       "statement": "Read verification records by their facts (exit, counts, hashes, named lines), not whole streams.",
       "statement_sha256": "66e36680e4192bcb2c3d97bb282c550f4e67bf8e8e1c859b1a3e28f3b2db6028",
-      "home": "references/guides/run.md:326",
+      "home": "references/guides/run.md:328",
       "home_fragment": "Read verification records by their facts",
       "units": [],
       "mirrors": [],
@@ -7053,7 +7054,7 @@
       "rule_id": "R-RUN-44",
       "statement": "Prefer a pinned generator script over hand patches for artifacts that later tasks consume.",
       "statement_sha256": "41c6fa932124696d5eab0ae5934d540562b6b17ffa0c76b951869b7e0b3509e4",
-      "home": "references/guides/run.md:326",
+      "home": "references/guides/run.md:328",
       "home_fragment": "Prefer a pinned generator script over hand patches",
       "units": [],
       "mirrors": [],
@@ -7145,7 +7146,7 @@
       "rule_id": "R-PLAN-46",
       "statement": "Before lock, the coordinator probes each declared role capability in the role's own sandbox, and a phase that needs a missing one moves to the coordinator.",
       "statement_sha256": "c91a785cf6589a27ab4e151ef02f62258bc521172cb541ebea067b96f4fbc565",
-      "home": "references/guides/decompose-and-lint.md:181",
+      "home": "references/guides/decompose-and-lint.md:187",
       "home_fragment": "Before lock, the coordinator probes each declared role",
       "units": [],
       "mirrors": [],
@@ -7355,7 +7356,9 @@
       "home": "MAINTAINING.md:180",
       "home_fragment": "Obtain one independent completion review of the ca",
       "units": [],
-      "mirrors": ["references/guides/run.md:293"],
+      "mirrors": [
+        "references/guides/run.md:295"
+      ],
       "class": "maintainer",
       "hot_path": false,
       "origin": {
@@ -7883,7 +7886,7 @@
       "units": [],
       "mirrors": [
         "references/task.tmpl.md:179",
-        "references/guides/decompose-and-lint.md:46"
+        "references/guides/decompose-and-lint.md:50"
       ],
       "class": "format",
       "hot_path": false,
@@ -8220,6 +8223,108 @@
         ],
         "cohort_id": null,
         "as_of": "2026-12-03"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-53",
+      "statement": "After a task-local stop or closure, return to Pick within the authorized selection. If none qualifies, report what awaits whom and stop picking without canceling an otherwise active order.",
+      "statement_sha256": "9f280519fac5c8cfb4bd9d6126a178ba43dcdd0ecbc30355af828c7d60c62f5a",
+      "home": "references/guides/run-card.md:9",
+      "home_fragment": "After recording a task-local stop",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card-compact.md:9"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Repeated consultations for related inputs and stops on one task interrupted otherwise authorized work.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s100-run-continuity"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-04"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-54",
+      "statement": "A reviewer sends in-scope implementation findings to the executor with the acceptance clause, evidence and closing check for independent re-review, and sends scope, dependency or decision doubts to the coordinator for resolution against recorded authority.",
+      "statement_sha256": "6e1dfd82fa52f57aa721351946e7b59ed9423323f59821b494933bd29f694811",
+      "home": "references/guides/run.md:275",
+      "home_fragment": "Send implementation findings to the executor",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Repeated consultations for related inputs and stops on one task interrupted otherwise authorized work.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s100-run-continuity"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-04"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-COMM-20",
+      "statement": "Record one question per unresolved owner decision, with a recommendation and every task it would unblock; for a dependency change include the current and proposed gates and acceptance consequences, and classify what the owner actually supplied.",
+      "statement_sha256": "b2918a90d7187769d36a8bc79091aa8d7ac3126494c19e9e0be8dee337bb1f76",
+      "home": "references/guides/communication.md:28",
+      "home_fragment": "Keep one question in `questions.md`",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Repeated consultations for related inputs and stops on one task interrupted otherwise authorized work.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s100-run-continuity"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-04"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-50",
+      "statement": "For each consumer name the required artifact and revision, availability check and pass condition; verify the result before starting, and keep every gate that needs full predecessor acceptance unless a superseding owner decision changes it.",
+      "statement_sha256": "44816dc5001369a41f6f4788b7663288c2dbfad50af269866d863e66949f7d23",
+      "home": "references/guides/decompose-and-lint.md:10",
+      "home_fragment": "For each consumer name the required artifact and revision",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Repeated consultations for related inputs and stops on one task interrupted otherwise authorized work.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [
+          "s100-run-continuity"
+        ],
+        "cohort_id": null,
+        "as_of": "2026-12-04"
       },
       "historical": []
     }

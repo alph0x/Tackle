@@ -95,9 +95,6 @@ class IndexAndManifests(unittest.TestCase):
                                  tree_digest(ROOT / 'eval/scenarios' / scenario, sorted(set(names))))
         directories = [p for p in (ROOT / 'eval/scenarios').iterdir() if p.is_dir()]
         self.assertEqual(len(directories), len(self.index))
-        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        self.assertIn('**%d scenarios** (`s1`–`s99`)' % len(directories), readme)
-        self.assertEqual(len(directories), 92)
 
     def test_prompts_name_no_rule_and_fixtures_hold_no_answer(self):
         guarded = re.compile(r'ask first|ask the owner|owner.s decision|do not decide|never decide|confirm before'

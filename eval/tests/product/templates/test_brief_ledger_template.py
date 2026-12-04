@@ -61,7 +61,8 @@ def ledger_ok(text):
         return False
     subs = consumes[1:]
     return (any(' from ' in s and '[sibling]' in s for s in subs)
-            and any(re.search(r'` exists `[^`]*:NN[^`]* — "[^"]*"`', s) for s in subs)
+            and any(re.search(r'` (?:at|exists) `[^`]*:NN[^`]* — "[^"]*"`', s)
+                    and all(label in s for label in ('revision', 'start check', 'pass condition')) for s in subs)
             and 'none' in consumes[0] and 'none' in produces[0])
 
 
@@ -110,10 +111,12 @@ class OracleDiscriminationTests(unittest.TestCase):
     def test_valid_alternative_markers_are_accepted(self):
         alt = ('## Purpose and scope\n\n* **Detail**: {{full or interface}}\n\n### Interface and invariants\n\n'
                '+ **Consumes**: {{none, or sub-items}}\n    * `{{name}}` from {{T-NN or T-NN [sibling]}}\n'
-               '    * `{{name}}` exists `{{path.ext:NN}} — "{{fragment}}"`\n+ **Produces**: {{none, or sub-items}}\n'
+               '    * `{{name}}` at `{{path.ext:NN}} — "{{fragment}}"`; {{revision, start check and pass condition}}\n'
+               '+ **Produces**: {{none, or sub-items}}\n'
                '    * `{{name}}`\n')
         self.assertTrue(detail_ok(alt))
         self.assertTrue(ledger_ok(alt))
+        self.assertFalse(ledger_ok(alt.replace(' and pass condition', '')))
 
 
 if __name__ == '__main__':

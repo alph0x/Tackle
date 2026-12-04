@@ -11,7 +11,7 @@ Ask the owner only for what the agent may not decide or provide. The [RUN card](
 
 | Situation | Action and effect on work |
 |---|---|
-| Existing user instruction or sufficient intent anchors | Record the applicable objective, result, scope and exclusions; proceed within that authorization. Do not reconfirm sentences the user already supplied. |
+| Existing user instruction or sufficient intent anchors | Record the applicable objective, result, scope and exclusions; proceed within that authorization. On RUN resumption, recover the active order and its limits from the original record. Do not reconfirm existing authorization. |
 | Delegated reversible technical choice | Choose within the contract, record the reason where it affects future work, and continue. Naming or implementation freedom is not a pending product decision. |
 | Material product ambiguity or changed requirement | Describe the concrete unresolved choice, recommend an option, explain consequences and identify affected tasks. Ask once, group related choices and continue independent work. |
 | Information available through permitted tools | Inspect the relevant source or perform a bounded diagnostic before asking the user. An informational question is not automatically a decision or blocker. |
@@ -25,6 +25,15 @@ the expected behavior, observed result, supporting evidence, and known or unknow
 affected work and smallest unresolved owner choice; offer viable options, recommend one, explain its
 consequences, and invite the owner's own solution. Wait only for the required answer on affected
 work while independently authorized work continues. Respect refusal; time passing is not consent.
+Keep one question in `questions.md` per unresolved owner decision and reuse it on resume. Name the
+choice, recommended answer and every task it would unblock, including remaining gates. For a
+shared dependency change, show the current gate, proposed input and check, and what each option
+means for acceptance. Keep existing gates until an owner decision changes them; then revalidate
+the affected tasks. Ask before using a private account that lacks specific authorization.
+Classify each actual owner interruption in the existing RUN record by what the owner supplied:
+new decision, new permission, owner-only information, or confirmation to continue. Distinguish
+independent inputs even if the owner provides them in one message; dispatch and status are not
+owner interruptions.
 Use only observed capabilities and bounded authorized recovery; do not silently change provider,
 model, effort, access, product requirements, or task scope.
 An owner's approval of a declared repair corridor authorizes every correction cycle inside it; do not ask
@@ -33,8 +42,13 @@ For an exhausted correction budget or repeated no-progress stop, follow the [RUN
 and keep affected work stopped until the required owner decision is recorded.
 For stalled product verification, follow [Stalled verification](run.md#stalled-verification) before another repair.
 
-PLAN+RUN authorization persists within its original scope until completion, an explicit pause/cancellation, or an incompatible
-new objective. A status question or comment during RUN is answered briefly, then work continues.
+An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and
+sessions until completion, explicit pause or cancellation, or an incompatible new objective. Recover
+its task selection, scope, permissions, decisions and budgets from the recorded intent and current
+records. Reconcile interrupted effects and keep spent cycles; a handoff points to authority, never grants it.
+A named order never picks a different task. A `--one` order ends after its claimed task stops or closes.
+Pick the next eligible task only while the same order remains active and its selection permits it.
+A status question or comment during RUN is answered briefly, then work continues.
 Standalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,
 negated execution and examples are not operative authorization. Record the interpreted scope,
 not a keyword match. This policy does not grant source execution to a diagnostic request.

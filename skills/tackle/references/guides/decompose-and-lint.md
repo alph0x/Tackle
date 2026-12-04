@@ -7,7 +7,11 @@ The card's steps 5 and 6 link here for the decomposition and lint procedure in f
 - Then compile sufficient task briefs for the selected readiness scope.
 - Cut for parallelism by crossing artifacts, interfaces and configuration consumers; a disjoint
   `Write scope` alone never establishes semantic independence. Name every produced/consumed artifact
-  and relevant invalidation edge.
+  and relevant invalidation edge. For each consumer name the required artifact and revision, how
+  to check availability, and the pass condition. An artifact-only start input belongs under
+  `Consumes`; it does not make its producer Complete. Put hard Complete gates under `Depends on`
+  and in the board. Keep those gates where integrity, dependency proof or integration requires
+  full acceptance. Do not downgrade an existing gate without a superseding owner decision.
 - Scope a change to a count, literal or row set by searching the value and its consumers across the
   repository (tests, guards and phrasing variants that bind it), not chosen phrases in chosen directories.
 - Decompose to the fewest tasks, each with a qualifying reason to stay separate (the [PLAN
@@ -81,7 +85,9 @@ Set a selected prepared task **Ready to run** only when all of these are true:
 
 - every selected criterion has its required behavior, observable, task case, task check and verification-record slot, and every task has a criterion; all later criteria retain Draft owners, outcomes/interfaces and a named future check obligation; unjustified scope is resolved or removed and is listed under scope drift only as a
   blocking finding;
-- interfaces and dependency crossings are coherent, including configuration consumers;
+- interfaces and dependency crossings are coherent, including configuration consumers. Readiness
+  cites passing current evidence for each start input, not file existence or producer status alone.
+  RUN preflight checks that it still applies; stale or incompatible evidence holds its consumers;
 - every WHEN/THEN scenario names its Check: a command with its pass condition, or a named rubric and reviewer role; `TBD`, a cross-reference or prose is not a Check;
 - positive and negative validator/contract-boundary fixtures pass with checked native results
   and exits, plus exact counts only where the contract requires them, and call each validator with
@@ -191,6 +197,6 @@ deviation. Add the missing context, split the work into smaller steps, and give 
 their expected results. The planner, on a more capable tier, writes the brief so that the Executor makes
 no design decision. A brief that leaves one to the Executor is not ready. When an Executor cannot finish,
 the planner strengthens the brief first; an escalation is the exception. A Tier deviation is the last
-resort, and its `**Tier reason**` says why a stronger brief is not enough. A review role (lock or
-complete) runs one tier above the Executor whose task it reviews. When that tier does not bind, record
-the limitation. An audit runs at the Auditor's tier in the team table.
+resort, and its `**Tier reason**` says why a stronger brief is not enough. For lock or completion review, recommend one tier above the Executor. Use the
+observed owner-confirmed binding, and record any limitation. Independence depends on separate
+authorship and session, not model rank. An audit runs at the Auditor's tier in the team table.

@@ -1,19 +1,19 @@
 # RUN card (compact)
 
-RUN starts only after explicit execution intent, including a scoped PLAN+RUN request.
+RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).
 
 1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
    declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)).
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
-   `Waiting on owner` row. If none, report what awaits whom; stop.
+   `Waiting on owner` row. After recording a task-local stop, return to Pick within the authorized scope. If none qualifies, report what awaits whom; stop.
    - Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide;
      the [table](communication.md#decide-whether-input-is-needed) explains each case.
    - The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
 3. **Claim.** Re-read board; reconcile changed hashes without overwrite. Set In progress; append
    the start row with Run ID. Skip another run's claim without retry.
 4. **Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and
-   contract revisions; the dependency outputs; the environment; the write scope; and a compiled Tier's
+   contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's
    [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an
    unconfirmed binding leaves the task `Waiting on owner`.
    Also check the row's `ready:` citation. A stale input goes back to Draft or to Blocked.
@@ -59,14 +59,14 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - The task becomes Blocked, or `Waiting on owner` when the owner must act.
 8. **Close.**
    - A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.
-   - The coordinator decides.
+   - The coordinator chooses the next action; pending required proof cannot support Complete.
    - The report ends with a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.
    - Set a Complete task's `map-delta.json` changes to `done` before any view rebuild.
    - [Update the board](run.md#close-lint) with hash-before-write.
    - Then append one history line.
    - Append the usage row.
    - Rebuild an existing plan view.
-   - Loop.
+   - Return to Pick within the authorized scope.
    - When no task remains, deliverable acceptance precedes initiative completion.
    - Before closing the initiative:
      - Read every Complete task's brief, report and cited records as prose.

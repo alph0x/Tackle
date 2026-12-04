@@ -272,6 +272,8 @@ It writes a verdict, recording model, session, inputs and shared model family; a
 non-independent one is reported and never counts. With no independent reviewer, the task stops
 `Waiting on owner`, not `Ready to run` or Complete, unless an owner decision waives it.
 
+Send implementation findings to the executor with the acceptance clause, observed evidence and closing check; independently review the correction. Send scope, dependency or decision doubts to the coordinator to resolve against recorded authority.
+
 Each review leaves one report line:
 `**Adversary**: <moment> · <verdict path> · <reviewer model and session> · <independence>`.
 Paths are workspace-relative; a waiver cites `decisions.md#D-<n>` and reads `waived`. A review spends no

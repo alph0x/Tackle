@@ -77,13 +77,14 @@ ASK_FRAGMENTS = (
     "Ask or act: with sufficient intent, act; ask only for what you may not decide or provide",
     "Owner triggers sit in the `Waiting on owner` row of [State transitions](#state-transitions).",
 )
-# The three units of the step 2 pick procedure. The pick rule has no ledger row, so it sits beside the protected table.
+# The step 2 pick procedure sits beside the protected table.
 # Each fragment occurs in exactly one unit of the full card, and that unit must stay in the compact card under step 2.
 PICK_FRAGMENTS = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "If none, report what awaits whom; stop.",
+    "After recording a task-local stop, return to Pick within the authorized scope.",
+    "If none qualifies, report what awaits whom; stop.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -142,8 +143,10 @@ PROTECTED = [
     )),
     ("R-EVID-01", "safety-invariant", ("affected integration checks on the merged tree, with raw records",)),
     ("R-STATE-13", "safety-invariant", ("also offer the owner its fold",)),
-    ("R-EVID-03", "safety-invariant", ("is its own artifact.", "The coordinator decides.")),
+    ("R-EVID-03", "safety-invariant", ("is its own artifact.", "pending required proof cannot support Complete.")),
     ("R-EVID-15", "safety-invariant", ("The first validation of an implementation fault is not a cycle.",)),
+    ("R-RUN-02", "safety-invariant", ("Record and reuse the active RUN order",)),
+    ("R-PLAN-50", "safety-invariant", ("the hard dependencies and verified start inputs",)),
 ]
 
 # The floor: the fourteen rules that must stay in the protected table with each rule's full fragment set, and whose
@@ -207,7 +210,8 @@ PICK_FLOOR = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "If none, report what awaits whom; stop.",
+    "After recording a task-local stop, return to Pick within the authorized scope.",
+    "If none qualifies, report what awaits whom; stop.",
 )
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
@@ -655,7 +659,7 @@ class CompactCardTests(unittest.TestCase):
         moved = cut(moved, "report what awaits whom; stop.\n", "report what awaits whom; stop.\n" + line + "\n")
         self.assertRejected(moved, "detached unit")
 
-    def test_the_pick_rule_is_kept_as_three_full_card_units_under_step_two(self):
+    def test_the_pick_rule_is_kept_as_full_card_units_under_step_two(self):
         compact = {u["text"]: u for u in placed_units(self.compact)}
         full = {u["text"]: u for u in placed_units(self.full)}
         self.assertEqual(floor_problems(PROTECTED, self.compact), [])
@@ -667,7 +671,7 @@ class CompactCardTests(unittest.TestCase):
             self.assertIsNone(compact[homes[0]]["label"], fragment)
 
     def test_a_dropped_pick_unit_is_rejected_naming_the_unit(self):
-        for fragment, needle in zip(PICK_FRAGMENTS, ("Named task", "Otherwise choose", "If none, report")):
+        for fragment, needle in zip(PICK_FRAGMENTS, ("Named task", "Otherwise choose", "After recording", "If none qualifies")):
             self.assertEqual(fragment[:len(needle)], needle)
             self.assertRejected(cut_unit(self.compact, fragment), needle)
 
@@ -681,7 +685,7 @@ class CompactCardTests(unittest.TestCase):
         moved = cut_unit(self.compact, unit)
         moved = cut(moved, "4. **Preflight.**", "   " + unit + "\n4. **Preflight.**")
         self.assertRejected(moved, "detached unit")
-        self.assertRejected(moved, "If none, report")
+        self.assertRejected(moved, "After recording")
 
     def test_a_shrunken_pick_table_is_rejected_for_every_floor_fragment(self):
         for fragment in PICK_FLOOR:
@@ -768,8 +772,6 @@ class CompactCardTests(unittest.TestCase):
         self.assertEqual(second, first + 1)
         lines[first], lines[second] = lines[second], lines[first]
         reflowed = "\n".join(lines)
-        reflowed = cut(reflowed, "Rebuild an existing plan view.\n",
-                       "Rebuild an existing plan view.\n   - Loop.\n") if "- Loop." not in reflowed else reflowed
         self.assertEqual(self.problems(reflowed), [])
 
     def test_the_pick_units_reflowed_over_other_lines_and_the_checks_as_bullets_or_one_line_are_accepted(self):
@@ -783,7 +785,7 @@ class CompactCardTests(unittest.TestCase):
         self.assertIn(waiting, block)
         head, rest = block.split(ask, 1)
         check = ask + rest.split(waiting, 1)[0].rstrip(" -")
-        # The three pick units over two other lines, the first check on one line as a bullet, the trigger line as a bullet.
+        # The pick units over two other lines, the first check on one line as a bullet, the trigger line as a bullet.
         words = head.rstrip(" -").split()
         reflowed = ("2. **Pick.** " + " ".join(words[2:6]) + "\n   " + " ".join(words[6:]) + "\n   - " + check + "\n   * " + waiting)
         self.assertNotEqual(reflowed, text[begin:end])

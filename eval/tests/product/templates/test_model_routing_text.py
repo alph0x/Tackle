@@ -157,7 +157,7 @@ class DecomposeAndLintWordingTests(unittest.TestCase):
                 self.assertIn(phrase, section)
 
     def test_states_brief_strengthening_before_a_tier_deviation(self):
-        # A stronger brief replaces a higher tier; review runs one tier above the Executor.
+        # A stronger brief replaces a higher tier; reviewer tier is a recommendation.
         section = ' '.join(self.section().split())
         for phrase in ('strengthen its brief before any Tier deviation',
                        'Add the missing context, split the work into smaller steps, and give exact commands with their expected results.',
@@ -166,10 +166,11 @@ class DecomposeAndLintWordingTests(unittest.TestCase):
                        'the planner strengthens the brief first; an escalation is the exception.',
                        'A Tier deviation is the last resort',
                        'says why a stronger brief is not enough',
-                       'A review role (lock or complete) runs one tier above the Executor whose task it reviews.',
+                       'For lock or completion review, recommend one tier above the Executor.',
                        "An audit runs at the Auditor's tier in the team table.",
                        'then reconfirm on a deviation, on any other model change and on an escalation',
-                       'When that tier does not bind, record the limitation.'):
+                       'Use the observed owner-confirmed binding, and record any limitation.',
+                       'Independence depends on separate authorship and session, not model rank.'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, section)
 

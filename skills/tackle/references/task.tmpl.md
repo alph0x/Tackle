@@ -6,7 +6,7 @@
 
 ## Purpose and scope
 
-- **Depends on**: {{none / T-NN — name the artifact consumed}}.
+- **Depends on**: {{none / T-NN — predecessors that must be Complete; name artifact-only prerequisites under Consumes}}.
 - **Traces to**: {{spec, ticket, or constitution anchor}}.
 - **Detail**: {{full or interface; bare token without trailing punctuation}}
 - **Write scope**: {{complete write set as comma-separated repository-relative paths, each enclosed in backticks}}
@@ -86,12 +86,12 @@ and exits apply only when specified; otherwise valid semantic equivalents are ac
 
 - **Consumes**: {{none, or one indented sub-item per consumed name, each with its source}}
   - `{{name}}` from {{T-NN or T-NN [sibling]}}
-  - `{{name}}` exists `{{path.ext:NN}} — "{{fragment}}"`
+  - `{{name}}` at `{{path.ext:NN}} — "{{fragment}}"`; {{required revision, start check and pass condition}}
 - **Produces**: {{none, or one indented sub-item per produced name}}
   - `{{name}}` — {{its semantic or exact contract}}
 - **Errors**: {{recoverable, terminal, and unknown-input behavior}}.
 - **Invariants**: {{properties a test can observe; include mutation/effect boundaries}}.
-- **Dependencies**: {{crossing artifacts and why each is needed; ordering alone is labelled}}.
+- **Dependencies**: {{why each input gates start or needs full acceptance; label ordering-only edges}}.
 
 ### Case matrix
 

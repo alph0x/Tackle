@@ -70,6 +70,7 @@ reads it only when the card sends it there, so none of it counts.
   10.7 then raises both limits to the measured 5476 and 1301 for the words "or provide" in the ask-or-act checks at PLAN step 1 and RUN steps 2 and 7 (R-COMM-19, R-COMM-07, R-PLAN-03), by the owner's decision.
   10.8 then raises the chain limit to the measured 5492 and keeps the card limit at 1301 for the pinned write-scope citation rule (R-PLAN-49), by the owner's decision.
   10.8 then raises both limits to the measured 5512 and 1321 for the capability-not-progress routing sentence in both RUN cards (R-RUN-51), by the owner's decision.
+  The next change raises the RUN limits to the measured 5609 and 1360 for the continuity cues (R-RUN-02, R-RUN-53, R-RUN-54 and R-PLAN-50), by the owner's decision. It adds no mandatory read and does not change the entry limit.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 
