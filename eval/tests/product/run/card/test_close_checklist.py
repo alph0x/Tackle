@@ -25,7 +25,7 @@ END = "## State transitions"
 # sits under an item that starts with, or whose bold text holds, those words, or repeats them itself.
 INVENTORY = [
     (("classify each failure", "missing or ambiguous requirement", "capability; or undetermined"), None),
-    (("implementation fault is corrected",), None),
+    (("dispatch the reviewer’s implementation finding", "acceptance clause, evidence and closing check", "to a separate executor", "independently re-review corrections"), None),
     (("capability failure declared in the brief is corrected only once, one tier up",), None),
     (("at most three failed correction-validation cycles per task",), "task pool"),
     (("shared across the executor, reviewer, checker, interruptions, resumptions and sessions",), "task pool"),

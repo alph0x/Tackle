@@ -19,7 +19,7 @@ class RunProtocol(unittest.TestCase):
     def test_protocol_has_one_state_machine_and_integrated_close_bar(self):
         for phrase in [
             "single execution protocol", "explicit execution intent", "| Ready to run | In progress |",
-            "the task check", "the affected integration checks", "deliverable acceptance", "complete",
+            "PLAN-selected task and regression checks", "affected integration checks on the merged tree", "deliverable acceptance", "complete",
             "with `migrate first`",
         ]:
             self.assertIn(phrase, RUN)

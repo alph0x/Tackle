@@ -10,30 +10,25 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide;
      the [table](communication.md#decide-whether-input-is-needed) explains each case.
    - The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
-3. **Claim.** Re-read board; reconcile changed hashes without overwrite. Set In progress; append
+3. **Claim.** Re-read board; reconcile changed hashes without overwrite. For this run’s Checking task, preflight; await an independent verdict before edits unless the owner recorded a waiver. Otherwise set In progress; append
    the start row with Run ID. Skip another run's claim without retry.
 4. **Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and
-   contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's
-   [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an
+   contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier’s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an
    unconfirmed binding leaves the task `Waiting on owner`.
-   Also check the row's `ready:` citation. A stale input goes back to Draft or to Blocked.
+   Check its `ready:` citation. Stale inputs return to Draft or Blocked.
    If the task requires write confinement, apply [the boundary check](full-checks.md#establish-the-boundary-first) before its first task-scope write; a failed launcher does not replace executor/channel evaluation.
 5. **Intent, then work.** Write the INTENT line before any mutation, then work only inside the write
-   scope. Protected expectations change only by a prior superseding decision; protected test files
-   stay byte-identical, so add coverage in a new file.
-6. **Check.** Run the checks PLAN selected (`testing.md`): the task check and related regression
-   checks, then, after merge, the affected integration checks on the merged tree, with raw records.
+   scope. Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.
+6. **Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.
    Before running or importing a script to make a record, get the owner's explicit authorization.
    Without it, use a harness capability or the project's tools, or report the record unavailable.
    A task is Complete only after they pass.
-   Every required assertion propagates failure. Validators take expected values and
-   valid equivalents from the contract, never the candidate's output, and never modify real outputs or
-   inputs.
+   Every required assertion propagates failure. Use contract expectations and equivalents independently of candidate output; preserve real inputs and outputs.
 7. **Correct within budget.**
    - Classify each failure: implementation; missing or ambiguous requirement; incomplete output;
      required edge case; dependency or integration; contradictory spec; validator; environment;
      capability; or undetermined.
-   - An implementation fault is corrected.
+   - Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.
    - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
    - **Task pool.**
      - At most three failed correction-validation cycles per task.

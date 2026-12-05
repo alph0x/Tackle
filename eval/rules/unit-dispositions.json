@@ -3474,7 +3474,7 @@
       "unit_sha256": "30f6d8a43cffb8b924e3a5c643b8fba9803a7ceaaaabfea52c5a71740bdc941f",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Check.** Run the checks PLAN selected (`testing.md`): the task check and related regression checks, then, after merge, the affected integration checks on the merged tree, with raw records.",
+      "note": "**Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.",
       "destination_unit_sha256": null
     },
     {
@@ -3876,7 +3876,7 @@
       "unit_sha256": "152729361ef05dc0b17cb5c3891a406b58b7dea2e16c12d489a010074d49baf3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "A stale input goes back to Draft or to Blocked.",
+      "note": "Stale inputs return to Draft or Blocked.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -3909,7 +3909,7 @@
       "unit_sha256": "f0ab6ea0a7ea4626b6be19c14ac076758b51b7791b68f14c57e7ebcc94db1e6b",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Protected expectations change only by a prior superseding decision; protected test files stay byte-identical, so add coverage in a new file.",
+      "note": "Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -3924,7 +3924,7 @@
       "unit_sha256": "d41b86d1a37f1a8e963bfd87ff5321f842bbaaff031fa31fa849b5b3b2f9c770",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Protected expectations change only by a prior superseding decision; protected test files stay byte-identical, so add coverage in a new file.",
+      "note": "Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -3943,8 +3943,14 @@
       "unit_sha256": "3e11365df935257855c754d2b8e667cb8860754e7d9b5dce714cc015fff732f5",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Validators take expected values and valid equivalents from the contract, never the candidate's output, and never modify real outputs or inputs.",
-      "destination_unit_sha256": null
+      "note": "Use contract expectations and equivalents independently of candidate output; preserve real inputs and outputs.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "never",
+          "reason": "The validator preserves real inputs and outputs and takes expectations independently from candidate output."
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -3952,12 +3958,16 @@
       "unit_sha256": "4538eb6f768331d03ee663a4bf2bb932d7f6211ca85434b0caf72daf8e4570e1",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Validators take expected values and valid equivalents from the contract, never the candidate's output, and never modify real outputs or inputs.",
+      "note": "Use contract expectations and equivalents independently of candidate output; preserve real inputs and outputs.",
       "destination_unit_sha256": null,
       "dropped": [
         {
           "token": "only",
           "reason": "restated as \"never modify real outputs or inputs\" in the destination, same limit, different word"
+        },
+        {
+          "token": "never",
+          "reason": "The validator preserves real inputs and outputs and takes expectations independently from candidate output."
         }
       ]
     },
@@ -4079,7 +4089,7 @@
       "unit_sha256": "6ce0d3a4bd3341141f90be67bfdbc0de67f175318507ec3e0c5c2b3fb84f1e3d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Check.** Run the checks PLAN selected (`testing.md`): the task check and related regression checks, then, after merge, the affected integration checks on the merged tree, with raw records.",
+      "note": "**Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.",
       "destination_unit_sha256": null
     },
     {
@@ -4088,7 +4098,7 @@
       "unit_sha256": "80c6406a3d8fef140a1bd7f14e0d096fc1d891aa93db78cd1986d641f77097c9",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Check.** Run the checks PLAN selected (`testing.md`): the task check and related regression checks, then, after merge, the affected integration checks on the merged tree, with raw records.",
+      "note": "**Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.",
       "destination_unit_sha256": null
     },
     {
@@ -5088,8 +5098,14 @@
       "unit_sha256": "3d941d8a043ac1fe820d1a8b83192066db567139bff0127a70bd525ba84a230d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -5097,8 +5113,14 @@
       "unit_sha256": "cb47145b2b55084ee8fa84821a54f89a72f0cd0fe27ae73e0de0b253cd1edcea",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "SKILL.md",
@@ -5166,12 +5188,16 @@
       "unit_sha256": "c00a1a3972b6461e802a2ea98c8b12a50dac933e63baa548291046f43656d500",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
       "destination_unit_sha256": null,
       "dropped": [
         {
           "token": "coordinator",
           "reason": "this exact Preflight bullet does not name the coordinator role by word; the RUN card names the coordinator elsewhere in the same file (its own Close step), so the role is not lost from the guide, just not repeated at this specific sentence"
+        },
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
         }
       ]
     },
@@ -5181,8 +5207,14 @@
       "unit_sha256": "c1b36e120fb419a006fdc812e62dde4cc7d8f37d7dbd53576965683faa4a6c14",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "references/guides/run.md",
@@ -5951,7 +5983,7 @@
       "unit_sha256": "dd6acf55281576fa51d1d887da3ec12dafad9b56d61062cfc421e049d19ac69c",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Also check the row's `ready:` citation.",
+      "note": "Check its `ready:` citation.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -7263,8 +7295,14 @@
       "unit_sha256": "bd6d5fa11ba8f630d81bc45f11092da26d80e9c3b33cc29a098bbbe7357fb4e3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "references/guides/run-card.md",
@@ -18199,7 +18237,7 @@
       "unit_sha256": "8fef3ce888346f92c61172b5af588911bd00e9c5181a2208fd37d9f5734cc8ae",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Set In progress; append the start row with Run ID.",
+      "note": "Otherwise set In progress; append the start row with Run ID.",
       "destination_unit_sha256": null
     },
     {
@@ -23046,8 +23084,14 @@
       "unit_sha256": "b076477674b4b5dd1027db807f831e9e88d949c4884f8cf58250b71d02cf3c86",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "references/guides/run-card.md",
@@ -23091,8 +23135,14 @@
       "unit_sha256": "b076477674b4b5dd1027db807f831e9e88d949c4884f8cf58250b71d02cf3c86",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; the environment; the write scope; and a compiled Tier's [model-map binding](run.md#tier-dispatch-and-escalation-limits), which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.",
-      "destination_unit_sha256": null
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
     },
     {
       "path": "references/guides/run-card-compact.md",
@@ -23299,6 +23349,174 @@
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
       "note": "Ask before private-account use without specific authorization.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 13,
+      "unit_sha256": "7d9b028850d800a3c48cc0d8e1b6c9348b37f07fa20c04834e09a26259f1364d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Otherwise set In progress; append the start row with Run ID.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 15,
+      "unit_sha256": "5911c933d2b4692f34c083bb937f4597f83fb2e9f00d778b216980cfd79cb6c6",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 18,
+      "unit_sha256": "e13554d9d7821cac7b7093f4c8bbb896ec0fab3d0a83fb3f28ba913b7bd9df33",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Check its `ready:` citation.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 19,
+      "unit_sha256": "b5694034605878905b69baf9f82f57e177622cff4157c660e750c90bd2ada115",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Stale inputs return to Draft or Blocked.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 24,
+      "unit_sha256": "7d4b113bf1fff5448dd3f27060b4fc49265bdcbb3a0631298e2488c3b9114ae9",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 26,
+      "unit_sha256": "79b22f29a3aa20635d99b3af96a36bfd9bb583a77a57904bac1394b15a98b0de",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "**Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 31,
+      "unit_sha256": "5fa703e6118c596e2c194c9355d4171dd3ffa91bd34651f2810edcdd9afb9a91",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Use contract expectations and equivalents independently of candidate output; preserve real inputs and outputs.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "never",
+          "reason": "The validator preserves real inputs and outputs and takes expectations independently from candidate output."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 38,
+      "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Dispatch the reviewer\u2019s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 13,
+      "unit_sha256": "7d9b028850d800a3c48cc0d8e1b6c9348b37f07fa20c04834e09a26259f1364d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Otherwise set In progress; append the start row with Run ID.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 15,
+      "unit_sha256": "5911c933d2b4692f34c083bb937f4597f83fb2e9f00d778b216980cfd79cb6c6",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "**Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier\u2019s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "must",
+          "reason": "The compiled binding still requires owner confirmation."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 19,
+      "unit_sha256": "e13554d9d7821cac7b7093f4c8bbb896ec0fab3d0a83fb3f28ba913b7bd9df33",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Check its `ready:` citation.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 19,
+      "unit_sha256": "b5694034605878905b69baf9f82f57e177622cff4157c660e750c90bd2ada115",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Stale inputs return to Draft or Blocked.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 22,
+      "unit_sha256": "7d4b113bf1fff5448dd3f27060b4fc49265bdcbb3a0631298e2488c3b9114ae9",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 24,
+      "unit_sha256": "79b22f29a3aa20635d99b3af96a36bfd9bb583a77a57904bac1394b15a98b0de",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "**Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 29,
+      "unit_sha256": "5fa703e6118c596e2c194c9355d4171dd3ffa91bd34651f2810edcdd9afb9a91",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Use contract expectations and equivalents independently of candidate output; preserve real inputs and outputs.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "never",
+          "reason": "The validator preserves real inputs and outputs and takes expectations independently from candidate output."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 36,
+      "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Dispatch the reviewer\u2019s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
       "destination_unit_sha256": null
     }
   ]
