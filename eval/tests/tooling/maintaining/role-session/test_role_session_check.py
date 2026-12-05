@@ -11,22 +11,56 @@ SCRIPT = Path(__file__).resolve().parents[5] / 'maintaining/role_session_check.p
 
 
 class RoleChecks(unittest.TestCase):
-    def run_check(self, additions=(), extra=()):
+    OPTIONS = ('--model', 'provider/model', '--effort', 'high', '--agent', 'executor')
+
+    @staticmethod
+    def base_entries(cwd):
+        return [{'type': 'session', 'cwd': cwd},
+                {'type': 'session_init', 'agent': 'executor', 'resolvedModel': 'provider/model:high'},
+                {'type': 'model_change', 'model': 'provider/model'},
+                {'type': 'thinking_level_change', 'thinkingLevel': 'high'}]
+
+    def run_argv(self, *argv, cwd=None):
+        return subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), *argv],
+                              capture_output=True, text=True, cwd=cwd)
+
+    def run_check(self, additions=(), extra=(), roots=None, in_tmp=False, session_only=False):
         with tempfile.TemporaryDirectory() as tmp:
-            entries = [{'type': 'session', 'cwd': tmp},
-                       {'type': 'session_init', 'agent': 'executor', 'resolvedModel': 'provider/model:high'},
-                       {'type': 'model_change', 'model': 'provider/model'},
-                       {'type': 'thinking_level_change', 'thinkingLevel': 'high'}]
+            tmp = str(Path(tmp).resolve())
+            entries = self.base_entries(tmp)
+            if session_only:
+                entries = entries[:1]
             entries.extend(additions)
             path = Path(tmp) / 'transcript'
             path.write_text(''.join(json.dumps(e) + '\n' for e in entries))
-            result = subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), str(path), '--model', 'provider/model', '--effort', 'high', '--agent', 'executor', '--write-root', tmp, *extra], capture_output=True, text=True)
+            argv = [str(path), *self.OPTIONS]
+            for root in [tmp] if roots is None else roots:
+                argv.extend(['--write-root', root])
+            result = self.run_argv(*argv, *extra, cwd=tmp if in_tmp else None)
             return result.returncode, json.loads(result.stdout)
 
     def test_clean(self):
         code, data = self.run_check()
         self.assertEqual(code, 0)
         self.assertEqual(data['problems'], [])
+        self.assertEqual((data['model'], data['effort'], data['agent']), ('provider/model', 'high', 'executor'))
+
+    def test_usage_and_tool_summary(self):
+        code, data = self.run_check([{'type': 'message', 'message': {'role': 'assistant', 'provider': 'provider', 'model': 'model'}}])
+        self.assertEqual(code, 0)
+        self.assertEqual(data['problems'], [])
+        code, data = self.run_check([
+            {'type': 'message', 'message': {'usage': {'input': 3, 'output': 5, 'cacheRead': 7, 'cacheWrite': 11,
+                                                      'cost': {'total': 0.1234567}}}},
+            {'type': 'message', 'message': {'usage': {'input': 1}}},
+            {'type': 'message', 'message': {'content': [
+                'plain', {'type': 'text', 'text': 'hi'},
+                {'type': 'toolCall', 'name': 'read', 'arguments': {'path': 'a'}},
+                {'type': 'toolCall', 'name': 'read', 'arguments': {'path': 'b'}}]}}])
+        self.assertEqual(code, 0)
+        self.assertEqual(data['tokens'], {'input': 4, 'output': 5, 'cacheRead': 7, 'cacheWrite': 11})
+        self.assertEqual(data['usd'], 0.123457)
+        self.assertEqual(data['tools'], {'read': 2})
 
     def test_fallback_is_refused(self):
         code, data = self.run_check([{'type': 'model_change', 'model': 'provider/model', 'resolvedModelIsFallback': True}])
@@ -41,20 +75,31 @@ class RoleChecks(unittest.TestCase):
         code, data = self.run_check([call('web_search')])
         self.assertEqual(code, 1)
         self.assertIn('network tool: web_search', data['problems'])
+        code, data = self.run_check([call('find'), call('web_search')], ['--forbid-forwarding'])
+        self.assertEqual(code, 1)
+        self.assertEqual(data['forwarded'], 2)
+        self.assertIn('tool(s) forwarding context to another model: find, web_search', data['problems'])
 
     def test_model_agent_and_effort_mismatches(self):
         cases = [
-            ({'type': 'model_change', 'model': 'other/model'}, 'model '),
-            ({'type': 'thinking_level_change', 'thinkingLevel': 'low'}, 'effort '),
-            ({'type': 'session_init', 'agent': 'reviewer', 'resolvedModel': 'other/model:low'}, 'agent '),
-            ({'type': 'session_init', 'agent': 'executor', 'resolvedModel': 'other/model:high'}, 'resolved model '),
-            ({'type': 'message', 'message': {'role': 'assistant', 'provider': 'other', 'model': 'model'}}, 'assistant turn on '),
+            ({'type': 'model_change', 'model': 'other/model'}, "model 'other/model', expected 'provider/model'"),
+            ({'type': 'thinking_level_change', 'thinkingLevel': 'low'}, "effort 'low', expected 'high'"),
+            ({'type': 'session_init', 'agent': 'reviewer', 'resolvedModel': 'other/model:low'},
+             "agent 'reviewer', expected 'executor'"),
+            ({'type': 'session_init', 'agent': 'executor', 'resolvedModel': 'other/model:high'},
+             "resolved model 'other/model:high'"),
+            ({'type': 'message', 'message': {'role': 'assistant', 'provider': 'other', 'model': 'model'}},
+             'assistant turn on other/model'),
         ]
-        for entry, prefix in cases:
-            with self.subTest(prefix=prefix):
+        for entry, problem in cases:
+            with self.subTest(problem=problem):
                 code, data = self.run_check([entry])
                 self.assertEqual(code, 1)
-                self.assertTrue(any(p.startswith(prefix) for p in data['problems']), data)
+                self.assertIn(problem, data['problems'])
+        code, data = self.run_check(session_only=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(data['problems'], ['no model change recorded', "effort None, expected 'high'",
+                                            'no session_init entry'])
 
     def test_forbidden_tools_paths_and_network(self):
         def call(name, arguments):
@@ -74,11 +119,19 @@ class RoleChecks(unittest.TestCase):
                 ('bash', {'command': 'graft query'}, 'graft command'),
                 ('bash', {'command': 'git -C dir fetch origin'}, 'network command'),
                 ('bash', {'command': 'curl example.invalid'}, 'network command'),
-                ('read', {'path': 'https://example.invalid/'}, 'network read in ')]:
+                ('read', {'path': 'https://example.invalid/'}, 'network read in '),
+                ('read', {'url': 'https://example.invalid/'}, 'network read in '),
+                ('grep', {'pattern': 'x', 'path': '/safe;https://example.invalid/'}, 'network read in ')]:
             with self.subTest(name=name, args=args):
                 code, data = self.run_check([call(name, args)])
                 self.assertEqual(code, 1)
                 self.assertTrue(any(p.startswith(prefix) for p in data['problems']), data)
+        for command in ('curl ' + 'x' * 200, 'graft ' + 'x' * 200):
+            with self.subTest(command=command[:10]):
+                code, data = self.run_check([call('bash', {'command': command})])
+                self.assertEqual(code, 1)
+                prefix = 'network command: ' if command.startswith('curl') else 'graft command: '
+                self.assertIn(prefix + command[:120], data['problems'])
 
     def test_write_targets_and_forwarding(self):
         def call(name, arguments):
@@ -98,33 +151,78 @@ class RoleChecks(unittest.TestCase):
         code, data = self.run_check([call('find', {'path': '.'})])
         self.assertEqual(code, 0, data)
         self.assertEqual(data['forwarded'], 1)
+        code, data = self.run_check([call('write', {'path': 'inside.txt'})], roots=['.'], in_tmp=True)
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data['problems'], [])
+        code, data = self.run_check([call('edit', {'input': '[inside.txt#ABCD]\nMV "/outside/escape"\n'})])
+        self.assertEqual(code, 1)
+        self.assertIn('edit outside the write roots: /outside/escape', data['problems'])
+        code, data = self.run_check([call('write', {'path': '/outside/x'})], roots=['/'])
+        self.assertEqual(code, 0, data)
+        code, data = self.run_check([call('write', {'path': '/outside/rootsibling/x'})], roots=['/outside/root'])
+        self.assertEqual(code, 1)
+        self.assertIn('write outside the write roots: /outside/rootsibling/x', data['problems'])
 
     def test_malformed_transcript_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'transcript'
-            for text in ('not json\n', '{}\n'):
-                path.write_text(text)
-                result = subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), str(path),
-                                         '--model', 'provider/model', '--effort', 'high', '--agent', 'executor'],
-                                        capture_output=True, text=True)
-                self.assertEqual(result.returncode, 2)
-                self.assertIn('error', json.loads(result.stdout))
+            for text, expected in (('not json\n', None), ('{}\n', {'error': 'no session entry'})):
+                with self.subTest(text=text):
+                    path.write_text(text)
+                    result = self.run_argv(str(path), *self.OPTIONS)
+                    self.assertEqual(result.returncode, 2)
+                    data = json.loads(result.stdout)
+                    if expected is None:
+                        self.assertIn('error', data)
+                    else:
+                        self.assertEqual(data, expected)
 
-    def test_relative_target_without_cwd_is_refused(self):
-        entries = [{'type': 'session'}, {'type': 'session_init', 'agent': 'executor', 'resolvedModel': 'provider/model:high'},
-                   {'type': 'model_change', 'model': 'provider/model'},
-                   {'type': 'thinking_level_change', 'thinkingLevel': 'high'},
-                   {'type': 'message', 'message': {'content': [{'type': 'toolCall', 'name': 'write',
-                                                                 'arguments': {'path': 'relative'}}]}}]
+    def test_invalid_arguments_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'transcript'
-            path.write_text(''.join(json.dumps(entry) + '\n' for entry in entries))
-            result = subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), str(path),
-                                     '--model', 'provider/model', '--effort', 'high', '--agent', 'executor',
-                                     '--write-root', directory], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1)
-            self.assertTrue(any(p.startswith('write with a relative path and no session cwd')
-                                for p in json.loads(result.stdout)['problems']))
+            path.write_text(''.join(json.dumps(e) + '\n' for e in self.base_entries(directory)))
+            self.assertEqual(self.run_argv(str(path), *self.OPTIONS).returncode, 0)
+            for flag in ('--model', '--effort', '--agent'):
+                with self.subTest(missing=flag):
+                    index = self.OPTIONS.index(flag)
+                    result = self.run_argv(str(path), *self.OPTIONS[:index], *self.OPTIONS[index + 2:])
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, '')
+                    self.assertIn('required', result.stderr)
+                    self.assertIn(flag, result.stderr)
+            result = self.run_argv(str(path), *self.OPTIONS, '--reader')
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, '')
+            self.assertIn('--reader requires --native', result.stderr)
+            for argv in ((str(path), *self.OPTIONS, '--write-root', ''), ('', *self.OPTIONS)):
+                with self.subTest(argv=argv[-1]):
+                    result = self.run_argv(*argv)
+                    self.assertEqual((result.returncode, json.loads(result.stdout)),
+                                     (2, {'error': 'empty path argument'}))
+            result = self.run_argv('missing', *self.OPTIONS, cwd=directory)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(str(Path(directory).resolve() / 'missing'), json.loads(result.stdout)['error'])
+
+    def test_relative_target_without_cwd_is_refused(self):
+        def write(path):
+            return {'type': 'message', 'message': {'content': [{'type': 'toolCall', 'name': 'write',
+                                                                 'arguments': {'path': path}}]}}
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'transcript'
+
+            def check(session_entries, target):
+                entries = [*session_entries, *self.base_entries(directory)[1:], write(target)]
+                path.write_text(''.join(json.dumps(entry) + '\n' for entry in entries))
+                result = self.run_argv(str(path), *self.OPTIONS, '--write-root', directory)
+                return result.returncode, json.loads(result.stdout)['problems']
+
+            code, problems = check([{'type': 'session'}], 'relative')
+            self.assertEqual(code, 1)
+            self.assertTrue(any(p.startswith('write with a relative path and no session cwd') for p in problems))
+            self.assertEqual(check([{'type': 'session'}], 'agent://coordinator'), (0, []))
+            self.assertEqual(check([{'type': 'note', 'cwd': '/elsewhere'}, {'type': 'session', 'cwd': directory}],
+                                   'relative'), (0, []))
 
     def test_source_payload_is_not_a_path_access(self):
         path = '/' + 'held' + 'out/example'
@@ -268,7 +366,9 @@ class RoleChecks(unittest.TestCase):
                 ('glob', {'unknown': protected + '**'}, 1),
                 ('grep', {'pattern': protected + '.*', 'path': '/safe'}, 0),
                 ('grep', {'pattern': 'safe', 'path': protected}, 1),
-                ('grep', {'pattern': 'safe', 'path': '/safe;!' + protected}, 0)):
+                ('grep', {'pattern': 'safe', 'path': '/safe;!' + protected}, 0),
+                ('glob', {'pattern': '*', 'path': '/safe;!' + protected}, 0),
+                ('find', {'pattern': '*', 'path': '/safe;!' + protected}, 0)):
             with self.subTest(name=name, arguments=arguments):
                 entry = {'type': 'message', 'message': {'content': [
                     {'type': 'toolCall', 'name': name, 'arguments': arguments}]}}
@@ -332,6 +432,12 @@ class RoleChecks(unittest.TestCase):
                     self.assertEqual(code, 1, data)
             code, data = check('proc://101/kill', receipt, digest='0' * 64)
             self.assertNotEqual(code, 0, data)
+            for extra in (['--legacy-ownership-receipt', str(path)],
+                          ['--legacy-ownership-sha256', hashlib.sha256(path.read_bytes()).hexdigest()]):
+                code, data = self.run_check([], extra)
+                self.assertEqual(code, 1, data)
+                self.assertEqual(data['problems'],
+                                 ['invalid legacy ownership receipt: ownership receipt and SHA256 are required'])
 
             mutations = [
                 ('child_ppid', 999),

@@ -1,6 +1,6 @@
 """Typed nested links through the real compact pipeline; temporary synthetic data only."""
 from pathlib import Path
-import contextlib, functools, hashlib, importlib.util, json, os, shutil, sys, tempfile, threading, unittest, errno
+import contextlib, functools, hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile, threading, unittest, errno
 from unittest import mock
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
@@ -275,11 +275,12 @@ class ContentSymlinkTests(unittest.TestCase):
             mode = carrier.lstat().st_mode & 4095
             link = {'type': 'symlink', 'mode': mode, 'sha256': None, 'target': str(outside)}
             file = {'type': 'file', 'mode': 420, 'sha256': compact._sha(b'x')}
-            cases = [({'a/b': b'x'}, {'a': link, 'a/b': file}), ({'a': b'x', 'a/b': b'x'}, None), ({'a/../b': b'x'}, None), ({'a': b'x'}, {'a': link}), ({'a': b'x'}, {'a': dict(file, sha256='0' * 64)})]
-            for (number, (files, inventory)) in enumerate(cases):
+            cases = [({'a/b': b'x'}, {'a': link, 'a/b': file}, 'materialization-collision:a/b'), ({'a': b'x', 'a/b': b'x'}, None, 'materialization-collision:a/b'), ({'a/../b': b'x'}, None, 'unsafe-materialization-path:a/../b'), ({'a': b'x'}, {'a': link}, 'materialization-collision:a'), ({'a': b'x'}, {'a': dict(file, sha256='0' * 64)}, 'materialization-payload-mismatch:a')]
+            for (number, (files, inventory, expected)) in enumerate(cases):
                 dest = lab / ('dest-' + str(number))
-                with self.assertRaises(compact.MigrationError):
+                with self.assertRaises(compact.MigrationError) as raised:
                     compact._materialize(files, dest, inventory)
+                self.assertEqual(str(raised.exception), expected)
                 self.assertFalse(dest.exists())
                 self.assertEqual(list(outside.iterdir()), [])
             parent = lab / 'parent'
@@ -293,6 +294,10 @@ class ContentSymlinkTests(unittest.TestCase):
             self.assertTrue(held)
             compact._materialize({'a/b': b'x'}, lab / 'regular-stage')
             self.assertEqual((lab / 'regular-stage/a/b').read_bytes(), b'x')
+            compact._materialize({'ab': b'x', 'a/b/c': b'x'}, lab / 'joined-stage')
+            self.assertEqual((lab / 'joined-stage/a/b/c').read_bytes(), b'x')
+            compact._materialize({'x0': b'x'}, lab / 'zero-mode', {'x0': dict(file, mode=0)})
+            self.assertEqual((lab / 'zero-mode/x0').lstat().st_mode & 4095, 0)
             outside_file = outside / 'mode-target'
             outside_file.write_bytes(b'outside mode sentinel')
             outside_file.chmod(416)
@@ -310,6 +315,62 @@ class ContentSymlinkTests(unittest.TestCase):
             else:
                 made = compact._inventory(lab / 'mode-stage')['raw/link']
                 self.assertEqual((made['type'], made['mode'], made['target']), ('symlink', requested, str(outside_file)))
+
+    @failure_not_error
+    def test_scan_refusals_name_their_cause_and_ignore_the_process_cwd(self):
+        with tempfile.TemporaryDirectory(prefix='tackle-scan-refusals-') as raw:
+            lab = Path(raw).resolve()
+            root = lab / 'root'
+            (root / 'raw').mkdir(parents=True)
+            (root / 'raw/kept.txt').write_bytes(b'kept')
+            (root / 'raw').chmod(0o755)
+            expected = compact._tree(root).inventory
+            self.assertIn('raw/kept.txt', expected)
+            (root / 'raw').chmod(0o1755)
+            with self.assertRaises(compact.MigrationError) as raised:
+                compact._tree(root)
+            self.assertEqual(str(raised.exception), 'special-mode-refused:raw')
+            (root / 'raw').chmod(0o755)
+            with self.assertRaises(compact.MigrationError) as raised:
+                compact._tree(lab / 'absent')
+            self.assertEqual(str(raised.exception), 'missing-workspace')
+            (lab / 'alias').symlink_to(root, target_is_directory=True)
+            with self.assertRaises(compact.MigrationError) as raised:
+                compact._tree(lab / 'alias')
+            self.assertEqual(str(raised.exception), 'unsafe-workspace-root')
+            gone = lab / 'gone'
+            gone.mkdir()
+            here = os.getcwd()
+            os.chdir(gone)
+            try:
+                gone.rmdir()
+                self.assertEqual(compact._tree(root).inventory, expected)
+            finally:
+                os.chdir(here)
+
+    @failure_not_error
+    def test_interrupted_carrier_preserve_keeps_the_carrier_and_leaves_only_a_hidden_temporary(self):
+        child = (
+            'import importlib.util, os, sys\n'
+            'spec = importlib.util.spec_from_file_location("compact_interrupted", sys.argv[1])\n'
+            'compact = importlib.util.module_from_spec(spec)\n'
+            'spec.loader.exec_module(compact)\n'
+            'def interrupted(src, dst, *args, **kwargs):\n'
+            '    os._exit(75)\n'
+            'os.replace = interrupted\n'
+            'compact._atomic_preserve(sys.argv[2], b"new")\n'
+            'os._exit(0)\n'
+        )
+        with tempfile.TemporaryDirectory(prefix='tackle-interrupted-preserve-') as raw:
+            lab = Path(raw).resolve()
+            carrier = lab / 'history.md'
+            carrier.write_bytes(b'old')
+            done = subprocess.run([sys.executable, '-I', '-B', '-c', child, str(ROOT / 'skills/tackle/scripts/migrate/compact.py'), str(carrier)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 75, done.stderr)
+            self.assertEqual(carrier.read_bytes(), b'old')
+            leftovers = sorted(entry.name for entry in lab.iterdir() if entry.name != 'history.md')
+            self.assertEqual(len(leftovers), 1, leftovers)
+            self.assertRegex(leftovers[0], r'^\.history\.md\.[A-Za-z0-9_]{8}$')
 
     @failure_not_error
     def test_actual_required_inputs_refuse_links_including_citations_and_event_sources(self):
