@@ -872,8 +872,8 @@
     },
     {
       "rule_id": "R-RUN-02",
-      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone.",
-      "statement_sha256": "cb057a4d81c66493032fc18f80628d60919ae9a185e2623b0dbda1424707bc48",
+      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone. After a partial result, take the next authorized, feasible step in the same turn, including a permitted recovery or handoff.",
+      "statement_sha256": "866e8e031f66994def2a912870d2018b707933aa5609f34a69b0ecd4cade7ac0",
       "home": "references/guides/communication.md:45",
       "home_fragment": "An explicit RUN order, including PLAN+RUN",
       "units": [],
@@ -2107,7 +2107,7 @@
         "**STATUS** `status [<workspace>]` Read-only stat"
       ],
       "mirrors": [
-        "references/guides/communication.md:52"
+        "references/guides/communication.md:57"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -3078,7 +3078,7 @@
       "rule_id": "R-COMM-17",
       "statement": "After an owner answer in a PLAN or RUN session, the coordinator records the decision with its source, updates the affected rows, runs the workspace lint, and then acts.",
       "statement_sha256": "434c696a5be84388ec151786f49022468a6907dba49d9608ed8a0d1e281b3300",
-      "home": "references/guides/communication.md:61",
+      "home": "references/guides/communication.md:66",
       "home_fragment": "Record the decision in `decisions.md` with its source",
       "units": [],
       "mirrors": [],
@@ -3101,7 +3101,7 @@
       "rule_id": "R-COMM-18",
       "statement": "A dispatch outside a task brief names goal, inputs, forbidden actions, return shape and return check, and the coordinator adds a missing return check before it sends the dispatch.",
       "statement_sha256": "0f2d8a6ee5015dabbf4476c7a49c68755cbf85ee40928b9114358c3555c0d812",
-      "home": "references/guides/communication.md:75",
+      "home": "references/guides/communication.md:80",
       "home_fragment": "Goal: one observable result.",
       "units": [],
       "mirrors": [

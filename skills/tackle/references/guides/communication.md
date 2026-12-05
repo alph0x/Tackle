@@ -49,6 +49,11 @@ records. Reconcile interrupted effects and keep spent cycles; a handoff points t
 A named order never picks a different task. A `--one` order ends after its claimed task stops or closes.
 Pick the next eligible task only while the same order remains active and its selection permits it.
 A status question or comment during RUN is answered briefly, then work continues.
+After a partial result, use the task's remaining obligations to choose the next authorized action.
+If the coordinator can take it, dispatch it, or clear its prerequisite within the existing limits,
+do so in the same turn. A progress update can accompany that action. If one check needs the owner,
+finish any independent, authorized steps before yielding. When none remain, identify the specific
+external input or stop condition that prevents further progress.
 Standalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,
 negated execution and examples are not operative authorization. Record the interpreted scope,
 not a keyword match. This policy does not grant source execution to a diagnostic request.
