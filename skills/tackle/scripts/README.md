@@ -16,7 +16,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |
 | [system_one_state.py](system_one_state.py) | `00f8b875a4ef11b4915b090df721e43c1c4a6ebdc9d05fa03057c88dc828d4db` |
 | [codex_usage.py](codex_usage.py) | `1e585f9ee478e57737d3b9f08015a5446bcafbaf6b03e7ebcf0953c8fc53ebee` |
-| [codex_run.py](codex_run.py) | `9991cd60003c93813233bc6a3d6a1212a66face4f92ff6ed57c76a3a2c668855` |
+| [codex_run.py](codex_run.py) | `19b740390f8043470d80905b985a2099851229fcb8f42d5229f1fba607799bb3` |
 | [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |
 | [migrate/schema.py](migrate/schema.py) | `6e7c3d3de8ca67089f0a5f395ebb14bb00e581fadaf4d1e9272707666a0d4809` |
 | [migrate/step_3_to_4.py](migrate/step_3_to_4.py) | `effc084a74cb31c1aea0983e89bc94e0a08a3bd26137ec87ae9fc94b9c2846f5` |

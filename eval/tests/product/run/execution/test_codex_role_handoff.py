@@ -87,6 +87,78 @@ class HandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unbound inspection"):
             self.relay.inspect(msg)
 
+    def test_executor_check_is_denied_without_interrupting_or_running_checker(self):
+        self.relay.patches.append({"thread": "executor", "turn": "turn", "item": "patch"})
+        msg = {"id": 11, "params": {"threadId": "executor", "turnId": "turn", "callId": "attempt",
+                                      "arguments": {"operation": "check"}}}
+        with mock.patch.object(route.subprocess, "run") as run:
+            self.relay.inspect(msg)
+        run.assert_not_called()
+        self.assertEqual(self.relay.checks, [])
+        self.assertEqual(len(self.relay.patches), 1)
+        reply = json.loads(self.relay.proc.stdin.getvalue())
+        self.assertFalse(reply["result"]["success"])
+        self.assertEqual(json.loads(reply["result"]["contentItems"][0]["text"])["status"], "denied")
+        event = {"method": "item/completed", "params": {"threadId": "executor", "turnId": "turn", "item": {
+            "id": "attempt", "type": "dynamicToolCall", "tool": "inspect_task", "arguments": {"operation": "check"},
+            "success": False, "contentItems": reply["result"]["contentItems"]}}}
+        self.relay.proc.stdout = io.BytesIO((json.dumps(event) + "\n").encode())
+        with mock.patch.object(route.select, "select", return_value=([self.relay.proc.stdout], [], [])):
+            self.relay.read()
+        self.assertEqual(self.relay.active, ("executor", "turn"))
+        self.assertTrue(self.relay.tool_calls[("executor", "turn", "attempt")]["completed"])
+
+    def test_executor_is_offered_only_read_tool(self):
+        self.assertEqual(route.EXECUTOR_TOOL["inputSchema"]["properties"]["operation"]["enum"], ["read"])
+        self.assertEqual(route.TOOL["inputSchema"]["properties"]["operation"]["enum"], ["read", "check"])
+        self.relay.active, self.relay.threads = None, {}
+        settings = {"activePermissionProfile": {"id": "t15", "extends": None},
+                    "sandbox": {"type": "readOnly", "networkAccess": False}, "cwd": str(self.root),
+                    "model": "executor", "reasoningEffort": "high", "approvalPolicy": "on-request",
+                    "approvalsReviewer": "user", "thread": {"id": "executor"}}
+        verdict = {"id": "final", "type": "agentMessage", "phase": "final_answer", "text": "Finished."}
+        self.relay.rpc = mock.Mock(side_effect=[settings, {"turn": {"id": "turn"}}])
+        def terminal():
+            self.relay.finals[("executor", "turn", "final")] = (1, verdict)
+            self.relay.terminals[("executor", "turn")] = {"id": "turn", "status": "completed", "items": [verdict]}
+        self.relay.read = terminal
+        self.relay.role("executor", "executor", "high", "work")
+        self.assertEqual(self.relay.rpc.call_args_list[0].kwargs["dynamicTools"], [route.EXECUTOR_TOOL])
+
+    def test_denied_executor_check_still_routes_patch_to_fresh_review(self):
+        directory = self.base / "records"
+        directory.mkdir()
+        proc = Process()
+        proc.returncode = 0
+        proc.communicate = mock.Mock(return_value=(b"", b""))
+        roles = []
+        def role(relay, name, model, effort, prompt):
+            roles.append(name)
+            key = (name, "turn")
+            relay.active = key
+            relay.threads[key] = name
+            if name == "diagnosis":
+                relay.checks.append({"thread": name, "turn": "turn", "result": {"exit": 1, "revision": self.before}})
+                return key, '{"verdict":"HOLD","finding":"Fix the implementation."}'
+            if name == "executor":
+                (self.root / "item.txt").write_text("new\n")
+                revision = route.snapshot(self.root, self.cfg["read_paths"])
+                relay.patches.append({"thread": name, "turn": "turn", "item": "patch", "revision": revision})
+                msg = {"id": 1, "params": {"threadId": name, "turnId": "turn", "callId": "attempt",
+                                             "arguments": {"operation": "check"}}}
+                relay.inspect(msg)
+                return key, "Finished."
+            revision = route.snapshot(self.root, self.cfg["read_paths"])
+            relay.checks.append({"thread": name, "turn": "turn", "result": {"exit": 0, "revision": revision}})
+            return key, '{"verdict":"ACCEPT"}'
+        with mock.patch.object(route.subprocess, "Popen", return_value=proc), \
+             mock.patch.object(route.Relay, "rpc", return_value={}), \
+             mock.patch.object(route.Relay, "role", role):
+            result = route.run(self.cfg, directory)
+        self.assertEqual(result["outcome"], "accepted")
+        self.assertEqual(roles, ["diagnosis", "executor", "review"])
+        self.assertEqual([x["thread"] for x in result["checks"]], ["diagnosis", "review"])
+
     def test_verdict_must_be_same_native_item_and_follow_the_check(self):
         self.relay.active = None
         self.relay.threads = {}

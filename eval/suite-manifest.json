@@ -71,7 +71,7 @@
         "test_codex_patch_scope.py",
         "test_codex_role_handoff.py"
       ],
-      "tests": 60,
+      "tests": 63,
       "source": "eval/run/execution",
       "category": "product",
       "purpose": "Literal execution scripts, identity and verdict capture."

@@ -21,6 +21,12 @@ TOOL = {"type": "function", "name": "inspect_task", "description":
                         "required": ["operation"], "properties": {
                             "operation": {"type": "string", "enum": ["read", "check"]},
                             "path": {"type": "string"}}}}
+EXECUTOR_TOOL = {"type": "function", "name": "inspect_task", "description":
+                 "Read an allowed task file by exact relative path. Acceptance is run by the independent reviewer.",
+                 "inputSchema": {"type": "object", "additionalProperties": False,
+                                 "required": ["operation", "path"], "properties": {
+                                     "operation": {"type": "string", "enum": ["read"]},
+                                     "path": {"type": "string"}}}}
 
 
 def require(condition, message):
@@ -211,7 +217,7 @@ class Relay:
             call = self.tool_calls.get(key)
             require(key[:2] == self.active and call is not None and not call.get("completed")
                     and item.get("tool") == "inspect_task" and item.get("arguments") == call["arguments"]
-                    and item.get("success") is True and item.get("contentItems") == call["content"],
+                    and item.get("success") is call["success"] and item.get("contentItems") == call["content"],
                     "unbound or inconsistent tool completion")
             call["completed"] = self.sequence
         elif method in ("item/started", "item/completed") and p.get("item", {}).get("type") in ("commandExecution", "mcpToolCall", "webSearch"):
@@ -238,35 +244,40 @@ class Relay:
         require(isinstance(call_key[2], str) and call_key[2] and call_key not in self.tool_calls,
                 "invalid or duplicate inspection call")
         op = args.get("operation")
+        success = True
         if op == "read" and set(args) == {"operation", "path"}:
             require(args["path"] in self.cfg["read_paths"], "read outside scope")
             data = local_file(self.root, args["path"]).read_bytes()
             require(len(data) <= 1048576, "file too large")
             text = data.decode("utf-8")
         elif op == "check" and set(args) == {"operation"}:
-            require(self.threads[key] in ("diagnosis", "review"), "executor cannot certify acceptance")
-            require(not any((x["thread"], x["turn"]) == key for x in self.checks), "duplicate check")
-            before = snapshot(self.root, self.cfg["read_paths"])
-            require(before == self.expected_revision, "check revision is stale")
-            argv = self.cfg["check_argv"]
-            if argv[0] == "sh":
-                command = ["/bin/sh", str(local_file(self.root, argv[1])), *argv[2:]]
+            if self.threads[key] == "executor":
+                success = False
+                text = json.dumps({"status": "denied", "reason": "acceptance is reserved for an independent reviewer"})
             else:
-                command = [str(local_file(self.root, argv[0])), *argv[1:]]
-            proc = subprocess.run(command, cwd=self.root, capture_output=True, timeout=300,
-                                  env={"PATH": "/usr/bin:/bin", "TMPDIR": "/tmp"})
-            after = snapshot(self.root, self.cfg["read_paths"])
-            require(proc.returncode >= 0 and before == after and len(proc.stdout) + len(proc.stderr) <= 1048576,
-                    "check failed abnormally, changed inputs or output too large")
-            result = {"exit": proc.returncode, "stdout": proc.stdout.decode("utf-8"),
-                      "stderr": proc.stderr.decode("utf-8"), "revision": before}
-            self.checks.append({"thread": key[0], "turn": key[1], "call_id": call_key[2], "result": result})
-            text = json.dumps(result, ensure_ascii=False)
+                require(self.threads[key] in ("diagnosis", "review"), "invalid check actor")
+                require(not any((x["thread"], x["turn"]) == key for x in self.checks), "duplicate check")
+                before = snapshot(self.root, self.cfg["read_paths"])
+                require(before == self.expected_revision, "check revision is stale")
+                argv = self.cfg["check_argv"]
+                if argv[0] == "sh":
+                    command = ["/bin/sh", str(local_file(self.root, argv[1])), *argv[2:]]
+                else:
+                    command = [str(local_file(self.root, argv[0])), *argv[1:]]
+                proc = subprocess.run(command, cwd=self.root, capture_output=True, timeout=300,
+                                      env={"PATH": "/usr/bin:/bin", "TMPDIR": "/tmp"})
+                after = snapshot(self.root, self.cfg["read_paths"])
+                require(proc.returncode >= 0 and before == after and len(proc.stdout) + len(proc.stderr) <= 1048576,
+                        "check failed abnormally, changed inputs or output too large")
+                result = {"exit": proc.returncode, "stdout": proc.stdout.decode("utf-8"),
+                          "stderr": proc.stderr.decode("utf-8"), "revision": before}
+                self.checks.append({"thread": key[0], "turn": key[1], "call_id": call_key[2], "result": result})
+                text = json.dumps(result, ensure_ascii=False)
         else:
             raise ValueError("invalid inspection request")
         content = [{"type": "inputText", "text": text}]
-        self.tool_calls[call_key] = {"arguments": args, "content": content}
-        self.send({"id": msg["id"], "result": {"success": True, "contentItems": content}})
+        self.tool_calls[call_key] = {"arguments": args, "content": content, "success": success}
+        self.send({"id": msg["id"], "result": {"success": success, "contentItems": content}})
 
     def approve_patch(self, msg):
         p = msg["params"]
@@ -293,7 +304,7 @@ class Relay:
     def role(self, name, model, effort, prompt):
         settings = self.rpc(name + "/thread", "thread/start", cwd=str(self.root), model=model,
                             allowProviderModelFallback=False, approvalPolicy="on-request", approvalsReviewer="user",
-                            permissions=self.cfg["permission_profile"], dynamicTools=[TOOL],
+                            permissions=self.cfg["permission_profile"], dynamicTools=[EXECUTOR_TOOL if name == "executor" else TOOL],
                             config={"model_reasoning_effort": effort, "agents.max_depth": 0})
         require(settings.get("activePermissionProfile") == {"id": self.cfg["permission_profile"], "extends": None}
                 and settings.get("sandbox") == {"type": "readOnly", "networkAccess": False}
@@ -358,6 +369,7 @@ def run(cfg, directory):
                     and diag_checks[0]["result"]["revision"] == initial and snapshot(root, cfg["read_paths"]) == initial,
                     "diagnosis missing its failed check or revision changed")
             executor_prompt = ("Implement the task within the declared write scope using native apply_patch. "
+                               "You may read allowed files; the independent reviewer runs acceptance after your patch. "
                                "The following is the exact independent review response; do not alter it:\n"
                                + finding + "\n\nAuthorized write paths: " + json.dumps(cfg["write_paths"]) + context)
             executor, _ = relay.role("executor", cfg["executor_model"], cfg["executor_effort"], executor_prompt)
