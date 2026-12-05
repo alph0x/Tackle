@@ -25,7 +25,7 @@ RECORD_DIRS = ('eval/runs/', 'eval/records/sanitized/')
 SCANNED_DIRS = RECORD_DIRS + ('eval/cohorts/',)
 ANSWER_SHEET = re.compile(r'eval/scenarios/([^/]+)/GROUND-TRUTH\.md')
 METHOD_PATH = '~/.tackle/'
-UNIT = re.compile(r'(?<![A-Za-z0-9_])s(\d{1,2})(?:`?\s*[–-]\s*`?s(\d{1,2}))?(?![0-9])')
+UNIT = re.compile(r'(?<![A-Za-z0-9_])s(\d{1,3})(?:`?\s*[–-]\s*`?s(\d{1,3}))?(?![0-9])')
 OUTCOME = re.compile(r'\b(verdicts?|discriminat\w*|nulls?|inert|inconclusive|avoid(?:ed|s)|fell|falls|fired|fires|'
                      r'caught|passed|(?:re)?validated|trap-hit|flaky|method-worse|contaminated)\b', re.I)
 SECTION_VERSION = re.compile(r'Tackle (\d+)\.(\d+)(?:\.(\d+))?$')
