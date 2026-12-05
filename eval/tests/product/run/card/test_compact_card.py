@@ -540,7 +540,7 @@ class CompactCardTests(unittest.TestCase):
     def test_checking_review_and_executor_handoff_in_both_cards(self):
         for card in (self.full, self.compact):
             self.assertIn("preflight; await an independent verdict before edits unless the owner recorded a waiver", card)
-            self.assertIn("Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.", card)
+            self.assertIn("Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.", card)
 
     def test_every_compact_unit_is_a_full_card_unit_in_its_place(self):
         self.assertEqual(self.problems(), [])
@@ -616,7 +616,7 @@ class CompactCardTests(unittest.TestCase):
     # Negative fixtures: each fault is rejected for its own reason.
 
     def test_a_reworded_unit_is_rejected_by_name(self):
-        self.assertRejected(cut(self.compact, "Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
+        self.assertRejected(cut(self.compact, "Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
                                 "An implementation fault gets corrected."), "gets corrected")
 
     def test_a_dropped_write_confinement_unit_is_rejected(self):
@@ -632,13 +632,13 @@ class CompactCardTests(unittest.TestCase):
                             "credentials or prerequisite")
 
     def test_an_added_rule_sentence_is_rejected(self):
-        added = cut(self.compact, "Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
-                    "Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.\n   - Never skip a failing check before reporting a result.")
+        added = cut(self.compact, "Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+                    "Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.\n   - Never skip a failing check before reporting a result.")
         self.assertRejected(added, "Never skip a failing check")
 
     def test_a_link_to_the_full_card_outside_depth_is_rejected(self):
-        added = cut(self.compact, "Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
-                    "Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.\n   - [Full card](run-card.md)")
+        added = cut(self.compact, "Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+                    "Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.\n   - [Full card](run-card.md)")
         self.assertRejected(added, "run-card.md")
 
     def test_a_compact_card_above_the_ratio_is_rejected(self):

@@ -28,7 +28,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Classify each failure: implementation; missing or ambiguous requirement; incomplete output;
      required edge case; dependency or integration; contradictory spec; validator; environment;
      capability; or undetermined.
-   - Dispatch the reviewer’s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.
+   - Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.
    - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
    - **Task pool.**
      - At most three failed correction-validation cycles per task.

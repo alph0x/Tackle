@@ -8258,10 +8258,10 @@
     },
     {
       "rule_id": "R-RUN-54",
-      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Dispatch the reviewer’s in-scope implementation finding, acceptance clause, evidence and closing check to a separate executor for correction and independent re-review. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority.",
-      "statement_sha256": "62a47bc4ad7919fa013d3a177096e27f55abd58782a87602c575784471ebf7dc",
+      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Dispatch the reviewer’s in-scope implementation finding, acceptance clause, evidence and closing check to a separate executor and await its patch. Only that executor corrects the implementation; an independent reviewer verifies the corrected revision. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority.",
+      "statement_sha256": "0cc00cc76a3b3858ebeb57d7e96a2f3d95dc71933401fbf307b8f9c77e536517",
       "home": "references/guides/run.md:275",
-      "home_fragment": "Send implementation findings to the executor",
+      "home_fragment": "Coordinator sends findings",
       "units": [],
       "mirrors": [
         "references/guides/run-card.md:13",

@@ -51,7 +51,7 @@ class RunCardDispatchAndEscalationTests(unittest.TestCase):
     def test_correct_within_budget_states_a_declared_once_only_capability_escalation(self):
         self.assertIn('7. **Correct within budget.**', RUN_CARD)
         step7 = RUN_CARD.split('7. **Correct within budget.**', 1)[1].split('8. **Close.**', 1)[0]
-        self.assertIn('implementation fault is corrected', step7)
+        self.assertIn('Only the executor corrects implementation findings.', step7)
         self.assertIn('capability failure', step7)
         self.assertIn('declared in the brief', step7)
         self.assertIn('only once', step7)
@@ -110,7 +110,7 @@ class RunMdEscalationLimitsTests(unittest.TestCase):
                 self.assertIn(phrase, section)
         card = ' '.join(RUN_CARD.split())
         self.assertIn('corrected only once, one tier up, after the owner confirms the model', card)
-        self.assertIn('which the owner must have confirmed; an unconfirmed binding leaves the task `Waiting on owner`.', card)
+        self.assertIn('owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an unconfirmed binding leaves the task `Waiting on owner`.', card)
         self.assertIn('the owner still confirms the escalated model', TASK_TEMPLATE)
         agents = ' '.join(AGENTS.split())
         self.assertIn('owner, date and the confirmed role-to-model table', agents)

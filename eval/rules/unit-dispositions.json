@@ -23432,7 +23432,7 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Dispatch the reviewer\u2019s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
+      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
       "destination_unit_sha256": null
     },
     {
@@ -23516,8 +23516,55 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Dispatch the reviewer\u2019s implementation finding, acceptance clause, evidence and closing check to a separate executor; independently re-review corrections.",
+      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run.md",
+      "line": 275,
+      "unit_sha256": "ea994b5d94d53c2b3a21851bc3c7f6e2f55c12a5e08bb88eae424e24f6c9ff18",
+      "disposition": "reworded",
+      "destination": "references/guides/run.md",
+      "note": "Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; await its patch, then independently re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 31,
+      "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "The preceding sentence reserves the correction for the executor."
+        },
+        {
+          "token": "reviewer",
+          "reason": "The Claim step awaits the independent verdict and this sentence requires independent review of the resulting patch."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 31,
+      "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "The preceding sentence reserves the correction for the executor."
+        },
+        {
+          "token": "reviewer",
+          "reason": "The Claim step awaits the independent verdict and this sentence requires independent review of the resulting patch."
+        }
+      ]
     }
   ]
 }
