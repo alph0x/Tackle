@@ -25,11 +25,12 @@ the expected behavior, observed result, supporting evidence, and known or unknow
 affected work and smallest unresolved owner choice; offer viable options, recommend one, explain its
 consequences, and invite the owner's own solution. Wait only for the required answer on affected
 work while independently authorized work continues. Respect refusal; time passing is not consent.
-Keep one question in `questions.md` per unresolved owner decision and reuse it on resume. Name the
-choice, recommended answer and every task it would unblock, including remaining gates. For a
-shared dependency change, show the current gate, proposed input and check, and what each option
-means for acceptance. Keep existing gates until an owner decision changes them; then revalidate
-the affected tasks. Ask before using a private account that lacks specific authorization.
+Keep one question in `questions.md` per unresolved owner decision. Record delivery. On resume, send
+an unsent question once; cite an already delivered question without asking again. Recommend an answer;
+name every task it unblocks and remaining gates. For shared dependency
+changes, explain the current gate, proposed input and check, and each option’s acceptance consequences.
+Keep existing gates until the owner changes them; revalidate affected tasks.
+Ask before private-account use without specific authorization.
 Classify each actual owner interruption in the existing RUN record by what the owner supplied:
 new decision, new permission, owner-only information, or confirmation to continue. Distinguish
 independent inputs even if the owner provides them in one message; dispatch and status are not

@@ -136,14 +136,14 @@ PROTECTED = [
     ("R-STATE-05", "safety-invariant", (
         "Re-read board; reconcile changed hashes without overwrite.",
         "with hash-before-write.",
-        "Then append one history line.",
+        "Append one history line.",
     )),
     ("R-COMM-03", "safety-invariant", (
         "Needs the owner's product decision, authorization, spending approval, credential or prerequisite the agent may not provide",
     )),
     ("R-EVID-01", "safety-invariant", ("affected integration checks on the merged tree, with raw records",)),
     ("R-STATE-13", "safety-invariant", ("also offer the owner its fold",)),
-    ("R-EVID-03", "safety-invariant", ("is its own artifact.", "pending required proof cannot support Complete.")),
+    ("R-EVID-03", "safety-invariant", ("Require a separate [independent verdict]", "accepting the final revision before Complete absent a recorded owner waiver.", "pending required proof cannot support Complete.")),
     ("R-EVID-15", "safety-invariant", ("The first validation of an implementation fault is not a cycle.",)),
     ("R-RUN-02", "safety-invariant", ("Record and reuse the active RUN order",)),
     ("R-PLAN-50", "safety-invariant", ("the hard dependencies and verified start inputs",)),

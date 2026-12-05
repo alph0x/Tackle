@@ -6869,7 +6869,7 @@
       "unit_sha256": "d38f3f48461bd3ad0325cc25fc3ec585f47ba32c496cd96c69c30c9cdeeb3c1d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "The report ends with a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.",
+      "note": "End the report with a receipt covering completion, `**Remains**:`, and next-step ownership.",
       "destination_unit_sha256": null
     },
     {
@@ -6920,12 +6920,16 @@
       "unit_sha256": "784d558dc2915ab7ec25f713b93fbe1237cbaccd7b57fc84e149b7e4ae4caff3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.",
+      "note": "Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.",
       "destination_unit_sha256": null,
       "dropped": [
         {
           "token": "coordinator",
           "reason": "moved to the adjacent line"
+        },
+        {
+          "token": "reviewer",
+          "reason": "Independent verdict retains the reviewer as its author in the linked checkpoint."
         }
       ]
     },
@@ -7010,7 +7014,7 @@
       "unit_sha256": "aeadf58dbc5d9085fa8134b56dc9aaf9451a06b59d905427bb70ca874e654195",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Then append one history line.",
+      "note": "Append one history line.",
       "destination_unit_sha256": null
     },
     {
@@ -15458,7 +15462,7 @@
       "unit_sha256": "8c78634fa226c9defadab539352530b5d05223b6c99cee7f3d3c1ad6c2207a35",
       "disposition": "reworded",
       "destination": "references/history.tmpl.md",
-      "note": "Each session opens one terse entry, `## YYYY-MM-DD · session N · <title>`, where N counts sessions across the whole initiative and never repeats.",
+      "note": "Each session opens one terse entry, `## YYYY-MM-DD \u00b7 session N \u00b7 <title>`, where N counts sessions across the whole initiative and never repeats.",
       "destination_unit_sha256": null
     },
     {
@@ -20521,7 +20525,7 @@
       "unit_sha256": "2130bedc548b342bbe0ca66f3aa2bfda1a76e3e973a5514baeb4b623d33b9b06",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Then append one history line.",
+      "note": "Append one history line.",
       "destination_unit_sha256": null
     },
     {
@@ -22298,12 +22302,16 @@
       "unit_sha256": "d488f00ece534346d0248ae7ee1909ca621c9e4c5325babc32a3b826218c7173",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.",
+      "note": "Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.",
       "destination_unit_sha256": null,
       "dropped": [
         {
           "token": "coordinator",
           "reason": "moved to the adjacent line"
+        },
+        {
+          "token": "reviewer",
+          "reason": "Independent verdict retains the reviewer as its author in the linked checkpoint."
         }
       ]
     },
@@ -22313,7 +22321,7 @@
       "unit_sha256": "8b0314205ced2558ce864317dbf1306010b25862f07f8d4e0fd7f41c39140fec",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Then append one history line.",
+      "note": "Append one history line.",
       "destination_unit_sha256": null
     },
     {
@@ -23128,7 +23136,7 @@
       "unit_sha256": "aa8492db537e242041dc8abe3e87ed0a68887126bbbb775f5c2bfd2b68c981f4",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "**Depends on**: {{none / T-NN — predecessors that must be Complete; name artifact-only prerequisites under Consumes}}.",
+      "note": "**Depends on**: {{none / T-NN \u2014 predecessors that must be Complete; name artifact-only prerequisites under Consumes}}.",
       "destination_unit_sha256": null
     },
     {
@@ -23137,7 +23145,7 @@
       "unit_sha256": "58c2b7ede358377b354228f39c7153cdc77c87552fd9871cab2a499b0e6aef18",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "`{{name}}` at `{{path.ext:NN}} — \"{{fragment}}\"`; {{required revision, start check and pass condition}}",
+      "note": "`{{name}}` at `{{path.ext:NN}} \u2014 \"{{fragment}}\"`; {{required revision, start check and pass condition}}",
       "destination_unit_sha256": null
     },
     {
@@ -23181,6 +23189,117 @@
           "reason": "A missing preferred tier remains a recorded limitation; actual owner-confirmed binding governs review."
         }
       ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 64,
+      "unit_sha256": "ea6c29789d16d2b620352c0b6e8e8d033ee9e6d87270c3a28b9fb03d33111cfe",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "reviewer",
+          "reason": "Independent verdict retains the reviewer as its author in the linked checkpoint."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 66,
+      "unit_sha256": "62c342a95a79879fde81b7c017d779abe86878ba677f806b2341620934a42f88",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "End the report with a receipt covering completion, `**Remains**:`, and next-step ownership.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 69,
+      "unit_sha256": "bab9932dbe9faa3005759235f540fad74a707898f8af8bba396c00c56901be30",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Append one history line.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 61,
+      "unit_sha256": "ea6c29789d16d2b620352c0b6e8e8d033ee9e6d87270c3a28b9fb03d33111cfe",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "reviewer",
+          "reason": "Independent verdict retains the reviewer as its author in the linked checkpoint."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 63,
+      "unit_sha256": "62c342a95a79879fde81b7c017d779abe86878ba677f806b2341620934a42f88",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "End the report with a receipt covering completion, `**Remains**:`, and next-step ownership.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 66,
+      "unit_sha256": "bab9932dbe9faa3005759235f540fad74a707898f8af8bba396c00c56901be30",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Append one history line.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 28,
+      "unit_sha256": "1a8c31e0db03b45dc38bded06abf579ce536a945f9dd50978b5ceecc1af28671",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Keep one question in `questions.md` per unresolved owner decision. Record delivery. On resume, send an unsent question once; cite an already delivered question without asking again.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 28,
+      "unit_sha256": "1a91a981e06699334274d842b7869d5ba67be46fbd674b80b423a17f69343044",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Recommend an answer; name every task it unblocks and remaining gates.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 29,
+      "unit_sha256": "9c8155f15a62f980de394c15491bf4aeb500218b9a1019aebf29e7e9de8fa5cb",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "For shared dependency changes, explain the current gate, proposed input and check, and each option\u2019s acceptance consequences.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 31,
+      "unit_sha256": "69c3da2f980d204f6c9b81e58197e67c2525461d64b98add2c90af4cfda7fec8",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Keep existing gates until the owner changes them; revalidate affected tasks.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 32,
+      "unit_sha256": "5e1f3091012fe7f89d6da662e6aea23f196c4ad18995ec4f154426be15f1b4dc",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Ask before private-account use without specific authorization.",
+      "destination_unit_sha256": null
     }
   ]
 }

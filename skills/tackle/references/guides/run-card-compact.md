@@ -58,12 +58,12 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - Produce an escalation packet.
      - The task becomes Blocked, or `Waiting on owner` when the owner must act.
 8. **Close.**
-   - A [reviewer's verdict](run.md#adversary-checkpoints) is its own artifact.
+   - Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.
    - The coordinator chooses the next action; pending required proof cannot support Complete.
-   - The report ends with a receipt: what is complete, what remains (the `**Remains**:` line), and who owns the next step.
+   - End the report with a receipt covering completion, `**Remains**:`, and next-step ownership.
    - Set a Complete task's `map-delta.json` changes to `done` before any view rebuild.
    - [Update the board](run.md#close-lint) with hash-before-write.
-   - Then append one history line.
+   - Append one history line.
    - Append the usage row.
    - Rebuild an existing plan view.
    - Return to Pick within the authorized scope.

@@ -47,9 +47,9 @@ INVENTORY = [
     (("write their shared premise in one journal line",), None),
     (("produce an escalation packet",), "other causes"),
     (("the task becomes blocked, or", "waiting on owner"), "other causes"),
-    (("reviewer's verdict", "is its own artifact"), None),
+    (("require a separate", "independent verdict", "accepting the final revision before complete", "recorded owner waiver"), None),
     (("the coordinator chooses the next action", "pending required proof cannot support complete"), None),
-    (("the report ends with a receipt", "what is complete, what remains", "who owns the next step"), None),
+    (("end the report with a receipt", "completion", "remains", "next-step ownership"), None),
     (("set a complete task's", "map-delta.json", "before any view rebuild"), None),
     (("update the board", "hash-before-write"), None),
     (("append one history line",), None),
@@ -316,7 +316,7 @@ def reflowed(card):
         if item.indent == 0:
             out.extend(lines[item.start:item.end + 1])
             continue
-        if item.text.startswith("**Task pool.**") or item.text.startswith("A [reviewer's verdict]"):
+        if item.text.startswith("**Task pool.**") or item.text.startswith("Require a separate [independent verdict]"):
             out.append(" " * sibling + "- **Notes.**")
         deeper = item.indent > sibling
         count = count + 1 if deeper else 0
