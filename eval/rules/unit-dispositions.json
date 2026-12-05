@@ -23432,7 +23432,7 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23516,7 +23516,7 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23525,7 +23525,7 @@
       "unit_sha256": "ea994b5d94d53c2b3a21851bc3c7f6e2f55c12a5e08bb88eae424e24f6c9ff18",
       "disposition": "reworded",
       "destination": "references/guides/run.md",
-      "note": "Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; await its patch, then independently re-review.",
+      "note": "Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; [await its patch](#correction-writer-custody-on-demand), then independently re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23534,7 +23534,7 @@
       "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23553,7 +23553,7 @@
       "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Send finding, acceptance clause, evidence and closing check; independently re-review its patch.",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23565,6 +23565,119 @@
           "reason": "The Claim step awaits the independent verdict and this sentence requires independent review of the resulting patch."
         }
       ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 31,
+      "unit_sha256": "f4f3d73a6b37c74cb85ccca529d92dbad684e3cb3ffe509f25e3f11854f8baf0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Before fixing reviewer-reported implementation defects, verify this session\u2019s writer assignment; otherwise dispatch.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "The guide identifies the bound executor and the owner-authorized alternate for a read-only executor."
+        },
+        {
+          "token": "only",
+          "reason": "The pre-write check requires dispatch when the current session lacks the writer assignment."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 31,
+      "unit_sha256": "cb4f03ab657e3a0d4cf25f511a15e0d2a8a1db332799238c2763ead4ca0c36d7",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 73,
+      "unit_sha256": "ed5c6ec0338d01dd9ebd26433f70bc87a0dfd9a91d6bd9cf52706c99a9595d3e",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "each",
+          "reason": "The role-finish event still triggers its own usage row."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 73,
+      "unit_sha256": "9c26b28535e05263c0ba3b04564e47bb6df7dc2245642d7ec5ca418ce66df941",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 31,
+      "unit_sha256": "f4f3d73a6b37c74cb85ccca529d92dbad684e3cb3ffe509f25e3f11854f8baf0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Before fixing reviewer-reported implementation defects, verify this session\u2019s writer assignment; otherwise dispatch.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "executor",
+          "reason": "The guide identifies the bound executor and the owner-authorized alternate for a read-only executor."
+        },
+        {
+          "token": "only",
+          "reason": "The pre-write check requires dispatch when the current session lacks the writer assignment."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 31,
+      "unit_sha256": "cb4f03ab657e3a0d4cf25f511a15e0d2a8a1db332799238c2763ead4ca0c36d7",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 72,
+      "unit_sha256": "ed5c6ec0338d01dd9ebd26433f70bc87a0dfd9a91d6bd9cf52706c99a9595d3e",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "each",
+          "reason": "The role-finish event still triggers its own usage row."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 72,
+      "unit_sha256": "9c26b28535e05263c0ba3b04564e47bb6df7dc2245642d7ec5ca418ce66df941",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run.md",
+      "line": 275,
+      "unit_sha256": "0d95d5bac8963a65ab2d565cad4504a2ea2d1ac54359c3669015176e5843a317",
+      "disposition": "reworded",
+      "destination": "references/guides/run.md",
+      "note": "Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; [await its patch](#correction-writer-custody-on-demand), then independently re-review.",
+      "destination_unit_sha256": null
     }
   ]
 }

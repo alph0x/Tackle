@@ -272,7 +272,7 @@ It writes a verdict, recording model, session, inputs and shared model family; a
 non-independent one is reported and never counts. With no independent reviewer, the task stops
 `Waiting on owner`, not `Ready to run` or Complete, unless an owner decision waives it.
 
-Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; await its patch, then independently re-review. Send scope, dependency or decision doubts to the coordinator to resolve against recorded authority.
+Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; [await its patch](#correction-writer-custody-on-demand), then independently re-review. Send scope, dependency or decision doubts to the coordinator to resolve against recorded authority.
 
 Each review leaves one report line:
 `**Adversary**: <moment> · <verdict path> · <reviewer model and session> · <independence>`.
@@ -415,3 +415,11 @@ A brief whose task is Complete, Skipped or Unverifiable is a closed record. No a
 Lint row 14 compares the brief with the last erratum's hash, or with the `**Brief sha256**` value when there is none, and compares that value with the first history line of the task. It prints `rewritten brief hash` when the report's baseline differs from that history line or is missing, and then uses the history line as the expected hash. It requires the hash line only in a workspace stamped 10.2.0 or later, and a closure without a history line stays silent.
 
 When a plan view exists for the workspace, rebuild it after each board status change and each role start or finish, as the [plan view guide](plan-view.md#rebuild) states; an open view reloads itself.
+
+## Correction writer custody (on demand)
+
+For an independent review's implementation finding, the coordinator sends the finding, acceptance clause, evidence and closing check to the task's executor and waits for its return. A general RUN authorization or write scope does not assign the current session as writer. If this session did not receive the writer assignment, dispatch the executor using the available authorized role capability; do not perform its correction. A compiled role binding remains subject to its owner-confirmation requirement; do not invent a binding.
+
+If the executor is read-only, a named alternate writer already authorized by the owner for this task may apply its returned patch. If no authorized writer can perform it, stop affected work, continue independently authorized work and ask the owner for the missing authorization or capability. Do not invent a role, assignment, actor or return.
+
+Match the observed patch author to the assigned writer and the returned revision to the artifact being re-reviewed. Unknown authorship, unknown revision or mismatch leaves required proof pending and prevents Complete. Independently review the returned revision unless a recorded owner decision waives that review; a review waiver does not invent writer evidence or waive other required proof.

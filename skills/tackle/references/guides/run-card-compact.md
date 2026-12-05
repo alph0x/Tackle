@@ -18,7 +18,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    Check its `ready:` citation. Stale inputs return to Draft or Blocked.
    If the task requires write confinement, apply [the boundary check](full-checks.md#establish-the-boundary-first) before its first task-scope write; a failed launcher does not replace executor/channel evaluation.
 5. **Intent, then work.** Write the INTENT line before any mutation, then work only inside the write
-   scope. Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage.
+   scope. Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage. Before fixing reviewer-reported implementation defects, verify this session’s writer assignment; otherwise dispatch.
 6. **Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.
    Before running or importing a script to make a record, get the owner's explicit authorization.
    Without it, use a harness capability or the project's tools, or report the record unavailable.
@@ -28,7 +28,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Classify each failure: implementation; missing or ambiguous requirement; incomplete output;
      required edge case; dependency or integration; contradictory spec; validator; environment;
      capability; or undetermined.
-   - Only the executor corrects implementation findings. Send finding, acceptance clause, evidence and closing check; independently re-review its patch.
+   - Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.
    - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
    - **Task pool.**
      - At most three failed correction-validation cycles per task.
@@ -69,7 +69,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - With a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
    - Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason for unavailable fields.
    - Never substitute validation end.
-   - At each role's finish the coordinator writes the finish row with its usage record. The record holds exact token metrics when the harness exposes them for that Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
+   - At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
    - An executor cannot observe its own tokens.
    - **Self-check before the report says done:**
      - Task checks passed.

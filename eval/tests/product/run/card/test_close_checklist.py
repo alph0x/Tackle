@@ -25,7 +25,7 @@ END = "## State transitions"
 # sits under an item that starts with, or whose bold text holds, those words, or repeats them itself.
 INVENTORY = [
     (("classify each failure", "missing or ambiguous requirement", "capability; or undetermined"), None),
-    (("only the executor corrects implementation findings", "send finding", "acceptance clause, evidence and closing check", "independently re-review its patch"), None),
+    (("dispatch reviewer-reported implementation defects", "acceptance clause, evidence and closing check", "verify authorship before independent re-review"), None),
     (("capability failure declared in the brief is corrected only once, one tier up",), None),
     (("at most three failed correction-validation cycles per task",), "task pool"),
     (("shared across the executor, reviewer, checker, interruptions, resumptions and sessions",), "task pool"),
@@ -64,8 +64,8 @@ INVENTORY = [
     (("capture the role's observed finish clock as", "include run id, or",
       "with reason for unavailable fields"), None),
     (("never substitute validation end",), None),
-    (("at each role's finish the coordinator writes the finish row", "when the harness exposes them",
-      "exact token metrics", "empty metrics", "provenance"), None),
+    (("at role finish, the coordinator writes the finish row", "usage record", "per run id",
+      "exact harness-exposed token metrics", "empty metrics", "provenance"), None),
     (("an executor cannot observe its own tokens",), None),
 ]
 

@@ -7674,7 +7674,7 @@
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
       "home": "references/guides/run-card.md:73",
-      "home_fragment": "At each role's finish the coordinator writes the finish row",
+      "home_fragment": "At role finish, the coordinator writes the finish row",
       "units": [],
       "mirrors": [],
       "class": "behavioral",
@@ -8258,8 +8258,8 @@
     },
     {
       "rule_id": "R-RUN-54",
-      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Dispatch the reviewer’s in-scope implementation finding, acceptance clause, evidence and closing check to a separate executor and await its patch. Only that executor corrects the implementation; an independent reviewer verifies the corrected revision. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority.",
-      "statement_sha256": "0cc00cc76a3b3858ebeb57d7e96a2f3d95dc71933401fbf307b8f9c77e536517",
+      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Dispatch the reviewer’s in-scope implementation finding, acceptance clause, evidence and closing check to a separate executor and await its patch. Before repairing the artifact verify that this session received the writer assignment, otherwise dispatch. Match actual patch authorship and the returned revision to the assignment before independent re-review. A read-only executor can return its patch to a writer already named by the owner. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority.",
+      "statement_sha256": "397ce5dcc02e661d79dabc3ec62f4b1b1f7727ed519a065b16f2407f43ed875e",
       "home": "references/guides/run.md:275",
       "home_fragment": "Coordinator sends findings",
       "units": [],
@@ -8267,7 +8267,9 @@
         "references/guides/run-card.md:13",
         "references/guides/run-card.md:31",
         "references/guides/run-card-compact.md:13",
-        "references/guides/run-card-compact.md:31"
+        "references/guides/run-card-compact.md:31",
+        "references/guides/run-card.md:21",
+        "references/guides/run-card-compact.md:21"
       ],
       "class": "behavioral",
       "hot_path": false,
