@@ -32,7 +32,7 @@ class HandoffTests(unittest.TestCase):
         self.cfg = {"workspace": str(self.root), "read_paths": ["item.txt", "check.sh"],
                     "write_paths": ["item.txt"], "check_argv": ["sh", "check.sh"], "task": "Do the task.",
                     "codex_bin": "/bin/sh", "reviewer_model": "reviewer", "executor_model": "executor",
-                    "reviewer_effort": "high", "executor_effort": "high", "permission_profile": "t15",
+                    "reviewer_effort": "high", "executor_effort": "high", "permission_profile": "scoped-run",
                     "receipt_path": str(self.base / "receipt.json"), "scope_preauthorized": True}
         self.before = route.snapshot(self.root, self.cfg["read_paths"])
         self.relay = route.Relay(Process(), self.cfg, io.StringIO())
@@ -112,7 +112,7 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(route.EXECUTOR_TOOL["inputSchema"]["properties"]["operation"]["enum"], ["read"])
         self.assertEqual(route.TOOL["inputSchema"]["properties"]["operation"]["enum"], ["read", "check"])
         self.relay.active, self.relay.threads = None, {}
-        settings = {"activePermissionProfile": {"id": "t15", "extends": None},
+        settings = {"activePermissionProfile": {"id": "scoped-run", "extends": None},
                     "sandbox": {"type": "readOnly", "networkAccess": False}, "cwd": str(self.root),
                     "model": "executor", "reasoningEffort": "high", "approvalPolicy": "on-request",
                     "approvalsReviewer": "user", "thread": {"id": "executor"}}
@@ -162,7 +162,7 @@ class HandoffTests(unittest.TestCase):
     def test_verdict_must_be_same_native_item_and_follow_the_check(self):
         self.relay.active = None
         self.relay.threads = {}
-        settings = {"activePermissionProfile": {"id": "t15", "extends": None},
+        settings = {"activePermissionProfile": {"id": "scoped-run", "extends": None},
                     "sandbox": {"type": "readOnly", "networkAccess": False}, "cwd": str(self.root),
                     "model": "reviewer", "reasoningEffort": "high", "approvalPolicy": "on-request",
                     "approvalsReviewer": "user", "thread": {"id": "reviewer"}}
