@@ -23099,7 +23099,7 @@
       "unit_sha256": "8a7fdabaa415df5fa01238a52d550ecb23555d302d27107ae47f6dc6643dec02",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "The coordinator chooses the next action; pending required proof cannot support Complete.",
+      "note": "Coordinator chooses next action; pending required proof cannot support Complete.",
       "destination_unit_sha256": null
     },
     {
@@ -23150,7 +23150,7 @@
       "unit_sha256": "8a7fdabaa415df5fa01238a52d550ecb23555d302d27107ae47f6dc6643dec02",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "The coordinator chooses the next action; pending required proof cannot support Complete.",
+      "note": "Coordinator chooses next action; pending required proof cannot support Complete.",
       "destination_unit_sha256": null
     },
     {
@@ -23685,7 +23685,7 @@
       "unit_sha256": "7b9382528d6d1fefa970e922e8299619ea76ddea48a84bde2f42b1e5e402b51a",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Record task-local stops; resume Pick within authorized scope.",
+      "note": "Record task-local stops; Pick within scope.",
       "destination_unit_sha256": null
     },
     {
@@ -23731,7 +23731,7 @@
       "unit_sha256": "7b9382528d6d1fefa970e922e8299619ea76ddea48a84bde2f42b1e5e402b51a",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Record task-local stops; resume Pick within authorized scope.",
+      "note": "Record task-local stops; Pick within scope.",
       "destination_unit_sha256": null
     },
     {
@@ -23770,6 +23770,124 @@
       "destination": "references/guides/run-card-compact.md",
       "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 9,
+      "unit_sha256": "f12f132e2a9031c33bd9f9ab3c7c72028deb6f7cc595fb9ed9376d0bf84d165d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Record task-local stops; Pick within scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 13,
+      "unit_sha256": "37327fb74c564f2de1b229e98934983b83169b0f7f69782e64fddabcb51011cc",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "This run’s Checking: preflight; independent verdict before edits absent recorded owner waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 21,
+      "unit_sha256": "a79e4559585ee47a6d6bd89275aa764f8b2f3517b19096ab49475f24ad9e5e89",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Existing task implementation? Before edits use matching result; otherwise run safe, authorized brief acceptance, even if obvious. Failure: preserve revision pending independent diagnosis or recorded waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 21,
+      "unit_sha256": "00b922d6f4809d60648839bc90678f9985552beafc226063340b97db52448018",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Failure: preserve revision pending independent diagnosis or recorded waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 58,
+      "unit_sha256": "7948d80155027b0e40a4e4a66ac1d840068152935e84d95b7e6c3907cf54a71e",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Coordinator chooses next action; pending required proof cannot support Complete.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 70,
+      "unit_sha256": "92b69287296256a549c3b485ea2ae7ce4676b146b0698b4defdcc4f5164526d0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "For map or requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 9,
+      "unit_sha256": "f12f132e2a9031c33bd9f9ab3c7c72028deb6f7cc595fb9ed9376d0bf84d165d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Record task-local stops; Pick within scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 13,
+      "unit_sha256": "37327fb74c564f2de1b229e98934983b83169b0f7f69782e64fddabcb51011cc",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "This run’s Checking: preflight; independent verdict before edits absent recorded owner waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 21,
+      "unit_sha256": "a79e4559585ee47a6d6bd89275aa764f8b2f3517b19096ab49475f24ad9e5e89",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Existing task implementation? Before edits use matching result; otherwise run safe, authorized brief acceptance, even if obvious. Failure: preserve revision pending independent diagnosis or recorded waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 21,
+      "unit_sha256": "00b922d6f4809d60648839bc90678f9985552beafc226063340b97db52448018",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Failure: preserve revision pending independent diagnosis or recorded waiver.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 57,
+      "unit_sha256": "7948d80155027b0e40a4e4a66ac1d840068152935e84d95b7e6c3907cf54a71e",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Coordinator chooses next action; pending required proof cannot support Complete.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 69,
+      "unit_sha256": "92b69287296256a549c3b485ea2ae7ce4676b146b0698b4defdcc4f5164526d0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "For map or requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run.md",
+      "line": 421,
+      "unit_sha256": "d8e637d5b774a06153e98bcd9c0ff85fe6cfa12a6a5814f081642f9f87cba759",
+      "disposition": "reworded",
+      "destination": "references/guides/run.md",
+      "note": "Preserve the checked revision and raw result. If it fails and independent review applies, send that unchanged revision and failure evidence to the reviewer for diagnosis before correction.",
+      "destination_unit_sha256": null,
+      "dropped": [{"token": "coordinator", "reason": "The same paragraph assigns the acceptance observation to the coordinator before routing a failure to the reviewer."}]
     }
   ]
 }

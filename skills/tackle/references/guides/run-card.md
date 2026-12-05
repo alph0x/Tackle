@@ -6,11 +6,11 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)).
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
-   `Waiting on owner` row. Record task-local stops; resume Pick within authorized scope. If none, report what awaits whom; stop.
+   `Waiting on owner` row. Record task-local stops; Pick within scope. If none, report what awaits whom; stop.
    Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide;
    the [table](communication.md#decide-whether-input-is-needed) explains each case. The
    `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
-3. **Claim.** Re-read board; reconcile changed hashes without overwrite. For this run’s Checking task, preflight; await an independent verdict before edits unless the owner recorded a waiver. Otherwise set In progress; append
+3. **Claim.** Re-read board; reconcile changed hashes without overwrite. This run’s Checking: preflight; independent verdict before edits absent recorded owner waiver. Otherwise set In progress; append
    the start row with Run ID. Skip another run's claim without retry.
 4. **Preflight.** Check the pinned procedure, which never changes silently; the brief, decision and
    contract revisions; the hard dependencies and verified start inputs; environment; write scope; and compiled Tier’s owner-confirmed [model-map binding](run.md#tier-dispatch-and-escalation-limits); an
@@ -18,7 +18,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    If the task requires write confinement, apply [the boundary check](full-checks.md#establish-the-boundary-first) before its first task-scope write; a failed launcher does not replace executor/channel evaluation.
    In a multi-repository workspace, also check that the task's repository path exists and is a git repository, and record its revision; a missing repository blocks only its tasks.
 5. **Intent, then work.** Write the INTENT line before any mutation, then work only inside the write
-   scope. Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage. Existing task implementation fails acceptance? Preserve revision until independent diagnosis or recorded waiver. Before correcting findings, verify this session’s writer assignment; otherwise dispatch.
+   scope. Protected expectations change only by a prior superseding decision; preserve protected tests byte-for-byte; use new files for coverage. Existing task implementation? Before edits use matching result; otherwise run safe, authorized brief acceptance, even if obvious. Failure: preserve revision pending independent diagnosis or recorded waiver. Before correcting findings, verify this session’s writer assignment; otherwise dispatch.
 6. **Check.** Run PLAN-selected task and regression checks (`testing.md`), then affected integration checks on the merged tree, with raw records.
    Before running or importing a script to make a record, get the owner's explicit authorization.
    Without it, use a harness capability or the project's tools, or report the record unavailable.
@@ -55,7 +55,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - The task becomes Blocked, or `Waiting on owner` when the owner must act.
 8. **Close.**
    - Require a separate [independent verdict](run.md#adversary-checkpoints) accepting the final revision before Complete absent a recorded owner waiver.
-   - The coordinator chooses the next action; pending required proof cannot support Complete.
+   - Coordinator chooses next action; pending required proof cannot support Complete.
    - End the report with a receipt covering completion, `**Remains**:`, and next-step ownership.
    - Set a Complete task's `map-delta.json` changes to `done` before any view rebuild.
    - [Update the board](run.md#close-lint) with hash-before-write.
@@ -67,7 +67,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Before closing the initiative:
      - Read every Complete task's brief, report and cited records as prose.
      - An unmet owner request is an `Open` obligation raised with the owner.
-     - With a map delta or a requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
+     - For map or requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).
    - Capture the role's observed finish clock as `finishAt`; include Run ID, or `n/a` with reason for unavailable fields.
    - Never substitute validation end.
    - At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.

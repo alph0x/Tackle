@@ -83,7 +83,7 @@ PICK_FRAGMENTS = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "Record task-local stops; resume Pick within authorized scope.",
+    "Record task-local stops; Pick within scope.",
     "If none, report what awaits whom; stop.",
 )
 PROTECTED = [
@@ -210,7 +210,7 @@ PICK_FLOOR = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "Record task-local stops; resume Pick within authorized scope.",
+    "Record task-local stops; Pick within scope.",
     "If none, report what awaits whom; stop.",
 )
 
@@ -539,10 +539,14 @@ class CompactCardTests(unittest.TestCase):
 
     def test_checking_review_and_executor_handoff_in_both_cards(self):
         for card in (self.full, self.compact):
-            self.assertIn("preflight; await an independent verdict before edits unless the owner recorded a waiver", card)
-            self.assertIn("Existing task implementation fails acceptance? Preserve revision until independent diagnosis or recorded waiver.", card)
+            self.assertIn("preflight; independent verdict before edits absent recorded owner waiver", card)
+            self.assertIn("Existing task implementation? Before edits use matching result; otherwise run safe, authorized brief acceptance, even if obvious.", card)
+            self.assertIn("Failure: preserve revision pending independent diagnosis or recorded waiver.", card)
             self.assertIn("Before correcting findings, verify this session’s writer assignment; otherwise dispatch.", card)
             self.assertIn("Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.", card)
+        guide = (INSTALL / "references/guides/run.md").read_text()
+        self.assertIn("acceptance check, unchanged revision and verification-affecting inputs and runtime", guide)
+        self.assertIn("a start-input receipt is not acceptance evidence", guide)
 
     def test_every_compact_unit_is_a_full_card_unit_in_its_place(self):
         self.assertEqual(self.problems(), [])
