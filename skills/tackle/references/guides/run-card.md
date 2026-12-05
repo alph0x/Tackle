@@ -112,8 +112,8 @@ cycles.
 
 [Record fields](run.md#verification-record-fields), [capture](run.md#capture),
 [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),
-[lineage](run.md#correction-lineage) and its [script](../../scripts/correction_lineage.py),
-[independence](run.md#independence-and-historical-grades),
+[lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py),
+[independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand),
 [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),
 [run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),
 [waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).

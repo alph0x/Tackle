@@ -67,9 +67,11 @@
       "path": "eval/tests/product/run/execution",
       "files": [
         "test_controls.py",
-        "test_isolated_veracity.py"
+        "test_isolated_veracity.py",
+        "test_codex_patch_scope.py",
+        "test_codex_role_handoff.py"
       ],
-      "tests": 44,
+      "tests": 60,
       "source": "eval/run/execution",
       "category": "product",
       "purpose": "Literal execution scripts, identity and verdict capture."

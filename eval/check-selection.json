@@ -137,7 +137,9 @@
         "skills/tackle/references/guides/lint-spec.md",
         "skills/tackle/scripts/capture.py",
         "skills/tackle/scripts/lint.py",
-        "skills/tackle/scripts/lint_runner.py"
+        "skills/tackle/scripts/lint_runner.py",
+        "skills/tackle/scripts/codex_run.py",
+        "skills/tackle/references/guides/codex-run.md"
       ],
       "families": [
         "eval/tests/product/run/execution"

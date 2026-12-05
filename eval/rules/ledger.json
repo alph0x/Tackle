@@ -3236,8 +3236,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:45",
-        "skills/tackle/scripts/README.md:50",
+        "skills/tackle/scripts/README.md:46",
+        "skills/tackle/scripts/README.md:51",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -7590,7 +7590,7 @@
       "rule_id": "R-REL-39",
       "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
       "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
-      "home": "skills/tackle/scripts/README.md:81",
+      "home": "skills/tackle/scripts/README.md:82",
       "home_fragment": "## Execution surfaces",
       "units": [],
       "mirrors": [],
@@ -8258,8 +8258,8 @@
     },
     {
       "rule_id": "R-RUN-54",
-      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Before implementation edits, reuse reliable matching acceptance evidence or run the brief’s available, safe and authorized local acceptance check against the existing task implementation, even if the fix seems obvious. Match the check, revision and verification-affecting inputs and runtime. When a coordinator observes an acceptance failure on that unchanged implementation and independent review applies, preserve its revision and raw result and obtain reviewer diagnosis before editing. Send the reviewer’s implementation finding, acceptance clause, evidence and closing check to the actual executor for repair and await its patch. Before repairing a reviewed defect, verify this session received the writer assignment; otherwise dispatch. Verify assigned authorship and returned revision before independent re-review. Ordinary initial implementation and owner-recorded review waivers retain their existing boundaries. A read-only executor can return its patch to a writer already named by the owner. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority.",
-      "statement_sha256": "0e9ecd7c2e72c8671d2ab9f3ec67ff5ed9f5e92ce1f9c1fce337eb4fb8c13b2e",
+      "statement": "For a Checking task under the active run, preflight and await an independent verdict before edits unless the owner recorded a review waiver. Before implementation edits, reuse reliable matching acceptance evidence or run the brief’s available, safe and authorized local acceptance check against the existing task implementation, even if the fix seems obvious. Match the check, revision and verification-affecting inputs and runtime. When a coordinator observes an acceptance failure on that unchanged implementation and independent review applies, preserve its revision and raw result and obtain reviewer diagnosis before editing. Send the reviewer’s implementation finding, acceptance clause, evidence and closing check to the actual executor for repair and await its patch. Before repairing a reviewed defect, verify this session received the writer assignment; otherwise dispatch. Verify assigned authorship and returned revision before independent re-review. Ordinary initial implementation and owner-recorded review waivers retain their existing boundaries. A read-only executor can return its patch to a writer already named by the owner. Route scope, dependency and decision doubts to the coordinator for resolution against recorded authority. In the opt-in Codex integration, bind the failed check and finding to the first reviewer, the exact returned finding and scoped native write to the executor, and the passing final check and verdict to a separate reviewer on the corrected revision.",
+      "statement_sha256": "2d90ca9f220039ca208aa1226f28b9673c432c67a7fd765d7fd062a2c4ead54c",
       "home": "references/guides/run.md:275",
       "home_fragment": "Coordinator sends findings",
       "units": [],

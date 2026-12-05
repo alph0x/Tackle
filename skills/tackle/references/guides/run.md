@@ -425,3 +425,5 @@ For an independent review's implementation finding, the coordinator sends the fi
 If the executor is read-only, a named alternate writer already authorized by the owner for this task may apply its returned patch. If no authorized writer can perform it, stop affected work, continue independently authorized work and ask the owner for the missing authorization or capability. Do not invent a role, assignment, actor or return.
 
 Match the observed patch author to the assigned writer and the returned revision to the artifact being re-reviewed. Unknown authorship, unknown revision or mismatch leaves required proof pending and prevents Complete. Independently review the returned revision unless a recorded owner decision waives that review; a review waiver does not invent writer evidence or waive other required proof.
+
+An explicitly authorized Codex app-server route can perform this handoff in an existing isolated environment; see [Codex RUN](codex-run.md).
