@@ -418,6 +418,8 @@ When a plan view exists for the workspace, rebuild it after each board status ch
 
 ## Correction writer custody (on demand)
 
+When the coordinator observes an acceptance failure on an existing task implementation and independent review applies, preserve that revision and send the failure and evidence to the reviewer for diagnosis before any correction. Forward the reviewer's implementation finding to the actual executor with the acceptance clause, observed evidence and closing check. Scope, dependency and decision doubts go to the coordinator; other failure classes follow their existing routes. Ordinary initial implementation continues under its assignment; an owner-recorded review waiver retains its existing boundary. This conditional diagnosis precedes repair and does not add a routine artifact checkpoint.
+
 For an independent review's implementation finding, the coordinator sends the finding, acceptance clause, evidence and closing check to the task's executor and waits for its return. A general RUN authorization or write scope does not assign the current session as writer. If this session did not receive the writer assignment, dispatch the executor using the available authorized role capability; do not perform its correction. A compiled role binding remains subject to its owner-confirmation requirement; do not invent a binding.
 
 If the executor is read-only, a named alternate writer already authorized by the owner for this task may apply its returned patch. If no authorized writer can perform it, stop affected work, continue independently authorized work and ask the owner for the missing authorization or capability. Do not invent a role, assignment, actor or return.

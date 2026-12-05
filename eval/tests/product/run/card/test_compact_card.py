@@ -83,8 +83,8 @@ PICK_FRAGMENTS = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "After recording a task-local stop, return to Pick within the authorized scope.",
-    "If none qualifies, report what awaits whom; stop.",
+    "Record task-local stops; resume Pick within authorized scope.",
+    "If none, report what awaits whom; stop.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -210,8 +210,8 @@ PICK_FLOOR = (
     "Named task: fast path.",
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
-    "After recording a task-local stop, return to Pick within the authorized scope.",
-    "If none qualifies, report what awaits whom; stop.",
+    "Record task-local stops; resume Pick within authorized scope.",
+    "If none, report what awaits whom; stop.",
 )
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
@@ -540,8 +540,9 @@ class CompactCardTests(unittest.TestCase):
     def test_checking_review_and_executor_handoff_in_both_cards(self):
         for card in (self.full, self.compact):
             self.assertIn("preflight; await an independent verdict before edits unless the owner recorded a waiver", card)
-            self.assertIn("Before fixing reviewer-reported implementation defects, verify this session’s writer assignment; otherwise dispatch.", card)
-            self.assertIn("Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.", card)
+            self.assertIn("Existing task implementation fails acceptance? Preserve revision until independent diagnosis or recorded waiver.", card)
+            self.assertIn("Before correcting findings, verify this session’s writer assignment; otherwise dispatch.", card)
+            self.assertIn("Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.", card)
 
     def test_every_compact_unit_is_a_full_card_unit_in_its_place(self):
         self.assertEqual(self.problems(), [])
@@ -617,7 +618,7 @@ class CompactCardTests(unittest.TestCase):
     # Negative fixtures: each fault is rejected for its own reason.
 
     def test_a_reworded_unit_is_rejected_by_name(self):
-        self.assertRejected(cut(self.compact, "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+        self.assertRejected(cut(self.compact, "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
                                 "An implementation fault gets corrected."), "gets corrected")
 
     def test_a_dropped_write_confinement_unit_is_rejected(self):
@@ -633,13 +634,13 @@ class CompactCardTests(unittest.TestCase):
                             "credentials or prerequisite")
 
     def test_an_added_rule_sentence_is_rejected(self):
-        added = cut(self.compact, "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
-                    "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.\n   - Never skip a failing check before reporting a result.")
+        added = cut(self.compact, "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
+                    "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.\n   - Never skip a failing check before reporting a result.")
         self.assertRejected(added, "Never skip a failing check")
 
     def test_a_link_to_the_full_card_outside_depth_is_rejected(self):
-        added = cut(self.compact, "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
-                    "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.\n   - [Full card](run-card.md)")
+        added = cut(self.compact, "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
+                    "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.\n   - [Full card](run-card.md)")
         self.assertRejected(added, "run-card.md")
 
     def test_a_compact_card_above_the_ratio_is_rejected(self):
@@ -677,7 +678,7 @@ class CompactCardTests(unittest.TestCase):
             self.assertIsNone(compact[homes[0]]["label"], fragment)
 
     def test_a_dropped_pick_unit_is_rejected_naming_the_unit(self):
-        for fragment, needle in zip(PICK_FRAGMENTS, ("Named task", "Otherwise choose", "After recording", "If none qualifies")):
+        for fragment, needle in zip(PICK_FRAGMENTS, ("Named task", "Otherwise choose", "Record task-local", "If none")):
             self.assertEqual(fragment[:len(needle)], needle)
             self.assertRejected(cut_unit(self.compact, fragment), needle)
 
@@ -691,7 +692,7 @@ class CompactCardTests(unittest.TestCase):
         moved = cut_unit(self.compact, unit)
         moved = cut(moved, "4. **Preflight.**", "   " + unit + "\n4. **Preflight.**")
         self.assertRejected(moved, "detached unit")
-        self.assertRejected(moved, "After recording")
+        self.assertRejected(moved, "Record task-local")
 
     def test_a_shrunken_pick_table_is_rejected_for_every_floor_fragment(self):
         for fragment in PICK_FLOOR:

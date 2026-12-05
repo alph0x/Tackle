@@ -18213,7 +18213,7 @@
       "unit_sha256": "bc4977a312823cf73777cadda8bbe18cfaf16828cff52c22acdc1cde7b51b867",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none qualifies, report what awaits whom; stop.",
+      "note": "If none, report what awaits whom; stop.",
       "destination_unit_sha256": null
     },
     {
@@ -23075,7 +23075,7 @@
       "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none qualifies, report what awaits whom; stop.",
+      "note": "If none, report what awaits whom; stop.",
       "destination_unit_sha256": null
     },
     {
@@ -23126,7 +23126,7 @@
       "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "If none qualifies, report what awaits whom; stop.",
+      "note": "If none, report what awaits whom; stop.",
       "destination_unit_sha256": null
     },
     {
@@ -23432,7 +23432,7 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23516,7 +23516,7 @@
       "unit_sha256": "234c3fc6257af95cfad6ef52458101353dcf7abf844507815d9304848a1a665a",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23534,7 +23534,7 @@
       "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23553,7 +23553,7 @@
       "unit_sha256": "e1895da8146587d1b0bc65a0414e91b9eb1dfdf65a3b7b7742cdb75239bdefdb",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23572,7 +23572,7 @@
       "unit_sha256": "f4f3d73a6b37c74cb85ccca529d92dbad684e3cb3ffe509f25e3f11854f8baf0",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Before fixing reviewer-reported implementation defects, verify this session\u2019s writer assignment; otherwise dispatch.",
+      "note": "Before correcting findings, verify this session’s writer assignment; otherwise dispatch.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23591,7 +23591,7 @@
       "unit_sha256": "cb4f03ab657e3a0d4cf25f511a15e0d2a8a1db332799238c2763ead4ca0c36d7",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23600,7 +23600,7 @@
       "unit_sha256": "ed5c6ec0338d01dd9ebd26433f70bc87a0dfd9a91d6bd9cf52706c99a9595d3e",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23615,7 +23615,7 @@
       "unit_sha256": "9c26b28535e05263c0ba3b04564e47bb6df7dc2245642d7ec5ca418ce66df941",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null
     },
     {
@@ -23624,7 +23624,7 @@
       "unit_sha256": "f4f3d73a6b37c74cb85ccca529d92dbad684e3cb3ffe509f25e3f11854f8baf0",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Before fixing reviewer-reported implementation defects, verify this session\u2019s writer assignment; otherwise dispatch.",
+      "note": "Before correcting findings, verify this session’s writer assignment; otherwise dispatch.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23643,7 +23643,7 @@
       "unit_sha256": "cb4f03ab657e3a0d4cf25f511a15e0d2a8a1db332799238c2763ead4ca0c36d7",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Dispatch reviewer-reported implementation defects, acceptance clause, evidence and closing check; verify authorship before independent re-review.",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
       "destination_unit_sha256": null
     },
     {
@@ -23652,7 +23652,7 @@
       "unit_sha256": "ed5c6ec0338d01dd9ebd26433f70bc87a0dfd9a91d6bd9cf52706c99a9595d3e",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23667,7 +23667,7 @@
       "unit_sha256": "9c26b28535e05263c0ba3b04564e47bb6df7dc2245642d7ec5ca418ce66df941",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "At role finish, the coordinator writes the finish row and usage record with exact harness-exposed token metrics per Run ID.",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null
     },
     {
@@ -23677,6 +23677,98 @@
       "disposition": "reworded",
       "destination": "references/guides/run.md",
       "note": "Coordinator sends findings, acceptance clause, evidence and closing check to the bound executor; [await its patch](#correction-writer-custody-on-demand), then independently re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 9,
+      "unit_sha256": "7b9382528d6d1fefa970e922e8299619ea76ddea48a84bde2f42b1e5e402b51a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Record task-local stops; resume Pick within authorized scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 9,
+      "unit_sha256": "656765692f677df2b1307d063f4430e4b258a7cfa75f908b3d368d6ef64f5edb",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "If none, report what awaits whom; stop.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 21,
+      "unit_sha256": "54d8876f264ddfb5ab17cf8de26d5088759c743332ad24ec94443d9de36df302",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Before correcting findings, verify this session’s writer assignment; otherwise dispatch.",
+      "destination_unit_sha256": null,
+      "dropped": [{"token": "reviewer", "reason": "The correction step explicitly routes the reviewer's implementation finding to the executor."}]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 31,
+      "unit_sha256": "666f78ebf582b2fab5b6f7be8abf8b631af3a99c073e51231ec89f96da08a978",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 73,
+      "unit_sha256": "8887fb5fe331435cc4363199f362616231fd24242acebefd88192c532ccfb08c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 9,
+      "unit_sha256": "7b9382528d6d1fefa970e922e8299619ea76ddea48a84bde2f42b1e5e402b51a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Record task-local stops; resume Pick within authorized scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 9,
+      "unit_sha256": "656765692f677df2b1307d063f4430e4b258a7cfa75f908b3d368d6ef64f5edb",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "If none, report what awaits whom; stop.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 21,
+      "unit_sha256": "54d8876f264ddfb5ab17cf8de26d5088759c743332ad24ec94443d9de36df302",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Before correcting findings, verify this session’s writer assignment; otherwise dispatch.",
+      "destination_unit_sha256": null,
+      "dropped": [{"token": "reviewer", "reason": "The correction step explicitly routes the reviewer's implementation finding to the executor."}]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 31,
+      "unit_sha256": "666f78ebf582b2fab5b6f7be8abf8b631af3a99c073e51231ec89f96da08a978",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 72,
+      "unit_sha256": "8887fb5fe331435cc4363199f362616231fd24242acebefd88192c532ccfb08c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID.",
       "destination_unit_sha256": null
     }
   ]

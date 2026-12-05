@@ -51,8 +51,9 @@ class RunCardDispatchAndEscalationTests(unittest.TestCase):
     def test_correct_within_budget_states_a_declared_once_only_capability_escalation(self):
         self.assertIn('7. **Correct within budget.**', RUN_CARD)
         step7 = RUN_CARD.split('7. **Correct within budget.**', 1)[1].split('8. **Close.**', 1)[0]
-        self.assertIn('verify this session’s writer assignment; otherwise dispatch.', RUN_CARD)
-        self.assertIn('verify authorship before independent re-review.', step7)
+        self.assertIn('Existing task implementation fails acceptance? Preserve revision until independent diagnosis or recorded waiver.', RUN_CARD)
+        self.assertIn('Before correcting findings, verify this session’s writer assignment; otherwise dispatch.', RUN_CARD)
+        self.assertIn('closing check to executor; verify authorship before independent re-review.', step7)
         self.assertIn('capability failure', step7)
         self.assertIn('declared in the brief', step7)
         self.assertIn('only once', step7)
