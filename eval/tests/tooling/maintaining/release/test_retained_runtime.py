@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -32,7 +33,51 @@ DIRECTORY_KEYS = {'path', 'mode', 'links', 'runtime_json', 'runtime_json_sha256'
 LINK_KEYS = {'name', 'target', 'target_hex', 'mode'}
 PACK_KEYS = {'schema', 'workspace', 'state', 'before_sha256', 'after_sha256', 'roots'}
 PACK_ROOT_KEYS = {'path', 'tar', 'tar_sha256', 'tree_sha256', 'entries'}
-FILTER_CHILD = '''import json, runpy, sys, tarfile
+DESCRIPTION = 'Turn retained `runtime-bin` link directories into `runtime.json` identity data, recorded and restorable.'
+FIFO_GUARD = '''import os, stat, sys
+def refuse_fifo(event, args):
+    if event == 'open' and args and isinstance(args[0], (str, bytes, os.PathLike)):
+        try:
+            mode = os.stat(args[0]).st_mode
+        except OSError:
+            return
+        if stat.S_ISFIFO(mode):
+            raise RuntimeError('fifo-opened:%s' % os.fsdecode(args[0]))
+sys.addaudithook(refuse_fifo)
+'''
+RUN_CHILD = FIFO_GUARD + '''import runpy
+tool = sys.argv[1]
+sys.argv = [tool] + sys.argv[2:]
+runpy.run_path(tool, run_name='__main__')
+'''
+INTERRUPT_CHILD = FIFO_GUARD + '''import runpy, tarfile, tempfile
+point, scratch, tool = sys.argv[1:4]
+sys.argv = [tool] + sys.argv[4:]
+os.umask(0o022)
+tempfile.tempdir = scratch
+def stop(*args, **kwargs):
+    os._exit(75)
+if point == 'chmod':
+    os.chmod = stop
+elif point == 'extract':
+    tarfile.TarFile.extractall = stop
+else:
+    rmdir = os.rmdir
+    os.rmdir = lambda path, *args, **kwargs: stop() if os.fsdecode(path).startswith(point + os.sep) else rmdir(path, *args, **kwargs)
+runpy.run_path(tool, run_name='__main__')
+'''
+UNREADABLE_CHILD = FIFO_GUARD + '''import runpy, tarfile
+real = tarfile.open
+def unreadable(name=None, mode='r', fileobj=None, **kwargs):
+    if fileobj is None and mode == 'r':
+        raise tarfile.ReadError('unreadable')
+    return real(name, mode, fileobj, **kwargs)
+tarfile.open = unreadable
+tool = sys.argv[1]
+sys.argv = [tool] + sys.argv[2:]
+runpy.run_path(tool, run_name='__main__')
+'''
+FILTER_CHILD = FIFO_GUARD + '''import json, runpy, sys, tarfile
 filters = []
 has_filters = hasattr(tarfile, 'fully_trusted_filter')
 if not has_filters:
@@ -54,7 +99,7 @@ except SystemExit as error:
 print(json.dumps({'code': code, 'filters': filters}))
 '''
 
-AUDIT_CHILD = '''import json, os, runpy, sys
+AUDIT_CHILD = FIFO_GUARD + '''import json, os, runpy, sys
 seen = []
 def hook(event, args):
     if event in ('open', 'os.scandir', 'os.listdir') and args and isinstance(args[0], (str, bytes, os.PathLike)):
@@ -83,8 +128,14 @@ archive = load('retained_archive_fixture', ARCHIVE)
 
 
 def tool(*args, timeout=300):
-    return subprocess.run([sys.executable, '-I', '-B', str(TOOL), *map(str, args)],
+    return subprocess.run([sys.executable, '-I', '-B', '-c', RUN_CHILD, str(TOOL), *map(str, args)],
                           capture_output=True, text=True, timeout=timeout)
+
+
+def interrupt(point, scratch, *args):
+    """Run the tool with umask 022 and the scratch directory, ending the process with 75 at the named point."""
+    return subprocess.run([sys.executable, '-I', '-B', '-c', INTERRUPT_CHILD, str(point), str(scratch), str(TOOL),
+                           *map(str, args)], capture_output=True, text=True, timeout=300)
 
 
 def oracle(root):
@@ -333,7 +384,9 @@ class RetainedRuntime(unittest.TestCase):
         self.assertEqual(self.convert(ws, record).returncode, 0)
         (ws / 'notes.txt').write_text('changed\n')
         before, text = oracle(ws), (record / 'operation.json').read_bytes()
-        self.refused(self.convert(ws, record), 'record-mismatch')
+        result = self.convert(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:record-mismatch:%s\n' % (record / 'operation.json')))
         self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (before, text))
 
         first, second = self.standard('first'), self.standard('second')
@@ -417,6 +470,7 @@ class RetainedRuntime(unittest.TestCase):
         before = oracle(ws)
         result = self.convert(ws, record)
         self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertTrue(result.stderr.startswith('retained_runtime:error:'), result.stderr)
         value = json.loads((record / 'operation.json').read_text())
         self.assertEqual(value['state'], 'planned')
         self.assertEqual([d['path'] for d in value['directories']], ['x/runtime-bin', 'y/runtime-bin'])
@@ -613,6 +667,7 @@ class RetainedRuntime(unittest.TestCase):
         ws = self.pack_fixture('dots')
         check('invalid-root', ws, self.base / 'rec-3', 'v/../v/fix')
         check('invalid-root', ws, self.base / 'rec-3', str(ws / 'v/fix'))
+        check('invalid-root', ws, self.base / 'rec-3', 'v/./fix')
         ws = self.pack_fixture('nested')
         check('nested-roots', ws, self.base / 'rec-4', 'v/fix', 'v/fix/d')
         ws = self.pack_fixture('target')
@@ -621,6 +676,28 @@ class RetainedRuntime(unittest.TestCase):
         ws = self.pack_fixture('held')
         (ws / 'v/fix/d/heldout').write_text('x')
         check('heldout-inside-root', ws, self.base / 'rec-6')
+        ws = self.pack_fixture('three')
+        (ws / 'v/other').mkdir()
+        before = oracle(ws)
+        result = self.pack(ws, self.base / 'rec-7', 'v/fix', 'v/other', 'v/fix/d')
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:nested-roots:v/fix/d\n'))
+        self.assertEqual(oracle(ws), before)
+        self.assertFalse(os.path.lexists(self.base / 'rec-7/operation.json'))
+
+        ws, garbled = self.pack_fixture('garbled'), self.base / 'rec-garbled'
+        garbled.mkdir()
+        (garbled / 'operation.json').write_text('not json\n')
+        before = oracle(ws)
+        self.refused(self.pack(ws, garbled), 'record-mismatch')
+        self.refused(self.unpack(ws, garbled), 'record-mismatch')
+        self.assertEqual((oracle(ws), (garbled / 'operation.json').read_text()), (before, 'not json\n'))
+
+        ws, record, _ = self.packed('stale')
+        (ws / 'outside.txt').write_text('changed\n')
+        state, text = oracle(ws), (record / 'operation.json').read_bytes()
+        self.refused(self.pack(ws, record), 'record-mismatch')
+        self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (state, text))
 
         first, second = self.pack_fixture('first'), self.pack_fixture('second')
         other = self.base / 'rec-first'
@@ -672,13 +749,20 @@ class RetainedRuntime(unittest.TestCase):
         with open(ws / 'v/fix.tar', 'r+b') as handle:
             handle.truncate(512)
         damaged = oracle(ws)
-        self.refused(self.unpack(ws, record), 'identity-changed')
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:identity-changed:v/fix.tar\n'))
         self.assertEqual(oracle(ws), damaged)
 
     def test_unpack_clears_a_staging_leftover(self):
         ws, record, before = self.packed()
         (ws / 'v/.fix.unpack').mkdir()
         (ws / 'v/.fix.unpack/junk').write_text('junk')
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        self.assertEqual(oracle(ws), before)
+        ws, record, before = self.packed('file-leftover')
+        (ws / 'v/.fix.unpack').write_text('junk')
         result = self.unpack(ws, record)
         self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
         self.assertEqual(oracle(ws), before)
@@ -727,6 +811,156 @@ class RetainedRuntime(unittest.TestCase):
             self.assertTrue(report['filters'])
             self.assertEqual(set(report['filters']), {'fully_trusted'})
         self.assertEqual(oracle(ws), before)
+
+    def test_invalid_arguments_refused(self):
+        ws, record = self.standard(), self.base / 'rec'
+        result = tool('digest')
+        self.assertEqual((result.returncode, result.stdout), (2, ''), result.stderr)
+        self.assertIn('the following arguments are required: --workspace', result.stderr)
+        result = tool('convert', '--workspace', ws)
+        self.assertEqual((result.returncode, result.stdout), (2, ''), result.stderr)
+        self.assertIn('--record is required', result.stderr)
+        result = tool('pack', '--workspace', ws, '--record', record)
+        self.assertEqual((result.returncode, result.stdout), (2, ''), result.stderr)
+        self.assertIn('--root is required', result.stderr)
+        self.assertFalse(os.path.lexists(record))
+        result = tool('--help')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(DESCRIPTION, ' '.join(result.stdout.split()))
+
+    def test_existing_empty_record_directory_is_used(self):
+        for command, expected in (('convert', 'converted 3 directories, 4 links'), ('pack', 'packed 1 roots, 8 entries')):
+            with self.subTest(command=command):
+                record = self.base / ('rec-' + command)
+                record.mkdir()
+                if command == 'convert':
+                    result = self.convert(self.standard('ws-convert'), record)
+                else:
+                    result = self.pack(self.pack_fixture('ws-pack'), record)
+                self.assertEqual((result.returncode, result.stdout.strip()), (0, expected), result.stderr)
+                self.assertEqual(json.loads((record / 'operation.json').read_text())['state'], 'complete')
+
+    def test_link_to_a_directory_inside_a_root_stays_a_link(self):
+        ws, record = self.pack_fixture(), self.base / 'rec'
+        linked = self.data / 'linked'
+        linked.mkdir()
+        (linked / 'heldout').write_text('x')
+        (linked / 'kept').write_text('kept\n')
+        os.symlink(linked, ws / 'v/fix/h-dir-link')
+        before, outside = oracle(ws), oracle(linked)
+        result = self.pack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'packed 1 roots, 9 entries'), result.stderr)
+        self.assertEqual(oracle(linked), outside)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        self.assertEqual((oracle(ws), oracle(linked)), (before, outside))
+
+    def test_interrupted_steps_leave_final_modes_and_a_named_scratch(self):
+        scratch = self.base / 'scratch'
+        scratch.mkdir()
+        ws, record = self.base / 'ws', self.base / 'rec'
+        link(ws / 'a/runtime-bin', 'node', str(self.node))
+        result = interrupt('chmod', scratch, 'convert', '--workspace', ws, '--record', record)
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertEqual(stat.S_IMODE(os.lstat(ws / 'a/runtime.json').st_mode), 0o644)
+        for point, name in (('chmod', 'tar-mode'), ('removal', 'removal'), ('extract', 'verify')):
+            ws, record = self.pack_fixture(name), self.base / ('rec-' + name)
+            result = interrupt(ws if point == 'removal' else point, scratch,
+                               'pack', '--workspace', ws, '--record', record, '--root', 'v/fix')
+            self.assertEqual(result.returncode, 75, result.stderr)
+            if point == 'chmod':
+                self.assertEqual(stat.S_IMODE(os.lstat(ws / 'v/fix.tar').st_mode), 0o644)
+            elif point == 'removal':
+                self.assertEqual(stat.S_IMODE(os.lstat(ws / 'v/fix/d').st_mode), 0o750)
+                self.assertEqual(os.listdir(scratch), [])
+            else:
+                self.assertRegex(' '.join(os.listdir(scratch)), r'^retained-pack-[a-z0-9_]{8}$')
+
+    def test_failed_pack_write_reports_the_error_and_keeps_a_planned_record(self):
+        ws, record = self.pack_fixture(), self.base / 'rec'
+        os.chmod(ws / 'v', 0o555)
+        before = oracle(ws)
+        result = self.pack(ws, record)
+        self.assertEqual((result.returncode, result.stdout), (1, ''), result.stderr)
+        self.assertTrue(result.stderr.startswith('retained_runtime:error:'), result.stderr)
+        self.assertEqual(oracle(ws), before)
+        self.assertEqual(json.loads((record / 'operation.json').read_text())['state'], 'planned')
+
+    def test_an_entry_the_tar_cannot_hold_fails_pack_verification(self):
+        ws, record = self.pack_fixture(), self.base / 'rec'
+        here = os.getcwd()
+        os.chdir(ws / 'v/fix')
+        try:
+            with socket.socket(socket.AF_UNIX) as server:
+                server.bind('h-socket')
+        finally:
+            os.chdir(here)
+        before = oracle(ws)
+        result = self.pack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (1, '', 'retained_runtime:pack-verify-mismatch:v/fix\n'))
+        self.assertEqual({key: row for key, row in oracle(ws).items() if key != 'v/fix.tar'}, before)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, 'unpacked 1 roots'), result.stderr)
+        self.assertEqual(oracle(ws), before)
+
+    def test_pack_keeps_the_tree_when_its_tar_cannot_be_read_back(self):
+        ws, record = self.pack_fixture(), self.base / 'rec'
+        before = oracle(ws)
+        result = subprocess.run([sys.executable, '-I', '-B', '-c', UNREADABLE_CHILD, str(TOOL), 'pack', '--workspace', str(ws),
+                                 '--record', str(record), '--root', 'v/fix'], capture_output=True, text=True, timeout=300)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (1, '', 'retained_runtime:pack-verify-mismatch:v/fix\n'))
+        self.assertEqual({key: row for key, row in oracle(ws).items() if key != 'v/fix.tar'}, before)
+
+    def test_unpack_refuses_a_missing_tar(self):
+        ws, record, _ = self.packed()
+        os.unlink(ws / 'v/fix.tar')
+        state = oracle(ws)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:restore-conflict:v/fix\n'))
+        self.assertEqual(oracle(ws), state)
+
+    def test_unpack_refuses_a_foreign_tar_beside_a_matching_tree(self):
+        ws, record, _ = self.packed()
+        copy_workspace(self.pack_fixture('orig') / 'v/fix', ws / 'v/fix')
+        (ws / 'v/fix.tar').write_bytes(b'foreign')
+        state = oracle(ws)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:identity-changed:v/fix.tar\n'))
+        self.assertEqual(oracle(ws), state)
+
+    def test_unpack_refuses_a_tar_whose_tree_disagrees_with_the_record(self):
+        ws, record, _ = self.packed()
+        path = record / 'operation.json'
+        value = json.loads(path.read_text())
+        value['roots'][0]['tree_sha256'] = '0' * 64
+        path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+        state = oracle(ws)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (1, '', 'retained_runtime:unpack-verify-mismatch:v/fix\n'))
+        self.assertEqual(oracle(ws), state)
+
+    def test_failed_unpack_write_reports_the_error_and_keeps_the_tar(self):
+        ws, record, _ = self.packed()
+        os.chmod(ws / 'v', 0o555)
+        state = oracle(ws)
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout), (1, ''), result.stderr)
+        self.assertTrue(result.stderr.startswith('retained_runtime:error:'), result.stderr)
+        self.assertEqual(oracle(ws), state)
+
+    def test_unpack_reports_a_change_outside_the_roots(self):
+        ws, record, before = self.packed()
+        (ws / 'outside.txt').write_text('changed\n')
+        result = self.unpack(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '', 'retained_runtime:restore-mismatch\n'))
+        after = oracle(ws)
+        self.assertEqual(after, dict(before, **{'outside.txt': after['outside.txt']}))
+        self.assertEqual((ws / 'outside.txt').read_text(), 'changed\n')
 
 
 if __name__ == '__main__':
