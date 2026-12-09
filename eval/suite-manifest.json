@@ -68,10 +68,11 @@
       "files": [
         "test_controls.py",
         "test_isolated_veracity.py",
+        "test_lint_runner_contract.py",
         "test_codex_patch_scope.py",
         "test_codex_role_handoff.py"
       ],
-      "tests": 63,
+      "tests": 71,
       "source": "eval/run/execution",
       "category": "product",
       "purpose": "Literal execution scripts, identity and verdict capture."
@@ -261,12 +262,13 @@
       "path": "eval/tests/tooling/rules",
       "files": [
         "test_committed_text.py",
+        "test_committed_text_history.py",
         "test_effectiveness_report.py",
         "test_ledger.py",
         "test_sealed_scenario_admission.py",
         "test_unit_diff.py"
       ],
-      "tests": 138,
+      "tests": 139,
       "source": "eval/rules",
       "category": "tooling",
       "purpose": "Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees), removed-unit accounting over Markdown and decoded current migration-catalog instructions, and the deterministic evidence-bucket effectiveness report that lists exceptions and history without giving them a ledger state."

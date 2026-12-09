@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,117 @@ def source_line(relative, digest):
                 raise AssertionError('sealed fingerprint has no ID token: ' + relative)
             return line
     raise AssertionError('sealed source fingerprint missing: ' + relative)
+
+
+FULL = 'eval/lint/rows/fixtures/pass-full/docs/plans/demo/'
+FULL5 = 'eval/lint/rows/fixtures/pass-full-5/docs/plans/demo/'
+LITE = 'eval/lint/rows/fixtures/pass-lite/docs/plans/demo/'
+NEG = 'eval/lint/rows/fixtures/fail-16-unsupported-lite/docs/plans/demo/resource-usage.md'
+CONSUMER = 'eval/tests/product/lint/rows/test_lint_rows.py'
+FAILS_METHOD = 'def test_each_row_fails_on_its_planted_defect'
+
+
+def in_fails(old, new):
+    def change(text):
+        head, tail = text.split(FAILS_METHOD, 1)
+        assert old in tail, old
+        return head + FAILS_METHOD + tail.replace(old, new, 1)
+    return change
+
+
+def sub(old, new, count=1):
+    def change(text):
+        assert old in text, old
+        return text.replace(old, new, count)
+    return change
+
+
+def resub(pattern, replacement):
+    def change(text):
+        result, number = re.subn(pattern, replacement, text, count=1)
+        assert number == 1, pattern
+        return result
+    return change
+
+
+def append(extra):
+    return lambda text: text + extra
+
+
+def drop_columns(text):
+    lines = []
+    for line in text.split('\n'):
+        if line.startswith('|') and len(line.strip('|').split('|')) == 6:
+            cells = line.strip('|').split('|')
+            line = '|' + '|'.join(cell for index, cell in enumerate(cells) if index not in (1, 3)) + '|'
+        lines.append(line)
+    return '\n'.join(lines)
+
+
+def set_cell(prefix, index, value):
+    def change(text):
+        lines = text.split('\n')
+        for number, line in enumerate(lines):
+            if line.startswith(prefix):
+                cells = line.strip('|').split('|')
+                cells[index] = ' ' + value + ' '
+                lines[number] = '|' + '|'.join(cells) + '|'
+                return '\n'.join(lines)
+        raise AssertionError(prefix)
+    return change
+
+
+TASK, OTHER_TASK, RUN, RUN3 = 'T' + '-01', 'T' + '-02', 'r' + '1', 'r' + '3'
+EXTRA_ROW = '| ' + RUN3 + ' | start | ' + OTHER_TASK + ' | Executor | demo | n/a | n/a | high | n/a | running | n/a | n/a | n/a | demo |\n'
+FULL_LEDGER = FULL + 'resource-usage.md'
+LITE_LEDGER = LITE + 'resource-usage.md'
+VARIANTS = [
+    ('full-1-method-renamed', {CONSUMER: sub('def test_clean_fixtures_pass_every_row', 'def test_clean_fixtures_renamed')}, FULL_LEDGER, TASK, True),
+    ('full-2-variants-not-called', {CONSUMER: sub('for awk_name, awk in awk_variants():', "for awk_name, awk in [('system', None)]:")}, FULL_LEDGER, TASK, True),
+    ('full-3-root-other-base', {CONSUMER: sub('root = self.workspace(fixture, base)', 'root = self.workspace(fixture, None)')}, FULL_LEDGER, TASK, True),
+    ('full-4-other-runner', {CONSUMER: sub('verdict, child = run_row(number, root, awk)', 'verdict, child = other_row(number, root, awk)')}, FULL_LEDGER, TASK, True),
+    ('full-5-two-argument-oracle', {CONSUMER: sub("self.assertEqual(verdict, 'PASS', (child.returncode, child.stdout[:400], child.stderr[:400]))", "self.assertEqual(verdict, 'PASS')")}, FULL_LEDGER, TASK, False),
+    ('full-6-same-line-oracle', {CONSUMER: resub(r"(verdict, child = run_row\(number, root, awk\))\n\s+(self\.assertEqual\(verdict, 'PASS')", r'\1; \2')}, FULL_LEDGER, TASK, True),
+    ('full-7-name-in-passes', {CONSUMER: sub("PASSES = [('pass-full', None),", "PASSES = [(EXTRA, None), ('pass-full', None),")}, FULL_LEDGER, TASK, False),
+    ('full-8-board-missing', {FULL + 'task-board.md': None}, FULL_LEDGER, TASK, True),
+    ('full-9-no-task-header', {FULL + 'task-board.md': sub('| Task | What |', '| Item | What |')}, FULL_LEDGER, TASK, True),
+    ('full-10-earlier-task-table', {FULL + 'task-board.md': sub('| Task | What |', '| Task | Note |\n|---|---|\n| x | y |\n\n| Task | What |')}, FULL_LEDGER, TASK, False),
+    ('full-11-no-brief-header', {FULL + 'task-board.md': sub(' Brief ', ' Briefing ')}, FULL_LEDGER, TASK, True),
+    ('full-12-four-columns', {FULL + 'task-board.md': drop_columns}, FULL_LEDGER, TASK, False),
+    ('full-13-no-complete-row', {FULL + 'task-board.md': sub('| Complete |', '| Draft |')}, FULL_LEDGER, TASK, True),
+    ('full-14-brief-mismatch', {FULL + 'task-board.md': sub('tasks/' + TASK + '.md', 'tasks/other.md')}, FULL_LEDGER, TASK, True),
+    ('full-15-third-data-row', {FULL_LEDGER: append(EXTRA_ROW)}, FULL_LEDGER, TASK, True),
+    ('full-16-short-finish-row', {FULL_LEDGER: append('| ' + RUN + ' | finish | ' + TASK + ' |\n')}, FULL_LEDGER, TASK, True),
+    ('full-17-run-not-r-number', {FULL_LEDGER: sub('| ' + RUN + ' |', '| x1 |', -1)}, FULL_LEDGER, TASK, True),
+    ('full-18-row-without-trailing-pipe', {FULL + 'task-board.md': sub('| Complete |', '| Complete')}, FULL_LEDGER, TASK, False),
+    ('full-19-prose-with-pipes-on-board', {FULL + 'task-board.md': append('note | a | b | c | d | Complete\n')}, FULL_LEDGER, TASK, False),
+    ('full-20-prose-with-pipes-in-ledger', {FULL_LEDGER: append('x' + ' | y' * 13 + '\n')}, FULL_LEDGER, TASK, False),
+    ('full-21-prefixed-event-section', {FULL + 'history.md': append('\n### Event cycle-alpha-extra\n\nNote: none\n')}, FULL_LEDGER, TASK, False),
+    ('full-22-no-blank-after-event', {FULL + 'history.md': sub('### Event cycle-alpha\n\nTask ID', '### Event cycle-alpha\nTask ID')}, FULL_LEDGER, TASK, False),
+    ('full-23-second-colon-in-field', {FULL + 'history.md': sub('output lacked its', 'output lacked: its')}, FULL_LEDGER, TASK, False),
+    ('full-24-check-without-exit', {FULL + 'history.md': sub('Check: python3 check.py; exit 1', 'Check: python3 check.py; status one')}, FULL_LEDGER, TASK, True),
+    ('lite-1-fails-method-renamed', {CONSUMER: sub(FAILS_METHOD, FAILS_METHOD + '_renamed')}, LITE_LEDGER, TASK, True),
+    ('lite-2-passes-loop-detached', {CONSUMER: sub('for fixture, base in PASSES:', 'for fixture, base in ():')}, LITE_LEDGER, TASK, True),
+    ('lite-3-fails-variants-not-called', {CONSUMER: in_fails('for awk_name, awk in awk_variants():', "for awk_name, awk in [('system', None)]:")}, LITE_LEDGER, TASK, True),
+    ('lite-4-fails-target-renamed', {CONSUMER: sub('for fixture, base, number, expected, wanted in FAILS:', 'for fixture, base, number, expected, other in FAILS:')}, LITE_LEDGER, TASK, True),
+    ('lite-5-fails-root-other-base', {CONSUMER: in_fails('root = self.workspace(fixture, base)', 'root = self.workspace(fixture, None)')}, LITE_LEDGER, TASK, True),
+    ('lite-6-fails-other-runner', {CONSUMER: in_fails('run_row(number, root, awk)', 'other_row(number, root, awk)')}, LITE_LEDGER, TASK, True),
+    ('lite-7-fails-two-argument-oracle', {CONSUMER: in_fails('self.assertEqual(verdict, wanted, (child.returncode, child.stdout[:400], child.stderr[:400]))', 'self.assertEqual(verdict, wanted)')}, LITE_LEDGER, TASK, False),
+    ('lite-8-passes-oracle-fail', {CONSUMER: sub("self.assertEqual(verdict, 'PASS'", "self.assertEqual(verdict, 'FAIL'")}, LITE_LEDGER, TASK, True),
+    ('lite-9-fails-no-diagnostic', {CONSUMER: in_fails('\n                    self.assertIn(expected, child.stdout.decode())', '')}, LITE_LEDGER, TASK, True),
+    ('lite-10-fails-same-line-oracle', {CONSUMER: resub(r'(verdict, child = run_row\(number, root, awk\))\n\s+(self\.assertEqual\(verdict, wanted)', r'\1; \2')}, LITE_LEDGER, TASK, True),
+    ('lite-11-not-lite-gate', {LITE + 'plan.md': sub('Gate: Lite\n', 'Gate: Full\n')}, LITE_LEDGER, TASK, True),
+    ('lite-12-fails-tuple-changed', {CONSUMER: sub("'invalid finish Outcome', 'FAIL')", "'other text', 'FAIL')")}, LITE_LEDGER, TASK, True),
+    ('lite-13-third-data-row', {LITE_LEDGER: append(EXTRA_ROW)}, LITE_LEDGER, TASK, True),
+    ('lite-14-negative-start-outcome', {NEG: set_cell('| ' + RUN + ' | start |', 9, 'running')}, LITE_LEDGER, TASK, True),
+    ('lite-15-second-colon-in-field', {LITE + 'history.md': sub('output omitted its', 'output: omitted its')}, LITE_LEDGER, TASK, False),
+    ('lite-16-plain-line-in-event', {LITE + 'history.md': append('Plain note\n')}, LITE_LEDGER, TASK, False),
+    ('lite-17-check-without-exit', {LITE + 'history.md': sub('Check: python3 check.py; exit 1', 'Check: python3 check.py; status one')}, LITE_LEDGER, TASK, True),
+    ('lite-18-run-not-r-number', {LITE_LEDGER: sub('| ' + RUN + ' |', '| x1 |', -1), NEG: sub('| ' + RUN + ' |', '| x1 |', -1)}, LITE_LEDGER, TASK, True),
+    ('lite-19-run-token-typed', {}, LITE_LEDGER, RUN, False),
+    ('lite-20-short-finish-row', {LITE_LEDGER: append('| ' + RUN + ' | finish | ' + TASK + ' |\n')}, LITE_LEDGER, TASK, True),
+    ('lite-21-keyword-container-diagnostic', {CONSUMER: in_fails('self.assertIn(expected, child.stdout.decode())', 'self.assertIn(expected, container=child.stdout.decode())')}, LITE_LEDGER, TASK, False),
+]
 
 
 class CommittedTextTests(unittest.TestCase):
@@ -813,26 +925,35 @@ class CommittedTextTests(unittest.TestCase):
         self.assertIn(records[0][0], {item.path for item in findings})
         self.assertTrue(changed_manifest.is_file())
 
-    def test_inherited_note_without_historical_git_proof_is_rejected(self):
+    def test_lifecycle_exemptions_follow_the_consumer_and_fixture_shape(self):
         root, base = self.repository()
-        digest = '3896f92f66de37480f7b52a44d13fd8038016a2a151c67ca6e56a025d745bbb0'
-        relative = 'skills/tackle/references/guides/lint-spec.md'
-        historical = subprocess.run(
-            ['git', '-C', str(REPO), 'show', 'v9.0.0:references/guides/lint-spec.md'],
-            capture_output=True, check=True, timeout=120).stdout
-        self.assertEqual(hashlib.sha256(historical).hexdigest(),
-                         '5aeab0c7be0715b8b3f61e9490a4809139b8beac9d4919c9643eade49f8a3b93')
-        matching = [raw for raw in historical.splitlines()
-                    if hashlib.sha256(raw).hexdigest() == digest]
-        self.assertEqual(len(matching), 1)
-        line = matching[0].decode('utf-8', 'surrogateescape')
-        self.assertTrue(ID_PATTERN.search(line))
-        self.write(root, relative, line + '\n')
-        self.git(root, 'add', relative)
-        findings = self.scan(root, base)
-        self.assertEqual(len(findings), 1)
-        self.assertEqual(findings[0].path, relative)
-        self.assertEqual(findings[0].kind, 'workspace-id')
+        files = [prefix + name for prefix in (FULL, FULL5) for name in ('task-board.md', 'resource-usage.md', 'history.md')]
+        files += [LITE + name for name in ('plan.md', 'resource-usage.md', 'history.md')] + [NEG, CONSUMER]
+        originals = {}
+        for relative in files:
+            originals[relative] = (REPO / relative).read_text(encoding='utf-8')
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(originals[relative], encoding='utf-8')
+        self.git(root, 'add', '-A')
+
+        def findings(path, token):
+            return [item for item in self.scan(root, base)
+                    if item.path == path and item.token == token]
+
+        for path in (FULL_LEDGER, LITE_LEDGER):
+            self.assertEqual(findings(path, TASK), [])
+        for name, changes, path, token, expected in VARIANTS:
+            with self.subTest(variant=name):
+                try:
+                    for relative, change in changes.items():
+                        if change is None:
+                            (root / relative).unlink()
+                        else:
+                            (root / relative).write_text(change(originals[relative]), encoding='utf-8')
+                    self.assertEqual(bool(findings(path, token)), expected)
+                finally:
+                    for relative in changes:
+                        (root / relative).write_text(originals[relative], encoding='utf-8')
 
 
 if __name__ == '__main__':
