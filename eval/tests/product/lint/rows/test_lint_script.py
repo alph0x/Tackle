@@ -6,6 +6,7 @@ failing and refused workspaces. Without `--row` it prints each row's output unde
 `lint: K/21 rows silent`, and exits 0 only when no row fails (a warn finding does not). A bad slug or usage
 exits 2 and runs nothing. Reuses test_lint_rows.py's fixtures and compiled rows (``materialize``/``rows()``).
 """
+import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,13 @@ SCRIPT = base.INSTALL / 'scripts/lint.py'
 
 def script(root, *args):
     return subprocess.run([sys.executable, '-I', str(SCRIPT), *args], cwd=root, capture_output=True, timeout=120)
+
+
+def load_lint():
+    spec = importlib.util.spec_from_file_location('tackle_lint_script', SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class LintScriptTests(unittest.TestCase):
@@ -81,6 +89,30 @@ class LintScriptTests(unittest.TestCase):
                 ran = script(root, *args)
                 self.assertEqual((ran.returncode, ran.stdout), (2, b''))
                 self.assertFalse((root / 'hit').exists())
+
+    def test_all_rows_verdict_follows_the_documented_row_contract(self):
+        # scripts/lint.py docstring: a row passes with no stderr, an allowed exit (0; 0 or 1 for rows 5, 6, 11,
+        # 15 and 16), no output except a warn finding (rows 8, 13, 15, 20 and 21), and exit 1 for a silent
+        # row 5 or 0 for any other silent row except 15.
+        passes = load_lint().passes
+        cases = [
+            (1, 0, b'', b'', True), (1, 0, b'', b'noise\n', False), (1, 1, b'', b'', False),
+            (2, 0, b'finding\n', b'', False), (5, 1, b'', b'', True), (5, 0, b'', b'', False),
+            (8, 0, b'warn\n', b'', True), (13, 0, b'warn\n', b'', True), (15, 0, b'warn\n', b'', True),
+            (15, 1, b'', b'', True), (15, 0, b'', b'', True), (16, 0, b'', b'', True),
+            (20, 0, b'warn\n', b'', True), (21, 0, b'warn\n', b'', True), (15, 1, b'warn\n', b'x', False),
+        ]
+        for number, code, stdout, stderr, expected in cases:
+            with self.subTest(row=number, code=code, stdout=stdout, stderr=stderr):
+                self.assertIs(bool(passes(number, code, stdout, stderr)), expected)
+
+    def test_a_usage_error_prints_the_usage_line(self):
+        root = self.workspace('pass-full')
+        for args in ([], ['--row', '22', 'demo'], ['--row', 'x', 'demo'], ['--row', '1']):
+            with self.subTest(args=args):
+                ran = script(root, *args)
+                self.assertEqual((ran.returncode, ran.stdout, ran.stderr),
+                                 (2, b'', b'usage: python3 -I <skill>/scripts/lint.py [--row N] <slug>\n'))
 
 
 if __name__ == '__main__':
