@@ -61,6 +61,8 @@ if point == 'chmod':
     os.chmod = stop
 elif point == 'extract':
     tarfile.TarFile.extractall = stop
+elif point == 'replace':
+    os.replace = stop
 else:
     rmdir = os.rmdir
     os.rmdir = lambda path, *args, **kwargs: stop() if os.fsdecode(path).startswith(point + os.sep) else rmdir(path, *args, **kwargs)
@@ -400,7 +402,9 @@ class RetainedRuntime(unittest.TestCase):
         ws, empty = self.standard('no-record'), self.base / 'rec-empty'
         empty.mkdir()
         before = oracle(ws)
-        self.refused(self.restore(ws, empty), 'no-record')
+        result = self.restore(ws, empty)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:no-record:%s\n' % (empty / 'operation.json')))
         self.assertEqual((oracle(ws), os.listdir(empty)), (before, []))
 
         ws, record = self.standard('changed'), self.base / 'rec-changed'
@@ -415,7 +419,28 @@ class RetainedRuntime(unittest.TestCase):
         (ws / 'a/runtime-bin').mkdir()
         (ws / 'a/runtime-bin/python3').write_text('occupied')
         before, text = oracle(ws), (record / 'operation.json').read_bytes()
-        self.refused(self.restore(ws, record), 'restore-conflict')
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:restore-conflict:a/runtime-bin/python3\n'))
+        self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (before, text))
+
+        ws, record = self.standard('identity-link'), self.base / 'rec-identity-link'
+        self.assertEqual(self.convert(ws, record).returncode, 0)
+        os.rename(ws / 'a/runtime.json', self.data / 'a-runtime.json')
+        os.symlink(self.data / 'a-runtime.json', ws / 'a/runtime.json')
+        before, text = oracle(ws), (record / 'operation.json').read_bytes()
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:identity-changed:a/runtime.json\n'))
+        self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (before, text))
+
+        ws, record = self.standard('file-at-shim'), self.base / 'rec-file-at-shim'
+        self.assertEqual(self.convert(ws, record).returncode, 0)
+        (ws / 'a/runtime-bin').write_text('occupied')
+        before, text = oracle(ws), (record / 'operation.json').read_bytes()
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (2, '', 'retained_runtime:refused:restore-conflict:a/runtime-bin\n'))
         self.assertEqual((oracle(ws), (record / 'operation.json').read_bytes()), (before, text))
 
     def test_validation_precedes_every_workspace_change(self):
@@ -961,6 +986,40 @@ class RetainedRuntime(unittest.TestCase):
         after = oracle(ws)
         self.assertEqual(after, dict(before, **{'outside.txt': after['outside.txt']}))
         self.assertEqual((ws / 'outside.txt').read_text(), 'changed\n')
+
+    def test_interrupted_record_write_leaves_a_hidden_temporary(self):
+        scratch = self.base / 'scratch'
+        scratch.mkdir()
+        ws, record = self.base / 'ws', self.base / 'rec'
+        link(ws / 'a/runtime-bin', 'node', str(self.node))
+        before = oracle(ws)
+        result = interrupt('replace', scratch, 'convert', '--workspace', ws, '--record', record)
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertEqual(oracle(ws), before)
+        names = os.listdir(record)
+        self.assertRegex(' '.join(names), r'^\.operation-[a-z0-9_]{8}$')
+        self.assertEqual(json.loads((record / names[0]).read_text())['state'], 'planned')
+
+    def test_failed_restore_write_reports_the_error_and_keeps_the_identity(self):
+        ws, record = self.standard(), self.base / 'rec'
+        self.assertEqual(self.convert(ws, record).returncode, 0)
+        os.chmod(ws / 'a', 0o555)
+        state = oracle(ws)
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout), (1, ''), result.stderr)
+        self.assertTrue(result.stderr.startswith('retained_runtime:error:'), result.stderr)
+        self.assertEqual(oracle(ws), state)
+
+    def test_restore_reports_a_change_outside_the_link_directories(self):
+        ws, record = self.standard(), self.base / 'rec'
+        before = oracle(ws)
+        self.assertEqual(self.convert(ws, record).returncode, 0)
+        (ws / 'notes.txt').write_text('changed\n')
+        result = self.restore(ws, record)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '', 'retained_runtime:restore-mismatch\n'))
+        after = oracle(ws)
+        self.assertEqual(after, dict(before, **{'notes.txt': after['notes.txt']}))
+        self.assertEqual((ws / 'notes.txt').read_text(), 'changed\n')
 
 
 if __name__ == '__main__':
