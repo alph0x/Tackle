@@ -2,18 +2,40 @@
 
 The tool reads the real checkout and never writes to it. Every worker builds its own real copy of the
 tracked tree under the temporary directory, mutates one function site at a time in that copy, runs the
-test modules that name the changed file (stage 1) and then the repository suite runner (stage 2), and
-restores the original bytes. A mutant is killed, survived, justified, timed out or errored. A capped,
-sampled, timed-out, errored or stage-2-blind run is reported incomplete, never green.
+selected test modules (stage 1) and then the trusted suite families (stage 2), and restores the original bytes.
+A mutant is killed, survived, justified, timed out or errored. A capped, sampled, timed-out, errored or
+stage-2-blind run is reported incomplete, never green.
 The standard library only. Held-out directories are never opened.
 
+Stage 1 selects the test modules that name the changed file by stem. When another tracked file has the same name
+and other bytes, a module must also hold the path, the first directory name that no such file shares, an import
+of the file or a from-import of its package; byte-identical copies never narrow each other.
+Every module run stops at its first failing test.
 The file maintaining/mutation_relevance.json declares which test modules exercise a source file.
 Its schema is tackle-mutation-relevance/1, with entries of source, tests and reason.
 The tool checks every path against the tracked tree and rejects a bad file with exit 2.
-Mapped modules join the stem-selected ones and pass the same baseline and byte screens.
+Mapped modules join the selected ones and pass the same baseline and byte screens.
+The report prints a stage1-selected line with the module count for every mutated path.
+
+Stage 2 runs the suite families that pass both stage-2 baselines. When some family is excluded and the copy's
+registry file lists every trusted family, each trusted family runs directly under the mutant, and a failure is
+confirmed by one runner call; only that runner result can kill.
 When no suite family passes both stage-2 baselines, the tool runs the modules of each excluded family one by one.
 A module that passes the unmutated copy and the neutral mutant of the path decides alone.
 The report then adds a stage2-unit-excluded line per excluded module and a stage2-trusted line per path.
+
+The screens run across all workers, and the stage-2 trust of each path is locked per path.
+The checkout is compared after the screens, after every 25th finished mutant and at the end: names, modes,
+object ids, stages and index tags must stay equal. A refresh of the index stat data alone adds one
+index-refreshed line and the run goes on.
+Every test or runner child runs behind a guard that kills its process group when the tool ends, even by SIGKILL.
+SIGTERM and SIGINT end the run with one stderr line and exit 143 or 130; no child and no worker area stays.
+
+--journal FILE appends every killed or survived result and resumes a run on the same tree, tool, interpreter,
+base and limits. FILE must lie outside the repository. A reused result must still pass this run's screens.
+The report adds a journal line and one journal-reused line per reused mutant, and a resumed run is complete
+only when every reused result is listed and a fresh run would be complete. Timeouts and errors are never stored.
+--timing FILE writes one JSON line per child, mutant and phase; the report does not change.
 """
 import argparse
 import ast
@@ -35,6 +57,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tokenize
 import warnings
 
@@ -59,6 +82,27 @@ COMPARE = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.LtE, ast.LtE: ast.L
            ast.GtE: ast.Gt, ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.In: ast.NotIn, ast.NotIn: ast.In}
 ARITH = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.FloorDiv, ast.FloorDiv: ast.Mult}
 FAILURE = re.compile(r'^(FAIL|ERROR): (\S+) \((.+)\)$', re.M)
+CHECK_EVERY = 25
+JOURNAL_SCHEMA = 'tackle-mutation-journal/1'
+GUARD = (
+    'import os, signal, subprocess, sys, threading\n'
+    'descriptor, argv = int(sys.argv[1]), sys.argv[2:]\n'
+    'def watch():\n'
+    '    try:\n'
+    '        while os.read(descriptor, 64):\n'
+    '            pass\n'
+    '    except OSError:\n'
+    '        return\n'
+    '    os.killpg(0, signal.SIGKILL)\n'
+    'threading.Thread(target=watch, daemon=True).start()\n'
+    'code = subprocess.Popen(argv).wait()\n'
+    'if code < 0:\n'
+    '    try:\n'
+    '        signal.signal(-code, signal.SIG_DFL)\n'
+    '    except OSError:\n'
+    '        pass\n'
+    '    os.kill(os.getpid(), -code)\n'
+    'sys.exit(code)\n')
 
 Site = collections.namedtuple('Site', 'key operator line start end replacement')
 Mutant = collections.namedtuple('Mutant', 'id source path qualname operator line digest start end replacement')
@@ -68,6 +112,19 @@ Child = collections.namedtuple('Child', 'kind first_failure')
 
 class ToolError(Exception):
     """An invalid argument or an environment error: the tool exits 2 with one stderr line."""
+
+
+class Stopped(Exception):
+    """The run is stopping: no child may start."""
+
+
+class Interrupted(Exception):
+    """SIGTERM or SIGINT reached the tool."""
+
+    def __init__(self, number):
+        super().__init__(number)
+        self.number = number
+        self.name = signal.Signals(number).name
 
 
 class UsageParser(argparse.ArgumentParser):
@@ -368,16 +425,42 @@ def load_relevance(repo, listed):
     return mapping
 
 
-def select_tests(paths, candidates, mapping):
-    """Return {path: sorted test modules}: the modules that name the file by stem and the mapped ones."""
+def distinguishing_segment(path, colliders):
+    """Return the nearest directory name of the path that no collider's directory holds, or None."""
+    used = {part for other in colliders for part in other.split('/')[:-1]}
+    for part in reversed(path.split('/')[:-1]):
+        if part not in used:
+            return part
+    return None
+
+
+def names_target(text, path, segment):
+    """True when the text holds the path, the segment as a token, an import of the file or a from-import of its stem."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    dotted = os.path.splitext(path)[0].replace('/', '.')
+    patterns = [rb'(?<![A-Za-z0-9_.-])' + re.escape(segment.encode('utf-8')) + rb'(?![A-Za-z0-9_-])',
+                rb'^[ \t]*(?:import|from)[ \t]+' + re.escape(dotted.encode('utf-8')) + rb'(?![\w.])']
+    if '.' in dotted:
+        patterns.append(rb'^[ \t]*from[ \t]+' + re.escape(dotted.rsplit('.', 1)[0].encode('utf-8'))
+                        + rb'[ \t]+import\b[^\n]*\b' + re.escape(stem.encode('utf-8')) + rb'\b')
+    return path.encode('utf-8') in text or any(re.search(pattern, text, re.M) for pattern in patterns)
+
+
+def select_tests(sources, candidates, mapping, peers):
+    """Return {path: sorted test modules}: the modules that name the file by stem, narrowed by path among files
+    of the same name, and the mapped ones."""
     for tests in mapping.values():
         for test in tests:
             if test not in candidates:
                 raise ToolError('a mapped test module is missing from the checkout')
     relevant = {}
-    for path in paths:
+    for path, data in sources.items():
         stem = os.path.splitext(os.path.basename(path))[0]
-        chosen = {test for test, text in candidates.items() if names_script(text, stem)}
+        colliders = [other for other, text in peers.items()
+                     if other != path and os.path.basename(other) == os.path.basename(path) and text != data]
+        segment = distinguishing_segment(path, colliders) if colliders else None
+        chosen = {test for test, text in candidates.items()
+                  if names_script(text, stem) and (segment is None or names_target(text, path, segment))}
         relevant[path] = sorted(chosen.union(mapping.get(path, ())))
     return relevant
 
@@ -417,6 +500,11 @@ def tracked_entries(repo):
             meta, path = item.split(b'\t', 1)
             entries[os.fsdecode(path)] = meta.split()[0].decode('ascii')
     return entries
+
+
+def normalized_index(repo):
+    """Return the index as names, modes, object ids, stages and tags, without the stat data a refresh rewrites."""
+    return helper.run_git(repo, 'ls-files', '-s', '-v', '-z')
 
 
 def file_digest(full):
@@ -479,6 +567,7 @@ def git_in_copy(copy_dir, environment, *arguments):
         raise ToolError('cannot run git in the copy: %s' % error)
     if result.returncode:
         raise ToolError('git failed in the copy: %s' % result.stderr.decode('utf-8', 'replace').strip()[:200])
+    return result.stdout.decode('utf-8', 'replace').strip()
 
 
 def child_environment(temporary):
@@ -496,12 +585,244 @@ def kill_group(pid):
         pass
 
 
+class Registry:
+    """The live child process groups, the stop flag and the pipe whose end of file tells the guards the tool died."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.groups = set()
+        self.stopped = False
+        self.threads = []
+        self.read, self.write = os.pipe()
+
+    def is_stopped(self):
+        with self.lock:
+            return self.stopped
+
+    def stop(self):
+        """Set the stop flag and kill every live child group."""
+        with self.lock:
+            self.stopped = True
+            for pid in list(self.groups):
+                kill_group(pid)
+
+    def spawn(self, argv, **options):
+        """Start a guarded child in its own process group; refuse once the run is stopping."""
+        with self.lock:
+            if self.stopped:
+                raise Stopped()
+        process = subprocess.Popen([sys.executable, '-I', '-B', '-c', GUARD, str(self.read)] + argv,
+                                   pass_fds=(self.read,), start_new_session=True, **options)
+        with self.lock:
+            late = self.stopped
+            if not late:
+                self.groups.add(process.pid)
+        if late:
+            kill_group(process.pid)
+            process.wait()
+            raise Stopped()
+        return process
+
+    def release(self, process):
+        """Kill the group of a finished or timed-out child, forget it and reap it."""
+        kill_group(process.pid)
+        with self.lock:
+            self.groups.discard(process.pid)
+        process.wait()
+
+    def close(self):
+        os.close(self.read)
+        os.close(self.write)
+
+
+def interrupt(number, frame):
+    raise Interrupted(number)
+
+
+def set_handlers(handler):
+    for number in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(number, handler)
+
+
+class Log:
+    """A JSON-lines file opened for appending before any copy, flushed line by line under a lock."""
+
+    def __init__(self, path, name, repo, resume):
+        full = os.path.abspath(path)
+        if inside(full, repo):
+            raise ToolError('%s resolves inside the repository' % name)
+        self.resume = resume
+        self.previous = b''
+        self.lock = threading.Lock()
+        try:
+            self.handle = open(full, 'a+b')
+            if resume:
+                self.handle.seek(0)
+                self.previous = self.handle.read()
+            if self.handle.seek(0, os.SEEK_END):
+                self.handle.seek(-1, os.SEEK_END)
+                if self.handle.read() != b'\n':
+                    self.handle.write(b'\n')
+                    self.handle.flush()
+        except OSError as error:
+            raise ToolError('cannot open %s: %s' % (name, error.strerror or error))
+
+    def append(self, record):
+        data = (json.dumps(record, sort_keys=True) + '\n').encode('utf-8')
+        with self.lock:
+            self.handle.write(data)
+            self.handle.flush()
+            if self.resume:
+                os.fsync(self.handle.fileno())
+
+    def close(self):
+        self.handle.close()
+
+
+def open_log(path, name, repo, resume, logs):
+    if path is None:
+        return None
+    log = Log(path, name, repo, resume)
+    logs.append(log)
+    return log
+
+
+def replacement_digest(mutant):
+    return hashlib.sha256(mutant.replacement).hexdigest()
+
+
+class Journal:
+    """The opt-in result file: earlier lines of the same run key give results back, new results are appended."""
+
+    def __init__(self, log):
+        self.log = log
+        self.key = None
+        self.entries = {}
+        self.ignored = 0
+
+    def accept(self, record, everything):
+        """Return the outcome a valid line of this run key carries, or None."""
+        if not isinstance(record, dict) or record.get('schema') != JOURNAL_SCHEMA or record.get('run') != self.key:
+            return None
+        mutant = everything.get(record.get('mutant'))
+        if (mutant is None or record.get('digest') != mutant.digest or record.get('start') != mutant.start
+                or record.get('end') != mutant.end or record.get('replacement') != replacement_digest(mutant)):
+            return None
+        status, stage, by = record.get('status'), record.get('stage'), record.get('by')
+        if status == 'survived' and stage is None and by is None:
+            return Outcome('survived', None, None)
+        if status == 'killed' and stage in (1, 2) and type(stage) is int and isinstance(by, str) and by:
+            return Outcome('killed', stage, by)
+        return None
+
+    def load(self, key, everything):
+        """Read the earlier lines: keep the valid ones of this run key, the last one per mutant, and count the rest."""
+        self.key = key
+        for line in self.log.previous.splitlines():
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except ValueError:
+                self.ignored += 1
+                continue
+            outcome = self.accept(record, everything)
+            if outcome is None:
+                self.ignored += 1
+            else:
+                self.entries[record['mutant']] = outcome
+
+    def write(self, mutant, outcome):
+        self.log.append({'schema': JOURNAL_SCHEMA, 'run': self.key, 'mutant': mutant.id, 'digest': mutant.digest,
+                         'start': mutant.start, 'end': mutant.end, 'replacement': replacement_digest(mutant),
+                         'status': outcome.status, 'stage': outcome.stage, 'by': outcome.by})
+
+
+def run_key(workers, commit, args):
+    """Hash what decides a result: the tool, its helper, the interpreter, the copy's tree, the base and the limits."""
+    trees = {worker.tree for worker in workers}
+    if len(trees) != 1:
+        raise ToolError('the worker copies disagree on the tree')
+    here = os.path.dirname(os.path.abspath(__file__))
+    parts = [read_bytes(os.path.join(here, 'mutation_check.py')) or b'',
+             read_bytes(os.path.join(here, 'changed_functions.py')) or b'', sys.version.encode('utf-8'),
+             os.path.realpath(sys.executable).encode('utf-8'), trees.pop().encode('ascii'),
+             commit.encode('ascii'), repr(args.timeout).encode('ascii'), repr(args.stage2_timeout).encode('ascii')]
+    digest = hashlib.sha256()
+    for part in parts:
+        digest.update(str(len(part)).encode('ascii') + b':' + part)
+    return digest.hexdigest()
+
+
+def dispatch(registry, workers, items, task):
+    """Run task(worker, item) for every item over all workers through one queue; the first failure stops the run."""
+    pending = queue.Queue()
+    for item in items:
+        pending.put(item)
+    failures = []
+
+    def work(worker):
+        while not failures and not registry.is_stopped():
+            try:
+                item = pending.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                task(worker, item)
+            except BaseException as error:
+                failures.append(error)
+                registry.stop()
+                return
+
+    if len(workers) == 1:
+        work(workers[0])
+    else:
+        threads = [threading.Thread(target=work, args=(worker,)) for worker in workers]
+        registry.threads.extend(threads)
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    if failures:
+        raise failures[0]
+
+
+def judge_child(code, stderr):
+    """Read the exit code and the stderr of a module run: pass, timeout or the first failing test."""
+    if code is None:
+        return Child('timeout', None)
+    if code == 0:
+        return Child('pass', None)
+    for _, name, where in FAILURE.findall(stderr):
+        if '_FailedTest' not in where and name not in ('setUpModule', 'tearDownModule'):
+            return Child('fail', re.sub(r'\s+', '_', name))
+    return Child('fail', None)
+
+
+def read_registry(path):
+    """Return [(path, normalised path, tests)] of a suite registry file in file order, or None when it is unusable."""
+    try:
+        with open(path, 'r', encoding='utf-8') as handle:
+            listing = [(item['path'], item['tests']) for item in json.load(handle)['suites']]
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        return None
+    if not all(isinstance(name, str) and type(count) is int for name, count in listing):
+        return None
+    return [(name, re.sub(r'\s+', '_', name), count) for name, count in listing]
+
+
 class Worker:
     """One real copy of the tracked tree, with its own temporary area and child environment."""
 
-    def __init__(self, base, repo, entries):
+    def __init__(self, base, repo, entries, registry, index=1, timing=None):
         self.area = tempfile.mkdtemp(prefix='mutation-check-', dir=base)
         self.counter = 0
+        self.registry = registry
+        self.index = index
+        self.timing = timing
+        self.scope = (None, None)
+        self.elapsed = 0.0
+        self.listing = False
         try:
             self.copy = os.path.join(self.area, 'copy')
             self.temporary = os.path.join(self.area, 'tmp')
@@ -511,6 +832,7 @@ class Worker:
             git_in_copy(self.copy, self.environment, 'init', '-q')
             git_in_copy(self.copy, self.environment, 'add', '-f', '-A')
             git_in_copy(self.copy, self.environment, 'commit', '-q', '--allow-empty', '-m', 'copy')
+            self.tree = git_in_copy(self.copy, self.environment, 'rev-parse', 'HEAD^{tree}')
             self.runner = os.path.isfile(os.path.join(self.copy, 'eval', 'run_suites.py'))
         except BaseException:
             self.remove()
@@ -527,38 +849,40 @@ class Worker:
             handle.write(data)
         os.chmod(full, mode)
 
-    def child(self, argv, timeout):
-        """Run a child in its own process group; return (exit code or None on timeout, stdout, stderr)."""
+    def child(self, argv, timeout, environment=None):
+        """Run a guarded child in its own process group; return (exit code or None on timeout, stdout, stderr)."""
         self.counter += 1
         paths = [os.path.join(self.temporary, 'child-%d.%s' % (self.counter, name)) for name in ('out', 'err')]
         timed_out = False
         code = None
+        started = time.monotonic()
         with open(paths[0], 'wb') as out, open(paths[1], 'wb') as err:
-            process = subprocess.Popen(argv, cwd=self.copy, env=self.environment, stdin=subprocess.DEVNULL,
-                                       stdout=out, stderr=err, start_new_session=True)
+            process = self.registry.spawn(argv, cwd=self.copy, env=environment or self.environment,
+                                          stdin=subprocess.DEVNULL, stdout=out, stderr=err)
             try:
                 try:
                     code = process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     timed_out = True
             finally:
-                kill_group(process.pid)
-                process.wait()
+                self.registry.release(process)
+        self.elapsed = time.monotonic() - started
         text = [(read_bytes(item) or b'').decode('utf-8', 'replace') for item in paths]
         return (None if timed_out else code), text[0], text[1]
 
-    def run_test(self, test, timeout):
-        argv = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', os.path.dirname(test) or '.',
+    def log_child(self, phase, target, result):
+        if self.timing is not None and phase:
+            self.timing.append({'kind': 'child', 'phase': phase, 'worker': self.index, 'path': self.scope[0],
+                                'mutant': self.scope[1], 'target': target, 'seconds': round(self.elapsed, 3),
+                                'result': result})
+
+    def run_test(self, test, timeout, phase=None):
+        argv = [sys.executable, '-B', '-m', 'unittest', 'discover', '-f', '-s', os.path.dirname(test) or '.',
                 '-p', os.path.basename(test)]
         code, _, stderr = self.child(argv, timeout)
-        if code is None:
-            return Child('timeout', None)
-        if code == 0:
-            return Child('pass', None)
-        for _, name, where in FAILURE.findall(stderr):
-            if '_FailedTest' not in where and name not in ('setUpModule', 'tearDownModule'):
-                return Child('fail', re.sub(r'\s+', '_', name))
-        return Child('fail', None)
+        result = judge_child(code, stderr)
+        self.log_child(phase, test, result.kind)
+        return result
 
     def run_suites(self, path, timeout):
         """Run the repository runner for one changed path.
@@ -586,6 +910,36 @@ class Worker:
             return 'pass', families
         return 'error', {}
 
+    def logged_suites(self, path, timeout, phase):
+        result = self.run_suites(path, timeout)
+        self.log_child(phase, 'run_suites', result[0])
+        return result
+
+    def registry_listing(self):
+        """The copy's suite registry as read_registry gives it, read once."""
+        if self.listing is False:
+            self.listing = read_registry(os.path.join(self.copy, 'eval', 'suite-manifest.json'))
+        return self.listing
+
+    def run_family(self, family, count, timeout):
+        """Run one suite family directly, as the runner does, in a fresh temporary directory: 'pass', 'fail' or 'timeout'."""
+        area = tempfile.mkdtemp(prefix='family-', dir=self.temporary)
+        argv = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', family, '-p', 'test_*.py', '-v']
+        try:
+            code, _, stderr = self.child(argv, timeout, dict(self.environment, TMPDIR=area))
+        finally:
+            shutil.rmtree(area, ignore_errors=True)
+        ran = re.findall(r'^Ran (\d+) tests? in ', stderr, re.M)
+        skipped = re.search(r'\bskipped=(\d+)', stderr)
+        if code is None:
+            result = 'timeout'
+        elif code == 0 and ran and int(ran[-1]) == count and count > 0 and not (skipped and int(skipped[1])):
+            result = 'pass'
+        else:
+            result = 'fail'
+        self.log_child('stage2-family', family, result)
+        return result
+
 
 class Context:
     """The shared state of one run: test candidates, exclusions and the stage-2 availability per path."""
@@ -598,28 +952,45 @@ class Context:
         self.excluded = set()
         self.pinned = set()
         self.excluded_families = set()
+        self.seen_excluded = {}
         self.available = {}
         self.units = {}
         self.unit_pass = {}
         self.unit_excluded = set()
         self.blocked = False
-        self.lock = threading.Lock()
+        self.path_locks = {path: threading.Lock() for path in relevant}
+        self.shared = threading.Lock()
+        self.registry = None
+        self.journal = None
+        self.timing = None
+        self.watch = None
+        self.reused = []
+        self.finished = 0
 
-    def prepare(self, worker, sources):
-        for test in sorted({test for path in sources for test in self.relevant[path]}):
-            if worker.run_test(test, self.timeout).kind != 'pass':
+    def prepare(self, workers, sources):
+        """Screen every module on the unmutated copy, then every (path, module) pair on the neutral mutant."""
+        modules = sorted({test for path in sources for test in self.relevant[path]})
+        dispatch(self.registry, workers, modules, self.screen_module)
+        pairs = [(path, test) for path in sorted(sources) for test in self.relevant[path]
+                 if test not in self.excluded]
+        dispatch(self.registry, workers, pairs, lambda worker, pair: self.screen_pair(worker, sources, pair))
+
+    def screen_module(self, worker, test):
+        worker.scope = (None, None)
+        if worker.run_test(test, self.timeout, 'prepare-baseline').kind != 'pass':
+            with self.shared:
                 self.excluded.add(test)
-        for path in sorted(sources):
-            remaining = [test for test in self.relevant[path] if test not in self.excluded]
-            if not remaining:
-                continue
-            worker.write(path, neutral(sources[path].data))
-            try:
-                for test in remaining:
-                    if worker.run_test(test, self.timeout).kind != 'pass':
-                        self.pinned.add((test, path))
-            finally:
-                worker.write(path, sources[path].data)
+
+    def screen_pair(self, worker, sources, pair):
+        path, test = pair
+        worker.scope = (path, None)
+        worker.write(path, neutral(sources[path].data))
+        try:
+            if worker.run_test(test, self.timeout, 'prepare-neutral').kind != 'pass':
+                with self.shared:
+                    self.pinned.add((test, path))
+        finally:
+            worker.write(path, sources[path].data)
 
     def stage_one(self, worker, mutant):
         tests = [test for test in self.relevant[mutant.path]
@@ -630,7 +1001,7 @@ class Context:
         """Run trusted test modules under the mutant: the first failing test kills, a break at import errors."""
         errored = False
         for test in tests:
-            result = worker.run_test(test, self.timeout)
+            result = worker.run_test(test, self.timeout, 'stage1' if stage == 1 else 'unit')
             if result.kind == 'pass':
                 continue
             if result.kind == 'timeout':
@@ -645,28 +1016,33 @@ class Context:
 
         None means stage 2 is unavailable for the path: the runner failed, or it failed with no trusted family.
         """
-        with self.lock:
-            path = mutant.path
+        path = mutant.path
+        with self.path_locks[path]:
             if path not in self.available:
                 worker.write(path, mutant.source.data)
+                worker.scope = (path, None)
                 try:
-                    runs = [worker.run_suites(path, self.stage2_timeout)]
+                    runs = [worker.logged_suites(path, self.stage2_timeout, 'stage2-baseline')]
                     if runs[0][0] in ('pass', 'failed'):
                         worker.write(path, neutral(mutant.source.data))
-                        runs.append(worker.run_suites(path, self.stage2_timeout))
+                        runs.append(worker.logged_suites(path, self.stage2_timeout, 'stage2-neutral'))
                 finally:
                     worker.write(path, mutated)
+                    worker.scope = (path, mutant.id)
                 seen = {name for _, families in runs for name in families}
                 trusted = {name for name in seen if all(families.get(name) for _, families in runs)}
                 sound = len(runs) == 2 and all(kind in ('pass', 'failed') for kind, _ in runs)
                 failed = any(kind == 'failed' for kind, _ in runs)
-                self.available[path] = trusted if sound and (trusted or not failed) else None
-                if sound:
-                    self.excluded_families.update((name, path) for name in seen - trusted)
+                with self.shared:
+                    self.available[path] = trusted if sound and (trusted or not failed) else None
+                    if sound:
+                        self.excluded_families.update((name, path) for name in seen - trusted)
+                        self.seen_excluded[path] = seen - trusted
                 if sound and self.available[path] is None:
                     self.units[path] = self.trusted_units(worker, mutant, mutated, seen - trusted)
             if self.available[path] is None and not self.units.get(path):
-                self.blocked = True
+                with self.shared:
+                    self.blocked = True
             return self.available[path]
 
     def trusted_units(self, worker, mutant, mutated, families):
@@ -678,17 +1054,62 @@ class Context:
         modules = [name for name in self.tracked
                    if os.path.dirname(name) in families and is_module(name) and name not in self.relevant[path]]
         worker.write(path, mutant.source.data)
+        worker.scope = (path, None)
         try:
             for name in modules:
                 if name not in self.unit_pass:
-                    self.unit_pass[name] = worker.run_test(name, self.timeout).kind == 'pass'
+                    self.unit_pass[name] = worker.run_test(name, self.timeout, 'unit-baseline').kind == 'pass'
             worker.write(path, neutral(mutant.source.data))
             steady = [name for name in modules
-                      if self.unit_pass[name] and worker.run_test(name, self.timeout).kind == 'pass']
+                      if self.unit_pass[name] and worker.run_test(name, self.timeout, 'unit-neutral').kind == 'pass']
         finally:
             worker.write(path, mutated)
-        self.unit_excluded.update((name, path) for name in modules if name not in steady)
+            worker.scope = (path, mutant.id)
+        with self.shared:
+            self.unit_excluded.update((name, path) for name in modules if name not in steady)
         return steady
+
+    def direct_families(self, worker, path, trusted):
+        """Return the trusted families to run directly under a mutant, in registry order, or None for the runner."""
+        listing = worker.registry_listing()
+        if not self.seen_excluded.get(path) or listing is None:
+            return None
+        if not trusted <= {name for _, name, _ in listing}:
+            return None
+        return [(raw, name, count) for raw, name, count in listing if name in trusted]
+
+    def screen_families(self, worker, families):
+        """Run the trusted families directly within one stage-two budget: 'pass', 'fail' or 'timeout'."""
+        deadline = time.monotonic() + self.stage2_timeout
+        for raw, _, count in families:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return 'timeout'
+            verdict = worker.run_family(raw, count, remaining)
+            if verdict != 'pass':
+                return verdict
+        return 'pass'
+
+    def confirm(self, worker, mutant, trusted, outcome):
+        """Credit the runner's own result under the mutant: only a failing trusted family or run kills."""
+        kind, families = worker.logged_suites(mutant.path, self.stage2_timeout, 'stage2')
+        failing = {name for name, passed in families.items() if not passed}
+        if kind == 'failed' and (not failing or failing & trusted):
+            return Outcome('killed', 2, ','.join(sorted(failing & trusted)) or 'run_suites')
+        if kind in ('timeout', 'error'):
+            return Outcome(kind, None, None)
+        return outcome
+
+    def stage_two(self, worker, mutant, trusted, outcome):
+        """Screen with the trusted families alone when some family is excluded; the runner confirms any failure."""
+        families = self.direct_families(worker, mutant.path, trusted)
+        if families is not None:
+            verdict = self.screen_families(worker, families)
+            if verdict == 'timeout':
+                return Outcome('timeout', None, None)
+            if verdict == 'pass':
+                return outcome
+        return self.confirm(worker, mutant, trusted, outcome)
 
     def evaluate(self, worker, mutant):
         try:
@@ -701,49 +1122,65 @@ class Context:
             outcome = self.stage_one(worker, mutant)
             trusted = self.trusted_families(worker, mutant, data) if outcome.status == 'survived' and worker.runner else None
             if trusted is not None:
-                kind, families = worker.run_suites(mutant.path, self.stage2_timeout)
-                failing = {name for name, passed in families.items() if not passed}
-                if kind == 'failed' and (not failing or failing & trusted):
-                    outcome = Outcome('killed', 2, ','.join(sorted(failing & trusted)) or 'run_suites')
-                elif kind in ('timeout', 'error'):
-                    outcome = Outcome(kind, None, None)
+                outcome = self.stage_two(worker, mutant, trusted, outcome)
             elif outcome.status == 'survived' and self.units.get(mutant.path):
                 outcome = self.decide(worker, self.units[mutant.path], 2)
             return outcome
         finally:
             worker.write(mutant.path, mutant.source.data)
 
+    def reuse(self, worker, mutant):
+        """Return the journaled outcome when this run's screens still back it, else None."""
+        entry = self.journal.entries.get(mutant.id)
+        if entry is None:
+            return None
+        path = mutant.path
+        if entry.status == 'killed' and entry.stage == 1:
+            module = entry.by.split('::')[0]
+            backed = module in self.relevant[path] and module not in self.excluded and (module, path) not in self.pinned
+            return entry if backed else None
+        trusted = self.trusted_families(worker, mutant, mutant.source.data) if worker.runner else None
+        units = self.units.get(path) or ()
+        if entry.status == 'survived':
+            return None if trusted is None and units else entry
+        if trusted is not None:
+            names = entry.by.split(',')
+            return entry if entry.by == 'run_suites' or all(name in trusted for name in names) else None
+        return entry if entry.by.split('::')[0] in units else None
+
+    def judge(self, worker, mutant):
+        """Settle one mutant: take a journaled result or evaluate it, then journal, time and count it."""
+        started = time.monotonic()
+        worker.scope = (mutant.path, mutant.id)
+        outcome = self.reuse(worker, mutant) if self.journal is not None else None
+        reused = outcome is not None
+        if not reused:
+            outcome = self.evaluate(worker, mutant)
+        if self.registry.is_stopped():
+            raise Stopped()
+        with self.shared:
+            self.finished += 1
+            due = self.finished % CHECK_EVERY == 0
+            if reused:
+                self.reused.append(mutant.id)
+        if self.journal is not None and not reused and outcome.status in ('killed', 'survived'):
+            self.journal.write(mutant, outcome)
+        if self.timing is not None:
+            self.timing.append({'kind': 'mutant', 'mutant': mutant.id, 'worker': worker.index,
+                                'seconds': round(time.monotonic() - started, 3), 'status': outcome.status,
+                                'stage': outcome.stage, 'reused': reused})
+        if due:
+            self.watch.check()
+        return outcome
+
 
 def run_mutants(context, workers, mutants):
     results = {}
-    if len(workers) == 1:
-        for mutant in mutants:
-            results[mutant.id] = context.evaluate(workers[0], mutant)
-        return results
-    pending = queue.Queue()
-    for mutant in mutants:
-        pending.put(mutant)
-    failures = []
 
-    def work(worker):
-        while not failures:
-            try:
-                mutant = pending.get_nowait()
-            except queue.Empty:
-                return
-            try:
-                results[mutant.id] = context.evaluate(worker, mutant)
-            except BaseException as error:
-                failures.append(error)
-                return
+    def settle(worker, mutant):
+        results[mutant.id] = context.judge(worker, mutant)
 
-    threads = [threading.Thread(target=work, args=(worker,)) for worker in workers]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-    if failures:
-        raise failures[0]
+    dispatch(context.registry, workers, mutants, settle)
     return results
 
 
@@ -773,10 +1210,105 @@ def parser():
     result.add_argument('--sample', type=positive_integer)
     result.add_argument('--seed', type=int, default=0)
     result.add_argument('--keep-copy', action='store_true')
+    result.add_argument('--journal')
+    result.add_argument('--timing')
     return result
 
 
+class Watch:
+    """The checkout as the run found it: the compared state, the normalised index and the raw index bytes."""
+
+    def __init__(self, repo, paths, index_file, raw, state, normal):
+        self.repo = repo
+        self.paths = paths
+        self.index_file = index_file
+        self.raw = raw
+        self.state = state
+        self.normal = normal
+        self.refreshed = False
+        self.lock = threading.Lock()
+
+    def check(self):
+        """Raise when the compared state or the normalised index moved; note a refresh of the stat data alone."""
+        with self.lock:
+            if checkout_state(self.repo, self.paths) != self.state or normalized_index(self.repo) != self.normal:
+                raise ToolError('the checkout changed during the run')
+            if read_bytes(self.index_file) != self.raw:
+                self.refreshed = True
+
+
+def build_workers(registry, temporary, repo, entries, count, timing, workers):
+    """Build the worker copies concurrently into workers; a failed build removes every copy built so far."""
+    failures = []
+
+    def build(position):
+        try:
+            workers.append(Worker(temporary, repo, entries, registry, position + 1, timing))
+        except BaseException as error:
+            failures.append(error)
+
+    if count == 1:
+        build(0)
+    else:
+        threads = [threading.Thread(target=build, args=(position,)) for position in range(count)]
+        registry.threads.extend(threads)
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    if failures:
+        for worker in workers:
+            worker.remove()
+        del workers[:]
+        raise failures[0]
+    workers.sort(key=lambda worker: worker.index)
+
+
+def note_phase(log, name, started):
+    if log is not None:
+        log.append({'kind': 'phase', 'phase': name, 'seconds': round(time.monotonic() - started, 3)})
+
+
+def report_notes(context, watch):
+    """The lines that precede the mutant lines: selection counts, an index refresh and the journal."""
+    lines = ['stage1-selected %s %d' % (path, len(tests)) for path, tests in sorted(context.relevant.items())]
+    if watch.refreshed:
+        lines.append('index-refreshed')
+    if context.journal is not None:
+        reused = sorted(context.reused)
+        lines.append('journal reused=%d ignored=%d' % (len(reused), context.journal.ignored))
+        lines.extend('journal-reused ' + name for name in reused)
+    return lines
+
+
+def with_notes(result, notes):
+    lines, code = result
+    position = next(index for index, line in enumerate(lines)
+                    if line.startswith(('mutant ', 'stale-justification ', 'summary ')))
+    return lines[:position] + notes + lines[position:], code
+
+
 def execute(args):
+    started = time.monotonic()
+    registry = Registry()
+    set_handlers(interrupt)
+    workers, logs = [], []
+    try:
+        return plan_and_run(args, registry, workers, logs, started)
+    finally:
+        set_handlers(signal.SIG_IGN)
+        registry.stop()
+        for thread in registry.threads:
+            thread.join()
+        if not args.keep_copy:
+            for worker in workers:
+                worker.remove()
+        for log in logs:
+            log.close()
+        registry.close()
+
+
+def plan_and_run(args, registry, workers, logs, started):
     repo = os.path.abspath(args.repo)
     if args.max_mutants and args.sample:
         raise ToolError('--max-mutants and --sample cannot be combined')
@@ -786,12 +1318,15 @@ def execute(args):
     temporary = os.path.realpath(tempfile.gettempdir())
     if inside(temporary, repo):
         raise ToolError('TMPDIR resolves inside the repository')
+    journal_log = open_log(args.journal, '--journal', repo, True, logs)
+    timing = open_log(args.timing, '--timing', repo, False, logs)
     commit = helper.resolve_base(repo, args.base)
     entries = tracked_entries(repo)
     relevance = load_relevance(repo, entries)
     reserved = sum(1 for path in entries if helper.is_reserved(path))
     entries = {path: mode for path, mode in entries.items() if not helper.is_reserved(path)}
     state_before = checkout_state(repo, sorted(entries))
+    normal_before = normalized_index(repo)
     changed = helper.changed_functions(repo, commit)
     groups = collections.OrderedDict()
     for change in changed.changes:
@@ -820,29 +1355,35 @@ def execute(args):
         reasons.append('sampled')
     used = {item.path for item in mutants}
     sources = {path: source for path, source in sources.items() if path in used}
-    candidates = {}
+    names = {os.path.basename(path) for path in sources}
+    candidates, peers = {}, {}
     for path in helper.tracked_python_files(repo):
-        if is_candidate(path):
+        if is_candidate(path) or (not is_test_path(path) and os.path.basename(path) in names):
             text = read_bytes(os.path.join(repo, path))
             if text is not None:
-                candidates[path] = text
-    relevant = select_tests(sources, candidates, relevance)
+                (candidates if is_candidate(path) else peers)[path] = text
+    relevant = select_tests({path: source.data for path, source in sources.items()}, candidates, relevance, peers)
     context = Context(relevant, args.timeout, args.stage2_timeout, entries)
-    workers = []
-    try:
-        for _ in range(max(1, min(args.workers, len(mutants)))):
-            workers.append(Worker(temporary, repo, entries))
-        context.prepare(workers[0], sources)
-        results = run_mutants(context, workers, mutants)
-        if checkout_state(repo, sorted(entries)) != state_before or read_bytes(index_file) != index_before:
-            raise ToolError('the checkout changed during the run')
-        lines = report(args, repo, commit, workers, reserved, skipped, context, mutants, results,
-                       everything, justifications, reasons)
-    finally:
-        if not args.keep_copy:
-            for worker in workers:
-                worker.remove()
-    return lines
+    context.registry, context.timing = registry, timing
+    context.watch = Watch(repo, sorted(entries), index_file, index_before, state_before, normal_before)
+    phase = time.monotonic()
+    build_workers(registry, temporary, repo, entries, max(1, min(args.workers, len(mutants))), timing, workers)
+    note_phase(timing, 'build', phase)
+    if journal_log is not None:
+        context.journal = Journal(journal_log)
+        context.journal.load(run_key(workers, commit, args), everything)
+    phase = time.monotonic()
+    context.prepare(workers, sources)
+    context.watch.check()
+    note_phase(timing, 'prepare', phase)
+    phase = time.monotonic()
+    results = run_mutants(context, workers, mutants)
+    note_phase(timing, 'mutants', phase)
+    context.watch.check()
+    result = report(args, repo, commit, workers, reserved, skipped, context, mutants, results,
+                    everything, justifications, reasons)
+    note_phase(timing, 'total', started)
+    return with_notes(result, report_notes(context, context.watch))
 
 
 def report(args, repo, commit, workers, reserved, skipped, context, mutants, results, everything,
@@ -901,8 +1442,14 @@ def main(argv=None):
     try:
         args = parser().parse_args(argv)
         lines, code = execute(args)
+    except Interrupted as stop:
+        print('error: interrupted by ' + stop.name, file=sys.stderr)
+        return 128 + stop.number
     except (ToolError, helper.BaseError, OSError) as error:
         print('error: ' + one_line(error), file=sys.stderr)
+        return 2
+    except Exception as error:
+        print('error: %s: %s' % (type(error).__name__, one_line(error)), file=sys.stderr)
         return 2
     sys.stdout.write('\n'.join(lines) + '\n')
     sys.stdout.flush()
