@@ -37,7 +37,7 @@ from harness import Refusal, Usage  # noqa: E402
 
 TOKEN_VARIABLE = 'CLAUDE_CODE_OAUTH_TOKEN'
 CONFIG_SCHEMA = 'tackle-route-config/1'
-EPISODE_SCHEMA = 'tackle-route-episode/1'
+EPISODE_SCHEMA = 'tackle-route-episode/2'
 PROBE_SCHEMA = 'tackle-route-probe/1'
 CHILD_PATH = '/usr/bin:/bin:/usr/sbin:/sbin'
 HOME_PREFIX = '/Users'
@@ -546,16 +546,29 @@ def count_tool_calls(raw):
     return len(seen) + anonymous
 
 
-def skill_use(raw):
-    """True when a tool call loads or reads the method's skill."""
+def skill_contact(raw):
+    """(attempted, reached) for the method's skill: a call that names it, and one that was not refused.
+
+    A skill call is a tool_use of an assistant event that is a ``Skill`` call naming it or whose input names a path
+    under ``skills/tackle/``. Only a ``Skill`` or file-tool call whose matched result is an error was refused: a call
+    without a matched result (none, no id or a repeated id) or any other tool, whose error result still carries
+    output, counts as reached.
+    """
+    calls, ids, results = [], {}, {}
     for event in events(raw):
-        if event.get('type') == 'assistant':
-            for block in blocks(event):
-                if block.get('type') == 'tool_use':
-                    text = json.dumps(block.get('input') or {})
-                    if (block.get('name') == 'Skill' and 'tackle' in text) or 'skills/tackle/' in text:
-                        return True
-    return False
+        if event.get('type') not in ('assistant', 'user'):
+            continue
+        for block in blocks(event):
+            if event.get('type') == 'assistant' and block.get('type') == 'tool_use':
+                ids[block.get('id')] = ids.get(block.get('id'), 0) + 1
+                text = json.dumps(block.get('input') or {})
+                if (block.get('name') == 'Skill' and 'tackle' in text) or 'skills/tackle/' in text:
+                    calls.append(block)
+            elif event.get('type') == 'user' and block.get('type') == 'tool_result':
+                results[block.get('tool_use_id')] = bool(block.get('is_error'))
+    refused = [call.get('id') is not None and ids[call['id']] == 1 and results.get(call['id']) is True
+               and call.get('name') in ('Skill', 'Read', 'Edit', 'Write', 'Glob', 'Grep') for call in calls]
+    return bool(calls), not all(refused)
 
 
 def harness_faults(raw):
@@ -1319,10 +1332,10 @@ def find_token(stage, seen):
     return locations
 
 
-def invalid_reason(arm, problems, used_skill, listed):
+def invalid_reason(arm, problems, reached, listed):
     """The closed reason of an isolation-class invalid episode."""
     others = [p for p in problems if p != 'skill_listing']
-    if arm == 'control' and (used_skill or listed) and not others:
+    if arm == 'control' and (reached or listed) and not others:
         return REASON_CONTROL
     if arm == 'method' and problems == ['skill_listing']:
         return REASON_METHOD
@@ -1345,11 +1358,13 @@ def classify(stage, seen, locations, arm):
         decision.problems.append(BASH_DENIED)
     refused = unexpected_denials(denials, root, arm) if root is not None else []
     faults = sum(harness_faults(s.child.stdout) for s in sessions)
-    used_skill = arm == 'control' and any(skill_use(s.child.stdout) for s in sessions)
+    contacts = [skill_contact(s.child.stdout) for s in sessions]
+    decision.attempted = any(attempted for attempted, _ in contacts)
+    reached = arm == 'control' and any(touched for _, touched in contacts)
     last = sessions[-1] if sessions else None
     result = (last.stream['result'] if last else None) or {}
     listed = 'skill_listing' in decision.problems
-    decision.exposure = arm == 'control' and (used_skill or listed)
+    decision.exposure = arm == 'control' and (reached or listed)
 
     def stop(outcome, error=None, reason=None):
         decision.outcome, decision.reason, decision.stop = outcome, reason, True
@@ -1361,9 +1376,9 @@ def classify(stage, seen, locations, arm):
         stop('invalid', reason=REASON_CREDENTIAL)
     elif seen.error:
         stop('error')
-    elif (set(decision.problems) - {'no_init_event'}) or used_skill:
+    elif (set(decision.problems) - {'no_init_event'}) or reached:
         # An observed isolation fault or a control arm's skill use outranks a limit or a timeout: the stage must stop.
-        stop('invalid', reason=invalid_reason(arm, decision.problems, used_skill, listed))
+        stop('invalid', reason=invalid_reason(arm, decision.problems, reached, listed))
     elif seen.limit == 'wall_clock' or (last and last.child.timed_out):
         decision.outcome, decision.limit = 'timeout', 'wall_clock'
     elif seen.limit or result.get('subtype') in LIMITS:
@@ -1372,7 +1387,7 @@ def classify(stage, seen, locations, arm):
             or result.get('is_error') is not False:
         stop('error', 'cli_' + str(result.get('subtype') or 'no_result'))
     elif decision.problems:
-        stop('invalid', reason=invalid_reason(arm, decision.problems, used_skill, listed))
+        stop('invalid', reason=invalid_reason(arm, decision.problems, reached, listed))
     elif refused:
         stop('error', 'unexpected_denial')
     elif faults:
@@ -1469,6 +1484,7 @@ def run_episode(stage, entry, position):
         'limits': {'seconds': cfg.episode_seconds, 'turns': cfg.episode_turns, 'usd': cfg.episode_usd},
         'isolation_problems': decision.problems,
         'skill_listed': any('tackle' in ((s.stream['init'] or {}).get('skills') or []) for s in sessions),
+        'skill_attempted': decision.attempted,
         'credential': {'hit': bool(locations), 'locations': locations}, 'harness_config_paths': decision.config_paths,
         'interrupted': seen.interrupted, 'limit_reached': decision.limit, 'metrics': metrics,
         'sessions': [session_record(neutral, s, bool(locations)) for s in sessions]}
