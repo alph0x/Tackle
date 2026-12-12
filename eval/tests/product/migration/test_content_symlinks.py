@@ -22,6 +22,17 @@ FIXTURE_TASK_6 = fixture_task(6)
 def harness():
     return fixture.CompactMigrationTests('runTest')
 
+NANOID_LINK = f'verification-records/{FIXTURE_TASK_6}/baseline/node_modules/.bin/nanoid'
+
+def nanoid_inputs(h):
+    """Installed tree, project source and job path of the nanoid fixture, for a template that is built once."""
+    def setup(lab):
+        installed = h.install(lab)
+        (project, source) = h.fixture(lab, 'source')
+        nanoid(source)
+        return (installed, source, lab / 'job')
+    return setup
+
 def nanoid(root):
     parent = root / f'verification-records/{FIXTURE_TASK_6}/baseline/node_modules'
     (parent / '.bin').mkdir(parents=True)
@@ -410,12 +421,9 @@ class ContentSymlinkTests(unittest.TestCase):
     @failure_not_error
     def test_control_job_install_lock_and_receipt_aliases_remain_held(self):
         h = harness()
-        with h.lab() as lab:
-            installed = h.install(lab)
-            (project, source) = h.fixture(lab, 'controls')
-            nanoid(source)
-            job = lab / 'job'
-            (plan, candidate, frozen) = h.ready(installed, source, job)
+        with h.shared('ready', nanoid_inputs(h)) as built:
+            (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+            (plan, candidate, frozen) = (built.plan, built.candidate, built.frozen)
             before = fixture.inventory(source)
             for path in (job / 'state.json', job / 'receipts/admission.json', candidate / '.context-lock', installed / 'SKILL.md'):
                 with case(path=path.name):
@@ -493,13 +501,12 @@ class ContentSymlinkTests(unittest.TestCase):
         for fault in ('target', 'file', 'delete'):
             with case(fault=fault):
                 h = harness()
-                with h.lab() as lab:
-                    installed = h.install(lab)
-                    (project, source) = h.fixture(lab, fault)
-                    rel = nanoid(source)
+                with h.shared('ready', nanoid_inputs(h)) as built:
+                    (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+                    (plan, candidate, frozen) = (built.plan, built.candidate, built.frozen)
+                    rel = NANOID_LINK
+                    self.assertTrue((source / rel).is_symlink())
                     before = fixture.inventory(source)
-                    job = lab / 'job'
-                    (plan, candidate, frozen) = h.ready(installed, source, job)
                     path = candidate / rel
                     target = os.readlink(path)
                     path.unlink()
@@ -514,16 +521,12 @@ class ContentSymlinkTests(unittest.TestCase):
     @failure_not_error
     def test_interrupted_adopt_and_restore_recover_with_exact_links(self):
         h = harness()
-        with h.lab() as lab:
-            installed = h.install(lab)
-            for direction in ('adopt', 'restore'):
-                for count in (1, 2):
-                    for mode in ('before', 'after'):
-                        label = direction + '-' + str(count) + '-' + mode
-                        (project, source) = h.fixture(lab, label)
-                        nanoid(source)
-                        job = lab / ('job-' + label)
-                        (plan, candidate, frozen) = h.ready(installed, source, job)
+        for direction in ('adopt', 'restore'):
+            for count in (1, 2):
+                for mode in ('before', 'after'):
+                    label = direction + '-' + str(count) + '-' + mode
+                    with h.shared('ready', nanoid_inputs(h)) as built:
+                        (lab, installed, source, job, frozen) = (built.lab, built.installed, built.source, built.job, built.frozen)
                         original = fixture.inventory(job / 'checkpoint')
                         if direction == 'restore':
                             h.cli(installed, 'adopt', ['--job', job], 0)

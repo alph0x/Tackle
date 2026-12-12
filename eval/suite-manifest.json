@@ -118,12 +118,13 @@
         "test_credential_guard.py",
         "test_selection.py",
         "test_manifest_impact.py",
-        "test_suite_index.py"
+        "test_suite_index.py",
+        "test_concurrent_families.py"
       ],
-      "tests": 46,
+      "tests": 65,
       "source": "eval/tests/tooling/maintaining/suite-integrity",
       "category": "tooling",
-      "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards."
+      "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. Concurrent family runs keep results, counts and order, give each family its own temporary directory and run serial families alone."
     },
     {
       "path": "eval/tests/product/lint/task-contracts",
@@ -516,6 +517,7 @@
         "test_effects.py"
       ],
       "tests": 7,
+      "serial": true,
       "source": "eval/behavior/effects",
       "category": "tooling",
       "purpose": "Observed attempts, completed fixture effects, qualified scoped absence and unknown coverage through local wrappers, Git and inventory/traversal evidence, with owned-group denial and absence controls, protected evaluation and effect-free replay; no host-wide isolation claim."

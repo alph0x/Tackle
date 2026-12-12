@@ -35,6 +35,9 @@ Run from the repository root. Each output directory must be new.
 # Default: every registered family. This is also the unchanged CI command.
 python3 eval/run_suites.py --output /tmp/tackle-full-results
 
+# Run up to three families at once; results and order are the same, and serial families still run alone.
+python3 eval/run_suites.py --jobs 3 --output /tmp/tackle-full-results-jobs
+
 # Explain affected families; no tests execute.
 python3 eval/run_suites.py --changed eval/support/lint.py --dry-run --output /tmp/tackle-plan
 

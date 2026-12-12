@@ -1,4 +1,5 @@
 """Installed catalog diagnosis and physical copy/adoption preserve source authority and evidence."""
+import atexit
 import contextlib
 import datetime
 import hashlib
@@ -15,7 +16,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
+from unittest import mock
 import uuid
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -191,6 +194,70 @@ runpy.run_path(module_path,run_name='__main__')
 
 
 
+TEMPLATE_PRIMITIVES = tuple((owner, name, getattr(owner, name)) for owner, name in (
+    (subprocess, 'Popen'), (os, 'rename'), (os, 'replace'), (os, 'open'), (os, 'listdir'), (os, 'scandir'),
+    (os, 'stat'), (os, 'lstat'), (shutil, 'copytree')))
+TEMPLATE_ENVIRONMENT = dict(os.environ)
+TEMPLATES = {}
+TEMPLATE_CHILDREN = []
+TEMPLATE_STORE = []
+
+
+def clear_tree(path):
+    """Remove a tree, restoring owner access first so read-only directories cannot block it."""
+    try:
+        os.chmod(path, stat.S_IMODE(os.lstat(path).st_mode) | stat.S_IRWXU)
+        for parent, dirs, _ in os.walk(path):
+            for name in dirs:
+                inner = os.path.join(parent, name)
+                if not os.path.islink(inner):
+                    os.chmod(inner, stat.S_IMODE(os.lstat(inner).st_mode) | stat.S_IRWXU)
+    except OSError:
+        pass
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def track_template_child(process):
+    """Register a background child so the next restore, or the process exit, kills its group."""
+    if os.getpgid(process.pid) == os.getpgrp():
+        raise ValueError('a child in the test process group cannot be registered for a group kill')
+    TEMPLATE_CHILDREN.append(process)
+
+
+def stop_template_children():
+    for process in TEMPLATE_CHILDREN:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+    TEMPLATE_CHILDREN.clear()
+
+
+def drop_templates(root):
+    stop_template_children()
+    clear_tree(root)
+
+
+def template_root():
+    if not TEMPLATE_STORE:
+        root = Path(tempfile.mkdtemp(prefix='tackle-templates-')).resolve()
+        atexit.register(drop_templates, root)
+        TEMPLATE_STORE.append(root)
+    return TEMPLATE_STORE[0]
+
+
+def refuse_unrestorable(lab):
+    for parent, dirs, files in os.walk(lab, followlinks=False):
+        for name in dirs + files:
+            entry = (Path(parent) / name).lstat()
+            if stat.S_ISREG(entry.st_mode):
+                if entry.st_nlink > 1:
+                    raise AssertionError('template holds a hard-linked file: ' + name)
+            elif not (stat.S_ISDIR(entry.st_mode) or stat.S_ISLNK(entry.st_mode)):
+                raise AssertionError('template holds a FIFO, socket or device: ' + name)
+
+
 class CompactMigrationTests(unittest.TestCase):
     @contextlib.contextmanager
     def lab(self):
@@ -204,15 +271,82 @@ class CompactMigrationTests(unittest.TestCase):
             try:
                 yield lab
             finally:
-                destination = os.environ.get('TACKLE_MIGRATION_RECORD_DIR')
-                if destination:
-                    parent = Path(destination)
-                    self.assertTrue(parent.is_absolute())
-                    self.assertTrue(parent.is_dir())
-                    self.assertFalse(parent.is_symlink())
-                    self.assertEqual(parent, parent.resolve(), 'controller record root must use canonical no-alias spelling')
-                    self.assertFalse(parent.resolve().is_relative_to(lab))
-                    shutil.copytree(lab, parent / (self._testMethodName + '-' + uuid.uuid4().hex), symlinks=True)
+                self.export_record(lab)
+
+    def export_record(self, lab):
+        destination = os.environ.get('TACKLE_MIGRATION_RECORD_DIR')
+        if destination:
+            parent = Path(destination)
+            self.assertTrue(parent.is_absolute())
+            self.assertTrue(parent.is_dir())
+            self.assertFalse(parent.is_symlink())
+            self.assertEqual(parent, parent.resolve(), 'controller record root must use canonical no-alias spelling')
+            self.assertFalse(parent.resolve().is_relative_to(lab))
+            shutil.copytree(lab, parent / (self._testMethodName + '-' + uuid.uuid4().hex), symlinks=True)
+
+    def template_key(self, helper, setup, arguments):
+        """Identity of a template's inputs: helper, source tree, extra arguments and installed tree."""
+        with tempfile.TemporaryDirectory(prefix='tackle-compact-key-') as scratch:
+            installed, source, _ = setup(Path(scratch).resolve())
+            return (helper, tree_sha(source), tuple(sorted((name, repr(value)) for name, value in arguments.items())),
+                    tree_sha(installed))
+
+    def build_template(self, key, helper, setup, arguments):
+        """Build one template through the unchanged helper, never under a patch or environment override."""
+        self.assertEqual(dict(os.environ), TEMPLATE_ENVIRONMENT, 'template build under an environment override')
+        self.assertEqual(mock._patch._active_patches, [], 'template build under an active patch')
+        for owner, name, original in TEMPLATE_PRIMITIVES:
+            self.assertIs(getattr(owner, name), original, 'template build with a replaced ' + name)
+        root = template_root() / ('template-%d' % len(TEMPLATES))
+        lab = root / 'lab'
+        lab.mkdir(parents=True)
+        self.lab_root, self.serial, self.records = lab, 0, lab / 'raw'
+        self.records.mkdir()
+        try:
+            installed, source, job = setup(lab)
+            built = getattr(self, helper)(installed, source, job, **arguments)
+            self.assertEqual(tree_sha(source), key[1], 'template helper changed its source')
+            refuse_unrestorable(lab)
+            shutil.copytree(lab, root / 'snapshot', symlinks=True)
+            template = types.SimpleNamespace(
+                lab=lab, snapshot=root / 'snapshot', inventory=inventory(lab), serial=self.serial, installed=installed,
+                source=source, project=source.parents[2], job=job, plan=built[0], candidate=built[1],
+                frozen=built[2] if len(built) > 2 else None)
+        except BaseException as error:
+            TEMPLATES[key] = type(error).__name__ + ': ' + str(error)
+            raise
+        TEMPLATES[key] = template
+        return template
+
+    def standard_inputs(self, lab):
+        installed = self.install(lab)
+        _, source = self.fixture(lab)
+        return installed, source, lab / 'job'
+
+    def snapshot_inputs(self, lab):
+        installed = self.install(lab)
+        _, source = self.snapshot_fixture(lab, 'source')
+        return installed, source, lab / 'job'
+
+    @contextlib.contextmanager
+    def shared(self, helper, setup, **arguments):
+        """A lab restored from a template built once per process; the same inputs give the same lab path."""
+        key = self.template_key(helper, setup, arguments)
+        template = TEMPLATES.get(key)
+        if isinstance(template, str):
+            self.fail('template build failed earlier: ' + template)
+        if template is None:
+            template = self.build_template(key, helper, setup, arguments)
+        stop_template_children()
+        clear_tree(template.lab)
+        shutil.copytree(template.snapshot, template.lab, symlinks=True)
+        self.assertEqual(inventory(template.lab), template.inventory, 'restored lab differs from its template')
+        self.assertFalse(template.lab.is_relative_to(ROOT), 'native fixture TMPDIR must be outside the repository')
+        self.lab_root, self.serial, self.records = template.lab, template.serial, template.lab / 'raw'
+        try:
+            yield template
+        finally:
+            self.export_record(template.lab)
 
     def collect_child(self, child, deadline, cancel_groups=()):
         """One absolute observation deadline; cleanup has only its bounded TERM/KILL grace."""
@@ -971,11 +1105,9 @@ runpy.run_path(module,run_name='__main__')
             self.assertEqual((verdicts.get(20), verdicts.get(21)), ('WARN', 'WARN'))
 
     def test_verify_retains_the_lifecycle_diagnostic(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            _, source = self.fixture(lab)
-            job = lab / 'lifecycle'
-            plan, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.standard_inputs) as built:
+            (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+            plan, candidate = built.plan, built.candidate
             self.semantic_edits(candidate)
             self.cli(installed, 'verify', ['--job', job], 1)
             frozen = tree_sha(candidate)
@@ -1451,32 +1583,29 @@ runpy.run_path(module,run_name='__main__')
                     self.assertEqual(inventory(bad), snapshot)
 
     def test_repeat_and_interrupted_cutover_reconcile_without_duplicate_effects(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            for direction in ('adopt', 'restore'):
-                for count in (1, 2):
-                    for mode in ('before', 'after'):
-                        with self.subTest(direction=direction, rename=count, point=mode):
-                            label = '%s-%s-%s' % (direction, count, mode)
-                            project, source = self.fixture(lab, label)
-                            job = lab / ('job-' + label)
-                            plan, candidate, frozen = self.ready(installed, source, job)
-                            if direction == 'restore': self.cli(installed, 'adopt', ['--job', job], 0)
-                            boot = lab / (label + '.py'); boot.write_text(INTERRUPT)
-                            signal_file = lab / (label + '.signal')
-                            self.run_child([sys.executable, '-I', '-B', boot, installed / 'scripts/migrate/compact.py',
-                                            direction, job, str(count), mode, signal_file], lab, 99)
-                            self.assertEqual(signal_file.read_bytes(), (mode + '\n').encode())
-                            self.cli(installed, direction, ['--job', job], 0)
-                            expected = frozen if direction == 'adopt' else tree_sha(job / 'checkpoint')
-                            self.assertEqual(tree_sha(source), expected)
-                            before = inventory(job)
-                            self.cli(installed, direction, ['--job', job], 0)
-                            self.assertEqual(inventory(job), before)
-                            self.assertEqual((project / 'neighbor-sentinel').read_bytes(), b'neighbor\n')
-            project, source = self.fixture(lab, 'bad-state')
-            job = lab / 'bad-state-job'
-            self.ready(installed, source, job)
+        for direction in ('adopt', 'restore'):
+            for count in (1, 2):
+                for mode in ('before', 'after'):
+                    with self.subTest(direction=direction, rename=count, point=mode), \
+                            self.shared('ready', self.standard_inputs) as built:
+                        label = '%s-%s-%s' % (direction, count, mode)
+                        (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+                        (plan, candidate, frozen) = (built.plan, built.candidate, built.frozen)
+                        if direction == 'restore': self.cli(installed, 'adopt', ['--job', job], 0)
+                        boot = lab / (label + '.py'); boot.write_text(INTERRUPT)
+                        signal_file = lab / (label + '.signal')
+                        self.run_child([sys.executable, '-I', '-B', boot, installed / 'scripts/migrate/compact.py',
+                                        direction, job, str(count), mode, signal_file], lab, 99)
+                        self.assertEqual(signal_file.read_bytes(), (mode + '\n').encode())
+                        self.cli(installed, direction, ['--job', job], 0)
+                        expected = frozen if direction == 'adopt' else tree_sha(job / 'checkpoint')
+                        self.assertEqual(tree_sha(source), expected)
+                        before = inventory(job)
+                        self.cli(installed, direction, ['--job', job], 0)
+                        self.assertEqual(inventory(job), before)
+                        self.assertEqual((project / 'neighbor-sentinel').read_bytes(), b'neighbor\n')
+        with self.shared('ready', self.standard_inputs) as built:
+            (installed, source, job) = (built.installed, built.source, built.job)
             state = (job / 'state.json').read_bytes()
             (job / 'state.json').write_bytes(b'{')
             before = inventory(source)
@@ -1492,11 +1621,9 @@ runpy.run_path(module,run_name='__main__')
             self.cli(installed, 'adopt', ['--job', job], 0)
 
     def test_concurrent_writers_and_rollback_drift_preserve_sentinels(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            project, source = self.fixture(lab)
-            job = lab / 'job'
-            plan, candidate, frozen = self.ready(installed, source, job)
+        with self.shared('ready', self.standard_inputs) as built:
+            (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+            (plan, candidate, frozen) = (built.plan, built.candidate, built.frozen)
             ready, release = lab / 'locked', lab / 'release'
             boot = lab / 'lock.py'; boot.write_text(LOCK)
             deadline = time.monotonic() + 30
@@ -1505,6 +1632,7 @@ runpy.run_path(module,run_name='__main__')
             holder_start = datetime.datetime.now(datetime.timezone.utc).isoformat()
             try:
                 child = subprocess.Popen(argv, cwd=lab, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+                track_template_child(child)
             except OSError as exc:
                 (self.records / 'lock.stdout.bin').write_bytes(b'')
                 (self.records / 'lock.stderr.bin').write_bytes(b'')
@@ -1877,12 +2005,10 @@ runpy.run_path(module,run_name='__main__')
 
     def test_catalog_preparation_suffix_matches_first_verify(self):
         for has_snapshot in (True, False):
-            with self.subTest(has_snapshot=has_snapshot), self.lab() as lab:
-                installed = self.install(lab)
-                _, source = (self.snapshot_fixture(lab, 'source') if has_snapshot
-                             else self.fixture(lab))
-                job = lab / 'job'
-                plan, candidate = self.prepared(installed, source, job)
+            inputs = self.snapshot_inputs if has_snapshot else self.standard_inputs
+            with self.subTest(has_snapshot=has_snapshot), self.shared('prepared', inputs) as built:
+                (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+                plan, candidate = built.plan, built.candidate
                 history = candidate / 'history.md'
                 before = history.read_bytes()
                 catalog = read_json(installed / 'references/guides/migration-catalog.json')
@@ -1920,11 +2046,9 @@ runpy.run_path(module,run_name='__main__')
                             self.assertNotEqual(actual, before + expand(template, wrong_values))
 
     def test_stamp_copies_only_the_snapshot_block(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            _, source = self.snapshot_fixture(lab, 'source')
-            job = lab / 'job'
-            _, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.snapshot_inputs) as built:
+            (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+            _, candidate = built.plan, built.candidate
             self.semantic_edits(candidate)
             history = candidate / 'history.md'
             history.write_text(history.read_text() + '\nTrailing prose paragraph.\n<!--\n### State snapshot\n- Task state: commented\n-->\n')
@@ -1939,11 +2063,10 @@ runpy.run_path(module,run_name='__main__')
 
     def test_stale_snapshot_refuses_before_any_capture(self):
         for variant in ('dated', 'undated', 'board', 'absent'):
-            with self.subTest(variant=variant), self.lab() as lab:
-                installed = self.install(lab)
-                _, source = (self.fixture(lab) if variant == 'absent' else self.snapshot_fixture(lab, 'source'))
-                job = lab / 'job'
-                _, candidate = self.prepared(installed, source, job)
+            inputs = self.standard_inputs if variant == 'absent' else self.snapshot_inputs
+            with self.subTest(variant=variant), self.shared('prepared', inputs) as built:
+                (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+                _, candidate = built.plan, built.candidate
                 history = candidate / 'history.md'
                 if variant in ('board', 'absent'):
                     board = candidate / 'task-board.md'
@@ -1967,11 +2090,9 @@ runpy.run_path(module,run_name='__main__')
 
     def test_stamp_preconditions_run_before_the_pre_stamp_capture(self):
         for variant in ('newline', 'own-event'):
-            with self.subTest(variant=variant), self.lab() as lab:
-                installed = self.install(lab)
-                _, source = self.fixture(lab)
-                job = lab / 'job'
-                _, candidate = self.prepared(installed, source, job)
+            with self.subTest(variant=variant), self.shared('prepared', self.standard_inputs) as built:
+                (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+                _, candidate = built.plan, built.candidate
                 history = candidate / 'history.md'
                 if variant == 'newline':
                     self.semantic_edits(candidate)
@@ -2000,11 +2121,9 @@ runpy.run_path(module,run_name='__main__')
                 self.assertTrue((job / 'receipts/post-stamp.json').exists())
 
     def test_frozen_candidate_changes_through_a_new_job(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            _, source = self.fixture(lab)
-            job = lab / 'job'
-            plan, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.standard_inputs) as built:
+            (lab, installed, source, job) = (built.lab, built.installed, built.source, built.job)
+            plan, candidate = built.plan, built.candidate
             source_before = inventory(source)
             self.semantic_edits(candidate)
             self.cli(installed, 'verify', ['--job', job], 1)
@@ -2024,11 +2143,9 @@ runpy.run_path(module,run_name='__main__')
             self.assertEqual(inventory(source), source_before)
 
     def test_snapshot_bearing_candidate_leaves_row_13_silent(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            project, source = self.snapshot_fixture(lab, 'source')
-            job = lab / 'job'
-            plan, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.snapshot_inputs) as built:
+            (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+            plan, candidate = built.plan, built.candidate
             self.cli(installed, 'verify', ['--job', job], 1)
             history = (candidate / 'history.md').read_text()
             self.assertEqual(history.count(ENTRY), 1)
@@ -2039,11 +2156,9 @@ runpy.run_path(module,run_name='__main__')
             self.assertEqual((meta['exit'], out, err), (0, b'', b''))
 
     def test_candidate_without_snapshot_keeps_entry_bytes(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            project, source = self.fixture(lab)
-            job = lab / 'job'
-            plan, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.standard_inputs) as built:
+            (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+            plan, candidate = built.plan, built.candidate
             self.cli(installed, 'verify', ['--job', job], 1)
             catalog = read_json(installed / 'references/guides/migration-catalog.json')
             state = read_json(job / 'state.json')
@@ -2055,11 +2170,9 @@ runpy.run_path(module,run_name='__main__')
             self.assertNotIn('### State snapshot', history)
 
     def test_snapshot_entry_is_idempotent_for_the_same_operation(self):
-        with self.lab() as lab:
-            installed = self.install(lab)
-            project, source = self.snapshot_fixture(lab, 'source')
-            job = lab / 'job'
-            plan, candidate = self.prepared(installed, source, job)
+        with self.shared('prepared', self.snapshot_inputs) as built:
+            (lab, installed, project, source, job) = (built.lab, built.installed, built.project, built.source, built.job)
+            plan, candidate = built.plan, built.candidate
             self.cli(installed, 'verify', ['--job', job], 1)
             first = (candidate / 'history.md').read_bytes()
             self.assertEqual(first.decode().count(ENTRY), 1)
