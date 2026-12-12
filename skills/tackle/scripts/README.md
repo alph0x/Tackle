@@ -26,8 +26,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `3b6857e11d5762f501eb84f4c8da17d37b2daed44d77f9c3543cea74d7a03317` |
-| [lint.py](lint.py) | `5677a7330f5392387b1d1498ae91caf8e9fca2c09968a71282dc6f11a1a5854e` |
+| [lint_runner.py](lint_runner.py) | `b06d51d788ca9a42d2c8347866ff82e4a5b63899360abd5bad324565b1887ce5` |
+| [lint.py](lint.py) | `e979d56ac6070dcca23a7aa1368265b177bd6da9e891d6d1f1f3be899de7a675` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |
