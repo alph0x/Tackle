@@ -7790,7 +7790,7 @@
       "unit_sha256": "4e42a512e365d8ed9ca1e8fb6c946fff14d1087cab190ce49e78bd7385d94f9f",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture),\n[failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),\n[lineage](run.md#correction-lineage) and its [script](../../scripts/correction_lineage.py),\n[independence](run.md#independence-and-historical-grades),\n[acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),\n[run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),\n[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture),\n[failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),\n[lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py),\n[independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand),\n[acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),\n[run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),\n[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -20236,7 +20236,7 @@
       "unit_sha256": "73e72b17efd0fd16aad39e0dc1bc0ccce693ec37e79d70d2999a873be6186a01",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage) and its [script](../../scripts/correction_lineage.py), [independence](run.md#independence-and-historical-grades), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -22243,7 +22243,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3b6857e11d5762f501eb84f4c8da17d37b2daed44d77f9c3543cea74d7a03317` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `b06d51d788ca9a42d2c8347866ff82e4a5b63899360abd5bad324565b1887ce5` |",
       "destination_unit_sha256": null
     },
     {
@@ -23030,7 +23030,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3b6857e11d5762f501eb84f4c8da17d37b2daed44d77f9c3543cea74d7a03317` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `b06d51d788ca9a42d2c8347866ff82e4a5b63899360abd5bad324565b1887ce5` |",
       "destination_unit_sha256": null
     },
     {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `5677a7330f5392387b1d1498ae91caf8e9fca2c09968a71282dc6f11a1a5854e` |",
+      "note": "| [lint.py](lint.py) | `e979d56ac6070dcca23a7aa1368265b177bd6da9e891d6d1f1f3be899de7a675` |",
       "destination_unit_sha256": null
     },
     {
@@ -23888,6 +23888,87 @@
       "note": "Preserve the checked revision and raw result. If it fails and independent review applies, send that unchanged revision and failure evidence to the reviewer for diagnosis before correction.",
       "destination_unit_sha256": null,
       "dropped": [{"token": "coordinator", "reason": "The same paragraph assigns the acceptance observation to the coordinator before routing a failure to the reviewer."}]
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `b06d51d788ca9a42d2c8347866ff82e4a5b63899360abd5bad324565b1887ce5` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 30,
+      "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `e979d56ac6070dcca23a7aa1368265b177bd6da9e891d6d1f1f3be899de7a675` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 28,
+      "unit_sha256": "93117c189fa56ed210c74101e8bcd75fbb1a42e03a604018ebdfcd218bac6d1b",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "Row 18 prints, one per finding: `invalid detail: <T-id> <value>`, `interface brief ready: <T-id>`, `missing ledger: <T-id>`, `double producer: <name> by <T-id> <T-id>…`, `missing producer: <name> in <T-id>`, `wrong producer: <name> in <T-id> names <T-id>, produced by <T-id>`, `consumer without dependency: <name> in <T-id> on <T-id>` (or `(T-NN [sibling])` for a sibling source not in the `Depends on` cell) and `malformed consume: <name> in <T-id>`. A name is the first backtick span of a sub-item and is compared byte for byte, never as code. An `exists` or `at` source is a citation in row 4's form, `path.ext:NN — \"fragment\"`, or its pinned form `path.ext@<rev>:NN — \"fragment\"`, either within one backtick span or, for the pinned form, with only the path, revision and line in the span and the quoted fragment right after it; nothing, or `;` or ` — ` and free text, may follow. A closed brief (`Complete`, `Skipped` or `Unverifiable`) gets no `malformed consume` finding: its lines are a sealed record.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 32,
+      "unit_sha256": "641ed26bde68c1c8cfbb9e6ad78fa4f8786c8ed8b2ff3cff62b172a6b5330292",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "Every row reads bytes under `LC_ALL=C`, so its output does not depend on the caller's locale; rows 20 and 21 also run on every workspace, Lite and older schemas included.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 57,
+      "unit_sha256": "c784af59dc6874d5112e1b59df55761c657670609a9725d0c6637d2c6cb57d4d",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "| 18 · Brief symbol ledger and detail level — every brief the board names that declares `**Detail**:` has the value `full` or `interface`; an `interface` brief is not `Ready to run`; an open `full` brief carries `**Produces**` and `**Consumes**`; no name has two producers; and every consumed name names its source: a producer that is a transitive ancestor through `Depends on`, a sibling task in its own `Depends on` cell, or an `exists` or `at` anchored citation, pinned or not; a closed brief's consume lines are not reported as malformed; fenced code is skipped, briefs without `**Detail**:` are not read, and an older board is refused | 0 lines of output |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/design-and-contract.md",
+      "line": 64,
+      "unit_sha256": "e45e858f99a967ec0fd47f9dcf963bf3ac52dacd2f951bb43321505f82bfb218",
+      "disposition": "reworded",
+      "destination": "references/guides/design-and-contract.md",
+      "note": "The symbol ledger of a brief that declares `**Detail**`: `**Produces**` lists each name the task creates for another task or check, and `**Consumes**` each name it uses without creating it, with its source: `from T-NN`, `from T-NN [sibling]`, or `exists` or `at` and an anchored citation in the form `path.ext:NN — \"fragment\"`, or `path.ext@<rev>:NN — \"fragment\"` when the cited file has changed since the brief was grounded, then `;` and the required revision, start check and pass condition the template shows (row 18 checks only the citation's shape); a field is `none` when empty, and under `full` both fields are required",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 119,
+      "unit_sha256": "619098eba6a0a4f456896d97309112a85d1c26d9bdf3858fd737c449c40f590a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture),\n[failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),\n[lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py),\n[independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand),\n[acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),\n[run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),\n[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "eval/README.md",
+      "line": 22,
+      "unit_sha256": "71603fb97db3a327f4da2fd8f861e72199587b84b907d498ecc8a7fd6c9088ab",
+      "disposition": "reworded",
+      "destination": "eval/README.md",
+      "note": "| **Decisions and communication**: authority order, decision ownership and the communication policy | none | `s2`, `s14`, `s60`, `s94`, `s95`, `s96`, `s97` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "eval/README.md",
+      "line": 23,
+      "unit_sha256": "116cdbb317bbe6cd8e7ea365d6adb360b28c8d6c9b2edb5f79fe3ac252d55ebc",
+      "disposition": "reworded",
+      "destination": "eval/README.md",
+      "note": "| **Audit and independence**: audits, evidence grades and independent review | none | `s8`, `s13`, `s15`, `s37`, `s48`, `s61`, `s98` |",
+      "destination_unit_sha256": null
     }
   ]
 }

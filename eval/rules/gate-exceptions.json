@@ -190,5 +190,17 @@
     "statement_sha256": "41eb29df72e117839c7934e4aba75a6dcf48caa40ff97f115d82f988c8c72994",
     "reason": "The rule is mechanical: planted fixtures, tests and mutants in the migration family prove it, and a held-out behavioral cohort cannot give it honest evidence. Accepted by the owner on 2026-12-01.",
     "accepted": "2026-12-01"
+  },
+  {
+    "rule_id": "R-PLAN-50",
+    "statement_sha256": "44816dc5001369a41f6f4788b7663288c2dbfad50af269866d863e66949f7d23",
+    "reason": "Added in 10.8 by the run-continuity work. Its held-out release evidence does not exist: the owner carried it to the next version as open obligation O-18; when that decision was made, no isolated route had a control arm that provably cannot reach the skill. The run-continuity task closed on the owner-authorized separate correction test (one native diagnosis, repair and independent final check on the public Ready fixture), not on a comparative or held-out cohort. The original A7 dispositions and results, which did not establish the rule's effect, are preserved unchanged. No measured effect of the rule is claimed.",
+    "accepted": "2026-12-12"
+  },
+  {
+    "rule_id": "R-RUN-02",
+    "statement_sha256": "866e8e031f66994def2a912870d2018b707933aa5609f34a69b0ecd4cade7ac0",
+    "reason": "Changed in 10.8 by the run-continuity work. Its held-out release evidence does not exist: the owner carried it to the next version as open obligation O-18; when that decision was made, no isolated route had a control arm that provably cannot reach the skill. The run-continuity task closed on the owner-authorized separate correction test (one native diagnosis, repair and independent final check on the public Ready fixture), not on a comparative or held-out cohort. The original A7 dispositions and results, which did not establish the rule's effect, are preserved unchanged. No measured effect of the changed statement is claimed.",
+    "accepted": "2026-12-12"
   }
 ]
