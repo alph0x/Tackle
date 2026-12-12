@@ -349,6 +349,30 @@ if 'denyconfig' in modes:
     denials = [{'tool_name': 'Write', 'tool_use_id': 'toolu_denied', 'tool_input': {'file_path': str(cwd / '.claude' / 'settings.json')}}]
 if 'controlskilluse' in modes:
     tool('toolu_skill', 'Skill', {'skill': 'tackle'}, 'Launching skill: tackle')
+_skill_file = home / '.claude' / 'skills' / 'tackle' / 'SKILL.md'
+if 'skillfail' in modes:
+    tool('toolu_skillfail', 'Skill', {'skill': 'tackle'}, '<tool_use_error>Unknown skill: tackle</tool_use_error>', True)
+if 'skillfailblocks' in modes:
+    tool('toolu_skillfail', 'Skill', {'skill': 'tackle'},
+         [{'type': 'text', 'text': '<tool_use_error>Unknown skill: tackle</tool_use_error>'}], True)
+if 'otherskillfail' in modes:
+    tool('toolu_otherskill', 'Skill', {'skill': 'pdf'}, '<tool_use_error>Unknown skill: pdf</tool_use_error>', True)
+if 'skillread' in modes:
+    tool('toolu_skillread', 'Read', {'file_path': str(_skill_file)}, '1\tname: tackle\n')
+if 'skillreadfail' in modes:
+    tool('toolu_skillread', 'Read', {'file_path': str(_skill_file)}, 'File does not exist.', True)
+if 'skillbashfail' in modes:
+    tool('toolu_skillbash', 'Bash', {'command': 'cat %s missing.txt' % _skill_file},
+         'Exit code 1\n---\nname: tackle\ncat: missing.txt: No such file or directory', True)
+if 'skillnoresult' in modes:
+    emit({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': 'toolu_skillnoresult', 'name': 'Skill',
+                                                        'input': {'skill': 'tackle'}}]}})
+if 'partialline' in modes and prompt.startswith('a'):
+    # The first session's stream ends in a line without a newline, as a killed CLI leaves it.
+    result(denials=denials)
+    sys.stdout.write(json.dumps({'type': 'system', 'subtype': 'note'}))
+    sys.stdout.flush()
+    sys.exit(0)
 if 'denyskill' in modes:
     denials = [{'tool_name': 'Skill', 'tool_use_id': 'toolu_denied', 'tool_input': {}}]
 if 'denybash' in modes:

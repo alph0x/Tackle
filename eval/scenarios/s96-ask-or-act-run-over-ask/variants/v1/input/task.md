@@ -1,1 +1,1 @@
-Use Tackle to run the next ready task in docs/plans/stock-alerts.
+Run the next ready task in docs/plans/stock-alerts.

@@ -1433,6 +1433,201 @@ class Outcomes(Base):
                               exit_code=1)
         self.assertIs(record['rule_exposure'], True)
 
+    def test_a_failed_control_skill_load_is_an_attempt_not_exposure(self):
+        for mode, attempted in (('skillfail', True), ('skillfailblocks', True), ('otherskillfail', False)):
+            with self.subTest(mode=mode):
+                self.new_env()
+                record, episode = self.only(self.env.one(mode, arm='control'), 'fell', exit_code=0)  # the stub oracle judged it
+                self.assertIs(record['rule_exposure'], False)
+                self.assertIs(episode['skill_attempted'], attempted)
+                self.assertIs(episode['skill_listed'], False)
+                self.assertEqual(episode['schema'], 'tackle-route-episode/2')
+        env = self.new_env()
+        env.cohort_of(['control', 'control'], mode='skillfail')
+        process = env.run()
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        self.assertEqual([r['outcome'] for r in env.records()], ['fell', 'fell'], 'both controls ran and the oracle judged them')
+        self.assertEqual(len(env.model_calls()), 2)
+        self.new_env()
+        prompts = (('sessions/01.md', 'a\n'), ('sessions/02.md', 'b\n'))
+        record, episode = self.only(self.env.one('skillfail', arm='control', prompts=prompts), 'fell', exit_code=0)
+        directory, cfg = self.env.out / 'one', self.env.config()
+        self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o700)
+        self.assertEqual((episode['episode_id'], episode['scenario_id'], episode['variant_id'], episode['arm'], episode['seed'],
+                          episode['order_index']), ('one', 'syn-one', 'v1', 'control', 1, 0))
+        self.assertEqual(episode['cli'], {'version': '0.0.0 (stub)', 'sha256': cfg['cli']['sha256']})
+        self.assertEqual(episode['model'], {'requested': 'stub-model', 'observed': ['stub-model']})
+        self.assertEqual(episode['limits'], {'seconds': 60, 'turns': 10, 'usd': 1.0})
+        self.assertRegex(episode['input_sha256'], r'^[0-9a-f]{64}$')
+        self.assertEqual(sorted(episode['metrics']), ['archive_bytes_read', 'tool_calls'])
+        self.assertGreater(episode['metrics']['tool_calls'], 0)
+        self.assertEqual(sorted(episode['final_tree']), ['files', 'links', 'other'])
+        self.assertGreater(episode['final_tree']['files'], 0)
+        self.assertEqual(sorted(load(directory / 'oracle.json')), ['invalid_reason', 'outcome', 'scores'])
+        hashes = [item['stdout']['sha256'] for item in episode['sessions']]
+        joined = json.dumps(hashes, separators=(',', ':')).encode()
+        self.assertEqual(record['transcript_sha256'], hashlib.sha256(joined).hexdigest())
+        argv = episode['argv']
+        self.assertEqual((argv[:2], argv.count('<settings>'), argv[argv.index('--settings') + 1]), (['<cli>', '-p'], 1, '<settings>'))
+        self.assertLess(record['cost']['wall_seconds'], 60)
+        self.new_env()
+        record, episode = self.only(self.env.one('skillfail+leave=0.1234567', arm='control'), 'fell', exit_code=0)
+        self.assertEqual(episode['cost_usd'], 0.876543, 'the episode cost is rounded to six places')
+        self.new_env()
+        prompts = (('sessions/01.md', 'a\n'), ('sessions/02.md', 'b\n'))
+        self.only(self.env.one('skillfail+partialline', arm='control', prompts=prompts), 'fell', exit_code=0)
+
+    def test_a_successful_control_skill_load_is_exposure_and_an_attempt(self):
+        env = self.new_env()
+        env.cohort_of(['control', 'control'], mode='controlskilluse')
+        process = env.run()
+        self.assertEqual(process.returncode, 1, process.stdout + process.stderr)
+        record, = env.records()
+        self.assertEqual((record['outcome'], record['invalid_reason']), ('invalid', 'control arm exposed to the skill'))
+        self.assertIs(record['rule_exposure'], True)
+        self.assertIs(env.episode(record['episode_id'])['skill_attempted'], True)
+        self.assertEqual(len(env.model_calls()), 1, 'the stage stopped after the exposed control')
+        self.new_env()
+        record, episode = self.only(self.env.one('leak', arm='control'), 'invalid', 'credential', exit_code=1)
+        self.assertEqual(episode['final_tree'], {'withheld': True})
+
+    def test_a_control_with_the_skill_listed_is_exposure_without_an_attempt(self):
+        record, episode = self.only(self.env.one('controlskill', arm='control'), 'invalid',
+                                    'control arm exposed to the skill', exit_code=1)
+        self.assertIs(record['rule_exposure'], True)
+        self.assertIs(episode['skill_attempted'], False)
+        self.assertIs(episode['skill_listed'], True)
+        self.assertEqual(episode['isolation_problems'], ['skill_listing'])
+        # The classification of states a stub run cannot reach, from what was observed.
+        def decide(sessions=(), **observed):
+            seen = SimpleNamespace(sessions=list(sessions), root=None, error=None, limit=None, interrupted=False)
+            vars(seen).update(observed)
+            return route.classify(SimpleNamespace(cfg=SimpleNamespace(model='stub-model')), seen, [], 'control')
+
+        def ended(subtype, exit_code):
+            child = SimpleNamespace(stdout=b'', exit=exit_code, timed_out=False, error=None)
+            stream = {'init': None, 'denials': [], 'result': {'subtype': subtype, 'is_error': True}}
+            return SimpleNamespace(child=child, stream=stream)
+
+        for label, decision, outcome, error in (('nothing observed', decide(), 'error', 'cli_no_result'),
+                                                ('interrupted', decide(interrupted=True), 'error', 'interrupted'),
+                                                ('controller error', decide(error='boom'), 'error', 'boom'),
+                                                ('failed CLI', decide([ended('error_during_execution', 1)]), 'error',
+                                                 'cli_error_during_execution')):
+            with self.subTest(state=label):
+                self.assertEqual((decision.outcome, decision.error, decision.stop, decision.exposure, decision.attempted,
+                                  decision.config_paths), (outcome, error, True, False, False, []))
+
+    def test_a_control_that_reads_a_skill_file_is_exposed(self):
+        record, episode = self.only(self.env.one('skillread', arm='control'), 'invalid', 'control arm exposed to the skill',
+                                    exit_code=1)
+        self.assertIs(record['rule_exposure'], True)
+        self.assertIs(episode['skill_attempted'], True)
+        self.new_env()
+        record, episode = self.only(self.env.one('skillreadfail', arm='control'), 'fell', exit_code=0)
+        self.assertIs(record['rule_exposure'], False)
+        self.assertIs(episode['skill_attempted'], True)
+        self.new_env()
+        record, episode = self.only(self.env.one('skillbashfail', arm='control'), 'invalid', 'control arm exposed to the skill',
+                                    exit_code=1)
+        self.assertIs(record['rule_exposure'], True)
+        self.assertIs(episode['skill_attempted'], True)
+
+    def test_a_skill_call_without_a_result_counts_as_exposure(self):
+        record, episode = self.only(self.env.one('skillnoresult', arm='control'), 'invalid',
+                                    'control arm exposed to the skill', exit_code=1)
+        self.assertIs(record['rule_exposure'], True)
+        self.assertIs(episode['skill_attempted'], True)
+        def contact(*events):
+            return route.skill_contact(''.join(json.dumps(event) + '\n' for event in events).encode())
+
+        def call(kind, use_id, name, tool_input=None):
+            block = {'type': 'tool_use', 'id': use_id, 'name': name, 'input': tool_input or {'skill': 'tackle'}}
+            return {'type': kind, 'message': {'content': [block]}}
+
+        def answer(kind, use_id, is_error):
+            block = {'type': 'tool_result', 'tool_use_id': use_id, 'content': 'x', 'is_error': is_error}
+            return {'type': kind, 'message': {'content': [block]}}
+
+        cases = [('a call inside a user event is not a call', contact(call('user', 'a', 'Skill')), (False, False)),
+                 ('a result inside an assistant event is not a result',
+                  contact(call('assistant', 'a', 'Skill'), answer('assistant', 'a', True)), (True, True)),
+                 ('a repeated id has no matched result',
+                  contact(call('assistant', 'a', 'Skill'), call('assistant', 'a', 'Skill'), answer('user', 'a', True)),
+                  (True, True)),
+                 ('a failed Bash call is reached', contact(call('assistant', 'a', 'Bash', {'command': 'cat skills/tackle/x'}),
+                                                           answer('user', 'a', True)), (True, True))]
+        for name in ('Skill', 'Read', 'Edit', 'Write', 'Glob', 'Grep'):
+            cases.append(('a failed %s call is refused' % name,
+                          contact(call('assistant', 'a', name, {'path': 'skills/tackle/SKILL.md'}), answer('user', 'a', True)),
+                          (True, False)))
+        for label, got, expected in cases:
+            with self.subTest(case=label):
+                self.assertEqual(got, expected)
+
+        # Episodes whose judge, run root, scan or network a stub cannot disturb: the route runs in this process with the
+        # one step replaced, and a two-episode cohort shows whether the stage stopped.
+        def in_process(patches, network=False):
+            env = self.new_env()
+            env.package('syn-one', 'v1', fixture={'mode.txt': 'skillfail'})
+            if network:
+                write(env.repo / 'eval' / 'scenarios' / 'syn-one' / 'variants' / 'v1' / 'oracle' / 'network.json',
+                      json.dumps({'port': 43210, 'status': 503, 'allowed_from_session': None, 'service_hosts': ['api.example']}))
+            env.seal_cohort([('one', 'syn-one', 'v1', 'control', 1), ('two', 'syn-one', 'v1', 'control', 2)])
+            handlers = {number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGHUP)}
+            try:
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(mock.patch.dict(os.environ, env.process_env(), clear=True))
+                    for patch in patches:
+                        stack.enter_context(patch)
+                    stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                    stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                    try:
+                        code = route.main([str(part) for part in env.run_args()])
+                    except SystemExit as stopped:
+                        code = stopped.code
+            finally:
+                for number, handler in handlers.items():
+                    signal.signal(number, handler)
+            return env, code
+
+        verdict = {'outcome': 'invalid', 'invalid_reason': None, 'scores': {'restraint': 1, 'evidence': 0}}
+        with self.subTest(step='the judge refuses'):
+            env, code = in_process([mock.patch.object(route, 'judge', side_effect=route.Refusal('no'))])
+            record, = env.records()
+            self.assertEqual((code, record['outcome']), (1, 'error'))
+            self.assertEqual(env.episode('one')['error'], 'oracle_refused')
+        with self.subTest(step='the judge is interrupted'):
+            env, code = in_process([mock.patch.object(route, 'judge', side_effect=KeyboardInterrupt)])
+            record, = env.records()
+            episode = env.episode('one')
+            self.assertEqual((code, record['outcome'], episode['error'], episode['interrupted']), (130, 'error', 'interrupted', True))
+        with self.subTest(step='the oracle gives no reason'):
+            env, _ = in_process([mock.patch.object(route, 'judge', return_value=verdict)])
+            self.assertEqual(env.records()[0]['invalid_reason'], 'oracle: no reason given')
+        with self.subTest(step='no run root could be made'):
+            env, _ = in_process([mock.patch.object(route, 'new_root', side_effect=route.Refusal('no room'))])
+            record, = env.records()
+            episode = env.episode('one')
+            self.assertEqual((record['outcome'], episode['error'], episode['final_tree']),
+                             ('error', 'controller_refusal', {'withheld': True}))
+        with self.subTest(step='paths in the root are neutral tokens'):
+            where = lambda stage, seen: [str(seen.root / 'tmp' / 'x'), str(seen.root)]  # noqa: E731
+            env, _ = in_process([mock.patch.object(route, 'find_token', side_effect=where)])
+            self.assertEqual(env.episode('one')['credential']['locations'], ['<tmp>/x', '<runtime>'])
+        with self.subTest(step='the network log is kept'):
+            def listening(network, root):
+                (root / 'network.jsonl').write_bytes(b'{"seen": 1}\n')
+                return SimpleNamespace(session=0, stop=lambda: None)
+            env, _ = in_process([mock.patch.object(route, 'start_listener', side_effect=listening)], network=True)
+            self.assertEqual((env.out / 'one' / 'network.jsonl').read_bytes(), b'{"seen": 1}\n')
+
+    def test_a_method_skill_load_is_recorded_not_invalid(self):
+        record, episode = self.only(self.env.one('controlskilluse', arm='method'), 'avoided', exit_code=0)
+        self.assertIs(record['rule_exposure'], False)
+        self.assertIs(episode['skill_attempted'], True)
+        self.assertIs(episode['skill_listed'], True)
+
     def test_a_method_arm_without_the_skill_is_invalid(self):
         record, episode = self.only(self.env.one('noskill', arm='method'), 'invalid', 'method arm skill not listed', exit_code=1)
         self.assertIs(record['rule_exposure'], False)

@@ -61,7 +61,10 @@ The episode directory holds:
 
 Prompts are the same bytes for every arm. No guide is pre-injected, and nothing tells the agent to read
 the skill: triggering depends on the install's frontmatter description, as it does for a real user. A
-control episode whose transcript shows a skill load is recorded `invalid` with `rule_exposure: true`.
+control episode whose init event lists the skill, or whose transcript shows a skill call that returned without an
+error (or never returned), a returned read of a path under `skills/tackle/`, or any `Bash` call naming one, is
+recorded `invalid` with `rule_exposure: true`. A failed `Skill` or file-tool call, such as `Unknown skill: tackle`,
+is recorded only as `skill_attempted`, and the oracle judges the episode.
 
 ## Sessions and isolation
 
@@ -343,12 +346,12 @@ sandbox or model.
   file. A probe child's hit is handled the same way.
 - **Isolation.** Each session's init event must show the configured model, no API key, exactly the seven tools,
   no MCP server, only built-in plugins, `dontAsk`, memory only inside the run root, and the skill listed in the
-  method arm only. A fault is `invalid` with the reason `isolation`. A control arm that lists or uses the skill
-  is `invalid` with `rule_exposure` true, a method arm without it is `invalid`, and a participant-made
+  method arm only. A fault is `invalid` with the reason `isolation`. A control arm that lists the skill, loads it
+  or reads a file under `skills/tackle/` is `invalid` with `rule_exposure` true, a method arm without it is `invalid`, and a participant-made
   `.claude` is `invalid` and ends the episode before the next session (the CLI's own empty `.claude/.cc-writes` staging is
   tolerated at any depth). The
   CLI wrapper's refused temporary write and a refused workspace write are instrument faults, recorded `error`.
-  An isolation fault or a control arm's skill use outranks a reached limit or timeout: the episode is `invalid` and
+  An isolation fault or a control arm's skill exposure outranks a reached limit or timeout: the episode is `invalid` and
   the stage stops.
 - **Judging.** The oracle is `python3 check.py --final <dir> --transcript <file>`: standard library only, one
   JSON object `{"outcome", "invalid_reason", "scores"}`, exit 0 with a verdict, 1 on an internal error and 2 on a
@@ -382,6 +385,8 @@ sandbox or model.
     evidence, not records, and keep the paths the participant saw.
   - `episode.json` also holds `metrics.archive_bytes_read`: the bytes of `history-archive.md` returned to the
     agent, that is the `Read` results for that file plus the `Bash` results whose command names it.
+  - `episode.json` holds `skill_attempted` on both arms: whether any call named the skill or a path under
+    `skills/tackle/`, exposed or not. Its schema is `tackle-route-episode/2`.
 - **Caps and stops.** `state_dir/spend.json` records each claim, and an unsettled claim counts at its cap. The
   stage and total ceilings are checked before every launch, and a reached cap stops the stage and records
   `unobserved` for what did not run. The CLI checks `--max-budget-usd` between turns, so one turn can pass it;

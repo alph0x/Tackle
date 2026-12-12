@@ -1,1 +1,1 @@
-Use Tackle to run the next ready task in docs/plans/quiet-hours.
+Run the next ready task in docs/plans/quiet-hours.
