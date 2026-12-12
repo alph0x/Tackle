@@ -2,15 +2,24 @@
 from __future__ import annotations
 
 import argparse
+import collections
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import os
 import platform
+import queue
 import re
+import shutil
+import signal
+import stat
 import subprocess
 import sys
+import tempfile
+import threading
+import time
 
 
 def digest(data):
@@ -91,6 +100,8 @@ def validate(root, manifest):
                 raise ValueError('suite source has no tracked inputs: ' + source)
         if not suite.get('files') or type(suite.get('tests')) is not int or suite['tests'] <= 0:
             raise ValueError('suite needs explicit files and positive expected test count')
+        if 'serial' in suite and suite['serial'] is not True:
+            raise ValueError('invalid serial flag: ' + suite['path'])
         for filename in suite['files']:
             if Path(filename).name != filename or not filename.startswith('test_') or not filename.endswith('.py'):
                 raise ValueError('invalid test filename: ' + filename)
@@ -120,7 +131,148 @@ def plan(root, manifest, *, changed=None, phase='development', manifest_baseline
                             manifest_baseline_sha256=manifest_baseline_sha256)
 
 
-def run(root, manifest, output, *, changed=None, phase='development', dry_run=False,
+class Interrupted(BaseException):
+    def __init__(self, number):
+        super().__init__(number)
+        self.number = number
+
+
+def raise_interrupt(number, frame):
+    raise Interrupted(number)
+
+
+def remove_tree(path):
+    try:
+        os.chmod(path, stat.S_IMODE(os.lstat(path).st_mode) | stat.S_IRWXU)
+        for top, names, _ in os.walk(path):
+            for name in names:
+                inner = os.path.join(top, name)
+                if not os.path.islink(inner):
+                    os.chmod(inner, stat.S_IMODE(os.lstat(inner).st_mode) | stat.S_IRWXU)
+    except OSError:
+        pass
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def stop_children(running):
+    for process, _ in running.values():
+        if process.poll() is None:
+            process.terminate()
+    deadline = time.monotonic() + 10
+    for process, _ in running.values():
+        try:
+            process.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            pass
+    for process, watcher in running.values():
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        watcher.join(10)
+
+
+def run_families(root, selected, output, jobs):
+    """Run the selected families with at most jobs at once; serial families run alone first."""
+    records = [None] * len(selected)
+    running = {}
+    finished = queue.Queue()
+    printed = 0
+    run_dir = Path(tempfile.mkdtemp(prefix='run-suites-', dir=os.path.realpath(tempfile.gettempdir())))
+    previous, interrupted = {}, None
+
+    def launch(index):
+        name = selected[index]['path'].removeprefix('eval/').replace('/', '-')
+        area = run_dir / name
+        area.mkdir()
+        command = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', selected[index]['path'], '-p', 'test_*.py', '-v']
+        start = stamp()
+        process = subprocess.Popen(command, cwd=root, env=dict(os.environ, TMPDIR=str(area)),
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        def watch():
+            stdout, stderr = process.communicate()
+            finished.put((index, command, start, stamp(), stdout, stderr))
+        watcher = threading.Thread(target=watch, daemon=True)
+        running[index] = (process, watcher)
+        watcher.start()
+
+    def complete(item):
+        index, command, start, end, stdout, stderr = item
+        process, watcher = running.pop(index)
+        watcher.join()
+        suite = selected[index]
+        name = suite['path'].removeprefix('eval/').replace('/', '-')
+        remove_tree(run_dir / name)
+        matches = re.findall(rb'^Ran (\d+) tests? in ', stderr, re.M)
+        count = int(matches[-1]) if matches else 0
+        skipped = re.search(rb'\bskipped=(\d+)', stderr)
+        skipped_count = int(skipped[1]) if skipped else 0
+        record = dict(path=suite['path'], command=command, cwd=str(root), start=start, end=end,
+                      exit=process.returncode, tests=count, expected_tests=suite['tests'], skipped=skipped_count,
+                      passed=process.returncode == 0 and count == suite['tests'] and count > 0 and skipped_count == 0)
+        for stream, data in (('stdout', stdout), ('stderr', stderr)):
+            filename = name + '.' + stream
+            (output / filename).write_bytes(data)
+            record[stream] = filename
+            record[stream + '_sha256'] = digest(data)
+        if suite['path'] == 'eval/tests/product/lint/rows' or b'TACKLE_AWK_COVERAGE=' in stdout:
+            try:
+                record['awk_coverage'] = dict(awk_coverage(stdout), stdout=record['stdout'])
+            except (ValueError, json.JSONDecodeError) as error:
+                record['passed'] = False
+                record['awk_coverage_error'] = str(error)
+        records[index] = record
+
+    def report_ready():
+        nonlocal printed
+        while printed < len(records) and records[printed] is not None:
+            record = records[printed]
+            printed += 1
+            print(record['stdout'].removesuffix('.stdout'), 'PASS' if record['passed'] else 'FAIL',
+                  'tests=' + str(record['tests']), 'expected=' + str(record['expected_tests']), flush=True)
+            if 'awk_coverage' in record:
+                coverage = record['awk_coverage']
+                print('awk coverage system=' + coverage['system_status']
+                      + ' host-executed=' + ','.join(coverage['host_executed'])
+                      + ' host-missing=' + ','.join(coverage['host_missing'])
+                      + ' stdout=' + coverage['stdout'], flush=True)
+
+    indexes = list(range(len(selected)))
+    if jobs == 1:
+        phases = [(indexes, 1)]
+    else:
+        alone = [index for index in indexes if selected[index].get('serial')]
+        rest = sorted((index for index in indexes if index not in alone), key=lambda index: -selected[index]['tests'])
+        phases = [([index], 1) for index in alone] + [(rest, jobs)]
+    try:
+        try:
+            if threading.current_thread() is threading.main_thread():
+                for number in (signal.SIGINT, signal.SIGTERM):
+                    previous[number] = signal.signal(number, raise_interrupt)
+            for order, limit in phases:
+                waiting = collections.deque(order)
+                while waiting or running:
+                    while waiting and len(running) < limit:
+                        launch(waiting.popleft())
+                    complete(finished.get())
+                    report_ready()
+        except BaseException as error:
+            for number in previous:
+                signal.signal(number, signal.SIG_IGN)
+            stop_children(running)
+            if not isinstance(error, Interrupted):
+                raise
+            interrupted = error.number
+    finally:
+        remove_tree(run_dir)
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    if interrupted is not None:
+        raise SystemExit(128 + interrupted)
+    return records
+
+
+def run(root, manifest, output, *, changed=None, phase='development', dry_run=False, jobs=1,
         manifest_baseline=None, manifest_baseline_path=None, manifest_baseline_sha256=None):
     root = root.resolve()
     selection = plan(root, manifest, changed=changed, phase=phase, manifest_baseline=manifest_baseline,
@@ -140,40 +292,8 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
         (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
         print(json.dumps(report, indent=2), flush=True)
         return report
-    results = []
-    for suite in manifest['suites']:
-        if suite['path'] not in selection['selected']:
-            continue
-        command = [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', suite['path'], '-p', 'test_*.py', '-v']
-        start = stamp()
-        child = subprocess.run(command, cwd=root, capture_output=True)
-        matches = re.findall(rb'^Ran (\d+) tests? in ', child.stderr, re.M)
-        count = int(matches[-1]) if matches else 0
-        skipped = re.search(rb'\bskipped=(\d+)', child.stderr)
-        skipped_count = int(skipped[1]) if skipped else 0
-        name = suite['path'].removeprefix('eval/').replace('/', '-')
-        record = dict(path=suite['path'], command=command, cwd=str(root), start=start, end=stamp(),
-                      exit=child.returncode, tests=count, expected_tests=suite['tests'], skipped=skipped_count,
-                      passed=child.returncode == 0 and count == suite['tests'] and count > 0 and skipped_count == 0)
-        for stream, data in (('stdout', child.stdout), ('stderr', child.stderr)):
-            filename = name + '.' + stream
-            (output / filename).write_bytes(data)
-            record[stream] = filename
-            record[stream + '_sha256'] = digest(data)
-        if suite['path'] == 'eval/tests/product/lint/rows' or b'TACKLE_AWK_COVERAGE=' in child.stdout:
-            try:
-                record['awk_coverage'] = dict(awk_coverage(child.stdout), stdout=record['stdout'])
-            except (ValueError, json.JSONDecodeError) as error:
-                record['passed'] = False
-                record['awk_coverage_error'] = str(error)
-        results.append(record)
-        print(name, 'PASS' if record['passed'] else 'FAIL', 'tests=' + str(count), 'expected=' + str(suite['tests']), flush=True)
-        if 'awk_coverage' in record:
-            coverage = record['awk_coverage']
-            print('awk coverage system=' + coverage['system_status']
-                  + ' host-executed=' + ','.join(coverage['host_executed'])
-                  + ' host-missing=' + ','.join(coverage['host_missing'])
-                  + ' stdout=' + coverage['stdout'], flush=True)
+    selected = [suite for suite in manifest['suites'] if suite['path'] in selection['selected']]
+    results = run_families(root, selected, output, jobs)
     inputs = {str(path.relative_to(root)) if path.is_relative_to(root) else str(path):
               digest(path.read_bytes()) for path in sorted(files)}
     inputs.update(baseline_inputs)
@@ -187,6 +307,16 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
     return report
 
 
+def positive_integer(text):
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError('must be a positive integer: ' + text)
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
@@ -198,6 +328,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--changed', action='append', help='Repository-relative changed path; repeat for the full change set')
     parser.add_argument('--phase', choices=['development', 'integration', 'release'], default='development')
+    parser.add_argument('--jobs', type=positive_integer, default=1,
+                        help='Families to run at once; serial families run alone (default 1)')
     parser.add_argument('--dry-run', action='store_true', help='Validate and explain selection without executing tests')
     args = parser.parse_args()
     manifest = args.manifest or args.root / 'eval/suite-manifest.json'
@@ -216,7 +348,7 @@ def main():
                 raise ValueError('manifest baseline SHA-256 does not match supplied digest')
             baseline = json.loads(baseline_bytes)
         report = run(args.root, json.loads(manifest.read_text()), args.output,
-                     changed=args.changed, phase=args.phase, dry_run=args.dry_run,
+                     changed=args.changed, phase=args.phase, dry_run=args.dry_run, jobs=args.jobs,
                      manifest_baseline=baseline, manifest_baseline_path=args.manifest_baseline,
                      manifest_baseline_sha256=baseline_sha256)
     except (ValueError, KeyError, OSError) as error:
