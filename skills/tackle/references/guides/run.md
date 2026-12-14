@@ -166,6 +166,19 @@ More cycles qualify only under the recovery recommendation above.
 Writing the answers is not a cycle and adds no field or report.
 When a direct product observation follows each repair, verification is converging and this section adds nothing.
 
+<a id="correction-and-round-budgets"></a>
+### Correction and round budgets
+
+The correction budget and the verification round cap inform; neither stops work by its number alone.
+The correction budget is three failed correction-validation cycles per task by default, or an owner-approved ceiling.
+Reaching either number is a recovery decision, as Stalled verification above defines it.
+Beyond the budget, a further correction needs two observations: no stall, and a product result whose failing checks shrank since the previous one.
+Without both, stop; the recovery recommendation above applies.
+Failing checks shrank when they are a strict subset of the previous result's on the same acceptance check, compared at one granularity. The granularity is checks, or assertions within one check.
+Past the round cap, another verification round runs only as verify.md states.
+Two identical no-progress observations still stop the task at once, whatever the count.
+Paid spend, behavioral campaigns, experiment rounds, capability escalation, the unowned-integration pool and a corridor's total budget stay limits that stop at their number.
+
 ## Operational recovery
 
 A permitted operational recovery is separate from implementation correction: once per unchanged
@@ -212,14 +225,14 @@ Each failed implementation correction appends an attempt-journal entry, naming t
 correction, validation command, result and cycle count, before another attempt, and re-reads the earlier
 entries. A correction changing a contract or acceptance requires the authorized superseding decision
 first, then re-grounding and revalidation. Each attempt-journal line takes the form `correction cycle N of 3: <failure> → <correction>; <validation command>: <result>`.
-The three-cycle ceiling is the default; new records use `N of M` after an explicitly approved extension,
+The three-cycle budget is the default; new records use `N of M` after an explicitly approved extension, N may pass M past the budget,
 while historical `N of 3` entries remain exact. When two failed correction-validation cycles name the same check after two different corrections and their evidence differs, take these steps before the next correction. Write the shared premise in one journal line, as one sentence that names what both corrections assumed. Then verify it against an observation or drop it, in that same line: `premise: <sentence>; verified by <observation>` or `premise: <sentence>; dropped by <observation>`. The observation is a command with its result, or a file line you read after writing the premise. A premise that an observation refutes is dropped, never kept as verified. If the corrections share no premise, write `premise: none shared; <what each correction assumed>` and continue. The premise line is not a cycle: it never extends the budget and never carries a cycle counter. Two validations with identical evidence still stop as no-progress, with no premise line.
 
 When tasks are reshaped, use stable failure IDs and cycle-event IDs in the existing journal. A cycle
 pool follows unresolved work; several descendant tasks can reference the same pool. Merging distinct
 pools retains each allowance separately; their sum is informative and does not exhaust an unrelated
 pool. A combined failed correction has one event ID and names each affected pool once in `pool_ids`.
-Stop corrections involving an exhausted pool; separate unrelated work may continue. Use the optional
+Stop corrections involving a spent unowned-integration pool, or a task pool past its budget without the two observations of Correction and round budgets; separate unrelated work may continue. Use the optional
 pure check in [correction_lineage.py](../../scripts/correction_lineage.py) when composing a split/merge;
 its pool limits are parameters, 3 for a task pool and 2 for the unowned integration pool. Running or
 importing that check needs the owner's explicit authorization ([script consent](../../scripts/README.md#consent)); prefer an

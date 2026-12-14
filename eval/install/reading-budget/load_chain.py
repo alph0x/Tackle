@@ -46,7 +46,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from maintaining.install_root import current_root  # noqa: E402
 
-CHAIN_LIMIT, CARD_LIMIT = 5609, 1360
+CHAIN_LIMIT, CARD_LIMIT = 5640, 1385
 CARD = 'references/guides/run-card.md'
 PLAN_CARD = 'references/guides/plan-card.md'
 ENTRY, BRIEF_PROXY = 'SKILL.md', 'references/task.tmpl.md'

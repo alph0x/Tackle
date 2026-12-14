@@ -31,7 +31,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Send reviewer’s implementation finding, acceptance clause, evidence, closing check to executor; verify authorship before independent re-review.
    - A capability failure declared in the brief is corrected only once, one tier up, after the owner confirms the model ([limits](run.md#tier-dispatch-and-escalation-limits)).
    - **Task pool.**
-     - At most three failed correction-validation cycles per task.
+     - Three failed correction-validation cycles per task are the default budget, or an owner-approved ceiling. Past it, correct only while verification is not stalled and each new direct product observation narrows the failing checks.
      - Count cycles in one pool, shared across the executor, reviewer, checker, interruptions, resumptions and sessions.
      - The first validation of an implementation fault is not a cycle.
      - A successful correction resets no counter.
@@ -95,7 +95,7 @@ cycles.
 | Checking | In progress | Declared capability escalation (once per task) | One cycle, always |
 | Checking | Complete | Every mandatory task obligation passed | |
 | Ready to run, In progress | Draft | Stale input | |
-| In progress, Checking | Blocked | Spent pool, no progress, failed dependency or another stop | |
+| In progress, Checking | Blocked | Budget stop, no progress, failed dependency or another stop | |
 | In progress, Checking | Interrupted | Stopped before a terminal record | |
 | Interrupted | Entry state | `observe-incomplete` reconciled before any effect repeats | |
 | Checking | Unverifiable | Required check cannot run | None; affected work blocked |

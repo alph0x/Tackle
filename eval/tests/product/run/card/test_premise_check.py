@@ -35,7 +35,7 @@ TASK = "T-" + str(2).zfill(2)
 HOME_FRAGMENT = "Write the shared premise in one journal line"
 TAIL_OF_CEILING_PARAGRAPH = "while historical `N of 3` entries remain exact."
 BASE_HASHES = {
-    "R-RUN-08": "3cba28ae8dd78be86150fd92cf24a7fc207c88e810a8dc4b05ee19732602d520",
+    "R-RUN-08": "34a493324ce9ec41a7bb5f444f05812eeb0f740a0a544585b4b22fca56b44eae",
     "R-RUN-32": "a1629bb24afe42a074660c970fc0970c45a2ca3ec0619e71eb07efc9589d4fed",
     "R-RUN-38": "a1c4911fb234195ddb079ea3671d79fa4b37f127103a57fdf5d6c6f769ddf873",
 }

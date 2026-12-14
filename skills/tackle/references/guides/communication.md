@@ -39,7 +39,7 @@ Use only observed capabilities and bounded authorized recovery; do not silently 
 model, effort, access, product requirements, or task scope.
 An owner's approval of a declared repair corridor authorizes every correction cycle inside it; do not ask
 again for adjustments within its files, invariants and total budget.
-For an exhausted correction budget or repeated no-progress stop, follow the [RUN recovery recommendation](run.md#correction-recovery)
+For a spent correction budget without the observations needed to go on, or a repeated no-progress stop, follow the [RUN recovery recommendation](run.md#correction-recovery)
 and keep affected work stopped until the required owner decision is recorded.
 For stalled product verification, follow [Stalled verification](run.md#stalled-verification) before another repair.
 

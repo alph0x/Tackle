@@ -210,7 +210,7 @@ class RetroRecipeTests(unittest.TestCase):
         growth = next(l for l in retro.splitlines() if l.startswith('- **History growth**'))
         self.assertIn('history-archive.md', growth)
         self.assertIn('retro.tmpl.md', growth)
-        self.assertIn('At most three failed correction-validation cycles per task', one_line(text(GUIDES / 'run-card.md')))
+        self.assertIn('Three failed correction-validation cycles per task are the default budget', one_line(text(GUIDES / 'run-card.md')))
 
     def run_metric(self, label, files):
         with tempfile.TemporaryDirectory(prefix='tackle-retro-cases-') as temporary:
