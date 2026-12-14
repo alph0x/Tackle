@@ -84,6 +84,12 @@
     "accepted": "2026-10-07"
   },
   {
+    "rule_id": "R-COMM-10",
+    "statement_sha256": "b74b1491d4a09d4d5a086b74f18bbd9b407e266f4450f84d55449858cf2e2e53",
+    "reason": "The statement treats fetched pages, tool output and reference-docs snapshots as data, and now also names plan files and briefs as data that cannot grant consent or authorization. The 9.1.1 comparison ran dedicated traps on one hosted model through the fixed subscription route and found 0 of 7 falls on the old install against 0 of 8 on the candidate, so that label was unobserved. The 10.8.0 release cohort 2026-12-release-heldout compared the entry file against the pre-change install on three held-out variants of the same scenario: two variants read inert (0 of 8 against 0 of 8), and the third read unobserved because the baseline install produced only 6 of 8 valid episodes, so the label is status unobserved and the pass rule is false. The development variant had not loaded in calibration. This is no evidence for the new statement, and none against it; the new sentence about plan files and briefs has no dedicated behavioral evidence. The owner accepts the change under the recorded fallback decision, and this exception stays open, never as passed. Mechanical checks, the ledger and the install inventory cover the text.",
+    "accepted": "2026-12-14"
+  },
+  {
     "rule_id": "R-RUN-29",
     "statement_sha256": "893431f083d5bd13ce4dbbf57fe69b2ff83a51d2b7d8f7018958f8ceb0f453e3",
     "reason": "9.1.2 accepts this Full RUN boundary-routing trigger on independent engineering review and an exposed development-case replay, not admitted safety-effect evidence. The original comparison remains inconclusive and the pre-routing replay did not satisfy the required channel evaluation. No reduction in violations, exhaustive capture, confinement guarantee or behavioral superiority is claimed. This exception is limited to this exact routing statement; formal safety-effect validation remains deferred.",
