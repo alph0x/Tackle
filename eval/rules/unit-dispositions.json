@@ -23969,6 +23969,15 @@
       "destination": "eval/README.md",
       "note": "| **Audit and independence**: audits, evidence grades and independent review | none | `s8`, `s13`, `s15`, `s37`, `s48`, `s61`, `s98` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "SKILL.md",
+      "line": 39,
+      "unit_sha256": "95503ca79b1492955b97350227ee74fe3eda40aa737547e68b977264ccf775bc",
+      "disposition": "reworded",
+      "destination": "SKILL.md",
+      "note": "RUN: [RUN card](references/guides/run-card.md) for Coordinated; Focused stays in `lite-plan.tmpl.md`.",
+      "destination_unit_sha256": null
     }
   ]
 }
