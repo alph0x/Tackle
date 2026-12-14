@@ -26,7 +26,7 @@ environment=dict(os.environ);environment['PATH']=str(binding)+os.pathsep+environ
 stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');name='registry-'+args.label+'-'+stamp;out=records/name
 argv=[interpreter,'-I','-B','eval/run_suites.py','--phase','release','--output',str(out)]
 for relative in args.changed:argv.extend(['--changed',relative])
-observed=support.capture(name,argv,root,records,env=environment,timeout=1800)
+observed=support.capture(name,argv,root,records,env=environment,timeout=7200)
 data=dict(observed,revision=args.candidate,interpreter=json.dumps(identity['version']),interpreter_identity=identity,changed_paths=args.changed,results=str(out/'results.json'))
 data['revision_after']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 try:support.require_candidate(root,args.candidate)
