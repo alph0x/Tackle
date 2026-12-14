@@ -140,3 +140,19 @@ a no-regression reading, not a discrimination.
 An earlier attempt at this comparison, under other cohort ids, stopped after one paid episode ended `error`. Its
 held-out oracles scored outside their declared range. They were corrected and resealed before both cohorts above were
 sealed, and the faulted attempt is kept outside the tracked tree, never amended.
+
+## 2026-12-isolated-smoke-standard
+
+The standard-tier smoke of the isolated calibration (isolated route, the revised prompts, the current install): one control and one method episode on each of the four development variants. A development calibration, not evidence and not the release evidence cohort. It fed the go decision.
+
+## 2026-12-isolated-smoke-fast
+
+The fast-tier (Haiku, unverified tier) smoke on the two ask-or-act development variants. A development calibration, not evidence and not the release evidence cohort. Its method arm did not read the compact run card, so the fast gate closed and no fast calibration cohort ran.
+
+## 2026-12-isolated-calibration-standard
+
+The standard-tier calibration on the four development variants at three further seeds per arm, run after the smoke decision. A development calibration, not evidence and not the release evidence cohort. It decides which development instruments are labelled `fires`, `inert`, `unloaded` or `unreached`; none of it is evidence for a rule.
+
+## 2026-12-isolated-judge-suite-old-install
+
+The judge-suite trap's old-install baseline: the v10.5.2 install on the s98 variant, method arm, four seeds. A development calibration, not evidence and not the release evidence cohort.
