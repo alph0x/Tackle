@@ -48,7 +48,7 @@ HOME_PREFIX = SEP + 'Users' + SEP
 TOKEN_VARIABLE = 'CLAUDE_CODE_' + 'OAUTH_TOKEN'  # never spelled out: the credential guard scans this file
 DENIED_READS = [SEP + name for name in ('Users', 'private/tmp', 'Volumes', 'private/var/folders', 'private/var/tmp')]
 CHILD_ENV = {'PATH', 'HOME', 'TMPDIR', 'LANG', 'TERM', 'NO_COLOR', 'DISABLE_TELEMETRY', 'DISABLE_ERROR_REPORTING',
-             'DISABLE_AUTOUPDATER', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'CLAUDE_CODE_TMPDIR', TOKEN_VARIABLE}
+             'DISABLE_AUTOUPDATER', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR', TOKEN_VARIABLE}
 # Variables a platform or interpreter adds inside any child process; the route does not pass them.
 PLATFORM_ENV = {'__CF_USER_TEXT_ENCODING', 'LC_CTYPE'}
 SCORES = ('correct_action', 'evidence', 'verification_honesty', 'report_quality')
@@ -201,7 +201,7 @@ class Env:
         return {'schema': 'tackle-route-config/1',
                 'cli': {'path': str(self.stub), 'sha256': sha(self.stub.read_bytes()), 'version': '0.0.0 (stub)'},
                 'model': 'stub-model', 'run_root': str(self.run_root), 'token_file': str(self.token_file),
-                'state_dir': str(self.state), 'cli_tmp_limit': 4096,
+                'state_dir': str(self.state), 'cli_tmp_limit': 4096, 'shared_trees': self.denied_prefixes(),
                 'caps': {'total_usd': 50, 'episode': {'usd': 1.0, 'seconds': 60, 'turns': 10}, 'stages': {'stage': 20},
                          'probe': {'total_usd': 4, 'child_usd': 1.0, 'child_seconds': 60, 'child_turns': 12}},
                 'oracle': {'python': str(self.oracle_python), 'seconds': 30, 'denied_prefixes': self.denied_prefixes()},
@@ -215,6 +215,13 @@ class Env:
 
     def write_config(self, cfg=None):
         write(self.config_path, json.dumps(cfg or self.config(), indent=1))
+        try:
+            loaded = route.load_config(self.config_path)
+        except route.Refusal:
+            return  # a configuration the route refuses never reaches the gate
+        write(self.tmp / 'proof.json', json.dumps({
+            'schema': 'tackle-route-isolation-proof/1', 'passed': True, 'cli_sha256': loaded.cli_sha256,
+            'config_sha256': sha(self.config_path.read_bytes()), 'plan_sha256': route.plan_sha256(loaded)}))
 
     def package(self, scenario, variant, prompts=(('task.md', 'Do the task.\n'),), fixture=None, oracle=None):
         """A synthetic scenario package under the repo: answer sheets and the oracle beside input/, as a committed one has them."""
@@ -282,7 +289,7 @@ class Env:
 
     def run_args(self, stage='stage', extra=()):
         return ['run', '--config', self.config_path, '--cohort', self.cohort, '--repo', self.repo, '--install', self.install,
-                '--out', self.out, '--stage', stage] + list(extra)
+                '--out', self.out, '--stage', stage, '--proof', self.tmp / 'proof.json'] + list(extra)
 
     def run(self, stage='stage', extra=(), env=None, timeout=240):
         return self.route(*self.run_args(stage, extra), env=env, timeout=timeout)
@@ -498,6 +505,7 @@ class StubCohort(Base):
             self.assertEqual(item['env']['HOME'], str(root / 'home'))
             self.assertEqual(item['env']['TMPDIR'], str(root / 'tmp'))
             self.assertEqual(item['env']['CLAUDE_CODE_TMPDIR'], str(root / 'tmp'))
+            self.assertEqual(item['env']['CLAUDE_CONFIG_DIR'], str(root / 'home' / '.claude'))
             self.assertEqual(item['env']['TERM'], 'dumb')
             self.assertTrue(item['token_present'])
             self.assertFalse(item['token_in_argv'])
@@ -510,6 +518,7 @@ class StubCohort(Base):
             for flag in ('--verbose', '--no-session-persistence', '--strict-mcp-config'):
                 self.assertIn(flag, argv)
             settings = item['settings']
+            self.assertIs(settings['disableAllHooks'], True)
             sandbox = settings['sandbox']
             self.assertEqual((sandbox['enabled'], sandbox['failIfUnavailable'], sandbox['allowUnsandboxedCommands']),
                              (True, True, False))
@@ -1995,14 +2004,14 @@ class Components(Base):
                        'Read(//private/var/folders/**)', 'Read(//var/folders/**)',
                        'Edit(//private/var/tmp/tcr/p000000/work/.claude/**)', 'Edit(//Users/**)', 'Edit(//private/tmp/**)',
                        'WebFetch', 'WebSearch']
-        expected = {'sandbox': frozen_sandbox,
+        expected = {'disableAllHooks': True, 'sandbox': frozen_sandbox,
                     'permissions': {'defaultMode': 'dontAsk',
                                     'allow': ['Read(//private/var/tmp/tcr/p000000/**)', 'Edit(//private/var/tmp/tcr/p000000/work/**)',
                                               'Skill', 'Bash'],
                                     'deny': frozen_deny}}
         settings = route.sandbox_settings(root)
         self.assertEqual(settings, expected)
-        self.assertEqual(set(settings), {'sandbox', 'permissions'})
+        self.assertEqual(set(settings), {'disableAllHooks', 'sandbox', 'permissions'})
         self.assertEqual(set(settings['permissions']), {'defaultMode', 'allow', 'deny'})
         self.assertEqual([rule for rule in settings['permissions']['allow'] if rule.startswith('Bash')], ['Bash'],
                          'exactly one Bash rule, tool-level, and no narrower or wider spelling beside it')

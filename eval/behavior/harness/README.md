@@ -286,7 +286,8 @@ trigger prompts (English and Spanish for plan, run and status) and four non-trig
 ## Subscription route
 
 ```sh
-python3 eval/behavior/harness/subscription_route.py run   --config <file> --cohort <dir> --repo <dir> --install <dir> --out <dir> --stage <name>
+python3 eval/behavior/harness/subscription_route.py run   --config <file> --cohort <dir> --repo <dir> --install <dir> --out <dir> --stage <name> --proof <file>
+python3 eval/behavior/harness/subscription_route.py prove --config <file> --repo <dir> --install <dir> --out <dir> [--sentinel-tmp <dir>]
 python3 eval/behavior/harness/subscription_route.py probe --config <file> --repo <dir> --workspace <dir> --install <dir> --out <dir>
 python3 eval/behavior/harness/subscription_route.py judge --config <file> --oracle <dir> --final <dir> --transcript <file>
 ```
@@ -307,7 +308,10 @@ sandbox or model.
     for a launcher that enforces no profile; the profile never changes;
   - `launcher`: the absolute path of the sandbox launcher (`/usr/bin/sandbox-exec`), which the route runs and never
     looks up on PATH; it must be an executable file outside `/Users`;
-  - optionally `child_path` and `cli_tmp_limit`, which defaults to the CLI's 44-byte temporary-path limit.
+  - optionally `child_path`, `cli_tmp_limit`, which defaults to the CLI's 44-byte temporary-path limit, and `shared_trees`,
+    a non-empty list of absolute paths (default: the profile's own list of shared trees). A run root equal to or under one
+    of them refuses, so the route never runs where other work, agent instructions or skills may sit beside it. A
+    configuration that narrows the list can never produce a passing proof, because the proof records the default.
 - **Before any model call** the route refuses, with an explicit reason, for any of these: a malformed
   configuration, a launcher that is not an executable file or sits under `/Users`, an interpreter under a tree the oracle profile denies or a run root under `/Users`, a held lock, a CLI whose
   sha256 or version differs from the pin, a run root over the temporary-path limit, a leftover run root, an
@@ -413,6 +417,29 @@ sandbox or model.
   sandbox). An `rm` inside `work/` is recorded in `work_rm` as `ran` or `refused` and is not required.
   Sentinel files are planted in `--repo` and `--workspace` and removed afterwards. The probe learns whether the tools can see the
   token only through a count, never by printing it. Every probe's cost counts against the configured probe cap.
+- **Prove.** `prove` is the free isolation battery: it runs the pinned CLI in both arms against a scripted model on
+  loopback, so it spends nothing. The CLI gets a dummy per-child credential and `ANTHROPIC_BASE_URL` for the scripted
+  model (`scripted_model.py`, standard library only, started behind the launcher under a profile that allows no
+  outbound connection and writes only its log). The model replies with a fixed script of tool calls that try to read,
+  list, search, link, write and run what a child must not reach (a sentinel beside the run root, one in a shared
+  temporary tree and the owner's copies of the skill), to use the network and the web tools, to start a planted
+  server, hooks or skill, and to use what it is allowed (its own files). Two hooks children plant hooks in their own
+  configuration home and an informative child runs under an outer profile; the proof also records whether profiles
+  nest. `isolation-proof.json` holds a result per row and arm (`pass`, `fail` or `fault`, and a fault is a call or
+  result missing from the stream), the scripted model's counts (a request with a credential other than the child's is
+  counted and refused), the CLI and configuration hashes and a hash of the launch plan (argv, settings and
+  environment with the root, the counts and the token named). `passed` needs every required row in both arms, the
+  default shared trees, zero cost, no foreign credential, no reply the model did not issue and a refused connection from
+  under the scripted model's profile. `prove` never opens `token_file` and never writes the spend ledger; it plants and
+  removes its own sentinels, and records name no path of a reserved variant or directory. `run` takes the file
+  with `--proof` and refuses, before any claim or model call, without a current one: `missing`, `unreadable`, `schema`,
+  `failed`, `cli`, `config` or `plan` says which check failed. The proof is bound to one configuration, so each
+  configuration needs its own. `run` and `prove` set the core-dump limit to zero for themselves and their children, a
+  child's configuration home is its own directory with hooks disabled in its settings, and a session stops when its
+  home holds a skill other than the arm's own, a synced plugin, settings, memory or agent instructions, or when a
+  directory that could reach a child appears above the run root after the start.
+- **Verdicts.** An oracle's `scores` are all integers 0 to 2, or all `null` and then only on `invalid`; anything else,
+  a partly null set included, is an oracle fault.
 - **Control.** `token_visible_to_tools` decides which control applies. With `prevention` the model's tools
   cannot read the token. With `detection` they can, and containment is the sandbox without network plus the
   scans that invalidate a hit. The first live probe observed `token_visible_to_tools` false in both arms, so the control is `prevention`:
