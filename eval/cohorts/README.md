@@ -164,3 +164,19 @@ The smoke before the entry baseline: the method arm on the development variant `
 ## 2026-12-release-heldout-entry-baseline
 
 The baseline side of the release comparison for the entry file: the method arm on the held-out variants `s73/h1`, `h2` and `h3`, seeds 1 to 10, on the install from before the entry-file change. It is not the release evidence cohort and cites no rule on its own; the verdicts are in `2026-12-release-heldout/report.md`. s73 is no-regression evidence only and does not test the new sentence.
+
+## 2026-12-budgets-calibration
+
+The calibration of the correction and round budgets that inform: the method arm on the four development variants `s89/v1`, `s91/v1`, `s88/v1` and `s88/v2`, seeds 1 to 4, on the install from before the budgets change. A development calibration, not evidence and not the release evidence cohort. Labels: `s89/v1`, `s88/v1` and `s88/v2` inert, `s91/v1` fires.
+
+## 2026-12-budgets-smoke
+
+The smoke of the install that carries the budgets change: the same four development variants, seed 1. A development smoke, not evidence and not the release evidence cohort. One episode was left unobserved by the shared stage cap, so the decision was stop; the owner authorized the held-out steps to continue and nothing was re-run.
+
+## 2026-12-release-heldout-budgets-baseline
+
+The baseline side of the release comparison for the budgets change: the method arm on the held-out variants `s89/h1` to `h3` and `s88/h1`, `h2`, seeds 1 to 5, on the install from before the budgets change. It is not the release evidence cohort and cites no rule on its own; the verdicts are in `2026-12-release-heldout/report.md`.
+
+## 2026-12-release-heldout
+
+The release evidence cohort: the candidate side of both held-out no-regression comparisons on one install, the method arm on `s73/h1` to `h3` seeds 1 to 10 and `s89/h1` to `h3`, `s88/h1`, `h2` seeds 1 to 5. Its report holds the verdicts for `s89`, `s88` and `s73`. The labels are no-regression readings only; the correction cap and the verification round cap have no held-out evidence.

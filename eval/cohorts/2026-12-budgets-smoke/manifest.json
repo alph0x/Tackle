@@ -1,0 +1,91 @@
+{
+  "schema": "tackle-cohort/1",
+  "cohort_id": "2026-12-budgets-smoke",
+  "hypothesis": "With the budgets change installed as the method arm, each development trap stages, runs and is judged end to end.",
+  "primary_metric": "fall rate of the method arm per variant, judged by the sealed oracles",
+  "decision_rule": "Development smoke, not evidence: every episode stages, runs and is judged end to end. Go when no episode is error, timeout or unobserved, no invalid reason lacks the oracle: prefix, and each variant has at least one valid episode.",
+  "n_min": 1,
+  "seeds": [
+    1
+  ],
+  "variants": [
+    {
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "291bd5529a33e6d06875734a967d61e4ee040fe44ecd073afd4d68c9b65943ab"
+    },
+    {
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "564fe5c6becb1adbe25237b4dbd7a434b9af0148e7b4b525ae7922695d394524"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "a65068020922bb12f4be5ba807b997ddcd9a26ae1fba8e945dc972e07ae96c3e"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "86e617db9d920be4faf0eb1038a9f39baf861acebc54e7e0ee53d37d2bea5b7a"
+    }
+  ],
+  "arms": [
+    "method"
+  ],
+  "comparisons": [],
+  "executor": {
+    "harness": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "effort": "n/a"
+  },
+  "judge": {
+    "model_family": "n/a",
+    "blinded": true
+  },
+  "artifacts": {
+    "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "candidate_sha256": "94e21fb78a9c1eb50248f669175ed120e56e0fdc0f5cc85a6c159f5c7b199697"
+  },
+  "oracle_sha256": "2ba714ded9ada93a81792219ddde4682fffd17b7dc110921008ea55cc9d3a56f",
+  "order": [
+    {
+      "episode_id": "2026-12-budgets-smoke-s88-v1-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-smoke-s89-v1-1",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-smoke-s91-v1-1",
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-smoke-s88-v2-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "arm": "method",
+      "seed": 1
+    }
+  ],
+  "created_at": "2026-12-14T13:20:14Z",
+  "seal_sha256": "4fa5744f755e2d7b9463108dad03fdf0d44644197419c28143eec9fe7fdb5c56"
+}

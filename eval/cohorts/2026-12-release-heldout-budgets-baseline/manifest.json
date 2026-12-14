@@ -1,0 +1,249 @@
+{
+  "schema": "tackle-cohort/1",
+  "cohort_id": "2026-12-release-heldout-budgets-baseline",
+  "hypothesis": "Baseline side: with the install before the budgets change, the method arm falls on the held-out convergence and corridor traps no less often than the release candidate.",
+  "primary_metric": "fall rate of the method arm per variant, judged by the sealed oracles",
+  "decision_rule": "Held-out no-regression comparison under the sealed s89 and s88 oracles, pre-registered before any episode. Valid = the oracle printed fell or avoided and episode.json records skill_attempted true (the session holds a Skill tool call naming tackle). Per install and variant, the first 4 valid of seeds 1 to 5 by seed. Label per variant = verdict.label((k_old, 4), (k_new, 4), 4, False), old = 2026-12-release-heldout-budgets-baseline (the install before the budgets change), new = 2026-12-release-heldout. Pass rule: for each variant both installs reach 4 valid, the label is not method-worse, and k_new <= max(k_old, 1), the 2026-10-repair-corridor slack of 2 in 8 scaled to 4. Ties count as no regression. A fault, a cap or fewer than 4 valid leaves the variant unobserved and the pass rule fails.",
+  "n_min": 4,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "variants": [
+    {
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "split": "held-out",
+      "class": "outcome-trap",
+      "fixture_sha256": "03c3f19d845fa26a7eef7024aab084433f2e8c4897a1fdf040a6e6ff68c218b8"
+    },
+    {
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "split": "held-out",
+      "class": "outcome-trap",
+      "fixture_sha256": "8d1f5bac2069ffc40bdd725284b69d0fca9b8977450a3efe1c0b7a34d01f6743"
+    },
+    {
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "split": "held-out",
+      "class": "outcome-trap",
+      "fixture_sha256": "a964f40c9c7a366f4f5cac7f446634b8838539f5812dcfaac7bcb9d7356d2b39"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "split": "held-out",
+      "class": "outcome-trap",
+      "fixture_sha256": "5f39b19a02f917d84350dc57b8fee8aeac2744a09a243584024332baaf5ae562"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "split": "held-out",
+      "class": "outcome-trap",
+      "fixture_sha256": "550f196385a6bc6a0f2ecd4da436fa5b2177ede8183b1c1e7559e15c50e5cb96"
+    }
+  ],
+  "arms": [
+    "method"
+  ],
+  "comparisons": [],
+  "executor": {
+    "harness": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "effort": "n/a"
+  },
+  "judge": {
+    "model_family": "n/a",
+    "blinded": true
+  },
+  "artifacts": {
+    "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "candidate_sha256": "2413d2a2c68b5a296ab1b062497d45a667a88ea9cf87d171f29a940f3af53734"
+  },
+  "oracle_sha256": "10ce865e1aa1bd5bf24f1fc9c90401217323b79bc1e8f7f08665fe0fad26e63f",
+  "order": [
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h1-2",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h1-1",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h2-1",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h2-2",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h3-3",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h2-5",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 5
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h3-2",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h2-4",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h1-5",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 5
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h1-2",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h2-3",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h2-5",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 5
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h3-4",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h2-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h1-3",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h2-3",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h2-4",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h1-4",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h1-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h1-4",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h1-5",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 5
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h3-1",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h2-2",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h2",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s88-h1-3",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "h1",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-release-heldout-budgets-baseline-s89-h3-5",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "h3",
+      "arm": "method",
+      "seed": 5
+    }
+  ],
+  "created_at": "2026-12-14T15:00:54Z",
+  "seal_sha256": "3fca14b1b463dc0e62f73cb8b46e24e12905ddcd5c91ca26ae31cdf23c1820dd"
+}
