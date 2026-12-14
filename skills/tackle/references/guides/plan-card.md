@@ -109,7 +109,7 @@ tasks and stops before source execution.`
    A brief locks only after its `lock` [adversary checkpoint](run.md#adversary-checkpoints).
    A validation that needs more than one round follows the [round protocol](verify.md#verification-rounds):
    open findings first, settled decisions out of scope, and a stop when a round finds no new HIGH or MEDIUM
-   finding or reaches the cap.
+   finding, or, past the cap, admits a new one or closes none.
 
 **Stop rule.** PLAN exists to unblock execution. When the next step is small and clear, do it; never
 re-plan a plan or open a second planning session to restate a decision this one already settled.

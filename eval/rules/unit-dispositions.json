@@ -6375,7 +6375,7 @@
       "disposition": "merged",
       "destination": "references/task.tmpl.md",
       "note": null,
-      "destination_unit_sha256": "ea5eab54d02af26eee10d66f0ba86dd0b58d23092083b7bd400484977599ff3e"
+      "destination_unit_sha256": "cb0b4c7efcbde1667741a09adde9ed397dc521a4881571ad57fa96fd0518ae63"
     },
     {
       "path": "references/terminology.md",
@@ -12281,7 +12281,7 @@
       "unit_sha256": "0434d8a417e2116dda1511b62eef39bc4b285bf93a857b5f42a7cd5128732bbf",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "When it is exhausted or yields repeated no-progress observations, stop and report as the Intent gate requires.",
+      "note": "Stop when verification stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires.",
       "destination_unit_sha256": null
     },
     {
@@ -12809,7 +12809,7 @@
       "unit_sha256": "f3b368a3426e55819e028c105c791df79a1bdd7a150d3d9487cc4ee0ebb72b9f",
       "disposition": "reworded",
       "destination": "references/guides/intake-and-gate.md",
-      "note": "Stop on contradictions, unavailable required checks or repeated no-progress, with the same three failed correction-cycle cap as RUN.",
+      "note": "Stop on contradictions, unavailable required checks or repeated no-progress, with the same three-cycle correction budget as RUN, which informs and never stops by count alone.",
       "destination_unit_sha256": null
     },
     {
@@ -20245,7 +20245,7 @@
       "unit_sha256": "2c9ef3bad0b35a1282b52fd353cc3695546a955448fbfddcfb1553a8627cc92b",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "When it is exhausted or yields repeated no-progress observations, stop and report as the Intent gate requires.",
+      "note": "Stop when verification stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires.",
       "destination_unit_sha256": null
     },
     {
@@ -20281,7 +20281,7 @@
       "unit_sha256": "b2dc365f364dfd1f0f849596b5dd8279a139a2a76d128e74f6a62cd9827f1d78",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "**Recovery**: follow the declared bounded correction budget, or the corridor's total budget.",
+      "note": "**Recovery**: follow the declared correction budget, which informs, and the corridor's total budget, which limits.",
       "destination_unit_sha256": null
     },
     {
@@ -20720,7 +20720,7 @@
       "unit_sha256": "8480c9ecac4c9571d4ca50b1d8f2d16513ec091d9aa94dbf138faebcaf4cc649",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "When it is exhausted or yields repeated no-progress observations, stop and report as the Intent gate requires.",
+      "note": "Stop when verification stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires.",
       "destination_unit_sha256": null
     },
     {
@@ -21876,7 +21876,7 @@
       "unit_sha256": "4d75b5c0252846662df2e8e3cff13b818bda09343ed55c155004f119d4bd25e7",
       "disposition": "reworded",
       "destination": "references/task.tmpl.md",
-      "note": "mark that evidence obligation blocked rather than assigning a grade. - **Recovery**: follow the declared bounded correction budget, or the corridor's total budget. When it is exhausted or yields repeated no-progress observations, stop and report as the Intent gate requires. Recovery (`references/guides/run.md#correction-recovery`).",
+      "note": "mark that evidence obligation blocked rather than assigning a grade. - **Recovery**: follow the declared correction budget, which informs, and the corridor's total budget, which limits. Stop when verification stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires. Recovery (`references/guides/run.md#correction-recovery`).",
       "destination_unit_sha256": null
     },
     {
@@ -23977,6 +23977,150 @@
       "disposition": "reworded",
       "destination": "SKILL.md",
       "note": "RUN: [RUN card](references/guides/run-card.md) for Coordinated; Focused stays in `lite-plan.tmpl.md`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 32,
+      "unit_sha256": "c973c32a6709c344e4e2ab5a6180de60ac61c50f5f91f7d9c47cdc3ba61ec109",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "For a spent correction budget without the observations needed to go on, or a repeated no-progress stop, follow the [RUN recovery recommendation](run.md#correction-recovery) and keep affected work stopped until the required owner decision is recorded.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/intake-and-gate.md",
+      "line": 149,
+      "unit_sha256": "d113c3ac8003c4d9f29a3370e44160ebe2545d83f3ed3ffae02e377aa1f3fc8d",
+      "disposition": "reworded",
+      "destination": "references/guides/intake-and-gate.md",
+      "note": "Stop on contradictions, unavailable required checks or repeated no-progress, with the same three-cycle correction budget as RUN, which informs and never stops by count alone.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-card.md",
+      "line": 110,
+      "unit_sha256": "31d0a03f0bd37e954d7443babc3eb0377a98cacb480b8ff3db4f4762cfe2ea02",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-card.md",
+      "note": "A validation that needs more than one round follows the [round protocol](verify.md#verification-rounds): open findings first, settled decisions out of scope, and a stop when a round finds no new HIGH or MEDIUM finding, or, past the cap, admits a new one or closes none.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 39,
+      "unit_sha256": "d6d2e5ed14de5bbe8ac3d85477e712eee5a4b40ad753d0c92bc8fda419b51e40",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Three failed correction-validation cycles per task are the default budget, or an owner-approved ceiling.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "at most",
+          "reason": "the number now informs instead of bounding; the observed stop condition is stated beside it"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 41,
+      "unit_sha256": "d6d2e5ed14de5bbe8ac3d85477e712eee5a4b40ad753d0c92bc8fda419b51e40",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Three failed correction-validation cycles per task are the default budget, or an owner-approved ceiling.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "at most",
+          "reason": "the number now informs instead of bounding; the observed stop condition is stated beside it"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 104,
+      "unit_sha256": "50cc4a05fce62148fa54d622bcba6dcb8b3fb4dec93496bfa40c2de70a228c85",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "| In progress, Checking | Blocked | Budget stop, no progress, failed dependency or another stop | |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run.md",
+      "line": 185,
+      "unit_sha256": "2fd8f34c4ed2828ba9528441539c54e9685653751619f394d271ed16ff3eb7d1",
+      "disposition": "reworded",
+      "destination": "references/guides/run.md",
+      "note": "The three-cycle budget is the default; new records use `N of M` after an explicitly approved extension, N may pass M past the budget, while historical `N of 3` entries remain exact.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run.md",
+      "line": 192,
+      "unit_sha256": "4c247a63185eda845f62f58a4fb70984132a2382d1e827b77d6eba3f6f84890d",
+      "disposition": "reworded",
+      "destination": "references/guides/run.md",
+      "note": "Stop corrections involving a spent unowned-integration pool, or a task pool past its budget without the two observations of Correction and round budgets; separate unrelated work may continue.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/verify.md",
+      "line": 203,
+      "unit_sha256": "e5499c874ca5afd1d2a85abd8ad1a48f4bfdc746e48454a4173e6e6e4ed09023",
+      "disposition": "reworded",
+      "destination": "references/guides/verify.md",
+      "note": "Three rounds are the default, unless the workspace `AGENTS.md` sets `Verify round cap: N`; the number informs and never stops rounds by count alone.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "at most",
+          "reason": "the number now informs instead of bounding; the observed stop condition is stated beside it"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/verify.md",
+      "line": 203,
+      "unit_sha256": "dc8c04a31a3af87de7ddcb099576d1fc9f4917b26d0e23b75f10af494f2308b5",
+      "disposition": "reworded",
+      "destination": "references/guides/verify.md",
+      "note": "Past it, a round runs only when the last round admitted no new HIGH or MEDIUM finding and closed an open one.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/verify.md",
+      "line": 204,
+      "unit_sha256": "1fa74116ab571f91f906071fa34fbcc8ae218236d0f135d9a620b4305134824f",
+      "disposition": "reworded",
+      "destination": "references/guides/verify.md",
+      "note": "Otherwise the rounds stop and the owner receives one bounded choice through the [blocker recovery policy](communication.md#actionable-blocker-recovery): accept the named risk, narrow the selected tasks, or re-scope.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 20,
+      "unit_sha256": "1ebe199cea0fd0b2501930f92e6533d165c8a5ee687bc25ed5b92a92e3982ec2",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "**Budget**: {{resolved correction and round budgets, timeout or tool limits, when applicable}}.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 189,
+      "unit_sha256": "ea5eab54d02af26eee10d66f0ba86dd0b58d23092083b7bd400484977599ff3e",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "**Recovery**: follow the declared correction budget, which informs, and the corridor's total budget, which limits.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/task.tmpl.md",
+      "line": 189,
+      "unit_sha256": "c492d48cf60f4b34746de18f55eeb90f6af83c1e3ff31bba9ea3efa492b92c22",
+      "disposition": "reworded",
+      "destination": "references/task.tmpl.md",
+      "note": "Stop when verification stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires.",
       "destination_unit_sha256": null
     }
   ]

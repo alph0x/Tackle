@@ -17,7 +17,7 @@
 - **Tier reason**: ("default" for the compiled default; the reason otherwise, for a Tier or Effort
   deviation; omit only when Tier is omitted and Effort is the compiled default)
 - **Escalation**: (declared; omit when the task permits no capped retry; the owner still confirms the escalated model)
-- **Budget**: {{resolved correction, round, timeout, or tool limits, when applicable}}.
+- **Budget**: {{resolved correction and round budgets, timeout or tool limits, when applicable}}.
 - **Role capabilities**: {{background processes, loopback, network, nested agents, input size, file access; or none}}.
 - **Corridor**: (repair tasks only: `files=<allowed paths>; invariants=<what must hold>; budget=<N full implement-validate-review-correct cycles>; review=<time reserved for the reviewer's conclusion>; verification=<simplest check that gives sufficient evidence>`; `;` separates the parts and a list inside a part is comma-separated; omit otherwise)
 - **Procedure revision**: {{pinned procedure/version; adopt changes only at a task boundary}}.
@@ -186,8 +186,8 @@ Reviewer runs first; the verdict cites each record printed:
   with the artifact, completed rubric, named reviewer, observed verdict and unresolved findings. Never
   substitute file existence, keywords or counts. If required review capability or isolation is unavailable,
   mark that evidence obligation blocked rather than assigning a grade.
-- **Recovery**: follow the declared bounded correction budget, or the corridor's total budget. When it is exhausted or yields repeated
-  no-progress observations, stop and report as the Intent gate requires. Recovery (`references/guides/run.md#correction-recovery`).
+- **Recovery**: follow the declared correction budget, which informs, and the corridor's total budget, which limits. Stop when verification
+  stalls, stops narrowing or repeats a no-progress observation, and report as the Intent gate requires. Recovery (`references/guides/run.md#correction-recovery`).
 
 ### Rollout and reversibility (only for a shipped path)
 

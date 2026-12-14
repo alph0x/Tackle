@@ -147,7 +147,7 @@ its applicable failure modes and expected outcomes before the test and implement
 replayable artifact from any E2E run as described in `testing.md`.
 Run the target and affected related regression checks; one command may cover both when its coverage is
 explicit. Preserve protected files and unrelated changes. Stop on contradictions, unavailable required checks
-or repeated no-progress, with the same three failed correction-cycle cap as RUN. Exact-byte edits use a write
+or repeated no-progress, with the same three-cycle correction budget as RUN, which informs and never stops by count alone. Exact-byte edits use a write
 preserving the specified bytes and final newline. Every required assertion must make the compound command
 fail, through explicit failure exits or an equivalent verified mechanism, not `set -u`, `pipefail` or a
 trailing successful print; for example, `cmp expected actual || exit $?` preserves a comparison failure.

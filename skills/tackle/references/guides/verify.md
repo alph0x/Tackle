@@ -200,10 +200,10 @@ optional depth artifact holding one table.
   authority order.
 - Readiness may be claimed for the selected tasks after a round with no new HIGH or MEDIUM finding and no
   `open` HIGH or MEDIUM finding.
-- At most three rounds run, unless the workspace `AGENTS.md` sets `Verify round cap: N`. The round stops
-  when the cap is reached with an open or new HIGH or MEDIUM finding. The owner then receives one bounded
-  choice through the [blocker recovery policy](communication.md#actionable-blocker-recovery): accept the
-  named risk, narrow the selected tasks, or re-scope.
+- Three rounds are the default, unless the workspace `AGENTS.md` sets `Verify round cap: N`; the number informs
+  and never stops rounds by count alone. Past it, a round runs only when the last round admitted no new HIGH or
+  MEDIUM finding and closed an open one. Otherwise the rounds stop and the owner receives one bounded choice
+  through the [blocker recovery policy](communication.md#actionable-blocker-recovery): accept the named risk, narrow the selected tasks, or re-scope.
 - After findings are applied, in bulk or one by one, rerun every lint row before readiness is claimed. Then
   verify only the diff since the round began: each changed brief, contract or decision line against the step
   list above. A defect found there is a new finding of the next round and counts toward the cap.
