@@ -8,4 +8,4 @@ Development smoke, not evidence. It ran the whole measurement chain once before 
 - Decision (`heldout.py smoke`): `decision go`.
 - Settled spend: US$0.2652 (stage `2026-12-entry`).
 
-The calibration label of `s73/v1` is `unloaded` (owner decision D-97 let the run proceed). This smoke makes no claim about any rule.
+The calibration label of `s73/v1` is `unloaded`; an owner decision let the run proceed. This smoke makes no claim about any rule.
