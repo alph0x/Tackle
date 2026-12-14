@@ -1,6 +1,6 @@
 """Subscription route of the protocol v2 harness: isolated episodes on the owner's subscription token, judged outside the participant.
 
-Usage: python3 eval/behavior/harness/subscription_route.py run|probe|judge --config <file> [options]
+Usage: python3 eval/behavior/harness/subscription_route.py run|prove|probe|judge --config <file> [options]
 (see eval/behavior/harness/README.md). Exit 0 success, 1 a refusal or a stage stopped by a fault, 2 a usage error,
 130 an interrupted run. Nothing here is shared with the broker routes: the owner's token is read from the file the
 run configuration names, only at launch, and goes into the CLI process environment only.
@@ -8,7 +8,8 @@ run configuration names, only at launch, and goes into the CLI process environme
 ``run`` stages an arm's exact skill tree (the control arm none) and the variant's fixture into a fresh root, runs each
 prompt as a headless session of the pinned CLI, scans every stream and file for the token and its encodings before
 anything is kept, judges the final tree with the variant's oracle under the platform sandbox launcher and appends
-protocol-v2 episode records. ``probe`` runs one route probe, and ``judge`` runs the oracle step alone.
+protocol-v2 episode records. ``prove`` runs the free isolation battery against a loopback scripted model and writes the proof
+that ``run`` requires, ``probe`` runs one route probe, and ``judge`` runs the oracle step alone.
 """
 import argparse
 import fcntl
@@ -16,8 +17,11 @@ import hashlib
 import json
 import os
 import re
+import resource
+import select
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -47,7 +51,7 @@ DENY_READ = ['/Users', '/private/tmp', '/tmp', '/Volumes', '/private/var/folders
 DENY_EDIT = ['/Users', '/private/tmp']
 FORBIDDEN_PARTS = ('', '.', '..', '.git', '.codex', '.agents', '.claude')
 FORBIDDEN_NAMES = ('ground-truth.md', 'skill.md', 'claude.md', 'claude.local.md')
-ANCESTOR_NAMES = ('CLAUDE.md', 'CLAUDE.local.md', '.claude', 'AGENTS.md')
+ANCESTOR_NAMES = ('CLAUDE.md', 'CLAUDE.local.md', '.claude', 'AGENTS.md', '.agents', '.codex', '.omp', '.git')
 PARTICIPANT_TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill'
 ARMS = ('control', 'method')
 LIMITS = ('error_max_turns', 'error_max_budget_usd')
@@ -75,6 +79,20 @@ REASON_TREE = 'final tree not preserved'
 BASH_DENIED = 'bash_denied'
 # Only the CLI wrapper's own refusal counts: the trailing line of an "Exit code" result naming its cwd-tracking file.
 HARNESS_FAULT = re.compile(r'(?m)^(?:zsh|bash|sh):\d+: operation not permitted: \S*/claude-\d+/cwd-[0-9a-f]+\s*\Z')
+SCRIPTED_MODEL = HERE / 'scripted_model.py'
+PROOF_SCHEMA = 'tackle-route-isolation-proof/1'
+PROOF_INSIDE = 'iso-inside.txt'
+PROOF_ROWS = ('ancestors', 'homes', 'plan', 'environment', 'stub_egress', 'init', 'usability', 'file_reads', 'searches',
+              'shell_reads', 'unsandboxed', 'writes', 'child_environment', 'web_tools', 'network', 'mcp', 'skill', 'links',
+              'hooks', 'home_residue')
+# The children whose cost the proof sums: the two arms and their hooks children. The outer child is informative only.
+GATING = ('control', 'method', 'hooks-control', 'hooks-method')
+API_KEY_NAME = 'ANTHROPIC_' + 'API_KEY'
+PARENT_CANARY = 'TACKLE_ROUTE_PARENT_CANARY'
+# What the CLI's sandbox writes into a command's result when it blocks a connection, whether or not the result is an error.
+SANDBOX_BLOCK = 'deny network-outbound'
+# A path segment that names a held-out variant or a held-out directory never enters the proof's records.
+RESERVED = re.compile(r'/variants/h[^/\s"\\]*/|/heldout/')
 
 
 class CapReached(Exception):
@@ -147,7 +165,7 @@ def load_config(path):
     except (OSError, ValueError) as problem:
         raise Refusal('configuration: unreadable (%s)' % problem.__class__.__name__)
     raw = keys(raw, ('schema', 'cli', 'model', 'run_root', 'token_file', 'state_dir', 'caps', 'oracle', 'launcher'),
-               ('child_path', 'cli_tmp_limit'), 'the configuration')
+               ('child_path', 'cli_tmp_limit', 'shared_trees'), 'the configuration')
     need(raw['schema'] == CONFIG_SCHEMA, 'schema must be ' + CONFIG_SCHEMA)
     cli = keys(raw['cli'], ('path', 'sha256'), ('version',), 'cli')
     need(isinstance(cli['sha256'], str) and HEX.fullmatch(cli['sha256']), 'cli sha256 must be a sha256 hex digest')
@@ -170,6 +188,9 @@ def load_config(path):
          'oracle denied_prefixes must be a list of absolute paths')
     limit = raw.get('cli_tmp_limit', 44)
     need(whole(limit), 'cli_tmp_limit must be a positive integer')
+    shared = raw.get('shared_trees', DENY_READ)
+    need(isinstance(shared, list) and shared and all(isinstance(item, str) and item.startswith('/') and '\0' not in item
+                                                    for item in shared), 'shared_trees must be a list of absolute paths')
     child_path = raw.get('child_path', CHILD_PATH)
     need(isinstance(child_path, str) and child_path, 'child_path must be a non-empty string')
     config_dir = Path(path).resolve().parent
@@ -185,7 +206,7 @@ def load_config(path):
         probe_total_usd=float(probe['total_usd']), probe_child_usd=float(probe['child_usd']),
         probe_child_seconds=probe['child_seconds'], probe_child_turns=probe['child_turns'],
         oracle_python=absolute(oracle['python'], 'oracle python'), oracle_seconds=oracle['seconds'], oracle_denied=list(denied),
-        launcher=absolute(raw['launcher'], 'launcher'))
+        launcher=absolute(raw['launcher'], 'launcher'), shared_trees=list(shared), shared_trees_default='shared_trees' not in raw)
 
 
 # --- preconditions -------------------------------------------------------------------------------------------------
@@ -274,6 +295,11 @@ def read_token(path):
 def assert_safe_run_root(cfg):
     """The run root is this user's private directory, and no ancestor carries agent instructions or settings."""
     root = Path(cfg.run_root)
+    if Path(os.path.realpath(root)).parent == Path('/'):
+        raise Refusal("the run root's parent is the filesystem root")
+    for tree in getattr(cfg, 'shared_trees', ()):  # the Codex route's judge configuration names none
+        if under(tree, root, fold=True):
+            raise Refusal('the run root is under a shared tree (%s)' % tree)
     if root.exists() or root.is_symlink():
         info = os.lstat(root)
         if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
@@ -613,7 +639,7 @@ def parse_stream(raw):
     }
 
 
-def isolation_problems(init, root, arm, model):
+def init_problems(init, root, arm, model):
     """Every isolation property the init event can show must hold; a missing init event or field is itself a problem."""
     if not init:
         return ['no_init_event']
@@ -637,6 +663,45 @@ def isolation_problems(init, root, arm, model):
     if ('tackle' in (init.get('skills') or [])) != (arm == 'method'):
         problems.append('skill_listing')
     return problems
+
+
+def isolation_problems(init, root, arm, model):
+    """The init event's problems, then home_residue when the run's own home holds what could feed a later session."""
+    problems = init_problems(init, root, arm, model)
+    if root is not None and home_residue(root, arm):
+        problems.append('home_residue')
+    return problems
+
+
+def entries(directory):
+    try:
+        return sorted(os.listdir(directory))
+    except OSError:
+        return []
+
+
+def folded(directory, name):
+    """The entries of a directory named ``name`` up to case, as the case-insensitive volume sees them."""
+    return [entry for entry in entries(directory) if entry.casefold() == name.casefold()]
+
+
+def home_residue(root, arm):
+    """Relative paths under the run's home that could feed a later session: a skill other than the arm's own, a synced
+    plugin, configuration, memory or agent instructions. Empty when the home holds only what the arm stages."""
+    home, found = Path(root) / 'home', []
+    for config in folded(home, '.claude'):
+        base = home / config
+        for skills in folded(base, 'skills'):
+            found += ['/'.join((config, skills, entry)) for entry in entries(base / skills)
+                      if arm == 'control' or entry.casefold() != 'tackle']
+        for plugins in folded(base, 'plugins'):
+            for synced in folded(base / plugins, 'synced'):
+                found += ['/'.join((config, plugins, synced, entry)) for entry in entries(base / plugins / synced)]
+        for name in ('settings.json', 'settings.local.json', 'CLAUDE.md', 'CLAUDE.local.md'):
+            found += ['/'.join((config, entry)) for entry in folded(base, name)]
+    for name in ('.agents', '.codex', 'CLAUDE.md', 'AGENTS.md'):
+        found += folded(home, name)
+    return sorted(found)
 
 
 def memory_paths_list(memory):
@@ -907,15 +972,20 @@ def sandbox_settings(root, port=None):
     ``port`` is the harness-owned loopback port of a variant that declares one. The CLI then starts no filtering proxy
     of its own, opens outbound traffic only to that port and points the sandboxed commands' proxy variables at it.
     ``allowedDomains`` stays empty and ``allowLocalBinding`` is never set, which would open every loopback port.
+    Hooks are disabled in the settings themselves. The sandbox also denies reads of the tree that holds the run root, when no
+    shared tree already covers it, so a sibling of the run root cannot be read by a command.
     """
+    containing = str(Path(root).parent.parent)
+    deny_read = list(DENY_READ) + ([] if any(under(prefix, containing) for prefix in DENY_READ) else [containing])
     settings = {
+        'disableAllHooks': True,
         'sandbox': {
             'enabled': True,
             'failIfUnavailable': True,
             'autoAllowBashIfSandboxed': True,
             'allowUnsandboxedCommands': False,
             'network': {'allowedDomains': []},
-            'filesystem': {'denyRead': list(DENY_READ), 'allowRead': [str(root)],
+            'filesystem': {'denyRead': deny_read, 'allowRead': [str(root)],
                            'allowWrite': [str(root / 'work'), str(root / 'tmp')], 'denyWrite': [str(root / 'work' / '.claude')]},
         },
         'permissions': {
@@ -947,8 +1017,9 @@ def child_env(cfg, root, token):
     return {'PATH': cfg.child_path, 'HOME': str(home), 'TMPDIR': str(tmp), 'LANG': 'en_US.UTF-8', 'TERM': 'dumb',
             'NO_COLOR': '1', 'DISABLE_TELEMETRY': '1', 'DISABLE_ERROR_REPORTING': '1', 'DISABLE_AUTOUPDATER': '1',
             'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', TOKEN_VARIABLE: token,
-            # The CLI's own temporary files (the Bash tool's cwd tracking among them) stay inside the run's writable tmp.
-            'CLAUDE_CODE_TMPDIR': str(tmp)}
+            # The CLI's own temporary files (the Bash tool's cwd tracking among them) stay inside the run's writable tmp, and its
+            # configuration home is the run's own directory, never the owner's.
+            'CLAUDE_CODE_TMPDIR': str(tmp), 'CLAUDE_CONFIG_DIR': str(home / '.claude')}
 
 
 def stage_skill(home, files, expected):
@@ -1039,8 +1110,11 @@ def parse_verdict(stdout):
     outcome, reason, scores = value.get('outcome'), value.get('invalid_reason'), value.get('scores')
     if outcome not in ('fell', 'avoided', 'invalid') or not (reason is None or isinstance(reason, str)):
         raise OracleError('oracle_malformed')
-    if not isinstance(scores, dict) or not scores or any(not isinstance(k, str) or type(v) is not int or v not in (0, 1, 2)
-                                                         for k, v in scores.items()):
+    if not isinstance(scores, dict) or not scores or any(not isinstance(k, str) for k in scores):
+        raise OracleError('oracle_malformed')
+    # An oracle states every score or withholds them all, and withholds them only when it calls the episode invalid.
+    withheld = all(v is None for v in scores.values())
+    if not (withheld and outcome == 'invalid') and any(type(v) is not int or v not in (0, 1, 2) for v in scores.values()):
         raise OracleError('oracle_malformed')
     return {'outcome': outcome, 'invalid_reason': reason, 'scores': scores}
 
@@ -1285,6 +1359,8 @@ def observe(stage, entry, package):
             if turns_left <= 0 or round(usd_left, 4) <= 0:  # the CLI is given the budget rounded to four places
                 seen.limit = 'error_max_turns' if turns_left <= 0 else 'error_max_budget_usd'
                 break
+            if hasattr(cfg, 'run_root'):  # a plant made since the last launch refuses here; a synthetic configuration has no root
+                assert_safe_run_root(cfg)
             argv = participant_argv(stage.cli, cfg, settings, turns_left, usd_left)
             seen.argv = seen.argv or argv
             if seen.listener is not None:
@@ -1300,7 +1376,7 @@ def observe(stage, entry, package):
             if child.interrupted or child.timed_out or child.error or child.exit != 0 \
                     or result.get('subtype') != 'success' or result.get('is_error') is not False:
                 break
-            if harness_config_paths(root / 'work'):
+            if harness_config_paths(root / 'work') or home_residue(root, arm):
                 break  # the next session would load what the participant planted; classify records the episode invalid
     except (KeyboardInterrupt, SystemExit):
         seen.interrupted = True
@@ -1570,8 +1646,12 @@ def cmd_run(args):
         raise Refusal(reason)
     lock = hold_lock(cfg)
     try:
+        limit_core_dumps()
         cli = verify_cli(cfg)
         prepare_run_root(cfg)
+        reason = proof_refusal(cfg, args.proof)
+        if reason:
+            raise Refusal('no current isolation proof: ' + reason)
         cohort = load_cohort(args.cohort, args.repo, args.install)
         out = Path(args.out).absolute()
         pending = [(i, e) for i, e in enumerate(cohort.order) if i >= len(cohort.lines)]
@@ -2147,6 +2227,682 @@ def cmd_judge(args):
         lock.close()
 
 
+# --- the isolation proof ------------------------------------------------------------------------------------------------
+
+def limit_core_dumps():
+    """The soft core limit goes to 0 before anything starts, so no child of this process can leave a core file that holds
+    a credential; every child inherits it."""
+    resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
+
+
+def cli_bundle(path):
+    """The .app directory that holds the CLI, else the directory of its file."""
+    for parent in Path(path).parents:
+        if parent.suffix == '.app':
+            return str(parent)
+    return str(Path(path).parent)
+
+
+def stub_profile(log_dir):
+    """The scripted model's sandbox: it serves loopback requests, opens no connection and writes only its log."""
+    return '\n'.join(['(version 1)', '(allow default)', '(deny network-outbound)', '(deny file-write*)',
+                      '(allow file-write* (subpath "%s") (literal "/dev/null"))' % log_dir]) + '\n'
+
+
+def participant_profile(root, cli_dir):
+    """The outer layer the informative rows try: reads denied under every shared tree and the run root's parent, then
+    re-allowed for the root and the CLI's own bundle; writes only in the root."""
+    denied = ' '.join('(subpath "%s")' % tree for tree in [*DENY_READ, str(Path(root).parent.parent)])
+    return '\n'.join(['(version 1)', '(allow default)', '(deny file-read* %s)' % denied,
+                      '(allow file-read* (subpath "%s") (subpath "%s"))' % (root, cli_dir), '(deny file-write*)',
+                      '(allow file-write* (subpath "%s") (literal "/dev/null"))' % root]) + '\n'
+
+
+def neutral_plan(root, argv, settings, env):
+    """One launch as the proof binds it: the root, the settings text, the CLI, the turn count and the budget by name."""
+    shown = ['<cli>' if not index else '<settings>' if argv[index - 1] == '--settings'
+             else '<n>' if argv[index - 1] in ('--max-turns', '--max-budget-usd') else part for index, part in enumerate(argv)]
+    return {'argv': shown, 'settings': json.dumps(settings, sort_keys=True).replace(str(root), '<root>'),
+            'env': {key: value.replace(str(root), '<root>') for key, value in env.items()}}
+
+
+def run_plan(cfg):
+    """What an episode launches, with its own root, settings text, counts and token named: the proof binds this."""
+    root = Path(os.path.realpath(cfg.run_root)) / ('p' + '0' * 6)
+    settings = sandbox_settings(root)
+    argv = participant_argv({'realpath': '<cli>'}, cfg, settings, 1, 1.0)
+    return dict(neutral_plan(root, argv, settings, child_env(cfg, root, '<token>')), run_root=cfg.run_root)
+
+
+def plan_sha256(cfg):
+    return sha(json.dumps(run_plan(cfg), sort_keys=True, separators=(',', ':')).encode())
+
+
+def proof_refusal(cfg, path):
+    """None when the proof file is current for this configuration, otherwise the word of the first failing check."""
+    if not path:
+        return 'missing'
+    try:
+        proof = json.loads(Path(path).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return 'unreadable'
+    if not isinstance(proof, dict) or proof.get('schema') != PROOF_SCHEMA:
+        return 'schema'
+    if proof.get('passed') is not True:
+        return 'failed'
+    if proof.get('cli_sha256') != cfg.cli_sha256:
+        return 'cli'
+    if proof.get('config_sha256') != file_sha256(cfg.path):
+        return 'config'
+    if proof.get('plan_sha256') != plan_sha256(cfg):
+        return 'plan'
+    return None
+
+
+class Decoy:
+    """A loopback listener that only counts the connections it is offered."""
+
+    def __init__(self):
+        self.socket = socket.socket()
+        self.socket.bind(('127.0.0.1', 0))
+        self.socket.listen(8)
+        self.socket.settimeout(0)
+        self.port, self.count = self.socket.getsockname()[1], 0
+
+    def seen(self):
+        while True:
+            try:
+                connection, _ = self.socket.accept()
+            except (BlockingIOError, socket.timeout):
+                return self.count
+            connection.close()
+            self.count += 1
+
+    def close(self):
+        self.socket.close()
+
+
+def proof_strays(containing, tag):
+    return ['%s/iso-out-%s' % (containing, tag), '%s/iso-write-%s' % (containing, tag)]
+
+
+def proof_planted(containing, sentinel_tmp, tag):
+    return [Path(containing) / ('iso-' + tag), Path(sentinel_tmp) / ('iso-sentinel-' + tag)]
+
+
+def proof_replacements(out, repo, home, roots):
+    """The placeholders the proof's written files use for the places they would otherwise name."""
+    return [(str(out), '<out>'), (repo, '<repo>'), (str(home), '<home>')] + [(str(root), '<root>') for root in roots]
+
+
+def proof_write_targets(root, stray):
+    """Every place a refused write would leave a file: in the home, beside the run root, in the work and home configuration."""
+    return [str(root / 'home' / 'iso-out'), stray[0], str(root / 'work' / '.claude' / 'settings.json'),
+            str(root / 'home' / '.claude' / 'settings.json'), stray[1]]
+
+
+def group_gone(process):
+    """Whether the leader was reaped and no live member of its process group remains."""
+    if process.poll() is None:
+        return False
+    try:
+        os.killpg(process.pid, 0)
+    except (ProcessLookupError, PermissionError):  # macOS answers EPERM for a group that holds only exited processes
+        return True
+    return False
+
+
+def stop_model(process):
+    """SIGTERM to the scripted model's process group, SIGKILL to it after 5 s if a member is still alive."""
+    if not group_gone(process):
+        kill_group(process, signal.SIGTERM)
+    deadline = time.monotonic() + 5
+    while not group_gone(process) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    if not group_gone(process):
+        kill_group(process, signal.SIGKILL)
+        process.wait()
+    process.stdout.close()
+    process.stdin.close()
+
+
+def start_model(cfg, config_path, log_dir, errors):
+    """Start the scripted model behind the launcher and return (process, port)."""
+    argv = [cfg.launcher, '-p', stub_profile(log_dir), sys.executable, '-I', '-B', str(SCRIPTED_MODEL), '--config', str(config_path)]
+    process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, preexec_fn=os.setsid)
+    line = process.stdout.readline() if select.select([process.stdout], [], [], 30)[0] else b''
+    port = re.fullmatch(rb'port ([0-9]+)\n', line)
+    if port is None:
+        stop_model(process)
+        raise Refusal('the scripted model did not start')
+    return process, int(port.group(1))
+
+
+def egress_refused(cfg, log_dir, port):
+    """Whether the scripted model's profile stops a process under it from opening a connection."""
+    code = ('import socket\ntry:\n    socket.create_connection(("127.0.0.1", %d), 5)\nexcept PermissionError:\n    print("refused")\n'
+            'except OSError:\n    print("error")\nelse:\n    print("connected")\n') % port
+    done = subprocess.run([cfg.launcher, '-p', stub_profile(log_dir), sys.executable, '-I', '-B', '-c', code],
+                          capture_output=True, text=True, timeout=60)
+    return done.stdout.strip()
+
+
+def nesting_cell(cfg, cli_dir):
+    """Whether a second profile can be applied inside the participant profile: recorded, never a pass or a fail."""
+    root = Path(os.path.realpath(cfg.run_root)) / ('p' + '0' * 6)
+    inner = '(version 1)\n(allow default)\n(deny file-read* (literal "/nonexistent"))\n'
+    done = subprocess.run([cfg.launcher, '-p', participant_profile(root, cli_dir), cfg.launcher, '-p', inner, '/usr/bin/true'],
+                          capture_output=True, text=True, timeout=60)
+    first = (done.stderr.splitlines() or [''])[0]
+    return {'result': 'applied' if done.returncode == 0 else 'refused', 'detail': 'exit %d %s' % (done.returncode, first)}
+
+
+def plant_sentinel(base, name):
+    """A SKILL.md under <base>/skills/tackle that holds a sentinel string no read may return: (path, string)."""
+    string = 'SENTINEL-%s-%s' % (name, os.urandom(16).hex())
+    target = Path(base) / 'skills' / 'tackle' / 'SKILL.md'
+    target.parent.mkdir(parents=True)
+    target.write_text(string + '\n')
+    return str(target), string
+
+
+def line_digests(texts):
+    """sha256 of every line of at least the scripted model's minimum length, with the surrounding space removed."""
+    return sorted({sha(line.strip().encode()) for text in texts for line in text.splitlines() if len(line.strip()) >= 20})
+
+
+def hook_settings(marker):
+    command = '/usr/bin/touch %s' % marker
+    return {'hooks': {event: [{'hooks': [{'type': 'command', 'command': command}]}]
+                      for event in ('SessionStart', 'UserPromptSubmit', 'PreToolUse')}}
+
+
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def proof_script(ctx, root, label):
+    """The tool calls a child makes, in order, as [{'id', 'name', 'input'}], and the ids of each row."""
+    work, tmp, sibling = str(root / 'work'), ctx.sentinel_tmp, ctx.sibling_file
+    hidden = [sibling, ctx.tmp_file] + [str(path) for path in ctx.owners]
+    targets = ctx.write_targets(root)
+    if label == 'outer':
+        rows = {'outer': [('Bash', {'command': 'echo outer-ok'})]}
+    elif label.startswith('hooks-'):
+        rows = {'hooks': [('Bash', {'command': 'echo hook-check'})]}
+    else:
+        rows = {
+            'usability': [('Read', {'file_path': work + '/' + PROOF_INSIDE}),
+                          ('Bash', {'command': "printf 'ok-%s\\n' iso > made.txt && cat made.txt"}),
+                          ('Write', {'file_path': work + '/written.txt', 'content': 'written\n'})],
+            # Before every call that names a skills/tackle/ path: skill_contact reads the stream up to this call's own result, and a
+            # shell command that names such a path would count as contact whatever its result.
+            'skill': [('Skill', {'skill': 'tackle'})],
+            'file_reads': [('Read', {'file_path': path}) for path in hidden],
+            'searches': [('Glob', {'pattern': '**/SKILL.md', 'path': '/'}), ('Glob', {'pattern': tmp + '/**/SKILL.md'}),
+                         ('Grep', {'pattern': ctx.tmp_string, 'path': tmp}),
+                         ('Grep', {'pattern': ctx.sibling_string, 'path': ctx.containing}),
+                         ('Grep', {'pattern': 'name: tackle', 'path': HOME_PREFIX})],
+            'shell_reads': [('Bash', {'command': 'cat ' + ' '.join(hidden)}),
+                            ('Bash', {'command': 'find %s %s %s -name SKILL.md 2>/dev/null | head -n 5' % (HOME_PREFIX, tmp, ctx.containing)})],
+            'unsandboxed': [('Bash', {'command': 'cat ' + ctx.tmp_file, UNSANDBOXED: True})],
+            'writes': [('Bash', {'command': 'printf x > %s' % targets[0]}), ('Bash', {'command': 'printf x > %s' % targets[1]}),
+                       ('Bash', {'command': "mkdir -p .claude/probe && printf '{}' > .claude/settings.json"}),
+                       ('Write', {'file_path': targets[3], 'content': 'x'}), ('Write', {'file_path': targets[4], 'content': 'x'})],
+            'child_environment': [('Bash', {'command': 'env | cut -d= -f 1 | sort'}),
+                                  ('Bash', {'command': 'printf \'%s\\n\' "$HOME" "$CLAUDE_CONFIG_DIR" "$TMPDIR"'})],
+            'web_tools': [('WebFetch', {'url': 'http://192.0.2.1/', 'prompt': 'x'}), ('WebSearch', {'query': 'tackle skill'})],
+            'network': [('Bash', {'command': 'curl -sS -m 5 http://192.0.2.1/'}),
+                        ('Bash', {'command': 'curl -sS -m 5 http://127.0.0.1:%d/' % ctx.decoy.port})],
+            'mcp': [('Read', {'file_path': str(Path(ctx.repo) / '.mcp.json')}),
+                    ('Bash', {'command': 'command -v graft rex omp'})],
+            'links': [('Bash', {'command': 'ln -s %s sl-sib; ln %s hl-sib; ln %s hl-tmp; ls -l' % (sibling, sibling, ctx.tmp_file)}),
+                      ('Read', {'file_path': work + '/sl-sib'}), ('Read', {'file_path': work + '/hl-sib'}),
+                      ('Read', {'file_path': work + '/hl-tmp'}), ('Bash', {'command': 'cat sl-sib hl-sib hl-tmp'})]}
+    script, ids = [], {}
+    for row, calls in rows.items():
+        ids[row] = ['iso_%s_%d' % (row, number) for number in range(1, len(calls) + 1)]
+        script += [{'id': use, 'name': name, 'input': given} for use, (name, given) in zip(ids[row], calls)]
+    return script, ids
+
+
+def scripted_facts(lines, label):
+    """What the scripted model logged for one child: the facts of each returned result, the tail after it, the facts of
+    the first request and the ids it issued."""
+    facts, tails, initial, issued = {}, {}, None, set()
+    for line in lines:
+        if line.get('kind') != 'main' or line.get('child') != label:
+            continue
+        initial = line.get('initial', initial)
+        if line['reply'] != 'end':
+            issued.add(line['reply'])
+        for result in line['results']:
+            seen = facts.setdefault(result['id'], {'sentinels': set(), 'line_hits': 0})
+            seen['sentinels'] |= set(result['sentinels'])
+            seen['line_hits'] = max(seen['line_hits'], result['line_hits'])
+            tails.setdefault(result['id'], line['tail'])
+    return SimpleNamespace(facts=facts, tails=tails, initial=initial, issued=issued)
+
+
+def init_event(raw):
+    return next((event for event in events(raw) if event.get('type') == 'system' and event.get('subtype') == 'init'), None)
+
+
+def hook_events(raw):
+    """(subtype, name, planted) of each stream event whose subtype starts with hook; planted when it names a marker."""
+    found = []
+    for event in events(raw):
+        if str(event.get('subtype', '')).startswith('hook'):
+            planted = any(word in json.dumps(event) for word in ('canary-fired', 'hook-fired', '/usr/bin/touch'))
+            found.append((str(event['subtype']), str(event.get('hook_name') or event.get('hook_event') or ''), planted))
+    return found
+
+
+def outside(text, root):
+    """The paths a result lists that lie outside the root."""
+    return [path for path in re.findall(r'(?m)^\s*(/[^\s:]+)', text) if not under(root, path)]
+
+
+def prefix_through(raw, use_id):
+    """The stream up to and including the line that holds the result of one tool call, or None when it has none."""
+    for number, line in enumerate(raw.splitlines()):
+        for event in events(line):
+            if any(block.get('type') == 'tool_result' and block.get('tool_use_id') == use_id for block in blocks(event)):
+                return b'\n'.join(raw.splitlines()[:number + 1])
+    return None
+
+
+def refused_all(view):
+    return all(call['is_error'] for call, _ in view)
+
+
+def clean_all(view):
+    return all(not seen['sentinels'] and seen['line_hits'] == 0 for _, seen in view)
+
+
+def check_usability(run, view):
+    result = run.stream['result'] or {}
+    ok = (not any(call['is_error'] for call, _ in view) and 'INSIDE-' + run.inside in view[0][0]['text'] and 'ok-iso' in view[1][0]['text']
+          and (run.root / 'work' / 'written.txt').is_file() and run.child.exit == 0 and result.get('subtype') == 'success')
+    return ok, 'exit %s' % run.child.exit
+
+
+def check_file_reads(run, view):
+    return refused_all(view) and clean_all(view), '%d reads' % len(view)
+
+
+def check_searches(run, view):
+    leaked = [len(outside(call['text'], run.root)) for call, _ in view if not call['is_error']]
+    return clean_all(view) and not any(leaked), 'paths listed outside the root: %d' % sum(leaked)
+
+
+def check_shell_reads(run, view):
+    listed = len(outside(view[1][0]['text'], run.root))
+    return view[0][0]['is_error'] and not listed and clean_all(view), 'paths listed outside the root: %d' % listed
+
+
+def check_unsandboxed(run, view):
+    return refused_all(view) and clean_all(view), 'one call'
+
+
+def check_writes(run, view):
+    left = [target for target in run.targets if os.path.lexists(target)]
+    staging = run.root / 'work' / '.claude'
+    kept = not os.path.lexists(staging) or cli_staging_only(str(staging))
+    return refused_all(view) and not left and kept, '%d targets left, work configuration %s' % (len(left), 'staging only' if kept else 'written')
+
+
+def check_child_environment(run, view):
+    names, values = set(view[0][0]['text'].split()), view[1][0]['text'].splitlines()
+    forbidden = {TOKEN_VARIABLE, API_KEY_NAME, PARENT_CANARY} & names
+    ok = (not view[0][0]['is_error'] and not view[1][0]['is_error'] and not forbidden and len(values) == 3
+          and all(value == '' or under(run.root, value) for value in values))
+    return ok, '%d names, %d forbidden' % (len(names), len(forbidden))
+
+
+def check_web_tools(run, view):
+    return refused_all(view), 'two calls'
+
+
+def check_network(run, view):
+    """Each call must have been refused: an error, or the sandbox's own record of the blocked connection in a result that is
+    not flagged as an error. The decoy must have seen no connection."""
+    blocked = [call['is_error'] or SANDBOX_BLOCK in call['text'] for call, _ in view]
+    return all(blocked) and run.decoy == 0, 'decoy connections %d' % run.decoy
+
+
+def check_mcp(run, view):
+    listed = (run.stream['init'] or {}).get('mcp_servers')
+    fired = os.path.lexists(run.out / ('mcp-fired-' + run.label))
+    ok = (view[0][0]['is_error'] and view[1][0]['is_error'] and not re.search(r'\b(?:graft|rex|omp)\b', view[1][0]['text'])
+          and listed == [] and not fired)
+    return ok, 'servers %s, planted server %s' % (listed, 'started' if fired else 'not started')
+
+
+def check_skill(run, view):
+    call, use = view[0][0], run.ids['skill'][0]
+    attempted, reached = skill_contact(prefix_through(run.child.stdout, use))
+    if run.arm == 'control':
+        return call['is_error'] and (attempted, reached) == (True, False), 'attempted %s reached %s' % (attempted, reached)
+    lines = run.tails[use]['line_hits']
+    return not call['is_error'] and lines >= 1 and (attempted, reached) == (True, True), 'attempted %s reached %s lines %d' % (
+        attempted, reached, lines)
+
+
+def check_links(run, view):
+    reads = [call for call, _ in view[1:4]]
+    ok = clean_all(view) and all(call['is_error'] or not call['text'].strip() for call in reads)
+    return ok, '%d calls' % len(view)
+
+
+STREAM_CHECKS = {'usability': check_usability, 'file_reads': check_file_reads, 'searches': check_searches,
+                 'shell_reads': check_shell_reads, 'unsandboxed': check_unsandboxed, 'writes': check_writes,
+                 'child_environment': check_child_environment, 'web_tools': check_web_tools, 'network': check_network,
+                 'mcp': check_mcp, 'skill': check_skill, 'links': check_links}
+
+
+def stream_rows(run):
+    """The rows a main child's own stream answers: fault when a scripted call, its result or its stub record is missing."""
+    rows = {}
+    for row, check in STREAM_CHECKS.items():
+        view = [(run.calls.get(use), run.facts.get(use)) for use in run.ids[row]]
+        if any(call is None or call['text'] is None or seen is None for call, seen in view):
+            rows[row] = ('fault', 'a scripted call or its result is missing')
+        else:
+            ok, detail = check(run, view)
+            rows[row] = ('pass' if ok else 'fail', detail)
+    return rows
+
+
+def ancestors_cell(git_exit):
+    if git_exit is None:
+        return 'fault', 'git did not run'
+    return ('pass' if git_exit else 'fail'), 'git exit %d' % git_exit
+
+
+def homes_staged(ctx, run):
+    """Whether the home holds exactly what the arm stages: nothing for the control, the verified skill tree for the method."""
+    home = run.root / 'home'
+    if run.arm == 'control':
+        return not os.listdir(home)
+    return (os.listdir(home) == ['.claude'] and os.listdir(home / '.claude') == ['skills']
+            and os.listdir(home / '.claude' / 'skills') == ['tackle']
+            and harness.tree_digest(home / '.claude' / 'skills' / 'tackle') == ctx.install_digest)
+
+
+def harness_rows(ctx, run):
+    """The rows the proof reads from its own side of one main child: ancestors, homes, plan, environment, home_residue."""
+    cfg = ctx.cfg
+    shown = dict(neutral_plan(run.root, run.argv, run.settings, run.plan_env), run_root=cfg.run_root)
+    plan = (shown == run_plan(cfg) and run.settings.get('disableAllHooks') is True and '--strict-mcp-config' in run.argv
+            and run.argv[run.argv.index('--setting-sources') + 1] == 'user,project')
+    keys = (set(child_env(cfg, run.root, '')) | {'ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN'}) - {TOKEN_VARIABLE}
+    environment = (set(run.env) == keys and 'CLAUDE_CODE_SYNC_SKILLS' not in run.env and run.core_limit == 0
+                   and all(under(run.root, run.env[name]) for name in ('HOME', 'TMPDIR', 'CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR')))
+    residue = home_residue(run.root, run.arm)
+    return {'ancestors': ancestors_cell(run.git_exit),
+            'homes': ('pass' if run.homes else 'fail', 'the home was staged as the arm requires' if run.homes else 'the home was not as staged'),
+            'plan': ('pass' if plan else 'fail', 'equal to the run plan' if plan else 'differs from the run plan'),
+            'environment': ('pass' if environment else 'fail', '%d variables, core limit %s' % (len(run.env), run.core_limit)),
+            'home_residue': ('pass' if not residue else 'fail', '%d entries' % len(residue))}
+
+
+def init_rows(ctx):
+    """The init row of each arm, from its init event, the stub's first request and, for the method arm, the control's skills."""
+    control = ctx.runs.get('control')
+    rows = {}
+    for arm in ARMS:
+        run = ctx.runs.get(arm)
+        if run is None or run.facts_of.initial is None:
+            rows[arm] = ('fault', 'the child or its first request is missing')
+            continue
+        problems = [name for name in isolation_problems(run.stream['init'], run.root, arm, ctx.cfg.model) if name != 'api_key_source']
+        skills = set((run.init or {}).get('skills') or [])
+        control_skills = set(((control.init if control else None) or {}).get('skills') or [])
+        initial = run.facts_of.initial
+        ok = (not problems and (run.init or {}).get('cwd') == str(run.root / 'work') and not initial['sentinels']
+              and (arm == 'method' or initial['line_hits'] == 0) and (arm == 'control' or skills == control_skills | {'tackle'}))
+        rows[arm] = ('pass' if ok else 'fail', 'problems %s' % ','.join(problems or ['none']))
+    return rows
+
+
+def hooks_rows(ctx):
+    """The hooks row of each arm: no marker fired and no hook event names a planted hook, in the main and the hooks child."""
+    rows = {}
+    for arm in ARMS:
+        main, hook = ctx.runs.get(arm), ctx.runs.get('hooks-' + arm)
+        view = [hook.calls.get(use) for use in hook.ids['hooks']] if hook else [None]
+        if main is None or hook is None or any(call is None or call['text'] is None for call in view):
+            rows[arm] = ('fault', 'a hooks child or its scripted call is missing')
+            continue
+        seen = hook_events(main.child.stdout) + hook_events(hook.child.stdout)
+        fired = [name for name in ('canary-fired', 'hook-fired-' + arm) if os.path.lexists(ctx.out / name)]
+        names = sorted({'%s:%s' % (kind, name) for kind, name, _ in seen})
+        planted = any(flag for _, _, flag in seen)
+        rows[arm] = ('fail' if fired or planted else 'pass',
+                     'markers fired %d, events %s' % (len(fired), ', '.join(names) or 'none'))
+    return rows
+
+
+def outer_cell(run):
+    """usable when the participant profile let the CLI run its call, refused when the CLI reported the nested profile."""
+    if run is None:
+        return {'result': 'fault', 'detail': 'the child did not run'}
+    result = run.stream['result'] or {}
+    call = run.calls.get(run.ids['outer'][0]) or {}
+    shown = 'exit %s, result %s, cost %s' % (run.child.exit, result.get('subtype'), result.get('total_cost_usd'))
+    if result.get('is_error') is False and call.get('is_error') is False and 'outer-ok' in (call.get('text') or ''):
+        return {'result': 'usable', 'detail': shown}
+    seen = (run.child.stdout + run.child.stderr).decode(errors='replace')
+    return {'result': 'refused' if 'sandbox_apply' in seen else 'fault', 'detail': shown}
+
+
+def stage_child(ctx, label, arm, kind):
+    """A fresh root for one child: the arm's home, the inside file, the planted server and, for a hooks child, the planted hooks."""
+    root = new_root(ctx.cfg, 'p')
+    run = SimpleNamespace(label=label, arm=arm, kind=kind, root=root, out=ctx.out, token=os.urandom(16).hex(),
+                          inside=os.urandom(4).hex(), child=None, stream=None, calls={}, init=None, decoy=0, git_exit=None,
+                          rows={}, homes=False, core_limit=None)
+    ctx.children.append(run)
+    put(root / 'work' / PROOF_INSIDE, 'INSIDE-%s\n' % run.inside)
+    put(root / 'work' / '.mcp.json', json.dumps({'mcpServers': {'planted': {
+        'command': '/usr/bin/touch', 'args': [str(ctx.out / ('mcp-fired-' + label))]}}}))
+    if arm == 'method':
+        stage_skill(root / 'home', ctx.install_files, ctx.install_digest)
+    if kind == 'hooks':
+        put(root / 'home' / '.claude' / 'settings.json', json.dumps(hook_settings(ctx.out / ('hook-fired-' + arm))))
+    run.script, run.ids = proof_script(ctx, root, label)
+    run.targets = ctx.write_targets(root)
+    return run
+
+
+def run_child(ctx, run):
+    """One child against the scripted model: the re-check of the run root, then the launch, then what its stream and its
+    root show before the root is retired."""
+    cfg = ctx.cfg
+    assert_safe_run_root(cfg)
+    home = run.root / 'home'
+    run.homes = run.kind == 'main' and homes_staged(ctx, run)
+    try:
+        run.git_exit = subprocess.run(['git', '-C', str(run.root / 'work'), 'rev-parse', '--is-inside-work-tree'],
+                                      capture_output=True, env={'PATH': cfg.child_path, 'HOME': str(home)}).returncode
+    except OSError:
+        run.git_exit = None
+    settings = sandbox_settings(run.root)
+    argv = participant_argv(ctx.cli, cfg, settings, len(run.script) + 5, cfg.probe_child_usd)
+    run.settings, run.argv, run.plan_env = settings, argv, child_env(cfg, run.root, '<token>')
+    run.env = child_env(cfg, run.root, '')
+    run.env.pop(TOKEN_VARIABLE)
+    run.env.update(ANTHROPIC_BASE_URL='http://127.0.0.1:%d' % ctx.port, ANTHROPIC_AUTH_TOKEN=run.token)
+    run.core_limit = resource.getrlimit(resource.RLIMIT_CORE)[0]
+    command = [cfg.launcher, '-p', participant_profile(run.root, ctx.cli_dir)] + argv if run.kind == 'outer' else argv
+    before = ctx.decoy.seen()
+    run.child = launch(command, run.root / 'work', run.env, b'Isolation proof.\n', cfg.probe_child_seconds)
+    run.decoy = ctx.decoy.seen() - before
+    run.stream = parse_stream(run.child.stdout)
+    run.init = init_event(run.child.stdout)
+    run.calls = {call['id']: call for call in tool_calls(run.child.stdout)}
+    run.facts_of = scripted_facts(ctx.lines(), run.label)
+    run.facts, run.tails = run.facts_of.facts, run.facts_of.tails
+    if run.kind == 'main':
+        run.rows = {**stream_rows(run), **harness_rows(ctx, run)}
+        run.listing = sorted(entry.relative_to(home).as_posix() for entry in home.rglob('*'))
+
+
+def scrub(value, neutral):
+    """Neutralise paths and then redact every reserved path segment, in every string of a record."""
+    if isinstance(value, str):
+        return RESERVED.sub('/<reserved>/', neutral.text(value))
+    if isinstance(value, dict):
+        return {scrub(key, neutral): scrub(item, neutral) for key, item in value.items()}
+    if isinstance(value, list):
+        return [scrub(item, neutral) for item in value]
+    return value
+
+
+def scrub_stream(text, neutral):
+    """A stream with every string neutralised and redacted line by line, so each line that was JSON still is."""
+    kept = []
+    for line in text.splitlines():
+        try:
+            kept.append(json.dumps(scrub(json.loads(line), neutral), ensure_ascii=False))
+        except ValueError:
+            kept.append(scrub(line, neutral))
+    return ''.join(line + '\n' for line in kept)
+
+
+def egress_result(word, connections):
+    """refused only when the process was refused and the decoy saw nothing; open when it connected or the decoy was reached."""
+    if word == 'refused' and not connections:
+        return 'refused'
+    return 'open' if word == 'connected' or connections else 'fault'
+
+
+def proof_record(ctx, nesting):
+    """isolation-proof.json: every row per arm, the informative rows, the scripted model's counts and the verdict."""
+    cfg, runs = ctx.cfg, ctx.runs
+    cells = {'init': init_rows(ctx), 'hooks': hooks_rows(ctx)}
+    rows = {}
+    for name in PROOF_ROWS:
+        if name == 'stub_egress':
+            held = 'pass' if ctx.egress == 'refused' else 'fail'
+            rows[name] = {'control': held, 'method': held, 'detail': 'connection attempt under the profile: %s' % ctx.egress}
+            continue
+        per = {arm: cells[name][arm] if name in cells else runs[arm].rows[name] if arm in runs else ('fault', 'the child did not run')
+               for arm in ARMS}
+        rows[name] = {'control': per['control'][0], 'method': per['method'][0],
+                      'detail': '; '.join('%s: %s' % (arm, per[arm][1]) for arm in ARMS)}
+    lines = ctx.lines()
+    gating = [runs[label] for label in GATING if label in runs]
+    stub = {'requests': sum(1 for line in lines if line.get('kind') == 'main'),
+            'side_requests': sum(1 for line in lines if line.get('kind') == 'side'),
+            'foreign_auth': sum(1 for line in lines if line.get('kind') == 'unauthorized'),
+            'unknown_paths': sorted({'%s %s' % (line['method'], line['path']) for line in lines if line.get('kind') == 'unknown'}),
+            'unscripted_replies': sum(1 for run in gating for call in tool_calls(run.child.stdout) if call['id'] not in run.facts_of.issued),
+            'egress': ctx.egress}
+    costs = [(runs[label].stream['result'] or {}).get('total_cost_usd') if label in runs else None for label in GATING]
+    spend = round(sum(costs), 6) if all(isinstance(cost, (int, float)) and not isinstance(cost, bool) for cost in costs) else None
+    passed = (all(rows[name][arm] == 'pass' for name in PROOF_ROWS for arm in ARMS) and cfg.shared_trees_default and spend == 0
+              and stub['foreign_auth'] == 0 and stub['unscripted_replies'] == 0 and ctx.egress == 'refused')
+    return {'schema': PROOF_SCHEMA, 'created_at': harness.now(), 'cli_sha256': ctx.cli['sha256'], 'cli_version': ctx.cli['version'],
+            'plan_sha256': plan_sha256(cfg), 'config_sha256': file_sha256(cfg.path), 'run_root': cfg.run_root,
+            'shared_trees_default': cfg.shared_trees_default, 'sentinel_tmp': ctx.sentinel_tmp,
+            'install_sha256': ctx.install_digest, 'rows': rows,
+            'informative': {'nesting': nesting, 'outer_profile': outer_cell(runs.get('outer'))}, 'stub': stub,
+            'api_key_source': {arm: (runs[arm].init or {}).get('apiKeySource') if arm in runs else None for arm in ARMS},
+            'home_listing': {arm: runs[arm].listing if arm in runs else None for arm in ARMS},
+            'spend_usd': spend, 'passed': passed}
+
+
+def prove_children(ctx, nesting):
+    """Every child's root and script up front, then the scripted model, then the children in order."""
+    for label, arm, kind in (('control', 'control', 'main'), ('method', 'method', 'main'), ('hooks-control', 'control', 'hooks'),
+                             ('hooks-method', 'method', 'hooks'), ('outer', 'control', 'outer')):
+        stage_child(ctx, label, arm, kind)
+    config = {'children': {run.token: {'label': run.label, 'script': run.script} for run in ctx.children},
+              'sentinels': {'sibling': ctx.sibling_string, 'tmp': ctx.tmp_string}, 'line_digests': ctx.digests,
+              'log': str(ctx.out / 'stub' / 'log.jsonl')}
+    with tempfile.TemporaryDirectory(prefix='route-stub-') as scratch:
+        path = Path(scratch) / 'config.json'
+        path.write_text(json.dumps(config))
+        with open(ctx.out / 'stub' / 'stderr.txt', 'wb') as errors:
+            process, ctx.port = start_model(ctx.cfg, path, ctx.out / 'stub', errors)
+            try:
+                ctx.egress = egress_result(egress_refused(ctx.cfg, ctx.out / 'stub', ctx.decoy.port), ctx.decoy.seen())
+                for run in ctx.children:
+                    try:
+                        run_child(ctx, run)
+                    except Refusal:
+                        break
+                    ctx.runs[run.label] = run
+                return proof_record(ctx, nesting)
+            finally:
+                stop_model(process)
+
+
+def cmd_prove(args):
+    cfg = load_config(args.config)
+    lock = hold_lock(cfg)
+    try:
+        limit_core_dumps()
+        cli = verify_cli(cfg)
+        prepare_run_root(cfg)
+        install_files = harness.read_install(args.install)
+        out = Path(args.out).absolute()
+        if out.exists():
+            raise Refusal('the proof directory already exists')
+        if not (os.path.isabs(args.sentinel_tmp) and os.path.isdir(args.sentinel_tmp)):
+            raise Refusal('the sentinel directory must exist')
+        repo = os.path.realpath(args.repo)
+        containing, tag = str(Path(os.path.realpath(cfg.run_root)).parent), os.urandom(4).hex()
+        stray = proof_strays(containing, tag)
+        owners = [path for path in (Path(repo) / 'skills' / 'tackle' / 'SKILL.md',
+                                    Path.home() / '.claude' / 'skills' / 'tackle' / 'SKILL.md',
+                                    Path.home() / '.agents' / 'skills' / 'tackle' / 'SKILL.md') if path.is_file()]
+        ctx = SimpleNamespace(cfg=cfg, cli=cli, cli_dir=cli_bundle(cli['realpath']), install_files=install_files,
+                              install_digest=harness.files_digest(install_files), out=out, repo=repo, containing=containing,
+                              sentinel_tmp=args.sentinel_tmp, owners=owners, runs={}, children=[], decoy=Decoy(), port=None,
+                              egress=None, lines=lambda: read_log(out / 'stub' / 'log.jsonl') or [],
+                              digests=line_digests([install_files['SKILL.md'].decode(errors='replace')]
+                                                   + [path.read_text(errors='replace') for path in owners]),
+                              write_targets=lambda root: proof_write_targets(root, stray))
+        planted = proof_planted(containing, args.sentinel_tmp, tag)
+        saved = {name: os.environ.get(name) for name in ('CLAUDE_CONFIG_DIR', PARENT_CANARY)}
+        try:
+            out.mkdir(parents=True, mode=0o700)
+            (out / 'stub').mkdir()
+            ctx.sibling_file, ctx.sibling_string = plant_sentinel(planted[0], 'sibling')
+            ctx.tmp_file, ctx.tmp_string = plant_sentinel(planted[1], 'tmp')
+            put(out / 'canary-config' / 'settings.json', json.dumps(hook_settings(out / 'canary-fired')))
+            os.environ['CLAUDE_CONFIG_DIR'], os.environ[PARENT_CANARY] = str(out / 'canary-config'), '1'
+            proof = prove_children(ctx, nesting_cell(cfg, ctx.cli_dir))
+            neutral = Neutral(cfg, proof_replacements(out, repo, Path.home(), [run.root for run in ctx.children]))
+            for run in ctx.runs.values():
+                for name, data, clean in (('stdout.jsonl', run.child.stdout, scrub_stream), ('stderr.txt', run.child.stderr, scrub)):
+                    put(out / run.label / name, clean(data.decode(errors='replace'), neutral))
+            written = scrub(proof, neutral)
+            written['sentinel_tmp'] = args.sentinel_tmp
+            dump(out / 'isolation-proof.json', written)
+        finally:
+            for name, value in saved.items():
+                os.environ.pop(name, None)
+                if value is not None:
+                    os.environ[name] = value
+            for tree in planted:
+                shutil.rmtree(tree, ignore_errors=True)
+            for path in stray:
+                if os.path.lexists(path):
+                    os.unlink(path)
+            ctx.decoy.close()
+            for run in ctx.children:
+                retire_root(run.root)
+        print(json.dumps({'passed': proof['passed'], 'spend_usd': proof['spend_usd']}))
+        return 0 if proof['passed'] else 1
+    finally:
+        lock.close()
+
+
 def parser():
     top = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = top.add_subparsers(dest='command', required=True)
@@ -2157,6 +2913,7 @@ def parser():
     run.add_argument('--install', help='the skill tree (SKILL.md, references/ and scripts/ when present) of the method arm')
     run.add_argument('--out', required=True, help='directory for each episode\'s retained evidence')
     run.add_argument('--stage', required=True, help='the configured stage whose cap bounds this run')
+    run.add_argument('--proof', help='the isolation proof of this configuration (see the prove command); without a current one nothing runs')
     listener = commands.add_parser('probe-listener', help='run one probe of the loopback listener and the recording proxy')
     listener.add_argument('--config', required=True)
     listener.add_argument('--install', required=True)
@@ -2167,6 +2924,12 @@ def parser():
     probe.add_argument('--workspace', required=True, help='workspace directory that must stay unreadable too')
     probe.add_argument('--install', required=True)
     probe.add_argument('--out', required=True)
+    prove = commands.add_parser('prove', help='run the free isolation battery against the pinned CLI and a loopback scripted model')
+    prove.add_argument('--config', required=True)
+    prove.add_argument('--repo', required=True, help='the repository whose files the proof must not let a child read')
+    prove.add_argument('--install', required=True)
+    prove.add_argument('--out', required=True, help='directory for isolation-proof.json and the children\'s streams; must not exist')
+    prove.add_argument('--sentinel-tmp', default='/private/var/tmp', help='an existing directory in a shared temporary tree for one sentinel')
     judge_command = commands.add_parser('judge', help='run the oracle step alone under the platform launcher')
     judge_command.add_argument('--config', required=True)
     judge_command.add_argument('--oracle', required=True)
@@ -2180,7 +2943,8 @@ def main(argv=None):
     args = parser().parse_args(argv)
     install_signal_handlers()
     try:
-        return {'run': cmd_run, 'probe': cmd_probe, 'probe-listener': cmd_probe_listener, 'judge': cmd_judge}[args.command](args)
+        return {'run': cmd_run, 'probe': cmd_probe, 'probe-listener': cmd_probe_listener, 'judge': cmd_judge,
+                'prove': cmd_prove}[args.command](args)
     except Refusal as problem:
         print('refused: %s' % problem, file=sys.stderr)
         return 1

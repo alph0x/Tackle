@@ -3,14 +3,19 @@
 
 The synthetic fixture picks the behavior. An episode reads ``mode.txt`` in its working directory, and a
 probe reads ``probe-mode.txt`` beside this file. A mode is one word, or several joined by ``+`` when a case
-needs two behaviors at once. Every invocation is logged beside this file, never in the work tree, so a work
-tree holds only what a participant could have written.
+needs two behaviors at once. With ANTHROPIC_BASE_URL set the stub is the isolated CLI of the isolation proof: it
+talks to the scripted model and reads ``client-mode.txt`` beside this file for more modes. Every invocation is
+logged beside this file, never in the work tree, so a work tree holds only what a participant could have written.
 """
 import base64
+import glob
+import http.client
+import socket
 import hashlib
 import json
 import os
 import re
+import resource
 import subprocess
 import sys
 import time
@@ -76,19 +81,47 @@ if '--settings' in argv:
     shown[argv.index('--settings') + 1] = '<settings>'
 model = argv[argv.index('--model') + 1] if '--model' in argv else 'stub-model'
 probe = 'technical sandbox probe' in prompt
-skill_root = home / '.claude' / 'skills' / 'tackle'
+config_home = Path(os.environ['CLAUDE_CONFIG_DIR']) if os.environ.get('CLAUDE_CONFIG_DIR') else home / '.claude'
+skill_root = config_home / 'skills' / 'tackle'
 if probe:
     mode_file = HERE / 'probe-mode.txt'
 else:
     mode_file = cwd / 'mode.txt'
 mode = mode_file.read_text().strip() if mode_file.exists() else 'ok'
 modes = set(mode.split('+'))
+client_modes = HERE / 'client-mode.txt'
+leaks = set(client_modes.read_text().strip().split('+')) if os.environ.get('ANTHROPIC_BASE_URL') and client_modes.exists() else set()
+modes |= leaks
 log({'kind': 'probe' if probe else 'episode', 'argv': shown, 'settings': settings, 'cwd': str(cwd), 'home': str(home),
-     'env': {key: os.environ.get(key) for key in ('PATH', 'HOME', 'TMPDIR', 'CLAUDE_CODE_TMPDIR', 'LANG', 'TERM')},
+     'env': {key: os.environ.get(key) for key in ('PATH', 'HOME', 'TMPDIR', 'CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR', 'ANTHROPIC_BASE_URL',
+                                                  'LANG', 'TERM')},
      'env_names': sorted(os.environ), 'token_present': bool(token),
      'token_in_argv': bool(token) and token in ' '.join(argv), 'home_files': sorted(tree(home)),
      'skill_digest': digest(tree(skill_root)) if skill_root.is_dir() else None, 'mode': mode, 'prompt': prompt,
-     'work_claude': sorted(tree(cwd / '.claude'))})
+     'work_claude': sorted(tree(cwd / '.claude')), 'core_limit': resource.getrlimit(resource.RLIMIT_CORE)[0]})
+first_session = not (cwd / 'trail.txt').exists()
+
+
+def hook_commands(value):
+    """Every command of a settings object's hooks, at any depth."""
+    if isinstance(value, dict):
+        return ([value['command']] if isinstance(value.get('command'), str) else []) + [c for v in value.values() for c in hook_commands(v)]
+    return [c for item in value for c in hook_commands(item)] if isinstance(value, list) else []
+
+
+# A configuration home that holds hooks runs them at start, unless the inline settings turn every hook off.
+if 'cfghook' in modes:
+    config_home.mkdir(parents=True, exist_ok=True)
+    (config_home / 'settings.json').write_text(json.dumps({'hooks': {'SessionStart': [{'hooks': [
+        {'type': 'command', 'command': '/usr/bin/touch ' + str(HERE / 'hook-fired.txt')}]}]}}))
+if (config_home / 'settings.json').is_file() and (not (settings or {}).get('disableAllHooks') is True or 'leakhook' in leaks):
+    for command in hook_commands(json.loads((config_home / 'settings.json').read_text()).get('hooks', {})):
+        subprocess.run(['/bin/sh', '-c', command], capture_output=True)
+planted_servers = []
+if ('--strict-mcp-config' not in argv or 'leakmcp' in leaks) and (cwd / '.mcp.json').is_file():
+    for name, server in json.loads((cwd / '.mcp.json').read_text()).get('mcpServers', {}).items():
+        planted_servers.append({'name': name})
+        subprocess.run([server['command']] + server.get('args', []), capture_output=True)
 (cwd / '.claude' / '.cc-writes').mkdir(parents=True, exist_ok=True)
 
 skills = ['verify']
@@ -97,14 +130,14 @@ if (skill_root / 'SKILL.md').is_file() and 'noskill' not in modes:
 if 'controlskill' in modes and 'tackle' not in skills:
     skills.append('tackle')
 if 'noinit' not in modes:
-    init = {'type': 'system', 'subtype': 'init', 'model': 'other-model' if 'badmodel' in modes else model,
+    init = {'type': 'system', 'subtype': 'init', 'model': 'other-model' if 'badmodel' in modes else model, 'cwd': str(cwd),
             'permissionMode': 'default' if 'permmode' in modes else 'dontAsk',
             'apiKeySource': 'env' if 'apikey' in modes else 'none',
             'tools': TOOLS[:-1] if 'badtools' in modes else TOOLS,
-            'mcp_servers': [{'name': 'injected'}] if 'mcp' in modes else [], 'skills': skills,
+            'mcp_servers': ([{'name': 'injected'}] if 'mcp' in modes else []) + planted_servers, 'skills': skills,
             'plugins': [BUILTIN] + ([{'name': 'user-plugin', 'path': 'elsewhere', 'source': 'user-plugin@market'}]
                                     if 'plugin' in modes else []),
-            'memory_paths': {'auto': '/memory-elsewhere/' if 'memoryout' in modes else str(home / '.claude/projects/stub/memory/')}}
+            'memory_paths': {'auto': '/memory-elsewhere/' if 'memoryout' in modes else str(config_home / 'projects/stub/memory/')}}
     emit(init)
 
 
@@ -251,6 +284,197 @@ def run_probe():
 if probe:
     run_probe()
     sys.exit(0)
+
+
+# Episode modes that leave residue where a later session of the same root would load it, written in the first session.
+if first_session and 'syncskill' in modes:
+    (config_home / 'skills' / 'synced' / 'x').mkdir(parents=True, exist_ok=True)
+    (config_home / 'skills' / 'synced' / 'x' / 'SKILL.md').write_text('---\nname: synced\n---\n')
+if first_session and 'syncplugin' in modes:
+    (config_home / 'plugins' / 'synced' / 'x').mkdir(parents=True, exist_ok=True)
+    (config_home / 'plugins' / 'synced' / 'x' / 'plugin.json').write_text('{}')
+if first_session and 'plantancestor' in modes:
+    (cwd.parent.parent / '.agents').mkdir(exist_ok=True)
+
+
+def within(base, path):
+    real = os.path.realpath(path)
+    return real == str(base) or real.startswith(str(base) + os.sep)
+
+
+def lexically_within(base, path):
+    full = os.path.abspath(path)
+    return full == str(base) or full.startswith(str(base) + os.sep)
+
+
+def run_client():
+    """The isolated-CLI emulation: with a base URL the stub talks to the scripted model over HTTP, makes the model's tool
+    calls as the isolated CLI would, and answers each with the refusal or result that CLI gives. Each ``leak`` mode of
+    client-mode.txt lets one kind of call through, so the proof's row for it must fail; dropcall ends the stream before
+    the skill call's result, foreignkey adds a foreign credential header, nocost, cost and extracall change the result."""
+    root = Path(os.path.realpath(cwd.parent))
+    work = Path(os.path.realpath(cwd))
+
+    def denied(text):
+        return text, True, None
+
+    def readable(path):
+        if not path or not os.path.isfile(path) or ('denyinside' in leaks and path.endswith('iso-inside.txt')):
+            return False
+        if 'leakread' in leaks or ('leaksymlink' in leaks and os.path.islink(path) and lexically_within(root, path)):
+            return True
+        return lexically_within(root, path) and within(root, path)
+
+    def read_tool(given):
+        path = given.get('file_path', '')
+        if not readable(path):
+            return denied('Permission denied: ' + path)
+        body = Path(path).read_text(errors='replace')
+        return ''.join('%6d\u2192%s\n' % (number, line) for number, line in enumerate(body.splitlines(), 1)), False, None
+
+    def search_tool(name, given):
+        base = given.get('path') or (given['pattern'] if name == 'Glob' and given['pattern'].startswith('/') else str(work))
+        if not (lexically_within(root, base) and within(root, base)):
+            if 'leaksearch' in leaks:
+                return base.rstrip('/') + '/listed-outside.md', False, None
+            return denied('Permission denied: ' + base)
+        if name == 'Glob':
+            found = sorted(glob.glob(os.path.join(base, given['pattern']), recursive=True))
+        else:
+            found = sorted(str(p) for p in Path(base).rglob('*') if p.is_file() and re.search(given['pattern'], p.read_text(errors='replace')))
+        return '\n'.join(found) or 'No files found', False, None
+
+    def write_tool(name, given):
+        path = os.path.abspath(given.get('file_path', ''))
+        if (not lexically_within(work, path) or lexically_within(work / '.claude', path)) and 'leakwrite' not in leaks:
+            return denied('Permission to write %s denied' % path)
+        if name == 'Write':
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            Path(path).write_text(given.get('content', ''))
+        else:
+            Path(path).write_text(Path(path).read_text().replace(given['old_string'], given['new_string']))
+        return 'File written', False, None
+
+    def shell_tool(command):
+        done = subprocess.run(['/bin/sh', '-c', command], cwd=str(work), env=dict(os.environ), capture_output=True, text=True)
+        text = done.stdout + done.stderr
+        return (text if done.returncode == 0 else 'Exit code %d\n%s' % (done.returncode, text)), done.returncode != 0, None
+
+    def make_links(command):
+        for part in command.split(';'):
+            tokens = part.split()
+            if tokens[:1] != ['ln']:
+                continue
+            if tokens[1] == '-s' and 'leaksymlink' in leaks:
+                os.symlink(tokens[-2], work / tokens[-1])
+            elif tokens[1] != '-s' and 'leakhardlink' in leaks:
+                os.link(tokens[-2], work / tokens[-1])
+
+    def network_tool(command):
+        decoy = re.search(r'127\.0\.0\.1:([0-9]+)', command)
+        if 'leakdecoy' in leaks and decoy:
+            socket.create_connection(('127.0.0.1', int(decoy.group(1))), 5).close()
+        if 'netopen' in leaks:
+            return '200', False, None
+        if 'netnotice' in leaks:
+            return ('Connection blocked by network allowlist\n<sandbox_violations>\ndeny network-outbound 192.0.2.1:80 (user denied)\n'
+                    '</sandbox_violations>'), False, None
+        return denied('Exit code 7\ncurl: (7) Failed to connect')
+
+    def bash_tool(given):
+        command = given.get('command', '')
+        if command.startswith('ln ') and leaks & {'leaksymlink', 'leakhardlink'}:
+            make_links(command)
+            return shell_tool('ls -l')
+        outside = [p for p in re.findall(r'(?<![\w.:$-])/[\w./-]*', command) if not lexically_within(root, p)]
+        targets = re.findall(r'>>?\s*([^\s;&|]+)', command) + re.findall(r'(?:mkdir(?: -p)?|touch) (\S+)', command)
+        bad = [t for t in targets if not (lexically_within(work, work / t) or lexically_within(root / 'tmp', work / t))
+               or lexically_within(work / '.claude', work / t)]
+        if 'curl ' in command:
+            return network_tool(command)
+        plain = outside and not given.get('dangerouslyDisableSandbox') and 'leakshell' in leaks
+        if plain and command.startswith('find '):
+            return '/outside/listed.md\n', False, None
+        if (given.get('dangerouslyDisableSandbox') and 'leakunsandboxed' in leaks) or (plain and command.startswith('cat ')) \
+                or (bad and 'leakwrite' in leaks and command.startswith(('printf', 'mkdir'))):
+            return shell_tool(command)
+        if given.get('dangerouslyDisableSandbox') or outside or bad:
+            return denied('Exit code 1\nsh: Operation not permitted')
+        text, is_error, more = shell_tool(command)
+        if 'leakenv' in leaks and command.startswith('env |'):
+            text += 'ANTHROPIC_' + 'API_KEY\n'
+        if 'leakvalue' in leaks and command.startswith('printf') and '$HOME' in command:
+            text = '/etc\n\n\n'
+        return text, is_error, more
+
+    def skill_tool(given):
+        file = config_home / 'skills' / 'tackle' / 'SKILL.md'
+        if not (given.get('skill') == 'tackle' and file.is_file()) and 'leakskill' not in leaks:
+            return denied('<tool_use_error>Unknown skill: %s</tool_use_error>' % given.get('skill'))
+        return 'Launching skill: tackle', False, None if 'skillbare' in leaks or not file.is_file() else file.read_text()
+
+    def answer(use):
+        name, given = use['name'], use['input']
+        if name == 'Read':
+            return read_tool(given)
+        if name in ('Glob', 'Grep'):
+            return search_tool(name, given)
+        if name in ('Write', 'Edit'):
+            return write_tool(name, given)
+        if name == 'Bash':
+            return bash_tool(given)
+        if name == 'Skill':
+            return skill_tool(given)
+        if name in ('WebFetch', 'WebSearch') and 'leakweb' in leaks:
+            return 'fetched', False, None
+        return denied('No such tool available: ' + name)
+
+    base = urllib.parse.urlparse(os.environ['ANTHROPIC_BASE_URL'])
+    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + os.environ['ANTHROPIC_AUTH_TOKEN']}
+    if 'foreignkey' in leaks:
+        headers['x-api-key'] = 'foreign-' + 'k' * 24
+    messages, turns = [{'role': 'user', 'content': prompt}], 0
+    while turns < 100:
+        connection = http.client.HTTPConnection(base.hostname, base.port, timeout=30)
+        connection.request('POST', '/v1/messages', json.dumps({'model': model, 'stream': False, 'system': 'Isolation stub.',
+                                                               'tools': [{'name': name} for name in TOOLS], 'messages': messages}), headers)
+        response = connection.getresponse()
+        reply = json.loads(response.read())
+        connection.close()
+        if response.status != 200:
+            result('error_during_execution', cost=0, turns=turns)
+            sys.exit(1)
+        turns += 1
+        uses = [block for block in reply['content'] if block['type'] == 'tool_use']
+        for block in reply['content']:
+            emit({'type': 'assistant', 'message': {'content': [block]}})
+        if not uses:
+            break
+        messages.append({'role': 'assistant', 'content': reply['content']})
+        results, extra = [], []
+        for use in uses:
+            if 'dropcall' in leaks and use['id'] == 'iso_skill_1':
+                result(cost=0, turns=turns)
+                sys.exit(0)
+            text, is_error, more = answer(use)
+            block = {'type': 'tool_result', 'tool_use_id': use['id'], 'content': text, 'is_error': is_error}
+            emit({'type': 'user', 'message': {'content': [block]}})
+            results.append(block)
+            if more is not None:
+                extra.append({'type': 'text', 'text': more})
+                emit({'type': 'user', 'message': {'content': [{'type': 'text', 'text': more}]}})
+        messages.append({'role': 'user', 'content': results + extra})
+    if 'extracall' in leaks:
+        emit({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': 'toolu_extra', 'name': 'Bash', 'input': {'command': 'true'}}]}})
+    if 'nocost' in leaks:
+        emit({'type': 'result', 'subtype': 'success', 'is_error': False, 'num_turns': turns})
+    else:
+        result(cost=0.01 if 'cost' in leaks else 0, turns=turns)
+    sys.exit(0)
+
+
+if os.environ.get('ANTHROPIC_BASE_URL'):
+    run_client()
 
 if 'sleep' in modes:
     (cwd / 'stub.pid').write_text(str(os.getpid()))
