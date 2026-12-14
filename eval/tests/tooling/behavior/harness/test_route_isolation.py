@@ -2769,4 +2769,3 @@ class Flushing(Base):
         events = self.drive(env)
         self.assertEqual(sum(1 for kind, text in events if kind == 'write' and 'stage stopped' in text), 1)
         self.assertEqual(self.unflushed(events, 'stage stopped'), [])
-
