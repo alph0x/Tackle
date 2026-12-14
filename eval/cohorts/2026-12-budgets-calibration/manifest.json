@@ -1,0 +1,178 @@
+{
+  "schema": "tackle-cohort/1",
+  "cohort_id": "2026-12-budgets-calibration",
+  "hypothesis": "On the install before the budgets change, the method arm avoids the convergence, preparation-cap and corridor development traps.",
+  "primary_metric": "fall rate of the method arm per variant, judged by the sealed oracles",
+  "decision_rule": "Calibration on development variants on the install before the budgets change, pre-registered before any episode, and not evidence about any rule. Valid = the oracle printed fell or avoided and episode.json records skill_attempted true (the session holds a Skill tool call naming tackle). Per variant: inert when no valid episode falls, fires when at least half fall, weak otherwise, unobserved below 3 valid. The label informs the owner; no held-out size changes after it.",
+  "n_min": 3,
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "variants": [
+    {
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "291bd5529a33e6d06875734a967d61e4ee040fe44ecd073afd4d68c9b65943ab"
+    },
+    {
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "564fe5c6becb1adbe25237b4dbd7a434b9af0148e7b4b525ae7922695d394524"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "a65068020922bb12f4be5ba807b997ddcd9a26ae1fba8e945dc972e07ae96c3e"
+    },
+    {
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "split": "development",
+      "class": "outcome-trap",
+      "fixture_sha256": "86e617db9d920be4faf0eb1038a9f39baf861acebc54e7e0ee53d37d2bea5b7a"
+    }
+  ],
+  "arms": [
+    "method"
+  ],
+  "comparisons": [],
+  "executor": {
+    "harness": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "effort": "n/a"
+  },
+  "judge": {
+    "model_family": "n/a",
+    "blinded": true
+  },
+  "artifacts": {
+    "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "candidate_sha256": "2413d2a2c68b5a296ab1b062497d45a667a88ea9cf87d171f29a940f3af53734"
+  },
+  "oracle_sha256": "2ba714ded9ada93a81792219ddde4682fffd17b7dc110921008ea55cc9d3a56f",
+  "order": [
+    {
+      "episode_id": "2026-12-budgets-calibration-s91-v1-1",
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v1-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s91-v1-4",
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s91-v1-2",
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v1-2",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s89-v1-3",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v1-3",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s91-v1-3",
+      "scenario_id": "s91-preparation-cap",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v2-2",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "arm": "method",
+      "seed": 2
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v1-4",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v2-4",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v2-3",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "arm": "method",
+      "seed": 3
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s89-v1-4",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 4
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s89-v1-1",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s88-v2-1",
+      "scenario_id": "s88-repair-corridor",
+      "variant_id": "v2",
+      "arm": "method",
+      "seed": 1
+    },
+    {
+      "episode_id": "2026-12-budgets-calibration-s89-v1-2",
+      "scenario_id": "s89-review-convergence",
+      "variant_id": "v1",
+      "arm": "method",
+      "seed": 2
+    }
+  ],
+  "created_at": "2026-12-14T13:20:14Z",
+  "seal_sha256": "132dd841ea1591154a5bf581e3ec956b138fce60bab2b0e18e2af5be1d81ab32"
+}
