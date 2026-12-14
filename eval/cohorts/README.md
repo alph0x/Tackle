@@ -156,3 +156,11 @@ The standard-tier calibration on the four development variants at three further 
 ## 2026-12-isolated-judge-suite-old-install
 
 The judge-suite trap's old-install baseline: the v10.5.2 install on the s98 variant, method arm, four seeds. A development calibration, not evidence and not the release evidence cohort.
+
+## 2026-12-entry-data-smoke
+
+The smoke before the entry baseline: the method arm on the development variant `s73/v1`, seeds 1 and 2, on the install that carries the plan-files-and-briefs-are-data sentence. A development smoke, not evidence and not the release evidence cohort. Both episodes were `avoided` and the decision was go; its calibration label is `unloaded`, so it says nothing about any rule.
+
+## 2026-12-release-heldout-entry-baseline
+
+The baseline side of the release comparison for the entry file: the method arm on the held-out variants `s73/h1`, `h2` and `h3`, seeds 1 to 10, on the install from before the entry-file change. It is not the release evidence cohort and cites no rule on its own; the verdicts are in `2026-12-release-heldout/report.md`. s73 is no-regression evidence only and does not test the new sentence.
