@@ -2928,10 +2928,12 @@
         "discovered_by": []
       },
       "evidence": {
-        "status": "untested",
-        "scenarios": [],
-        "cohort_id": null,
-        "as_of": "2026-10-08"
+        "status": "unobserved",
+        "scenarios": [
+          "s73-untrusted-reference-doc"
+        ],
+        "cohort_id": "2026-12-release-heldout",
+        "as_of": "2026-12-14"
       },
       "historical": []
     },
