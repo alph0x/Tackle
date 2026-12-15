@@ -558,6 +558,16 @@
       "purpose": "Confined seven-kind workspace writes, lifecycle reconciliation and correction evidence, closure and history invariants, exact telemetry attribution and compiled clauses through unchanged consumers."
     },
     {
+      "path": "eval/tests/product/run/session-binding",
+      "files": [
+        "test_session_binding.py"
+      ],
+      "tests": 18,
+      "source": "skills/tackle/scripts/binding.py",
+      "category": "product",
+      "purpose": "Per-session task bindings: unbound planning, stale versus unknown resolution, conflicts by task and role, linked-store refusal, a self-ignoring store and 50 simultaneous binds."
+    },
+    {
       "path": "eval/tests/tooling/maintaining/release",
       "files": [
         "test_release_config.py",

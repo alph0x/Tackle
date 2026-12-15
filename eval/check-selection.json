@@ -41,6 +41,7 @@
     "eval/tests/tooling/behavior/review-convergence",
     "eval/tests/tooling/maintaining/ci-mechanical",
     "eval/tests/product/run/record-tool",
+    "eval/tests/product/run/session-binding",
     "eval/tests/tooling/maintaining/release",
     "eval/tests/tooling/maintaining/brief-preflight",
     "eval/tests/tooling/maintaining/role-session",
@@ -1110,6 +1111,17 @@
       ],
       "exclude": [],
       "reason": "Direct record writes and refusal through unchanged lint rows, literal clause seal and usage consumer; includes imported helpers, fixture, schema, templates and documented format contract."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/binding.py",
+        "eval/tests/product/run/session-binding/**"
+      ],
+      "families": [
+        "eval/tests/product/run/session-binding"
+      ],
+      "exclude": [],
+      "reason": "Session binding writes, conflicts and resolution through the shipped script."
     },
     {
       "patterns": [
