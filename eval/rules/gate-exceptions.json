@@ -202,5 +202,11 @@
     "statement_sha256": "866e8e031f66994def2a912870d2018b707933aa5609f34a69b0ecd4cade7ac0",
     "reason": "Changed in 10.8 by the run-continuity work. Its held-out release evidence does not exist: the owner carried it to the next version as open obligation O-18; when that decision was made, no isolated route had a control arm that provably cannot reach the skill. The run-continuity task closed on the owner-authorized separate correction test (one native diagnosis, repair and independent final check on the public Ready fixture), not on a comparative or held-out cohort. The original A7 dispositions and results, which did not establish the rule's effect, are preserved unchanged. No measured effect of the changed statement is claimed.",
     "accepted": "2026-12-12"
+  },
+  {
+    "rule_id": "R-STATE-26",
+    "statement_sha256": "5b656c5fa8002a0baa178d3ead1abfaacc71810d013abcf640162477fcc0dc38",
+    "reason": "The added statement makes thirteen lint rows refuse a linked board before reading it. That refusal is mechanical: the row tests and the macOS probe prove it, and the Linux proof follows in its own task. No behavioral cohort measures how a lint row handles files, so none can give it honest evidence.",
+    "accepted": "2026-12-15"
   }
 ]

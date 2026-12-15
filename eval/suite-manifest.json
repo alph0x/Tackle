@@ -226,12 +226,13 @@
         "test_citation_read_confinement.py",
         "test_warning_rows.py",
         "test_multibyte_locales.py",
-        "test_consume_sources.py"
+        "test_consume_sources.py",
+        "test_board_link_refusal.py"
       ],
-      "tests": 238,
+      "tests": 251,
       "source": "eval/lint/rows",
       "category": "product",
-      "purpose": "Canonical lint rows, formats, severities, AWK variants, lifecycle outcomes, clock coverage, Attempts evidence and the lint script that runs them. Rows 18 and 19 and the row 2 live-owner checks on planted defects, with rows 1-17 as the control arm. Row 14 closed-record hashes and errata. Row 7 closed-seal exemption, the row 14 protected baseline and the strict erratum line. Script and fixture cases cover inline and block producers, duplicate requirement definitions, and exact typed Q and generic waiting references. Functional row 18 cases reject nested fenced example-only producers and retain real inline/block producers before and after examples."
+      "purpose": "Canonical lint rows, formats, severities, AWK variants, lifecycle outcomes, clock coverage, Attempts evidence and the lint script that runs them. Rows 18 and 19 and the row 2 live-owner checks on planted defects, with rows 1-17 as the control arm. Row 14 closed-record hashes and errata. Row 7 closed-seal exemption, the row 14 protected baseline and the strict erratum line. Script and fixture cases cover inline and block producers, duplicate requirement definitions, and exact typed Q and generic waiting references. Functional row 18 cases reject nested fenced example-only producers and retain real inline/block producers before and after examples. Linked boards: thirteen rows refuse a linked board before reading it with exact streams and exit 2, and keep their results on valid workspaces."
     },
     {
       "path": "eval/tests/product/templates",

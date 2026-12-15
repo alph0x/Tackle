@@ -139,8 +139,8 @@ class FocusedWorkspaceTests(ShapeCase):
         self.focused()
         (self.workspace / 'task-board.md').symlink_to('missing-board')
         verdict, result = self.row(1)
-        self.assertIn(verdict, ('FAIL', 'ERROR'), result.stdout)
-        self.assertIn(b'Lite has Full artifact', result.stdout)
+        self.assertEqual((verdict, result.returncode, result.stdout), ('ERROR', 2, b''))
+        self.assertEqual(result.stderr, ('linked board refused: docs/plans/%s/task-board.md\n' % self.slug).encode())
 
     def test_a_decomposition_heading_is_rejected_but_a_fenced_example_is_valid(self):
         self.focused()
