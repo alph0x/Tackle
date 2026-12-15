@@ -847,23 +847,6 @@ def render_markdown(source):
     return ''.join(out)
 
 
-def plan_report_source(plan):
-    gate = ''
-    kept = []
-    initial = True
-    for line in plan.splitlines():
-        if initial and not line.strip():
-            kept.append(line)
-            continue
-        if initial and re.fullmatch(r'\s*Gate:\s*Lite\s*', line):
-            gate = '<p class="report-gate"><span class="report-gate-label">Gate</span><span>Lite</span></p>'
-            initial = False
-            continue
-        initial = False
-        kept.append(line)
-    return gate + render_markdown('\n'.join(kept))
-
-
 def open_obligations(board):
     found, in_section, columns = [], False, None
     for line in board.splitlines():
@@ -1100,12 +1083,6 @@ def check_view(record, output, stamped=True):
     return 0
 
 
-def report_table(headers, rows):
-    head = '<tr>%s</tr>' % ''.join('<th scope="col">%s</th>' % esc(value) for value in headers)
-    body = ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % esc(value) for value in row) for row in rows)
-    return '<table><thead>%s</thead><tbody>%s</tbody></table>' % (head, body)
-
-
 def report_section(ident, heading, title, scope, stamp, method, content, attrs=''):
     metadata = '<dl class="report-meta"><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd></dl>' % (
         esc(scope[0]), esc(scope[1]), esc(stamp[0]), esc(stamp[1]), esc(method[0]), esc(method[1]))
@@ -1228,15 +1205,6 @@ def decisions_section(summary, decisions, ui):
         esc(archive_label), controls, esc(ui['unknown']), ''.join(records))
     return ('<section class="sec" id="decisions"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s%s</section>' %
             (esc(ui['decisions']), esc(ui['decisions_intro']), story_html, archive))
-
-
-def executive_excerpt(value, limit=280):
-    text = re.sub(r'[`*_>#]+', ' ', _summary_text(value))
-    text = re.sub(r'\s+', ' ', text).strip()
-    text = re.sub(r'(?<!\w)(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+', '', text)
-    text = re.sub(r'\b[0-9a-f]{8,}\b', '', text, flags=re.I)
-    text = re.sub(r'\s+', ' ', text).strip()
-    return text if len(text) <= limit else text[:limit].rsplit(' ', 1)[0] + '…'
 
 
 def executive_section(label, content):
