@@ -37,7 +37,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [attempts_over_budget.py](attempts_over_budget.py) | `b4e22922b00d537bf940d4749b26503a89c6231a1cddc94b8455f8d29aa78fd9` |
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
 | [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
-| [binding.py](binding.py) | `a96c5e4441c4f1c511b5662b8b84ad3e5d7562bdc4e04c910bee292ad45f95ac` |
+| [binding.py](binding.py) | `f85b4c9af8c3f125f249cf8a81a76573f62d8e24265565fbc9825d361c733fec` |
 
 ## Consent
 

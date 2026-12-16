@@ -31,9 +31,9 @@ def tid(n):
     return 'T-%02d' % n
 
 
-def run(*args):
+def run(*args, cwd=None):
     done = subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), *map(str, args)], capture_output=True,
-                          text=True, timeout=60)
+                          text=True, timeout=60, cwd=cwd)
     try:
         data = json.loads(done.stdout) if done.stdout.strip() else None
     except ValueError:
@@ -224,6 +224,37 @@ class Contract(Base):
             self.assertEqual(code, 2, (key, value))
         self.assertEqual(run('resolve', '--checkout', 'relative/path', '--session', 'exec-u')[0], 2)
         self.assertFalse((self.checkout / '.tackle').exists())
+
+    def test_relative_existing_paths_are_usage_errors(self):
+        base = ['--session', 'exec-u', '--task', tid(1), '--role', 'executor', '--ttl-seconds', '60']
+        self.assertEqual(run('resolve', '--checkout', 'checkout', '--session', 'exec-u', cwd=self.root)[0], 2)
+        self.assertEqual(run('bind', '--checkout', self.checkout, '--workspace', 'main/docs/plans/demo', *base,
+                             cwd=self.root)[0], 2)
+        self.assertFalse((self.checkout / '.tackle').exists())
+
+    def test_board_parsing(self):
+        for n in (8, 10, 11):
+            (self.workspace / 'tasks' / (tid(n) + '.md')).write_text('# %s\n' % tid(n), encoding='utf-8')
+        stray = '| %s | stray | tasks/stray.md |\n\n' % tid(1)
+        short = '| %s | short |\n' % tid(1)
+        rows = ''.join(ROW % (t, t, t, s) for t, s in self.statuses.items())
+        more = ('| %s | Bold | `tasks/%s.md` | none | **Complete** | pending |\n' % (tid(8), tid(8))
+                + '| `%s` | Ticks | `tasks/%s.md` | none | In progress | pending |\n' % (tid(10), tid(10))
+                + '| %s | Spaced | ` tasks/%s.md ` | none | In progress | pending |\n' % (tid(11), tid(11)))
+        fenced = '\n```\n' + HEADER + ROW % (tid(6), tid(6), tid(6), 'In progress') + '```\n'
+        tilded = '~~~\n' + ROW % (tid(7), tid(7), tid(7), 'In progress') + '~~~\n'
+        extra = ('\n| Task | Owner |\n|---|---|\n| %s | alice |\n\n| Status | Note |\n|---|---|\n| Complete | x |\n\n'
+                 '| Brief | Path |\n|---|---|\n' % tid(1))
+        (self.workspace / 'task-board.md').write_text(stray + HEADER + short + rows + more + fenced + tilded + extra,
+                                                     encoding='utf-8')
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        self.state(self.resolve('exec-1'), 0, 'bound')
+        for task in (tid(6), tid(7)):
+            self.assertEqual(self.bind('exec-x', task)[:2], (6, {'error': 'task-missing'}))
+        self.assertEqual(self.bind('exec-x', tid(8))[:2], (6, {'error': 'task-closed'}))
+        self.state(self.bind('exec-10', tid(10)), 0, 'bound')
+        data = self.state(self.bind('exec-11', tid(11)), 0, 'bound')
+        self.assertEqual(data['binding']['brief'], 'tasks/%s.md' % tid(11))
 
     def test_linked_store(self):
         outside = self.root / 'outside-store'

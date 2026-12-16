@@ -451,7 +451,7 @@ def cmd_list(args, cfd, checkout, identity):
 
 
 def absolute(text):
-    if not os.path.isabs(text) or '\0' in text:
+    if not os.path.isabs(text):
         raise argparse.ArgumentTypeError('path must be absolute')
     return text
 
