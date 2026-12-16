@@ -215,6 +215,113 @@ class JournalCases(Direct):
             self.tool.run_key(workers, 'c' * 40, args)
 
 
+class Scripted:
+    """A stand-in worker for stage one: each module answers as scripted and the order of the runs is kept."""
+
+    def __init__(self, tool, answers):
+        self.tool = tool
+        self.answers = answers
+        self.ran = []
+
+    def run_test(self, test, timeout, phase=None):
+        self.ran.append(test)
+        return self.answers.get(test, self.tool.Child('pass', None))
+
+
+class StageOneOrderCases(Direct):
+    def setUp(self):
+        super().setUp()
+        self.mutant = SimpleNamespace(id='p.py::f::negate::1', path='p.py')
+
+    def line(self, key='other', mutant='p.py::f::negate::1', by='c.py::test_one', **changes):
+        record = {'schema': self.tool.JOURNAL_SCHEMA, 'run': key, 'mutant': mutant, 'status': 'killed', 'stage': 1,
+                  'by': by}
+        record.update(changes)
+        return json.dumps({name: value for name, value in record.items() if value is not None})
+
+    def context(self, modules, seconds=None, lines=None):
+        context = self.tool.Context({'p.py': modules}, 5, 30, [])
+        context.seconds = dict(seconds or {})
+        if lines is not None:
+            journal = self.tool.Journal(SimpleNamespace(previous='\n'.join(lines).encode()))
+            journal.load('mine', {})
+            context.journal = journal
+        return context
+
+    def play(self, context, **answers):
+        worker = Scripted(self.tool, {name: self.tool.Child(*answer) for name, answer in answers.items()})
+        return context.stage_one(worker, self.mutant), worker.ran
+
+    def test_the_module_that_killed_the_mutant_before_runs_first_and_alone_when_it_kills(self):
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 1, 'b.py': 2, 'c.py': 3},
+                               [self.line(by='b.py::test_two')])
+        outcome, ran = self.play(context, **{'b.py': ('fail', 'test_two')})
+        self.assertEqual(ran, ['b.py'])
+        self.assertEqual(outcome, self.tool.Outcome('killed', 1, 'b.py::test_two'))
+
+    def test_the_newest_line_for_the_mutant_names_the_module_that_runs_first(self):
+        lines = [self.line(key='k1', by='b.py::test_two'), self.line(key='k2', mutant='p.py::g::negate::1', by='a.py::t'),
+                 self.line(key='k3', by='c.py::test_one')]
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 1, 'b.py': 2, 'c.py': 3}, lines)
+        self.assertEqual(self.play(context)[1], ['c.py', 'a.py', 'b.py'])
+
+    def test_a_hint_for_a_screened_out_or_unselected_module_is_ignored(self):
+        for module in ('b.py', 'c.py', 'z.py'):
+            context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 3, 'b.py': 1, 'c.py': 2},
+                                   [self.line(by=module + '::t')])
+            context.excluded.add('b.py')
+            context.pinned.add(('c.py', 'p.py'))
+            self.assertEqual(self.play(context)[1], ['a.py'], module)
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 3, 'b.py': 1, 'c.py': 2}, [self.line(by='z.py::t')])
+        self.assertEqual(self.play(context)[1], ['b.py', 'c.py', 'a.py'])
+
+    def test_without_a_hint_the_modules_run_by_ascending_seconds_and_ties_by_path(self):
+        context = self.context(['d.py', 'c.py', 'b.py', 'a.py'], {'a.py': 2.0, 'b.py': 1.0, 'c.py': 2.0, 'd.py': 3.0})
+        self.assertEqual(self.play(context)[1], ['b.py', 'a.py', 'c.py', 'd.py'])
+
+    def test_modules_without_seconds_run_after_the_timed_ones_by_path(self):
+        context = self.context(['a.py', 'b.py', 'c.py', 'd.py'], {'d.py': 5.0, 'c.py': 1.0})
+        self.assertEqual(self.play(context)[1], ['c.py', 'd.py', 'a.py', 'b.py'])
+
+    def test_a_hint_is_not_a_result_when_the_module_passes_now(self):
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 1, 'b.py': 3, 'c.py': 2},
+                               [self.line(by='b.py::test_two')])
+        outcome, ran = self.play(context)
+        self.assertEqual(ran, ['b.py', 'a.py', 'c.py'])
+        self.assertEqual(outcome, self.tool.Outcome('survived', None, None))
+        self.assertEqual(context.journal.entries, {})
+
+    def test_a_timeout_in_stage_one_lets_a_later_module_kill(self):
+        context = self.context(['a.py', 'b.py'], {'a.py': 1, 'b.py': 2})
+        outcome, ran = self.play(context, **{'a.py': ('timeout', None), 'b.py': ('fail', 'test_two')})
+        self.assertEqual(ran, ['a.py', 'b.py'])
+        self.assertEqual(outcome, self.tool.Outcome('killed', 1, 'b.py::test_two'))
+
+    def test_a_timeout_without_a_kill_is_a_timeout_after_every_module_ran(self):
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 1, 'b.py': 2, 'c.py': 3})
+        outcome, ran = self.play(context, **{'a.py': ('timeout', None), 'c.py': ('fail', None)})
+        self.assertEqual(ran, ['a.py', 'b.py', 'c.py'])
+        self.assertEqual(outcome, self.tool.Outcome('timeout', None, None))
+
+    def test_a_module_that_breaks_at_import_errors_only_when_nothing_kills_or_times_out(self):
+        context = self.context(['a.py', 'b.py'], {'a.py': 1, 'b.py': 2})
+        outcome, ran = self.play(context, **{'a.py': ('fail', None)})
+        self.assertEqual((outcome, ran), (self.tool.Outcome('error', None, None), ['a.py', 'b.py']))
+
+    def test_the_unit_fallback_still_ends_at_its_first_timeout(self):
+        context = self.context(['a.py'])
+        worker = Scripted(self.tool, {'u1.py': self.tool.Child('timeout', None)})
+        outcome = context.decide(worker, ['u1.py', 'u2.py'], 2)
+        self.assertEqual((outcome, worker.ran), (self.tool.Outcome('timeout', None, None), ['u1.py']))
+
+    def test_a_malformed_stage_two_or_incomplete_line_gives_no_hint_and_is_still_counted(self):
+        lines = ['not json', self.line(by=None), self.line(stage=2, by='c.py::t'), self.line(stage=True, by='c.py::t'),
+                 self.line(status='survived', by='c.py::t'), self.line(mutant=None, by='c.py::t'), '[1]']
+        context = self.context(['a.py', 'b.py', 'c.py'], {'a.py': 1, 'b.py': 2, 'c.py': 3}, lines)
+        self.assertEqual(self.play(context)[1], ['a.py', 'b.py', 'c.py'])
+        self.assertEqual(context.journal.ignored, 7)
+
+
 class SelectionCases(Direct):
     def test_the_distinguishing_segment_skips_every_directory_another_copy_holds(self):
         self.assertEqual(self.tool.distinguishing_segment('a/x/check.py', ['b/x/check.py']), 'a')

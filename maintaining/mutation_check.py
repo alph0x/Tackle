@@ -11,6 +11,10 @@ Stage 1 selects the test modules that name the changed file by stem. When anothe
 and other bytes, a module must also hold the path, the first directory name that no such file shares, an import
 of the file or a from-import of its package; byte-identical copies never narrow each other.
 Every module run stops at its first failing test.
+A mutant's kept modules run with the one that last killed it at stage 1 first (a line of the --journal file of any
+run key names it; it is only a hint, never a result), then the fastest by their unmutated-copy seconds, ties by path.
+A module that times out does not end the mutant in stage 1: the next one runs, and the mutant times out only when
+no module kills it.
 The file maintaining/mutation_relevance.json declares which test modules exercise a source file.
 Its schema is tackle-mutation-relevance/1, with entries of source, tests and reason.
 The tool checks every path against the tracked tree and rejects a bad file with exit 2.
@@ -706,6 +710,7 @@ class Journal:
         self.key = None
         self.entries = {}
         self.ignored = 0
+        self.hints = {}
 
     def accept(self, record, everything):
         """Return the outcome a valid line of this run key carries, or None."""
@@ -722,8 +727,19 @@ class Journal:
             return Outcome('killed', stage, by)
         return None
 
+    def hint(self, record):
+        """Remember the module that killed a mutant at stage 1 in a line of any run key; only the order uses it."""
+        if not isinstance(record, dict) or record.get('schema') != JOURNAL_SCHEMA:
+            return
+        mutant, by = record.get('mutant'), record.get('by')
+        if (record.get('status') == 'killed' and type(record.get('stage')) is int and record['stage'] == 1
+                and isinstance(mutant, str) and isinstance(by, str) and by.split('::')[0]):
+            self.hints[mutant] = by.split('::')[0]
+
     def load(self, key, everything):
-        """Read the earlier lines: keep the valid ones of this run key, the last one per mutant, and count the rest."""
+        """Read the earlier lines: keep the valid ones of this run key, the last one per mutant, and count the rest.
+
+        A stage-1 kill in any line also names the module that runs first for that mutant; it is no result."""
         self.key = key
         for line in self.log.previous.splitlines():
             if not line.strip():
@@ -733,6 +749,7 @@ class Journal:
             except ValueError:
                 self.ignored += 1
                 continue
+            self.hint(record)
             outcome = self.accept(record, everything)
             if outcome is None:
                 self.ignored += 1
@@ -995,6 +1012,7 @@ class Context:
         self.seen_excluded = {}
         self.available = {}
         self.units = {}
+        self.seconds = {}
         self.unit_pass = {}
         self.unit_excluded = set()
         self.blocked = False
@@ -1051,8 +1069,10 @@ class Context:
 
     def screen_module(self, worker, test):
         worker.scope = (None, None)
-        if worker.run_test(test, self.timeout, 'prepare-baseline').kind != 'pass':
-            with self.shared:
+        result = worker.run_test(test, self.timeout, 'prepare-baseline')
+        with self.shared:
+            self.seconds[test] = worker.elapsed
+            if result.kind != 'pass':
                 self.excluded.add(test)
 
     def screen_pair(self, worker, sources, pair):
@@ -1067,22 +1087,34 @@ class Context:
             worker.write(path, sources[path].data)
 
     def stage_one(self, worker, mutant):
-        tests = [test for test in self.relevant[mutant.path]
-                 if test not in self.excluded and (test, mutant.path) not in self.pinned]
+        """Run the kept modules: the one that last killed this mutant first, then the fastest, ties by path."""
+        hint = self.journal.hints.get(mutant.id) if self.journal is not None else None
+        seconds = self.seconds
+        tests = sorted((test for test in self.relevant[mutant.path]
+                        if test not in self.excluded and (test, mutant.path) not in self.pinned),
+                       key=lambda test: (test != hint, test not in seconds, seconds.get(test, 0.0), test))
         return self.decide(worker, tests, 1)
 
     def decide(self, worker, tests, stage):
-        """Run trusted test modules under the mutant: the first failing test kills, a break at import errors."""
-        errored = False
+        """Run trusted test modules under the mutant: the first failing test kills, a break at import errors.
+
+        A timeout ends the unit fallback at once; in stage 1 the next module runs, and the mutant times out only
+        when no module kills."""
+        errored = timed_out = False
         for test in tests:
             result = worker.run_test(test, self.timeout, 'stage1' if stage == 1 else 'unit')
             if result.kind == 'pass':
                 continue
             if result.kind == 'timeout':
-                return Outcome('timeout', None, None)
+                if stage != 1:
+                    return Outcome('timeout', None, None)
+                timed_out = True
+                continue
             if result.first_failure:
                 return Outcome('killed', stage, '%s::%s' % (test, result.first_failure))
             errored = True
+        if timed_out:
+            return Outcome('timeout', None, None)
         return Outcome('error' if errored else 'survived', None, None)
 
     def trusted_families(self, worker, mutant, mutated):

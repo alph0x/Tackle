@@ -522,8 +522,8 @@ class Statuses(ToolCase):
         self.assertEqual(mutants['pkg/pick.py::pick::constant::1']['status'], 'killed')
         self.assertEqual(mutants['pkg/pick.py::pick::constant::1']['by'],
                          'eval/tests/unit/test_pick_value.py::test_second_item_is_not_taken')
-        self.assertEqual(mutants['pkg/pick.py::pick::return-none::1']['by'].split('::')[0],
-                         'eval/tests/unit/test_pick_import.py')
+        self.assertIn(mutants['pkg/pick.py::pick::return-none::1']['by'].split('::')[0],
+                      ('eval/tests/unit/test_pick_import.py', 'eval/tests/unit/test_pick_value.py'))
         self.assertEqual(run.report.lines[-1], 'result: complete')
         self.assertEqual(run.code, 0)
 
@@ -1153,8 +1153,9 @@ class ScenarioReach(ToolCase):
                     log.unlink()
                 run = self.run_tool(self.mapped(listed, tests), env={'MC_LOG': str(log)})
                 self.assertEqual(run.report.mutants[key]['by'].split('::')[0], killer)
-                self.assertEqual(log.read_text().splitlines(), ['test_both.py'] * 3,
-                                 'baseline, byte screen and one mutant, once each')
+                runs = log.read_text().splitlines()
+                self.assertEqual(set(runs), {'test_both.py'})
+                self.assertIn(len(runs), (2, 3), 'baseline and byte screen once each, the mutant at most once')
         plain = self.run_tool(self.mapped([], tests), env={'MC_LOG': str(log)})
         self.assertEqual(plain.report.mutants[key]['by'].split('::')[0], stem)
 
