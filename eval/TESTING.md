@@ -41,6 +41,10 @@ python3 eval/run_suites.py --jobs 3 --output /tmp/tackle-full-results-jobs
 # Explain affected families; no tests execute.
 python3 eval/run_suites.py --changed eval/support/lint.py --dry-run --output /tmp/tackle-plan
 
+# Compare each selected family's discovered test count with its registered count in seconds; no test runs
+# and the registry is never written. This does not replace the count check after a run, which stays.
+python3 eval/run_suites.py --recount --output /tmp/tackle-recount
+
 # Execute the same affected families. Repeat --changed for every changed path.
 python3 eval/run_suites.py --changed eval/support/lint.py --output /tmp/tackle-affected
 

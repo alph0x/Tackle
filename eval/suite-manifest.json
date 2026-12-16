@@ -121,10 +121,10 @@
         "test_suite_index.py",
         "test_concurrent_families.py"
       ],
-      "tests": 65,
+      "tests": 80,
       "source": "eval/tests/tooling/maintaining/suite-integrity",
       "category": "tooling",
-      "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. Concurrent family runs keep results, counts and order, give each family its own temporary directory and run serial families alone."
+      "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. Concurrent family runs keep results, counts and order, give each family its own temporary directory and run serial families alone. The recount reports each selected family's discovered count against its registered count without running a test, and a loader error or crashed child is a difference."
     },
     {
       "path": "eval/tests/product/lint/task-contracts",

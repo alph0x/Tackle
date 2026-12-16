@@ -307,6 +307,51 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
     return report
 
 
+RECOUNT_CHILD = '''import json, sys, unittest
+suite = unittest.TestLoader().discover(sys.argv[1], pattern='test_*.py')
+def failed(tests):
+    return sum(failed(test) if isinstance(test, unittest.TestSuite) else type(test).__name__ == '_FailedTest' for test in tests)
+print()
+print('TACKLE_RECOUNT=' + json.dumps([suite.countTestCases(), failed(suite)]))
+'''
+
+
+def discovered_counts(root, path):
+    """Return (tests, loader errors) from discovery alone in a fresh child, or (None, None) when it gave no result."""
+    with tempfile.TemporaryDirectory(prefix='recount-') as area:
+        child = subprocess.run([sys.executable, '-B', '-c', RECOUNT_CHILD, path], cwd=root,
+                               env=dict(os.environ, TMPDIR=area), capture_output=True)
+    matches = re.findall(rb'^TACKLE_RECOUNT=\[(\d+), (\d+)\]$', child.stdout, re.M)
+    return (int(matches[-1][0]), int(matches[-1][1])) if child.returncode == 0 and matches else (None, None)
+
+
+def recount(root, manifest, output, *, changed=None, phase='development',
+            manifest_baseline=None, manifest_baseline_path=None, manifest_baseline_sha256=None):
+    """Compare each selected family's discovered test count with its registered count; no test runs."""
+    root = root.resolve()
+    selection = plan(root, manifest, changed=changed, phase=phase, manifest_baseline=manifest_baseline,
+                     manifest_baseline_path=manifest_baseline_path,
+                     manifest_baseline_sha256=manifest_baseline_sha256)
+    output.mkdir(parents=True, exist_ok=False)
+    results = []
+    for suite in manifest['suites']:
+        if suite['path'] in selection['selected']:
+            found, errors = discovered_counts(root, suite['path'])
+            matched = found == suite['tests'] and errors == 0
+            results.append(dict(path=suite['path'], discovered=found, expected=suite['tests'],
+                                loader_errors=errors, matched=matched))
+            print(suite['path'], 'MATCH' if matched else 'DIFF', 'discovered=' + str(found),
+                  'expected=' + str(suite['tests']), 'loader_errors=' + str(errors), flush=True)
+    report = dict(passed=all(item['matched'] for item in results) if results else None,
+                  tests=sum(item['discovered'] or 0 for item in results), suites=results, selection=selection,
+                  complete=selection['complete'], registered_tests=selection['registered_tests'],
+                  scope='recount' if results else 'no affected suites')
+    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    if not results:
+        print(json.dumps(report, indent=2), flush=True)
+    return report
+
+
 def positive_integer(text):
     try:
         value = int(text)
@@ -331,7 +376,12 @@ def main():
     parser.add_argument('--jobs', type=positive_integer, default=1,
                         help='Families to run at once; serial families run alone (default 1)')
     parser.add_argument('--dry-run', action='store_true', help='Validate and explain selection without executing tests')
+    parser.add_argument('--recount', action='store_true',
+                        help="Compare each selected family's discovered test count with its registered count; "
+                             'no test runs and nothing is written to the registry')
     args = parser.parse_args()
+    if args.recount and args.dry_run:
+        parser.error('--recount and --dry-run are mutually exclusive')
     manifest = args.manifest or args.root / 'eval/suite-manifest.json'
     try:
         if (args.manifest_baseline is None) != (args.manifest_baseline_sha256 is None):
@@ -347,10 +397,13 @@ def main():
             if baseline_sha256 != args.manifest_baseline_sha256:
                 raise ValueError('manifest baseline SHA-256 does not match supplied digest')
             baseline = json.loads(baseline_bytes)
-        report = run(args.root, json.loads(manifest.read_text()), args.output,
-                     changed=args.changed, phase=args.phase, dry_run=args.dry_run, jobs=args.jobs,
-                     manifest_baseline=baseline, manifest_baseline_path=args.manifest_baseline,
-                     manifest_baseline_sha256=baseline_sha256)
+        options = dict(changed=args.changed, phase=args.phase, manifest_baseline=baseline,
+                       manifest_baseline_path=args.manifest_baseline, manifest_baseline_sha256=baseline_sha256)
+        registry = json.loads(manifest.read_text())
+        if args.recount:
+            report = recount(args.root, registry, args.output, **options)
+        else:
+            report = run(args.root, registry, args.output, dry_run=args.dry_run, jobs=args.jobs, **options)
     except (ValueError, KeyError, OSError) as error:
         message = 'suite discovery rejected: ' + str(error) + '\n'
         if not args.output.exists():
