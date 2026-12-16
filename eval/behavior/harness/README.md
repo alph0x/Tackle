@@ -791,3 +791,33 @@ first observed crossing. The final settled total determines the overshoot;
 sampling does not establish a bound of one model call. Configure headroom at
 least twice the largest observed model call. Interrupted episodes are recorded
 before exit, and record-bound credentials are refused before session launch.
+
+Each observed episode records whether the participant attempted to reach the
+skill and whether the skill's rules were exposed, derived from the rollouts of
+all its sessions with the same classification as the Claude subscription
+route: every call that names the skill is exposure, whatever its exit code or
+output. A *call* is a rollout `response_item` whose type ends in `_call`; it
+names the skill when its JSON text contains `skills/tackle/` or
+`tackle/SKILL.md`. A call that fails, is rejected before it runs or never
+returns an output still counts as reached. A word such as `tackle` alone is
+not an attempt. `episode.json` holds `skill_attempted`, true when any session
+has a naming call, on both arms and also for an interrupted episode; an
+unobserved episode launched nothing and records false.
+
+On the control arm the protocol line's `rule_exposure` is true, and the episode
+is `invalid` with `control arm exposed to the skill`, when any session has a
+naming call, when any call output returns an install line, or when a developer
+message lists a `tackle` skill under any root. Install lines are the stripped
+lines of 16 or more characters of the `--install` files, minus every line that
+also occurs in the episode's fixture files; strings that are themselves JSON
+are decoded and searched too. Pass `--install` to a control run for this
+content check; the install is then read before any session launches. On the
+method arm `rule_exposure` stays false, and every completed session, not only
+the first, must list the skill under the staged root, otherwise the episode is
+`invalid` with `method arm skill not listed`. The reasons are checked in this
+order: credential, control exposure, method arm not listed, then the exit,
+timeout and cap handling, then the oracle. Both new reasons stop the run with
+exit 1 after the record, and no later entry launches. An interrupted episode
+keeps outcome `error` and reason `interrupted` and derives both fields from the
+sessions it retained. A refinement for refused or failed Codex reads waits for
+evidence from the real command-line tool.

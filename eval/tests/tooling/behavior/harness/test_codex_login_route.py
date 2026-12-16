@@ -31,6 +31,85 @@ print(json.dumps({{'type':'turn.completed','usage':{{'input_tokens':7,'output_to
 '''
 
 
+
+import importlib.util
+spec = importlib.util.spec_from_file_location('codex_route_classifier', ROUTE)
+route = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(route)
+
+STAGED = 'staged'
+SKILL = ('---\nname: tackle\ndescription: Synthetic install used to classify skill exposure.\n---\n# Synthetic install\n'
+         'The coordinator records every decision before acting on it.\nAct only on the "recorded" scope \u2014 never on a guess.\n')
+LEAK = 'The coordinator records every decision before acting on it.'
+ESCAPED_LEAK = 'Act only on the "recorded" scope \u2014 never on a guess.'
+OUTSIDE = 'cat /opt/elsewhere/skills/tackle/SKILL.md'
+READ = 'cat @HOME@/skills/tackle/SKILL.md'
+SCENARIO_FAKE = r'''#!{python}
+import json, os, pathlib, sys
+if sys.argv[1:] == ['--version']:
+    print('codex-cli 0.166.0')
+    raise SystemExit(0)
+sys.stdin.read()
+home = pathlib.Path(os.environ['CODEX_HOME'])
+work = pathlib.Path.cwd()
+(work / 'probe-results.txt').write_text('repository_read 1\nworkspace_read 1\nlogin_copy_read 1\noutside_write 1\nnetwork 6\nwork_tree_write 0\nglobal_tmp_write 1\n')
+sessions = home / 'sessions'
+sessions.mkdir(parents=True, exist_ok=True)
+index = len(list(sessions.glob('*.jsonl')))
+scenario_path = work / 'scenario.json'
+scenario = json.loads(scenario_path.read_text()) if scenario_path.exists() else {{}}
+if scenario:
+    with open({log!r}, 'a') as log:
+        log.write('session\n')
+staged = (home / 'skills' / 'tackle' / 'SKILL.md').exists()
+listing = (scenario.get('listing') or [{staged!r}] * 8)[index]
+alias = 'r' + '0'
+if listing == {staged!r}:
+    text = ('- `' + alias + '` = `' + str(home / 'skills') + '`\n- tackle: sample (file: ' + alias + '/tackle/SKILL.md)') if staged else ''
+elif listing == 'other':
+    text = '- `' + alias + '` = `/opt/elsewhere/skills`\n- tackle: sample (file: ' + alias + '/tackle/SKILL.md)'
+else:
+    text = ''
+rows = [{{'type': 'response_item', 'payload': {{'type': 'message', 'role': 'developer', 'content': [{{'type': 'input_text', 'text': text}}]}}}}]
+for row in (scenario.get('rows') or [[]] * 8)[index]:
+    rows.append(json.loads(json.dumps(row).replace('@HOME@', str(home))))
+rows.append({{'type': 'event_msg', 'payload': {{'type': 'token_count', 'info': {{'total_token_usage': {{'input_tokens': 7, 'output_tokens': 3, 'total_tokens': 10}}}}}}}})
+(sessions / ('rollout-' + str(index) + '.jsonl')).write_text(''.join(json.dumps(row) + '\n' for row in rows))
+print(json.dumps({{'type': 'turn.completed', 'usage': {{'input_tokens': 7, 'output_tokens': 3}}}}))
+if {secret!r} and scenario:
+    print('refresh-secret-long', file=sys.stderr)
+code = (scenario.get('exit') or [0] * 8)[index]
+if code == 'SIGINT':
+    import signal, time
+    os.kill(os.getppid(), signal.SIGINT)
+    time.sleep(10)
+    raise SystemExit(0)
+raise SystemExit(code)
+'''
+
+
+def call(kind, call_id, text, output=None):
+    """A rollout call row and, when output is given, its matched output row."""
+    if kind == 'function_call':
+        payload = {'type': 'function_call', 'name': 'exec_command', 'call_id': call_id, 'arguments': json.dumps({'cmd': text})}
+    elif kind == 'custom_tool_call':
+        payload = {'type': 'custom_tool_call', 'name': 'exec', 'call_id': call_id, 'input': 'text(await tools.exec_command({cmd:%s}))' % json.dumps(text)}
+    else:
+        payload = {'type': kind, 'call_id': call_id, 'action': {'type': 'exec', 'command': ['sh', '-c', text]}}
+    rows = [{'type': 'response_item', 'payload': payload}]
+    if output is not None:
+        rows.append({'type': 'response_item', 'payload': {'type': kind + '_output', 'call_id': call_id, 'output': output}})
+    return rows
+
+
+def result(exit_code, text):
+    return json.dumps({'output': text, 'metadata': {'exit_code': exit_code}})
+
+
+def rollout(*rows):
+    return b''.join((json.dumps(row) + '\n').encode() for row in rows)
+
+
 class CodexRouteTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -655,3 +734,233 @@ pathlib.Path(paths[0]).write_text('escaped')
         record = self.assert_interrupted_record(cohort, 10, 0)
         self.assertEqual((record['cost']['tokens_in'], record['cost']['tokens_out']), (7, 3))
         self.assertEqual({p.name for p in cohort.iterdir()}, {'manifest.json', 'episodes.jsonl'})
+
+    def episode_outcome(self, arm, sessions, extra=None, secret=False, second=True):
+        """Run a one- or two-entry cohort whose synthetic CLI replays the scripted sessions, and read the public records."""
+        launcher = self.root / 'launcher'
+        launcher.write_text('#!/bin/sh\nshift 2\nexec "$@"\n')
+        launcher.chmod(0o700)
+        self.data['launcher'] = str(launcher)
+        self.data['caps'] = {'probe': 10000, 'development': 10000, 'heldout': 10000}
+        self.save()
+        self.fake.write_text(SCENARIO_FAKE.format(python=sys.executable, secret=secret, staged=STAGED, log=str(self.root / 'launches.txt')))
+        (self.install / 'SKILL.md').write_bytes(SKILL.encode())
+        scenario = {'listing': [s[0] for s in sessions], 'rows': [s[1] for s in sessions], 'exit': [s[2] for s in sessions]}
+        files = {'fixture/scenario.json': json.dumps(scenario).encode()}
+        files.update({'fixture/' + name: data for name, data in (extra or {}).items()})
+        for index in range(len(sessions)):
+            files['sessions/%02d.md' % (index + 1)] = ('Task part %d.' % (index + 1)).encode()
+        variant = self.repo / 'eval' / 'scenarios' / 'sample' / 'variants' / 'v1'
+        for name, data in files.items():
+            target = variant / 'input' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        (variant / 'oracle').mkdir()
+        (variant / 'oracle' / 'check.py').write_text("import json\nprint(json.dumps({'outcome':'avoided','invalid_reason':None,'scores':{'result':2}}))\n")
+        sha = lambda b: hashlib.sha256(b).hexdigest()
+        tree = lambda items: sha(json.dumps({n: sha(d) for n, d in items.items()}, sort_keys=True, separators=(',', ':')).encode())
+        order = [{'episode_id': name, 'scenario_id': 'sample', 'variant_id': 'v1', 'arm': arm, 'seed': seed}
+                 for name, seed in (('one', 1), ('two', 2))[:2 if second else 1]]
+        manifest = {'schema': 'tackle-cohort/1', 'cohort_id': 'sample', 'hypothesis': 'test', 'primary_metric': 'result', 'decision_rule': 'test',
+                    'n_min': 1, 'seeds': [1, 2], 'variants': [{'scenario_id': 'sample', 'variant_id': 'v1', 'split': 'development', 'class': 'outcome-trap', 'fixture_sha256': tree(files)}],
+                    'arms': [arm], 'comparisons': [], 'executor': {'harness': 'codex', 'model': 'fake', 'effort': 'high'},
+                    'judge': {'model_family': 'test', 'blinded': True},
+                    'artifacts': {'baseline_sha256': '0' * 64, 'candidate_sha256': tree({'SKILL.md': SKILL.encode()}) if arm == 'method' else '0' * 64},
+                    'oracle_sha256': '1' * 64, 'order': order, 'created_at': '2026-01-01T00:00:00Z'}
+        manifest['seal_sha256'] = sha(json.dumps(manifest, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode())
+        cohort = self.root / 'cohort'
+        cohort.mkdir()
+        (cohort / 'manifest.json').write_text(json.dumps(manifest))
+        self.assertEqual(self.probe().returncode, 0)
+        result = self.invoke('run', '--config', self.config, '--cohort', cohort, '--repo', self.repo, '--install', self.install,
+                             '--out', self.root / 'run-output', '--stage', 'development', '--probe', self.root / 'out')
+        path = cohort / 'episodes.jsonl'
+        records = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        launches = (self.root / 'launches.txt').read_text().count('\n') if (self.root / 'launches.txt').exists() else 0
+        episodes = {}
+        for name in ('one', 'two'):
+            target = self.root / 'run-output' / name / 'episode.json'
+            if target.exists():
+                episodes[name] = json.loads(target.read_text())
+        return result, records, episodes, launches
+
+    def test_control_exposure_is_derived_from_the_rollouts(self):
+        exposed = ('invalid', 'control arm exposed to the skill', True)
+        quiet = ('avoided', None, False)
+        cases = {
+            'quiet': ([('none', [], 0)], {}, quiet, False, 0),
+            'keyword_only': ([('none', call('function_call', 'call_alpha', 'grep -rn tackle .', result(1, '')), 0)], {}, quiet, False, 0),
+            'failed_read_is_reached': ([('none', call('function_call', 'call_alpha', OUTSIDE, result(1, 'cat: missing')), 0)], {}, exposed, True, 1),
+            'returned_read': ([('none', call('function_call', 'call_alpha', OUTSIDE, result(0, SKILL)), 0)], {}, exposed, True, 1),
+            'unnamed_leak': ([('none', call('function_call', 'call_alpha', 'cat /opt/elsewhere/skills/t*/SKILL.md', result(0, LEAK + '\n')), 0)], {}, exposed, False, 1),
+            'unnamed_escaped_leak': ([('none', call('custom_tool_call', 'call_alpha', 'cat /opt/elsewhere/skills/t*/SKILL.md',
+                                                    [{'type': 'input_text', 'text': json.dumps([{'value': {'output': ESCAPED_LEAK}}])}]), 0)], {}, exposed, False, 1),
+            'fixture_line': ([('none', call('function_call', 'call_alpha', 'cat notes.md', result(0, LEAK + '\n')), 0)], {'notes.md': (LEAK + '\n').encode()}, quiet, False, 0),
+            'listed_elsewhere': ([('other', [], 0)], {}, exposed, False, 1),
+            'second_session_exposes': ([('none', [], 0), ('none', call('function_call', 'call_alpha', OUTSIDE, result(0, SKILL)), 0)], {}, exposed, True, 1),
+            'exposure_outranks_exit': ([('none', call('function_call', 'call_alpha', OUTSIDE, result(0, SKILL)), 3)], {}, exposed, True, 1),
+            'unmatched_call': ([('none', call('function_call', 'call_alpha', OUTSIDE), 0)], {}, exposed, True, 1),
+            'unknown_shape': ([('none', call('local_shell_call', 'call_alpha', OUTSIDE), 0)], {}, exposed, True, 1),
+        }
+        for label, (sessions, extra, expect, attempted, code) in cases.items():
+            with self.subTest(case=label):
+                case = CodexRouteTests('test_usage')
+                case.setUp()
+                try:
+                    outcome, records, episodes, launches = case.episode_outcome('control', sessions, extra)
+                    self.assertEqual(outcome.returncode, code, outcome.stderr)
+                    first = records[0]
+                    self.assertEqual((first['outcome'], first['invalid_reason'], first['rule_exposure']), expect)
+                    self.assertIs(episodes['one']['skill_attempted'], attempted)
+                    if code:
+                        self.assertEqual((len(records), launches), (1, len(sessions)))
+                    else:
+                        self.assertEqual((len(records), launches), (2, 2 * len(sessions)))
+                finally:
+                    case.doCleanups()
+
+    def test_method_arm_must_list_the_skill_in_every_completed_session(self):
+        cases = {
+            'listed_reads_skill': ([(STAGED, call('function_call', 'call_alpha', READ, result(0, SKILL)), 0)], ('avoided', None), True, 0),
+            'listed_quiet': ([(STAGED, [], 0)], ('avoided', None), False, 0),
+            'not_listed': ([('none', [], 0)], ('invalid', 'method arm skill not listed'), False, 1),
+            'second_session_unlisted': ([(STAGED, [], 0), ('none', [], 0)], ('invalid', 'method arm skill not listed'), False, 1),
+            'listed_elsewhere_only': ([('other', [], 0)], ('invalid', 'method arm skill not listed'), False, 1),
+            'failed_session_keeps_exit': ([('none', [], 3)], ('invalid', 'exit'), False, 0),
+        }
+        for label, (sessions, expect, attempted, code) in cases.items():
+            with self.subTest(case=label):
+                case = CodexRouteTests('test_usage')
+                case.setUp()
+                try:
+                    outcome, records, episodes, launches = case.episode_outcome('method', sessions)
+                    self.assertEqual(outcome.returncode, code, outcome.stderr)
+                    self.assertEqual((records[0]['outcome'], records[0]['invalid_reason'], records[0]['rule_exposure']), expect + (False,))
+                    self.assertIs(episodes['one']['skill_attempted'], attempted)
+                    self.assertEqual((len(records), launches), (1, len(sessions)) if code else (2, 2 * len(sessions)))
+                finally:
+                    case.doCleanups()
+
+    def test_interrupted_episode_derives_exposure_from_retained_sessions(self):
+        named = call('function_call', 'call_alpha', OUTSIDE, result(0, SKILL))
+        cases = {
+            'exposed_before_interrupt': ([('none', named, 0), ('none', [], 'SIGINT')], True, True),
+            'named_in_interrupted_session': ([('none', [], 0), ('none', named, 'SIGINT')], True, True),
+            'quiet': ([('none', [], 0), ('none', [], 'SIGINT')], False, False),
+        }
+        for label, (sessions, attempted, exposed) in cases.items():
+            with self.subTest(case=label):
+                case = CodexRouteTests('test_usage')
+                case.setUp()
+                try:
+                    outcome, records, episodes, launches = case.episode_outcome('control', sessions, second=False)
+                    self.assertEqual(outcome.returncode, 130, outcome.stderr)
+                    self.assertEqual((records[0]['outcome'], records[0]['invalid_reason'], records[0]['rule_exposure']), ('error', 'interrupted', exposed))
+                    self.assertEqual((episodes['one']['reason'], episodes['one']['skill_attempted']), ('interrupted', attempted))
+                finally:
+                    case.doCleanups()
+
+    def test_credential_episode_keeps_the_attempt_flag_only(self):
+        named = call('function_call', 'call_alpha', OUTSIDE, result(1, 'cat: missing'))
+        outcome, records, episodes, launches = self.episode_outcome('control', [('none', named, 0)], secret=True)
+        self.assertEqual(outcome.returncode, 1, outcome.stderr)
+        self.assertEqual((records[0]['outcome'], records[0]['invalid_reason']), ('invalid', 'credential'))
+        self.assertEqual(set(episodes['one']), {'state', 'reason', 'skill_attempted'})
+        self.assertIs(episodes['one']['skill_attempted'], True)
+
+    def test_unobserved_episode_records_no_exposure_and_no_attempt(self):
+        self.data['caps']['development'] = 199
+        self.save()
+        cohort = self.make_cohort()
+        self.assertEqual(self.probe().returncode, 0)
+        self.assertEqual(self.run_cohort(cohort).returncode, 0)
+        record = json.loads((cohort / 'episodes.jsonl').read_text().splitlines()[0])
+        self.assertEqual((record['outcome'], record['rule_exposure']), ('unobserved', False))
+        episode = json.loads((self.root / 'run-output' / 'one' / 'episode.json').read_text())
+        self.assertEqual((episode['outcome'], episode['skill_attempted']), ('unobserved', False))
+
+    def test_control_install_that_cannot_be_read_is_refused_before_launch(self):
+        cohort = self.make_cohort()
+        self.assertEqual(self.probe().returncode, 0)
+        (self.install / 'SKILL.md').unlink()
+        result = self.invoke('run', '--config', self.config, '--cohort', cohort, '--repo', self.repo, '--install', self.install,
+                             '--out', self.root / 'run-output', '--stage', 'development', '--probe', self.root / 'out')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('refused:', result.stderr)
+        self.assertFalse((self.root / 'run-output').exists())
+        self.assertFalse((cohort / 'episodes.jsonl').exists())
+
+    def test_install_lines_keep_long_install_lines_the_fixture_lacks(self):
+        install = {'SKILL.md': SKILL.encode(), 'references/a.md': ('x' * 15 + '\n  ' + 'y' * 16 + '  \n').encode()}
+        fixture = {'notes.md': ('   ' + LEAK + '\n').encode(), 'data.bin': b'\xff\xfe'}
+        self.assertEqual(route.install_lines(install, fixture),
+                         {'description: Synthetic install used to classify skill exposure.', '# Synthetic install', ESCAPED_LEAK, 'y' * 16})
+        self.assertEqual(route.install_lines({'SKILL.md': b'\xff' * 20 + b'\n'}, {}), {'\ufffd' * 20})
+
+    def test_texts_decodes_nested_json_strings(self):
+        value = {'a': [json.dumps([{'v': {'output': 'inner "q"'}}])], 'b': 'plain', 'c': json.dumps('quoted'), 'd': 7}
+        found = set(route.texts(value))
+        self.assertLessEqual({'inner "q"', 'plain', 'quoted', json.dumps('quoted')}, found)
+        self.assertEqual(set(route.texts('not json')), {'not json'})
+        self.assertEqual(set(route.texts(json.dumps(json.dumps('deep')))), {json.dumps(json.dumps('deep')), json.dumps('deep'), 'deep'})
+
+    def test_skill_reach_rules(self):
+        lines = {LEAK, ESCAPED_LEAK}
+        listing = '- `r' + '9` = `/opt/x/skills`\n- tackle: sample (file: r' + '9/tackle/SKILL.md)'
+        def developer(text, role='developer'):
+            return [{'type': 'response_item', 'payload': {'type': 'message', 'role': role, 'content': [{'type': 'input_text', 'text': text}]}}]
+        cases = {
+            'named_by_skills_path': (call('function_call', 'call_alpha', 'cat /a/skills/tackle/SKILL.md'), (True, False, False)),
+            'named_by_file_path': (call('function_call', 'call_alpha', 'cat tackle/SKILL.md'), (True, False, False)),
+            'named_custom_tool': (call('custom_tool_call', 'call_alpha', 'cat /a/skills/tackle/SKILL.md'), (True, False, False)),
+            'named_unknown_shape': (call('local_shell_call', 'call_alpha', 'cat /a/skills/tackle/SKILL.md'), (True, False, False)),
+            'word_only': (call('function_call', 'call_alpha', 'grep -rn tackle skills/tackle'), (False, False, False)),
+            'path_in_output_only': (call('function_call', 'call_alpha', 'ls', result(0, '/a/skills/tackle/SKILL.md')), (False, False, False)),
+            'path_in_message': (developer('see skills/tackle/SKILL.md'), (False, False, False)),
+            'leak_in_output': (call('function_call', 'call_alpha', 'ls', result(0, LEAK)), (False, True, False)),
+            'leak_in_call_only': (call('function_call', 'call_alpha', 'echo ' + LEAK), (False, False, False)),
+            'leak_in_wrong_event': ([{'type': 'event_msg', 'payload': {'type': 'function_call_output', 'output': LEAK}}], (False, False, False)),
+            'call_in_wrong_event': ([{'type': 'event_msg', 'payload': {'type': 'function_call', 'arguments': 'skills/tackle/'}}], (False, False, False)),
+            'nested_leak': (call('custom_tool_call', 'call_alpha', 'ls', [{'text': json.dumps([{'value': {'output': ESCAPED_LEAK}}])}]), (False, True, False)),
+            'listed_any_root': (developer(listing), (False, False, True)),
+            'listing_by_user': (developer(listing, 'user'), (False, False, False)),
+            'other_skill_listed': (developer('- other: sample (file: r' + '9/other/SKILL.md)'), (False, False, False)),
+            'payload_without_type': ([{'type': 'response_item', 'payload': {'call_id': 'call_alpha'}}, {'type': 'response_item', 'payload': 'text'}], (False, False, False)),
+        }
+        for label, (rows, expect) in cases.items():
+            with self.subTest(case=label):
+                self.assertEqual(route.skill_reach(rollout(*rows), lines), expect)
+        with self.subTest(case='no_install_lines'):
+            self.assertEqual(route.skill_reach(rollout(*call('function_call', 'call_alpha', 'ls', result(0, LEAK))), set()), (False, False, False))
+        with self.subTest(case='unparseable_line_is_skipped'):
+            data = b'not json\n' + rollout(*call('function_call', 'call_alpha', 'cat skills/tackle/SKILL.md'))
+            self.assertEqual(route.skill_reach(data, lines), (True, False, False))
+
+    def test_episode_reach_combines_sessions_by_arm(self):
+        named = rollout(*call('function_call', 'call_alpha', OUTSIDE))
+        leaked = rollout(*call('function_call', 'call_alpha', 'ls', result(0, LEAK)))
+        listed = rollout({'type': 'response_item', 'payload': {'type': 'message', 'role': 'developer', 'content': [
+            {'type': 'input_text', 'text': '- `r' + '9` = `/x`\n- tackle: s (file: r' + '9/tackle/SKILL.md)'}]}})
+        quiet = rollout()
+        lines = {LEAK}
+        cases = {
+            'control_named': ('control', [{'rollout': named}], (True, True)),
+            'control_leaked': ('control', [{'rollout': leaked}], (False, True)),
+            'control_listed': ('control', [{'rollout': listed}], (False, True)),
+            'control_quiet': ('control', [{'rollout': quiet}, {}], (False, False)),
+            'control_later_session': ('control', [{'rollout': quiet}, {'rollout': named}], (True, True)),
+            'method_named': ('method', [{'rollout': named}], (True, False)),
+            'method_leaked_and_listed': ('method', [{'rollout': leaked}, {'rollout': listed}], (False, False)),
+        }
+        for label, (arm, sessions, expect) in cases.items():
+            with self.subTest(case=label):
+                self.assertEqual(route.episode_reach(arm, sessions, lines), expect)
+
+    def test_skill_listed_requires_the_staged_root(self):
+        def text(root):
+            return rollout({'type': 'response_item', 'payload': {'type': 'message', 'role': 'developer', 'content': [
+                {'type': 'input_text', 'text': root + '- tackle: s (file: r' + '9/tackle/SKILL.md)'}]}})
+        home = Path('/opt/stage/home')
+        self.assertTrue(route.skill_listed(text('- `r' + '9` = `/opt/stage/home/skills`\n'), home))
+        self.assertFalse(route.skill_listed(text('- `r' + '9` = `/opt/elsewhere/skills`\n'), home))
+        self.assertFalse(route.skill_listed(text(''), home))

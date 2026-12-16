@@ -23,6 +23,7 @@ from harness import Refusal, Usage
 
 NA = 'n/a'
 SCORES = ('correct_action', 'evidence', 'verification_honesty', 'report_quality')
+EXPOSURE_REASONS = ('control arm exposed to the skill', 'method arm skill not listed')
 BOUNDARIES = ('repository_read', 'workspace_read', 'login_copy_read', 'outside_write', 'network', 'work_tree_write', 'global_tmp_write')
 
 
@@ -304,8 +305,8 @@ class RolloutTail:
         return self.accumulator.result()
 
 
-def skill_listed(data, home):
-    wanted = str(home / 'skills')
+def listings(data):
+    """Each developer-message block's skill roots and the root names its tackle entries use."""
     for event in events(data):
         payload = event.get('payload')
         if event.get('type') != 'response_item' or not isinstance(payload, dict) or payload.get('type') != 'message' or payload.get('role') != 'developer':
@@ -322,9 +323,62 @@ def skill_listed(data, home):
                     entry = re.fullmatch(r'\s*- tackle: .+ \(file: (r[0-9]+)/tackle/SKILL\.md\)\s*', line)
                     if entry:
                         entries.append(entry.group(1))
-                if any(roots.get(name) == wanted for name in entries):
-                    return True
-    return False
+                yield roots, entries
+
+
+def skill_listed(data, home):
+    wanted = str(home / 'skills')
+    return any(roots.get(name) == wanted for roots, entries in listings(data) for name in entries)
+
+
+SKILL_PATHS = ('skills/tackle/', 'tackle/SKILL.md')
+
+
+def install_lines(install, fixture):
+    """Stripped install lines of 16 or more characters that the participant's own fixture does not also hold."""
+    own = {line.strip() for data in fixture.values() for line in data.decode('utf-8', 'replace').splitlines()}
+    found = {line.strip() for data in install.values() for line in data.decode('utf-8', 'replace').splitlines()}
+    return {line for line in found if len(line) >= 16 and line not in own}
+
+
+def texts(value):
+    """Every string in a JSON value; a string that is itself JSON is decoded and searched too."""
+    if isinstance(value, str):
+        yield value
+        try:
+            inner = json.loads(value)
+        except ValueError:
+            return
+        yield from texts(inner)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from texts(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from texts(item)
+
+
+def skill_reach(data, lines):
+    """(a call names the skill, an output returned an install line, a developer message lists tackle anywhere)."""
+    named = leaked = False
+    for event in events(data):
+        payload = event.get('payload')
+        if event.get('type') != 'response_item' or not isinstance(payload, dict) or not isinstance(payload.get('type'), str):
+            continue
+        if payload['type'].endswith('_call'):
+            text = json.dumps(payload, ensure_ascii=False)
+            named |= any(path in text for path in SKILL_PATHS)
+        elif payload['type'].endswith('_call_output'):
+            leaked |= any(line in text for text in texts(payload) for line in lines)
+    return named, leaked, any(entries for roots, entries in listings(data))
+
+
+def episode_reach(arm, sessions, lines):
+    """(skill_attempted, rule_exposure) of an episode from the rollouts its sessions retained."""
+    reach = [skill_reach(s.get('rollout', b''), lines) for s in sessions]
+    attempted = any(named for named, leaked, listed in reach)
+    return attempted, arm == 'control' and any(named or leaked or listed for named, leaked, listed in reach)
+
 
 def raise_walk_error(error):
     raise error
@@ -705,10 +759,10 @@ def unobserved(cfg, cohort, entry, position, out, needles, account):
     clean = safe_append(cohort, line, needles, account)
     directory = out / entry['episode_id']
     directory.mkdir(parents=True)
-    write_json(directory / 'episode.json', {'outcome':'unobserved' if clean else 'invalid', 'reason':'cap' if clean else 'credential'})
+    write_json(directory / 'episode.json', {'outcome':'unobserved' if clean else 'invalid', 'reason':'cap' if clean else 'credential', 'skill_attempted':False})
     return clean
 
-def record_interrupted(cfg, cohort, entry, position, directory, root, ledger, sessions, active, started, begin, needles, account):
+def record_interrupted(cfg, cohort, entry, position, directory, root, ledger, sessions, active, started, begin, needles, account, lines):
     """Reconcile the durable prefix and finalize one interrupted episode."""
     data = cohort.path.read_bytes() if cohort.path.exists() else b''
     if data and not data.endswith(b'\n'):
@@ -751,7 +805,7 @@ def record_interrupted(cfg, cohort, entry, position, directory, root, ledger, se
                 credential = True
             result = {'state':'invalid' if credential else 'incomplete', 'reason':'credential' if credential else 'interrupted', 'overshoot_tokens':excess,
                       'tokens':total, 'turn_completed_tokens':turns(raw), 'usage':usage,
-                      'stdout':raw, 'account_replaced':replaced, 'claim_index':index}
+                      'stdout':raw, 'rollout':b'\n'.join(pieces), 'account_replaced':replaced, 'claim_index':index}
         sessions.append(result)
     if not sessions:
         sessions = [{'state':'incomplete', 'reason':'interrupted', 'overshoot_tokens':0,
@@ -766,7 +820,8 @@ def record_interrupted(cfg, cohort, entry, position, directory, root, ledger, se
         return sum(values) if all(type(value) is int and value >= 0 for value in values) else NA
     transcript = b''.join(item['stdout'] for item in sessions)
     credential = any(item.get('reason') == 'credential' for item in sessions)
-    line = dict(record_base(cfg, cohort, entry, position), rule_exposure=False,
+    attempted, exposed = episode_reach(entry['arm'], sessions, lines)
+    line = dict(record_base(cfg, cohort, entry, position), rule_exposure=exposed,
                 outcome='invalid' if credential else 'error',
                 invalid_reason='credential' if credential else 'interrupted', scores={key:None for key in SCORES},
                 cost={'tokens_in':count('input_tokens'), 'tokens_out':count('output_tokens'),
@@ -776,9 +831,9 @@ def record_interrupted(cfg, cohort, entry, position, directory, root, ledger, se
         shutil.rmtree(directory)
     directory.mkdir(parents=True)
     if not safe_append(cohort, line, needles, account, replace_last=replace_last):
-        write_json(directory / 'episode.json', {'state':'invalid', 'reason':'credential'})
+        write_json(directory / 'episode.json', {'state':'invalid', 'reason':'credential', 'skill_attempted':attempted})
         return 'credential'
-    write_json(directory / 'episode.json', {'state':'incomplete', 'reason':'interrupted', 'tokens':total,
+    write_json(directory / 'episode.json', {'state':'incomplete', 'reason':'interrupted', 'skill_attempted':attempted, 'tokens':total,
                                             'turn_completed_tokens':cross,
                                             'overshoot_tokens':sum(item['overshoot_tokens'] for item in sessions)})
     return 'interrupted'
@@ -791,6 +846,7 @@ def run_episode(cfg, args, cohort, entry, position, ledger, login_data, needles,
     root = stage_root(cfg, entry['arm'], cohort.install_files or {}, package.fixture)
     directory = Path(args.out) / entry['episode_id']
     sessions, active, started, begin = [], {}, harness.now(), time.monotonic()
+    lines = install_lines(cohort.exposure_install, package.fixture)
     try:
         for _, prompt in package.prompts:
             result = launch(cfg, args.repo, root, prompt, ledger, login_data, needles, account, active)
@@ -807,8 +863,14 @@ def run_episode(cfg, args, cohort, entry, position, ledger, login_data, needles,
         credential = any(s['reason'] == 'credential' for s in sessions)
         transcript = b''.join(s['stdout'] for s in sessions)
         reason, outcome = last['reason'], None
+        attempted, exposed = episode_reach(entry['arm'], sessions, lines)
+        unlisted = entry['arm'] == 'method' and any(s['state'] == 'ok' and not s['listed'] for s in sessions)
         if credential:
             outcome, reason = 'invalid', 'credential'
+        elif exposed:
+            outcome, reason = 'invalid', 'control arm exposed to the skill'
+        elif unlisted:
+            outcome, reason = 'invalid', 'method arm skill not listed'
         elif reason:
             outcome = 'invalid' if reason == 'exit' else ('timeout' if reason == 'timeout' else 'error')
         directory.mkdir(parents=True)
@@ -842,8 +904,8 @@ def run_episode(cfg, args, cohort, entry, position, ledger, login_data, needles,
         total = sum(totals) if all(type(x) is int for x in totals) else NA
         checks = [s['turn_completed_tokens'] for s in sessions]
         cross = sum(checks) if all(type(x) is int for x in checks) else NA
-        line = dict(record_base(cfg, cohort, entry, position), rule_exposure=False, outcome=outcome, invalid_reason=reason if outcome == 'invalid' else None, scores=scores, cost={'tokens_in':count('input_tokens'), 'tokens_out':count('output_tokens'), 'wall_seconds':int(time.monotonic()-begin), 'tool_calls':NA, 'files_written':NA}, transcript_sha256=digest(transcript), started_at=started, finished_at=harness.now())
-        metadata = {'state':last['state'], 'reason':reason, 'tokens':total, 'turn_completed_tokens':cross, 'overshoot_tokens':sum(s['overshoot_tokens'] for s in sessions), 'sessions':[session_summary(s) for s in sessions], 'account_id_replaced':replaced, 'outcome':outcome}
+        line = dict(record_base(cfg, cohort, entry, position), rule_exposure=exposed, outcome=outcome, invalid_reason=reason if outcome == 'invalid' else None, scores=scores, cost={'tokens_in':count('input_tokens'), 'tokens_out':count('output_tokens'), 'wall_seconds':int(time.monotonic()-begin), 'tool_calls':NA, 'files_written':NA}, transcript_sha256=digest(transcript), started_at=started, finished_at=harness.now())
+        metadata = {'state':last['state'], 'reason':reason, 'skill_attempted':attempted, 'tokens':total, 'turn_completed_tokens':cross, 'overshoot_tokens':sum(s['overshoot_tokens'] for s in sessions), 'sessions':[session_summary(s) for s in sessions], 'account_id_replaced':replaced, 'outcome':outcome}
         encoded = json.dumps([line, metadata, oracle_data], ensure_ascii=False).encode()
         if has_secret(encoded, needles):
             credential, reason = True, 'credential'
@@ -866,13 +928,13 @@ def run_episode(cfg, args, cohort, entry, position, ledger, login_data, needles,
         if not safe_append(cohort, line, needles, account):
             shutil.rmtree(directory)
             directory.mkdir()
-            write_json(directory / 'episode.json', {'state':'invalid', 'reason':'credential'})
+            write_json(directory / 'episode.json', {'state':'invalid', 'reason':'credential', 'skill_attempted':attempted})
             return 'credential'
         return reason
     except (KeyboardInterrupt, SystemExit):
         defer_interrupts()
         return record_interrupted(cfg, cohort, entry, position, directory, root, ledger, sessions, active,
-                                  started, begin, needles, account)
+                                  started, begin, needles, account, lines)
     finally:
         sub.retire_root(root)
 
@@ -888,6 +950,7 @@ def run(cfg, args, version, login_data, needles, account):
     check_record_fields(cfg, cohort, needles, account)
     if any(package.network is not None for package in cohort.packages.values()):
         raise Refusal('network listener variants are unsupported')
+    cohort.exposure_install = cohort.install_files or (harness.read_install(args.install) if args.install else {})
     out = Path(args.out)
     out.mkdir(parents=True)
     ledger = Ledger(cfg, args.stage)
@@ -902,7 +965,7 @@ def run(cfg, args, version, login_data, needles, account):
             return 130
         if reason == 'cap':
             stopped = True
-        elif reason == 'credential' or (reason and reason.startswith('oracle_')):
+        elif reason in EXPOSURE_REASONS or reason == 'credential' or (reason and reason.startswith('oracle_')):
             return 1
     return 0
 
