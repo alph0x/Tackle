@@ -4,6 +4,7 @@ The tool is loaded as a module from the checked-out copy, so a mutated copy is t
 start a child use a short command and the tool's own guarded launcher; none of them leaves a process behind.
 The expected values come from the construction of each input, never from the tool output.
 """
+import collections
 import hashlib
 import importlib.util
 import json
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -519,6 +521,506 @@ class ReportCases(FastCase):
     def test_only_the_journal_is_synced_to_disk(self):
         self.assertEqual(self.synced('--timing', self.work / 'timing.jsonl'), 0)
         self.assertGreaterEqual(self.synced('--journal', self.work / 'journal.jsonl'), 10)
+
+
+BASE_FILES = {'p.py': b'p base\n', 'q.py': b'q base\n'}
+LISTING = [('eval/bad', 'eval/bad', 1), ('eval/slow', 'eval/slow', 1), ('eval/kill', 'eval/kill', 1),
+           ('eval/tail', 'eval/tail', 1)]
+LIMIT = 10
+
+
+class Daemon(threading.Thread):
+    """A thread that never keeps a red run alive."""
+
+    def __init__(self, *arguments, **options):
+        super().__init__(*arguments, daemon=True, **options)
+
+
+Ran = collections.namedtuple('Ran', 'kind copy target scope files')
+
+
+class World:
+    """What every stand-in copy did: each child in order, with the bytes and scope of the copy that ran it."""
+
+    def __init__(self, tool, behave):
+        self.tool = tool
+        self.behave = behave
+        self.lock = threading.Lock()
+        self.log = []
+        self.live = 0
+        self.peak = 0
+        self.doubled = False
+
+    def child(self, copy, kind, target, default):
+        with self.lock:
+            self.log.append(Ran(kind, copy.index, target, copy.scope, dict(copy.files)))
+            copy.live += 1
+            self.live += 1
+            self.peak = max(self.peak, self.live)
+            self.doubled = self.doubled or copy.live > 1
+        try:
+            reply = self.behave(kind, copy, target) if self.behave else None
+            return default if reply is None else reply
+        finally:
+            with self.lock:
+                copy.live -= 1
+                self.live -= 1
+
+    def seen(self, kind):
+        return [entry for entry in self.log if entry.kind == kind]
+
+
+class Copy:
+    """A stand-in worker copy: the bytes of two paths, a scope and the children it ran."""
+
+    def __init__(self, world, index):
+        self.world = world
+        self.index = index
+        self.files = dict(BASE_FILES)
+        self.scope = (None, None)
+        self.runner = True
+        self.live = 0
+        self.remaining = None
+
+    def write(self, path, data):
+        self.files[path] = data
+
+    def registry_listing(self):
+        return LISTING
+
+    def run_test(self, test, timeout, phase=None):
+        return self.world.child(self, 'test', test, self.world.tool.Child('pass', None))
+
+    def logged_suites(self, path, timeout, phase):
+        return self.world.child(self, 'suites', '%s:%s' % (path, phase), ('pass', {}))
+
+    def run_family(self, raw, count, remaining):
+        self.remaining = remaining
+        return self.world.child(self, 'family', raw, 'pass')
+
+
+class Stage2(Direct):
+    """Stage-two work over stand-in copies, with threads that a red run cannot leave behind."""
+
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.object(self.tool.threading, 'Thread', Daemon)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def build(self, behave=None, stage2=30):
+        self.world = World(self.tool, behave)
+        context = self.tool.Context({'p.py': ['t_p.py'], 'q.py': ['t_q.py']}, 5, stage2, [])
+        context.registry = self.registry()
+        context.posted = []
+        post = context.post
+
+        def recording(function):
+            task = post(function)
+            context.posted.append(task)
+            return task
+
+        context.post = recording
+        return context
+
+    def settled(self, context):
+        """Every posted task was run or given up: none is left for a copy to take."""
+        self.assertEqual([task for task in context.posted if not task.ticket.empty()], [])
+
+    def copy(self, index):
+        return Copy(self.world, index)
+
+    def mutant(self, path='p.py', number=1):
+        data = ('%s mutated %d\n' % (path[0], number)).encode()
+        source = SimpleNamespace(data=BASE_FILES[path], render=lambda start, end, replacement: ('x = 1\n', data))
+        return SimpleNamespace(id='%s::mutant-%d' % (path, number), path=path, source=source, start=0, end=0,
+                               replacement='', data=data)
+
+    def families(self, *names):
+        return [(name, name, 1) for name in names]
+
+    def thread(self, target):
+        thread = Daemon(target=target)
+        thread.start()
+        self.addCleanup(thread.join, LIMIT)
+        return thread
+
+    def serving(self, context, copies):
+        """Start copies that have no mutant left and wait for posted work until the test dismisses them."""
+        for copy in copies:
+            self.thread(lambda copy=copy: context.idle(copy))
+        self.addCleanup(context.dismiss, len(copies))
+
+    def drive(self, context, copies, mutants):
+        box = []
+
+        def go():
+            try:
+                box.append(self.tool.run_mutants(context, copies, mutants))
+            except BaseException as error:
+                box.append(error)
+
+        thread = Daemon(target=go)
+        thread.start()
+        thread.join(LIMIT)
+        if thread.is_alive():
+            context.registry.stop()
+            context.dismiss(len(copies))
+            self.fail('the run did not end within %d s' % LIMIT)
+        if isinstance(box[0], BaseException):
+            raise box[0]
+        return box[0]
+
+
+class ScreenCases(Stage2):
+    ALL = {'eval/a': True, 'eval/b': True}
+    HALF = {'eval/a': True, 'eval/b': False}
+    NONE = {'eval/a': False, 'eval/b': False}
+
+    def trust(self, baseline, neutral, served):
+        started = threading.Event()
+
+        def behave(kind, copy, target):
+            if kind != 'suites':
+                return None
+            if target.endswith('baseline'):
+                if served:
+                    started.wait(5)
+                return baseline
+            started.set()
+            return neutral
+
+        context = self.build(behave)
+        owner, helper, mutant = self.copy(1), self.copy(2), self.mutant()
+        if served:
+            self.serving(context, [helper])
+        result = context.trusted_families(owner, mutant, mutant.data)
+        return context, result, owner, helper, mutant
+
+    def test_the_two_screens_follow_the_serial_rule_whoever_runs_the_neutral_one(self):
+        rows = [
+            ('both pass', ('pass', self.ALL), ('pass', self.ALL), {'eval/a', 'eval/b'}, set(), {}),
+            ('the baseline fails one', ('failed', self.HALF), ('pass', self.ALL), {'eval/a'}, {'eval/b'}, {}),
+            ('the neutral run fails one', ('pass', self.ALL), ('failed', self.HALF), {'eval/a'}, {'eval/b'}, {}),
+            ('nothing passes and the runner failed', ('failed', self.NONE), ('failed', self.NONE), None,
+             {'eval/a', 'eval/b'}, {'p.py': []}),
+            ('the neutral run times out', ('pass', self.ALL), ('timeout', {}), None, set(), {}),
+            ('the neutral run errors', ('pass', self.ALL), ('error', {}), None, set(), {}),
+            ('the baseline times out', ('timeout', {}), ('pass', self.ALL), None, set(), {}),
+            ('the baseline errors', ('error', {}), ('pass', self.ALL), None, set(), {}),
+        ]
+        for served in (False, True):
+            for label, baseline, neutral, trusted, excluded, units in rows:
+                with self.subTest(served=served, row=label):
+                    context, result, owner, helper, mutant = self.trust(baseline, neutral, served)
+                    self.assertEqual(result, trusted)
+                    self.assertEqual({name for name, _ in context.excluded_families}, excluded)
+                    self.assertEqual((context.blocked, context.units), (trusted is None, units))
+                    self.settled(context)
+                    self.assertEqual((owner.files, owner.scope),
+                                     (dict(BASE_FILES, **{'p.py': mutant.data}), ('p.py', mutant.id)))
+                    self.assertEqual((helper.files, helper.scope), (BASE_FILES, (None, None)))
+                    ran = sorted((entry.target.split(':')[1], entry.copy) for entry in self.world.seen('suites'))
+                    if served:
+                        self.assertEqual(ran, [('stage2-baseline', 1), ('stage2-neutral', 2)])
+                    elif baseline[0] in ('pass', 'failed'):
+                        self.assertEqual(ran, [('stage2-baseline', 1), ('stage2-neutral', 1)])
+                    else:
+                        self.assertEqual(ran, [('stage2-baseline', 1)])
+
+    def test_a_served_neutral_screen_overlaps_the_baseline_in_another_copy(self):
+        context, result, owner, helper, mutant = self.trust(('pass', self.ALL), ('pass', self.ALL), True)
+        baseline, neutral = self.world.seen('suites')
+        self.assertEqual((baseline.target, baseline.copy, baseline.files), ('p.py:stage2-baseline', 1, BASE_FILES))
+        self.assertEqual((neutral.target, neutral.copy, neutral.scope), ('p.py:stage2-neutral', 2, ('p.py', None)))
+        self.assertEqual(neutral.files, dict(BASE_FILES, **{'p.py': self.tool.neutral(BASE_FILES['p.py'])}))
+
+    def test_an_owner_that_ran_its_own_neutral_screen_still_kills_at_stage_two(self):
+        mutated = []
+
+        def behave(kind, copy, target):
+            if kind == 'suites':
+                return ('failed', {'eval/kill': False}) if target.endswith(':stage2') else (
+                    'pass', {'eval/bad': False, 'eval/kill': True})
+            if kind == 'family':
+                return 'fail' if copy.files['p.py'] == mutated[0].data else 'pass'
+
+        context = self.build(behave)
+        owner = self.copy(1)
+        mutated.append(self.mutant())
+        outcome = context.evaluate(owner, mutated[0])
+        self.assertEqual(outcome, self.tool.Outcome('killed', 2, 'eval/kill'))
+        neutral = [entry for entry in self.world.seen('suites') if entry.target.endswith('neutral')]
+        self.assertEqual([(entry.copy, entry.files['p.py']) for entry in neutral],
+                         [(1, self.tool.neutral(BASE_FILES['p.py']))])
+        self.assertEqual(owner.files, BASE_FILES)
+        self.settled(context)
+
+
+class SpreadCases(Stage2):
+    def test_a_failure_in_a_serving_copy_sets_the_verdict_and_the_runner_confirms_it(self):
+        busy, gate = threading.Event(), threading.Event()
+
+        def behave(kind, copy, target):
+            if target == 'eval/slow':
+                busy.set()
+                gate.wait(LIMIT)
+            elif target == 'eval/kill':
+                gate.set()
+                return 'fail'
+            elif kind == 'suites':
+                return ('failed', {'eval/kill': False})
+
+        context = self.build(behave)
+        owner, helper, mutant = self.copy(1), self.copy(2), self.mutant()
+        context.seen_excluded = {'p.py': {'eval/bad'}}
+
+        def serve():
+            busy.wait(LIMIT)
+            context.serve(helper)
+
+        self.thread(serve)
+        survived = self.tool.Outcome('survived', None, None)
+        outcome = context.stage_two(owner, mutant, {'eval/slow', 'eval/kill', 'eval/tail'}, survived)
+        self.assertEqual(outcome, self.tool.Outcome('killed', 2, 'eval/kill'))
+        self.assertEqual([(entry.kind, entry.copy, entry.target) for entry in self.world.log],
+                         [('family', 1, 'eval/slow'), ('family', 2, 'eval/kill'), ('suites', 1, 'p.py:stage2')])
+        kill = self.world.log[1]
+        self.assertEqual((kill.scope, kill.files['p.py']), (('p.py', mutant.id), mutant.data))
+        self.assertEqual((helper.files, helper.scope), (BASE_FILES, (None, None)))
+        self.settled(context)
+
+    def spread(self, names, behave, helpers, stage2=30):
+        context = self.build(behave, stage2)
+        copies = [self.copy(number) for number in range(1, helpers + 2)]
+        self.serving(context, copies[1:])
+        verdict = context.screen_families(copies[0], self.families(*names), self.mutant())
+        return context, verdict, copies
+
+    def test_the_verdict_equals_the_serial_one_with_and_without_serving_copies(self):
+        names = ['eval/a', 'eval/b', 'eval/c']
+        for helpers in (0, 2):
+            for position in range(3):
+                for kind in ('fail', 'timeout'):
+                    with self.subTest(helpers=helpers, position=position, kind=kind):
+                        def behave(_, copy, target):
+                            time.sleep(0.05)
+                            return kind if target == names[position] else None
+
+                        context, verdict, copies = self.spread(names, behave, helpers)
+                        self.assertEqual(verdict, kind)
+                        ran = [entry.target for entry in self.world.seen('family')]
+                        self.assertEqual(len(ran), len(set(ran)))
+                        self.settled(context)
+                        for copy in copies[1:]:
+                            self.assertEqual((copy.files, copy.scope), (BASE_FILES, (None, None)))
+            with self.subTest(helpers=helpers, kind='pass'):
+                context, verdict, _ = self.spread(names, lambda *item: time.sleep(0.05), helpers)
+                self.assertEqual((verdict, len(self.world.seen('family'))), ('pass', 3))
+
+    def test_a_failure_in_the_owner_stops_every_later_family_in_registry_order(self):
+        names = ['eval/a', 'eval/b', 'eval/c', 'eval/d']
+        context, verdict, _ = self.spread(
+            names, lambda kind, copy, target: 'fail' if target == 'eval/b' else None, 0)
+        self.assertEqual((verdict, [entry.target for entry in self.world.seen('family')]),
+                         ('fail', ['eval/a', 'eval/b']))
+
+    def test_the_spread_never_runs_two_children_in_one_copy_or_more_than_the_copies(self):
+        names = ['eval/f%d' % number for number in range(6)]
+        context, verdict, copies = self.spread(names, lambda *item: time.sleep(0.3), 2)
+        self.assertEqual(verdict, 'pass')
+        self.assertEqual(sorted(entry.target for entry in self.world.seen('family')), names)
+        self.assertFalse(self.world.doubled)
+        self.assertTrue(2 <= self.world.peak <= 3, self.world.peak)
+        self.assertEqual({entry.copy for entry in self.world.seen('family')}, {1, 2, 3})
+        for entry in self.world.seen('family'):
+            if entry.copy != 1:
+                self.assertEqual((entry.scope, entry.files['p.py']), (('p.py', 'p.py::mutant-1'), b'p mutated 1\n'))
+
+    def test_one_budget_covers_the_whole_spread(self):
+        def behave(kind, copy, target):
+            time.sleep(min(0.3, copy.remaining))
+            return 'pass' if copy.remaining >= 0.3 else 'timeout'
+
+        names = ['eval/a', 'eval/b', 'eval/c']
+        context, verdict, _ = self.spread(names, behave, 0, stage2=0.5)
+        self.assertEqual((verdict, [entry.target for entry in self.world.seen('family')]),
+                         ('timeout', ['eval/a', 'eval/b']))
+        context, verdict, _ = self.spread(names + ['eval/d'], behave, 1, stage2=0.5)
+        self.assertEqual(verdict, 'timeout')
+
+    def test_two_trusted_families_run_in_two_copies_at_once(self):
+        both = threading.Barrier(2)
+
+        def behave(kind, copy, target):
+            both.wait(LIMIT / 2)
+
+        context, verdict, copies = self.spread(['eval/a', 'eval/b'], behave, 1)
+        self.assertEqual(verdict, 'pass')
+        self.assertEqual(sorted((entry.target, entry.copy) for entry in self.world.seen('family')),
+                         [('eval/a', 1), ('eval/b', 2)])
+
+
+class ServeCases(Stage2):
+    def test_a_copy_serves_another_path_only_after_its_own_mutant_is_restored(self):
+        baseline_up, neutral_ran = threading.Event(), threading.Event()
+        base_p, base_q = BASE_FILES['p.py'], BASE_FILES['q.py']
+        later = []
+
+        def behave(kind, copy, target):
+            if target == 't_p.py':
+                if copy.scope[1] == 'p.py::mutant-1':
+                    baseline_up.wait(LIMIT)
+                else:
+                    later.append(neutral_ran.is_set())
+                return self.tool.Child('fail', 'test_p')
+            if target == 'q.py:stage2-baseline':
+                baseline_up.set()
+                neutral_ran.wait(LIMIT)
+                return ('pass', {'eval/bad': False, 'eval/dep': True})
+            if target == 'q.py:stage2-neutral':
+                neutral_ran.set()
+                return ('pass', {'eval/bad': False, 'eval/dep': copy.files['p.py'] == base_p})
+            if target == 'eval/dep':
+                return 'fail' if copy.files['q.py'] != base_q else 'pass'
+            if target == 'q.py:stage2':
+                return ('failed', {'eval/bad': False, 'eval/dep': False})
+
+        context = self.build(behave)
+        entries = []
+        for name in ('serve', 'idle'):
+            def watched(worker, original=getattr(context, name)):
+                entries.append((worker.scope, dict(worker.files)))
+                return original(worker)
+
+            setattr(context, name, watched)
+        mutants = [self.mutant('p.py'), self.mutant('q.py'), self.mutant('p.py', 2)]
+        results = self.drive(context, [self.copy(1), self.copy(2)], mutants)
+        killed = self.tool.Outcome('killed', 1, 't_p.py::test_p')
+        self.assertEqual(results, {'p.py::mutant-1': killed, 'p.py::mutant-2': killed,
+                                   'q.py::mutant-1': self.tool.Outcome('killed', 2, 'eval/dep')})
+        self.assertEqual(later, [True], 'a copy took its next mutant before it served the posted screen')
+        self.assertTrue(entries)
+        self.assertEqual([item for item in entries if item != ((None, None), BASE_FILES)], [])
+        baseline, neutral = [entry for entry in self.world.seen('suites') if 'stage2-' in entry.target]
+        self.assertNotEqual(baseline.copy, neutral.copy)
+        self.assertEqual(neutral.files['p.py'], base_p)
+        self.settled(context)
+
+    def test_workers_that_are_all_inside_stage_two_serve_nobody_and_finish_within_the_budget(self):
+        barrier, together, again = threading.Barrier(3), threading.Barrier(3), threading.Barrier(3)
+
+        def behave(kind, copy, target):
+            if kind == 'test':
+                barrier.wait(LIMIT)
+            elif kind == 'suites':
+                if target.endswith(':stage2'):
+                    return ('failed', {'eval/kill': False})
+                return ('pass', {'eval/bad': False, 'eval/slow': True, 'eval/kill': True, 'eval/tail': False})
+            elif target == 'eval/slow':
+                together.wait(LIMIT)
+            elif target == 'eval/kill':
+                again.wait(LIMIT)
+                return 'fail'
+
+        context = self.build(behave, stage2=LIMIT)
+        mutants = [self.mutant('p.py', number) for number in (1, 2, 3)]
+        started = time.monotonic()
+        results = self.drive(context, [self.copy(number) for number in (1, 2, 3)], mutants)
+        self.assertLess(time.monotonic() - started, LIMIT)
+        self.assertEqual({item.id: results[item.id] for item in mutants},
+                         {item.id: self.tool.Outcome('killed', 2, 'eval/kill') for item in mutants})
+        for item in mutants:
+            ran = [(entry.copy, entry.target) for entry in self.world.seen('family') if entry.scope[1] == item.id]
+            owner = ran[0][0]
+            self.assertEqual(ran, [(owner, 'eval/slow'), (owner, 'eval/kill')])
+        self.assertEqual(len({entry.copy for entry in self.world.seen('family')}), 3)
+        screens = sorted(entry.target for entry in self.world.seen('suites') if 'stage2-' in entry.target)
+        self.assertEqual(screens, ['p.py:stage2-baseline', 'p.py:stage2-neutral'])
+        self.settled(context)
+
+    def test_one_worker_runs_every_mutant_and_all_of_its_own_posted_work(self):
+        def behave(kind, copy, target):
+            if kind == 'suites':
+                if target.endswith(':stage2'):
+                    return ('failed', {'eval/kill': False})
+                return ('pass', {'eval/bad': False, 'eval/slow': True, 'eval/kill': True, 'eval/tail': False})
+            if target == 'eval/kill':
+                return 'fail'
+
+        context = self.build(behave)
+        results = self.drive(context, [self.copy(1)], [self.mutant('p.py', 1), self.mutant('p.py', 2)])
+        self.assertEqual(results, {'p.py::mutant-%d' % number: self.tool.Outcome('killed', 2, 'eval/kill')
+                                   for number in (1, 2)})
+        self.assertEqual([entry.target for entry in self.world.seen('family')], ['eval/slow', 'eval/kill'] * 2)
+        self.settled(context)
+
+    def test_a_failing_mutant_ends_the_run_while_other_copies_wait_to_serve(self):
+        def behave(kind, copy, target):
+            if target == 't_p.py':
+                raise RuntimeError('boom')
+
+        context = self.build(behave)
+        with self.assertRaises(RuntimeError):
+            self.drive(context, [self.copy(1), self.copy(2)], [self.mutant('p.py')])
+
+    def test_idle_copies_wait_for_posted_work_until_they_are_dismissed(self):
+        context = self.build()
+        server = self.thread(lambda: context.idle(self.copy(1)))
+        server.join(0.7)
+        self.assertTrue(server.is_alive(), 'a copy left before it was dismissed')
+        context.dismiss(1)
+        server.join(LIMIT)
+        self.assertFalse(server.is_alive())
+
+    def test_an_idle_copy_takes_posted_work_and_its_owner_waits_for_the_result(self):
+        context = self.build()
+        running = threading.Event()
+
+        def slow(copy):
+            running.set()
+            time.sleep(0.8)
+            return copy.index
+
+        self.serving(context, [self.copy(2)])
+        task = context.post(slow)
+        self.assertTrue(running.wait(LIMIT))
+        self.assertEqual(context.finish(task, self.copy(1)), 2)
+        self.settled(context)
+
+    def test_an_owner_runs_posted_work_nobody_has_taken_itself(self):
+        context = self.build()
+        task = context.post(lambda copy: copy.index)
+        self.assertEqual(context.finish(task, self.copy(1)), 1)
+        self.settled(context)
+
+    def test_a_task_runs_once_and_a_cancelled_one_never_runs(self):
+        context = self.build()
+        ran = []
+        cancelled = context.post(lambda copy: ran.append(copy.index))
+        taken = context.post(lambda copy: ran.append(copy.index))
+        cancelled.cancel()
+        context.serve(self.copy(2))
+        taken.cancel()
+        context.finish(taken, self.copy(3))
+        self.assertEqual(ran, [2])
+        self.settled(context)
+
+    def test_work_that_fails_in_a_serving_copy_fails_its_owner_too(self):
+        context = self.build()
+
+        def broken(copy):
+            raise RuntimeError('broken')
+
+        task = context.post(broken)
+
+        def serve():
+            with self.assertRaises(RuntimeError):
+                context.serve(self.copy(2))
+
+        self.thread(serve).join(LIMIT)
+        with self.assertRaises(RuntimeError):
+            context.finish(task, self.copy(1))
 
 
 if __name__ == '__main__':

@@ -25,6 +25,13 @@ A module that passes the unmutated copy and the neutral mutant of the path decid
 The report then adds a stage2-unit-excluded line per excluded module and a stage2-trusted line per path.
 
 The screens run across all workers, and the stage-2 trust of each path is locked per path.
+A path's two stage-2 trust screens run at once: its owner runs the baseline in its own copy and posts the neutral
+screen, which a worker that has finished a mutant takes; with nobody free the owner runs it itself afterwards.
+A survivor's directly run families start in registry order in the owner's copy and in the copies of workers
+between mutants, at most one child per copy and never more than --workers at once. The first family that does not
+pass stops every later start and sets the verdict, and the runner's own call still confirms every kill.
+A worker serves only between its own mutants, with its copy restored and its scope empty; the owner runs any
+posted work that no worker has claimed, so no run waits for help that never comes.
 The checkout is compared after the screens, after every 25th finished mutant and at the end: names, modes,
 object ids, stages and index tags must stay equal. A refresh of the index stat data alone adds one
 index-refreshed line and the run goes on.
@@ -941,6 +948,39 @@ class Worker:
         return result
 
 
+class Task:
+    """One piece of posted stage-2 work: it runs once, in the copy of a serving worker or in its owner's."""
+
+    def __init__(self, function):
+        self.function = function
+        self.ticket = queue.Queue()
+        self.ticket.put(None)
+        self.done = threading.Event()
+        self.result = None
+        self.error = None
+
+    def run(self, copy):
+        """Run the work in this copy unless another copy has taken it."""
+        try:
+            self.ticket.get_nowait()
+        except queue.Empty:
+            return
+        try:
+            self.result = self.function(copy)
+        except BaseException as error:
+            self.error = error
+            raise
+        finally:
+            self.done.set()
+
+    def cancel(self):
+        """Give the work up when no copy has taken it yet."""
+        try:
+            self.ticket.get_nowait()
+        except queue.Empty:
+            pass
+
+
 class Context:
     """The shared state of one run: test candidates, exclusions and the stage-2 availability per path."""
 
@@ -966,6 +1006,40 @@ class Context:
         self.watch = None
         self.reused = []
         self.finished = 0
+        self.mail = queue.Queue()
+
+    def post(self, function):
+        """Post stage-2 work for the workers between mutants; its owner runs it when no worker has taken it."""
+        task = Task(function)
+        self.mail.put(task)
+        return task
+
+    def finish(self, task, worker):
+        """Return a task's result: run it in the owner's copy unless a serving copy has taken it, then wait for it."""
+        task.run(worker)
+        task.done.wait()
+        if task.error is not None:
+            raise task.error
+        return task.result
+
+    def serve(self, worker):
+        """Run the posted work that waits now, in the copy of a worker that holds no mutant and no scope."""
+        while True:
+            try:
+                task = self.mail.get_nowait()
+            except queue.Empty:
+                return
+            task.run(worker)
+
+    def idle(self, worker):
+        """Run posted work as it comes, in the copy of a worker with no mutant left, until dismissed."""
+        for task in iter(self.mail.get, None):
+            task.run(worker)
+
+    def dismiss(self, count):
+        """End the idle wait of count workers once no worker holds a mutant."""
+        for _ in range(count):
+            self.mail.put(None)
 
     def prepare(self, workers, sources):
         """Screen every module on the unmutated copy, then every (path, module) pair on the neutral mutant."""
@@ -1019,16 +1093,29 @@ class Context:
         path = mutant.path
         with self.path_locks[path]:
             if path not in self.available:
-                worker.write(path, mutant.source.data)
+                base = mutant.source.data
+
+                def neutral_screen(copy):
+                    copy.write(path, neutral(base))
+                    copy.scope = (path, None)
+                    try:
+                        return copy.logged_suites(path, self.stage2_timeout, 'stage2-neutral')
+                    finally:
+                        copy.write(path, mutated if copy is worker else base)
+                        copy.scope = (path, mutant.id) if copy is worker else (None, None)
+
+                worker.write(path, base)
                 worker.scope = (path, None)
+                second = self.post(neutral_screen)
                 try:
                     runs = [worker.logged_suites(path, self.stage2_timeout, 'stage2-baseline')]
-                    if runs[0][0] in ('pass', 'failed'):
-                        worker.write(path, neutral(mutant.source.data))
-                        runs.append(worker.logged_suites(path, self.stage2_timeout, 'stage2-neutral'))
                 finally:
                     worker.write(path, mutated)
                     worker.scope = (path, mutant.id)
+                if runs[0][0] in ('pass', 'failed'):
+                    runs.append(self.finish(second, worker))
+                else:
+                    second.cancel()
                 seen = {name for _, families in runs for name in families}
                 trusted = {name for name in seen if all(families.get(name) for _, families in runs)}
                 sound = len(runs) == 2 and all(kind in ('pass', 'failed') for kind, _ in runs)
@@ -1078,17 +1165,43 @@ class Context:
             return None
         return [(raw, name, count) for raw, name, count in listing if name in trusted]
 
-    def screen_families(self, worker, families):
-        """Run the trusted families directly within one stage-two budget: 'pass', 'fail' or 'timeout'."""
+    def screen_families(self, worker, families, mutant=None):
+        """Run the trusted families directly within one stage-two budget: 'pass', 'fail' or 'timeout'.
+
+        With a mutant, copies of serving workers take the next family of the same list, each with the mutant's bytes
+        written and restored; the first family that does not pass sets the verdict and no later one starts.
+        """
         deadline = time.monotonic() + self.stage2_timeout
-        for raw, _, count in families:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                return 'timeout'
-            verdict = worker.run_family(raw, count, remaining)
-            if verdict != 'pass':
-                return verdict
-        return 'pass'
+        pending, verdicts, lock = list(families), [], threading.Lock()
+
+        def run(copy):
+            written = False
+            try:
+                while True:
+                    with lock:
+                        if verdicts or not pending:
+                            return
+                        raw, _, count = pending.pop(0)
+                    if copy is not worker and not written:
+                        copy.write(mutant.path, mutant.source.render(mutant.start, mutant.end, mutant.replacement)[1])
+                        copy.scope = (mutant.path, mutant.id)
+                        written = True
+                    remaining = deadline - time.monotonic()
+                    result = 'timeout' if remaining <= 0 else copy.run_family(raw, count, remaining)
+                    if result != 'pass':
+                        with lock:
+                            verdicts.append(result)
+                        return
+            finally:
+                if written:
+                    copy.write(mutant.path, mutant.source.data)
+                    copy.scope = (None, None)
+
+        tasks = [self.post(run) for _ in families[1:]] if mutant is not None else []
+        run(worker)
+        for task in tasks:
+            self.finish(task, worker)
+        return verdicts[0] if verdicts else 'pass'
 
     def confirm(self, worker, mutant, trusted, outcome):
         """Credit the runner's own result under the mutant: only a failing trusted family or run kills."""
@@ -1104,7 +1217,7 @@ class Context:
         """Screen with the trusted families alone when some family is excluded; the runner confirms any failure."""
         families = self.direct_families(worker, mutant.path, trusted)
         if families is not None:
-            verdict = self.screen_families(worker, families)
+            verdict = self.screen_families(worker, families, mutant)
             if verdict == 'timeout':
                 return Outcome('timeout', None, None)
             if verdict == 'pass':
@@ -1176,11 +1289,43 @@ class Context:
 
 def run_mutants(context, workers, mutants):
     results = {}
+    pending = queue.Queue()
+    for mutant in mutants:
+        pending.put(mutant)
+    failures = []
+    retired = queue.Queue()
 
-    def settle(worker, mutant):
-        results[mutant.id] = context.judge(worker, mutant)
+    def work(worker):
+        try:
+            try:
+                while not context.registry.is_stopped():
+                    context.serve(worker)
+                    try:
+                        mutant = pending.get_nowait()
+                    except queue.Empty:
+                        break
+                    results[mutant.id] = context.judge(worker, mutant)
+                    worker.scope = (None, None)
+            finally:
+                retired.put(None)
+            context.idle(worker)
+        except BaseException as error:
+            failures.append(error)
+            context.registry.stop()
 
-    dispatch(context.registry, workers, mutants, settle)
+    threads = [threading.Thread(target=work, args=(worker,)) for worker in workers]
+    context.registry.threads.extend(threads)
+    for thread in threads:
+        thread.start()
+    try:
+        for _ in workers:
+            retired.get()
+    finally:
+        context.dismiss(len(workers))
+    for thread in threads:
+        thread.join()
+    if failures:
+        raise failures[0]
     return results
 
 
