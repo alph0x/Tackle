@@ -78,10 +78,7 @@ class Refused(Exception):
 
 def refusal_of(name, dir_fd):
     """Linked when a failed no-follow open met a symlink, else Unreadable."""
-    try:
-        mode = os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode
-    except OSError:
-        return Unreadable(name)
+    mode = os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode
     return Linked(name) if stat.S_ISLNK(mode) else Unreadable(name)
 
 
@@ -178,9 +175,8 @@ def epoch_of(text):
 
 
 def brief_ok(brief):
-    if not isinstance(brief, str) or '\0' in brief or not brief.startswith('tasks/'):
-        return False
-    return all(part not in ('', '.', '..') for part in brief.split('/'))
+    return (isinstance(brief, str) and '\0' not in brief and brief.startswith('tasks/')
+            and all(part not in ('', '.', '..') for part in brief.split('/')))
 
 
 def board_row(text, task):
@@ -237,19 +233,12 @@ def read_brief(root, brief):
 
 
 def valid_record(b, session):
-    if not isinstance(b, dict) or any(k not in b for k in KEYS) or b['schema'] != SCHEMA or b['session'] != session:
-        return False
-    ttl = b['ttl_seconds']
-    if not all(isinstance(b[k], str) for k in KEYS if k != 'ttl_seconds'):
-        return False
-    if isinstance(ttl, bool) or not isinstance(ttl, int) or not brief_ok(b['brief']):
-        return False
-    if not (TIME.fullmatch(b['bound_at']) and TIME.fullmatch(b['expires_at']) and os.path.isabs(b['workspace'])):
-        return False
-    try:
-        return epoch_of(b['expires_at']) - epoch_of(b['bound_at']) == ttl
-    except ValueError:
-        return False
+    """True for a well-formed record of this session; a malformed timestamp raises ValueError."""
+    return (isinstance(b, dict) and all(k in b for k in KEYS) and b['schema'] == SCHEMA and b['session'] == session
+            and all(isinstance(b[k], str) for k in KEYS if k != 'ttl_seconds') and type(b['ttl_seconds']) is int
+            and brief_ok(b['brief']) and bool(TIME.fullmatch(b['bound_at'])) and bool(TIME.fullmatch(b['expires_at']))
+            and os.path.isabs(b['workspace'])
+            and epoch_of(b['expires_at']) - epoch_of(b['bound_at']) == b['ttl_seconds'])
 
 
 def evaluate(checkout, identity, session, bindings, name, now):
@@ -264,9 +253,10 @@ def evaluate(checkout, identity, session, bindings, name, now):
         return 'unknown', 'invalid-binding', None
     try:
         b = json.loads(raw.decode('utf-8'))
+        valid = valid_record(b, session)
     except ValueError:
-        b = None
-    if not valid_record(b, session):
+        valid = False
+    if not valid:
         return 'unknown', 'invalid-binding', None
     if b['checkout'] != checkout or b['checkout_id'] != identity:
         return 'stale', 'checkout-changed', b
@@ -348,14 +338,14 @@ def cmd_bind(args, cfd, checkout, identity):
         return emit({'error': refusal.reason}, 6)
     try:
         fcntl.flock(bindings, fcntl.LOCK_EX)
-        now = time.time()
+        now = int(time.time())
         for other, name in stored(bindings):
             if other == args.session:
                 continue
             state, _, held = evaluate(checkout, identity, other, bindings, name, now)
             if state == 'bound' and held['task'] == args.task and held['role'] == args.role:
                 return emit({'error': 'conflict', 'holder': other}, 5)
-        bound = int(now)
+        bound = now
         binding = {'schema': SCHEMA, 'session': args.session, 'checkout': checkout, 'checkout_id': identity,
                    'workspace': workspace, 'task': args.task, 'role': args.role, 'brief': brief,
                    'brief_sha256': digest, 'bound_at': stamp(bound), 'expires_at': stamp(bound + args.ttl_seconds),
@@ -380,7 +370,7 @@ def cmd_resolve(args, cfd, checkout, identity):
         return emit({'state': 'unbound', 'reason': None, 'binding': None}, 0)
     try:
         state, reason, binding = evaluate(checkout, identity, args.session, bindings, args.session + '.json',
-                                          time.time())
+                                          int(time.time()))
     finally:
         os.close(bindings)
     return emit({'state': state, 'reason': reason, 'binding': binding}, {'unbound': 0, 'bound': 0, 'stale': 3}.get(state, 4))
@@ -411,7 +401,7 @@ def cmd_list(args, cfd, checkout, identity):
     rows = []
     if bindings is not None:
         try:
-            now = time.time()
+            now = int(time.time())
             for session, name in stored(bindings):
                 state, reason, held = evaluate(checkout, identity, session, bindings, name, now)
                 rows.append({'session': session, 'task': held and held['task'], 'role': held and held['role'],

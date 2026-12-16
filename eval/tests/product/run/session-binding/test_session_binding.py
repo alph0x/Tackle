@@ -157,6 +157,14 @@ class Contract(Base):
             self.state(self.bind('exec-c', tid(2), checkout=crashed), 0, 'bound')
             self.assertEqual(ignore.read_text().splitlines(), ['*'])
 
+    def test_a_correct_gitignore_is_left_alone(self):
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        ignore = self.checkout / '.tackle/bindings/.gitignore'
+        before = os.stat(ignore)
+        self.state(self.bind('exec-2', tid(2)), 0, 'bound')
+        after = os.stat(ignore)
+        self.assertEqual((before.st_ino, before.st_mtime_ns), (after.st_ino, after.st_mtime_ns))
+
     def test_linked_gitignore_is_replaced_not_followed(self):
         (self.checkout / '.tackle/bindings').mkdir(parents=True)
         outside = self.root / 'outside-ignore'
@@ -210,10 +218,26 @@ class Contract(Base):
         self.state(self.bind('exec-2', tid(2)), 0, 'bound')
         self.state(self.resolve('exec-2'), 0, 'bound')
 
-    def test_expired(self):
-        self.state(self.bind('exec-1', tid(1), ttl=1), 0, 'bound')
-        time.sleep(2.2)
+    def test_expiry_holds_from_the_expiry_second(self):
+        data = self.state(self.bind('exec-1', tid(1), ttl=1), 0, 'bound')
+        expires = datetime.strptime(data['binding']['expires_at'], '%Y-%m-%dT%H:%M:%SZ').replace(
+            tzinfo=timezone.utc).timestamp()
+        while int(time.time()) < expires:
+            time.sleep(0.005)
         self.state(self.resolve('exec-1'), 3, 'stale', 'expired')
+        time.sleep(1.2)
+        self.state(self.resolve('exec-1'), 3, 'stale', 'expired')
+
+    def test_board_columns_may_come_in_any_order(self):
+        (self.workspace / 'task-board.md').write_text(
+            '| Status | Task | Brief |\n|---|---|---|\n| In progress | %s | tasks/%s.md |\n'
+            '| Complete | %s | tasks/%s.md |\n' % (tid(1), tid(1), tid(2), tid(2)), encoding='utf-8')
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        self.refused(self.bind('exec-2', tid(2)), 6, 'task-closed')
+        (self.workspace / 'task-board.md').write_text(
+            '| Task | Brief | Status |\n|---|---|---|\n| %s | tasks/%s.md | Complete |\n' % (tid(1), tid(1)),
+            encoding='utf-8')
+        self.state(self.resolve('exec-1'), 3, 'stale', 'task-closed')
 
     def test_checkout_changed(self):
         self.state(self.bind('exec-1', tid(1)), 0, 'bound')
@@ -417,7 +441,7 @@ class Contract(Base):
         stray = '| %s | stray | tasks/stray.md |\n\n' % tid(1)
         short = '| %s | short |\n| %s | x | tasks/y.md | none |\n' % (tid(1), tid(1))
         rows = ''.join(ROW % (t, t, t, s) for t, s in self.statuses.items())
-        prose = 'See x | Task | Brief | Status for the columns.\n'
+        prose = 'Columns: x | Task | Brief | Status | y\n'
         more = ('| %s | Bold | `tasks/%s.md` | none | **Complete** | pending |\n' % (tid(8), tid(8))
                 + '| `%s` | Ticks | `tasks/%s.md` | none | In progress | pending |\n' % (tid(10), tid(10))
                 + '| %s | Spaced | ` tasks/%s.md ` | none | In progress | pending |\n' % (tid(11), tid(11))
