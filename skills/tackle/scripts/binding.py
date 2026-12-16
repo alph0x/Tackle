@@ -48,6 +48,7 @@ import re
 import stat
 import sys
 import time
+import uuid
 
 SCHEMA = 'tackle-binding/1'
 CLOSED = ('Complete', 'Skipped', 'Unverifiable')
@@ -140,7 +141,7 @@ def read_under(root, parts):
 
 
 def write_atomic(directory, name, data):
-    temp = '.tmp-' + os.urandom(8).hex()
+    temp = uuid.uuid4().hex
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=directory)
     try:
         with os.fdopen(fd, 'wb') as handle:
@@ -413,26 +414,26 @@ def cmd_list(args, cfd, checkout, identity):
 
 def absolute(text):
     if not os.path.isabs(text):
-        raise argparse.ArgumentTypeError('path must be absolute')
+        raise ValueError(text)
     return text
 
 
 def pattern(regex):
     def check(text):
         if not re.fullmatch(regex, text):
-            raise argparse.ArgumentTypeError('invalid value %r' % text)
+            raise ValueError(text)
         return text
     return check
 
 
 def ttl(text):
     if not re.fullmatch(r'[0-9]{1,7}', text) or not 1 <= int(text) <= 604800:
-        raise argparse.ArgumentTypeError('ttl must be 1 to 604800 seconds')
+        raise ValueError(text)
     return int(text)
 
 
 def parser():
-    top = argparse.ArgumentParser(prog='binding.py', description='Bind sessions to a checkout, task and role.')
+    top = argparse.ArgumentParser()
     commands = top.add_subparsers(dest='command', required=True)
     for name in ('bind', 'resolve', 'release', 'list'):
         sub = commands.add_parser(name)
