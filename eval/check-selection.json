@@ -50,7 +50,8 @@
     "eval/tests/tooling/maintaining/mutation-check",
     "eval/tests/tooling/maintaining/heldout-blind",
     "eval/tests/tooling/behavior/measurement-cases",
-    "eval/tests/tooling/behavior/ask-or-act-pair"
+    "eval/tests/tooling/behavior/ask-or-act-pair",
+    "eval/tests/product/readiness"
   ],
   "rules": [
     {
@@ -1214,6 +1215,21 @@
       ],
       "exclude": [],
       "reason": "The ask-or-act oracles, the pair rule and the pre-registered manifests are exercised by the complete ask-or-act family."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/project_inventory.py",
+        "skills/tackle/references/guides/project-readiness.md",
+        "skills/tackle/references/guides/invocation.md",
+        "skills/tackle/scripts/README.md",
+        "README.md",
+        "eval/tests/product/readiness/**"
+      ],
+      "families": [
+        "eval/tests/product/readiness"
+      ],
+      "exclude": [],
+      "reason": "The read-only project inventory is run through its real command line, and its guide, route row and catalog rows are read by the same family."
     }
   ],
   "global_patterns": [

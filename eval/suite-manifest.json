@@ -655,6 +655,14 @@
       "source": "eval/behavior/ask_or_act_pair",
       "category": "tooling",
       "purpose": "Ask-or-act oracles reject planted falls and accept valid alternatives; the pair rule rejects a change that lowers one fall rate and raises the other."
+    },
+    {
+      "path": "eval/tests/product/readiness",
+      "files": ["test_project_inventory.py"],
+      "tests": 66,
+      "source": "skills/tackle/scripts/project_inventory.py",
+      "category": "product",
+      "purpose": "The read-only project inventory through its real command line: stack, declared commands with true source lines, instruction files reported present, conflicts as disagreements, generated paths, integrations, durations only from a receipt and every unknown. It runs no discovered command and opens no sensitive or outside file, probes nothing and writes nothing, under traps and a runtime audit; invalid invocation exits 2 with empty stdout. Its guide, route row and catalog rows are read by the same family."
     }
   ]
 }

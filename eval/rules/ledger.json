@@ -3239,8 +3239,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:48",
-        "skills/tackle/scripts/README.md:53",
+        "skills/tackle/scripts/README.md:49",
+        "skills/tackle/scripts/README.md:54",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -4995,7 +4995,7 @@
       "rule_id": "R-INTAKE-11",
       "statement": "Explore writes no workspace, seed, profile, requirements base, delta or source; it ends by offering PLAN, and only an explicit yes enters PLAN.",
       "statement_sha256": "b843470b7e3eb002eb3432a640f91252126ea52f74361b8dbae0da69780835da",
-      "home": "references/guides/invocation.md:39",
+      "home": "references/guides/invocation.md:40",
       "home_fragment": "Explore writes no workspace, seed, profile",
       "units": [],
       "mirrors": [],
@@ -7593,7 +7593,7 @@
       "rule_id": "R-REL-39",
       "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
       "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
-      "home": "skills/tackle/scripts/README.md:84",
+      "home": "skills/tackle/scripts/README.md:85",
       "home_fragment": "## Execution surfaces",
       "units": [],
       "mirrors": [],

@@ -30,6 +30,7 @@ never promise a separate menu entry for an action or a particular prefix in ever
 | **review lessons**, `retro [<workspace>]` / “review the lessons” | Optional learning review; profile writes require separate confirmation | [Retro](retro.md) |
 | `init <name>` | PLAN scaffolding with the existing setup consent | [Scaffold](scaffold.md) |
 | `migrate`, `upgrade` | Explicitly selected, catalog-driven copy-first migration; diagnosis alone does not authorize adoption | [Migrate](migrate.md#compact-migration) |
+| “prepare the project” / “inventory this project” | Project inventory | [Project readiness](project-readiness.md) |
 
 <a id="explore"></a>
 ## Explore

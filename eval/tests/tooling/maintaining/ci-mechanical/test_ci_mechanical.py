@@ -202,7 +202,7 @@ class MechanicalChecks(unittest.TestCase):
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
             self.assertIn('found 3', failure.stderr)
-            for i in range(91):
+            for i in range(93):
                 path = root / 'skills/tackle/scripts' / f'file-{i}'
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('')
@@ -215,7 +215,7 @@ class MechanicalChecks(unittest.TestCase):
             subprocess.run(['git', '-C', str(root), 'add', str(extra)], check=True)
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
-            self.assertIn('found 95', failure.stderr)
+            self.assertIn('found 97', failure.stderr)
 
             empty_path = Path(temp) / 'bin'
             empty_path.mkdir()
