@@ -562,7 +562,7 @@
       "files": [
         "test_session_binding.py"
       ],
-      "tests": 20,
+      "tests": 34,
       "source": "skills/tackle/scripts/binding.py",
       "category": "product",
       "purpose": "Per-session task bindings: unbound planning, stale versus unknown resolution, conflicts by task and role, linked-store refusal, a self-ignoring store and 50 simultaneous binds."

@@ -10,15 +10,16 @@ Usage: python3 -I <skill>/scripts/binding.py <command> ...   (every path argumen
 A binding is one file, <checkout>/.tackle/bindings/<session>.json, so several sessions can hold
 bindings in one checkout. The store writes its own .gitignore holding `*`. Standard library only,
 Python 3.10 or later, POSIX locking (no native Windows). The script starts no child process and
-writes only inside <checkout>/.tackle/. Times come from this script's own clock.
+writes only inside <checkout>/.tackle/. Times come from this script's own clock. The task board
+is read by its Task, Brief and Status headers outside fenced blocks; a table row ends with a pipe.
 
-Standard output is one JSON object (list for `list`):
+Standard output is one JSON object (a list for `list`) on one line:
   bind     {"state": "bound", "reason": null, "binding": {...}}; exit 0. Refusals write nothing:
            {"error": "conflict", "holder": <session>} exit 5 when another session holds a bound
            binding for the same task and role (a stale or unknown binding never blocks; the same
            session may rebind; different roles coexist); {"error": <reason>} exit 6 for
            task-closed, task-missing, brief-outside-workspace, board-unreadable, brief-unreadable,
-           invalid-binding or linked-input (a link in the store, board or brief path).
+           invalid-binding, write-failed or linked-input (a link in the store, board or brief path).
   resolve  {"state", "reason", "binding"}; writes nothing. Exit 0 for bound or unbound, 3 for
            stale, 4 for unknown. First match wins: no file is unbound; an invalid file is unknown
            invalid-binding; another checkout path or identity is stale checkout-changed; at or
@@ -35,11 +36,10 @@ Usage errors exit 2.
 
 A binding grants nothing by itself; a caller decides what a state permits. A session without a
 binding resolves unbound, so planning without one is unaffected. Exclusivity is per checkout:
-the conflict scan and the replace run under one exclusive flock on the store's lock file.
+the conflict scan and the replace run under one exclusive flock on the bindings directory.
 """
-import calendar
 import argparse
-import errno
+import calendar
 import fcntl
 import hashlib
 import json
@@ -51,12 +51,11 @@ import time
 
 SCHEMA = 'tackle-binding/1'
 CLOSED = ('Complete', 'Skipped', 'Unverifiable')
-NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}')
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z')
 KEYS = ('schema', 'session', 'checkout', 'checkout_id', 'workspace', 'task', 'role', 'brief', 'brief_sha256',
         'bound_at', 'expires_at', 'ttl_seconds')
-DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0)
-FILE = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0)
+DIR = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+FILE = os.O_RDONLY | os.O_NOFOLLOW
 
 
 class Linked(Exception):
@@ -77,54 +76,50 @@ class Refused(Exception):
         self.reason = reason
 
 
-def classify(name, dir_fd):
-    """Map a failed no-follow open to Linked, Gone or Unreadable."""
+def refusal_of(name, dir_fd):
+    """Linked when a failed no-follow open met a symlink, else Unreadable."""
     try:
         mode = os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode
+    except OSError:
+        return Unreadable(name)
+    return Linked(name) if stat.S_ISLNK(mode) else Unreadable(name)
+
+
+def enter(parent, name):
+    try:
+        return os.open(name, DIR, dir_fd=parent)
     except FileNotFoundError:
         raise Gone(name)
     except OSError:
-        raise Unreadable(name)
-    raise (Linked if stat.S_ISLNK(mode) else Unreadable)(name)
+        raise refusal_of(name, parent)
 
 
 def open_dir(parent, name, create):
     """Open a child directory without following links; None when absent and not created."""
-    for _ in range(3):
-        try:
-            return os.open(name, DIR, dir_fd=parent)
-        except FileNotFoundError:
-            if not create:
-                return None
-            try:
-                os.mkdir(name, 0o777, dir_fd=parent)
-            except FileExistsError:
-                pass
-        except OSError as error:
-            if error.errno in (errno.ELOOP, errno.ENOTDIR, errno.EMLINK):
-                try:
-                    classify(name, parent)
-                except Gone:
-                    continue
-            raise Unreadable(name)
-    raise Unreadable(name)
+    try:
+        return enter(parent, name)
+    except Gone:
+        if not create:
+            return None
+    try:
+        os.mkdir(name, 0o777, dir_fd=parent)
+    except FileExistsError:
+        pass
+    return enter(parent, name)
 
 
-def read_at(directory, name, cap=1 << 22):
+def read_at(directory, name):
     try:
         fd = os.open(name, FILE, dir_fd=directory)
     except FileNotFoundError:
         raise Gone(name)
     except OSError:
-        classify(name, directory)
-        raise Unreadable(name)
+        raise refusal_of(name, directory)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise Unreadable(name)
-        data = os.read(fd, cap + 1)
-        if len(data) > cap:
-            raise Unreadable(name)
-        return data
+        with os.fdopen(fd, 'rb', closefd=False) as handle:
+            return handle.read()
     except OSError:
         raise Unreadable(name)
     finally:
@@ -148,9 +143,8 @@ def read_under(root, parts):
 
 
 def write_atomic(directory, name, data):
-    temp = '.tmp-%d-%s' % (os.getpid(), os.urandom(6).hex())
-    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0), 0o644,
-                 dir_fd=directory)
+    temp = '.tmp-' + os.urandom(8).hex()
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=directory)
     try:
         with os.fdopen(fd, 'wb') as handle:
             handle.write(data)
@@ -168,7 +162,7 @@ def write_atomic(directory, name, data):
 
 def ensure_ignore(bindings):
     try:
-        if read_at(bindings, '.gitignore', 4096).decode('utf-8', 'replace').splitlines() == ['*']:
+        if read_at(bindings, '.gitignore').decode('utf-8', 'replace').splitlines() == ['*']:
             return
     except (Gone, Unreadable, Linked):
         pass
@@ -186,8 +180,7 @@ def epoch_of(text):
 def brief_ok(brief):
     if not isinstance(brief, str) or '\0' in brief or not brief.startswith('tasks/'):
         return False
-    parts = brief.split('/')
-    return len(parts) >= 2 and all(p not in ('', '.', '..') for p in parts)
+    return all(part not in ('', '.', '..') for part in brief.split('/'))
 
 
 def board_row(text, task):
@@ -200,59 +193,55 @@ def board_row(text, task):
             continue
         if fenced or not line.startswith('|'):
             continue
-        cells = [c.strip() for c in line.strip('|').split('|')]
+        cells = [cell.strip() for cell in line.split('|')[1:-1]]
         if 'Task' in cells and 'Brief' in cells and 'Status' in cells:
             columns = (cells.index('Task'), cells.index('Brief'), cells.index('Status'))
             continue
-        if columns is None or all(re.fullmatch(r':?-+:?', c) for c in cells) or len(cells) <= max(columns):
+        if columns is None or len(cells) <= max(columns):
             continue
         if cells[columns[0]].replace('`', '').strip() == task:
-            return cells[columns[1]].replace('`', '').replace(' ', ''), cells[columns[2]].replace('`', '').replace('*', '').strip()
+            brief = cells[columns[1]].replace('`', '').replace(' ', '')
+            return brief, cells[columns[2]].replace('`', '').replace('*', '').strip()
     return None
 
 
-def read_board(workspace, task):
-    """Return (brief, status); raises Refused with board-unreadable, linked-input or task-missing."""
+def open_root(workspace):
     try:
-        root = os.open(workspace, DIR)
+        return os.open(workspace, DIR)
     except OSError:
         raise Refused('board-unreadable')
+
+
+def read_board(root, task):
+    """Return (brief, status); raises Refused with board-unreadable, linked-input or task-missing."""
     try:
         text = read_under(root, ['task-board.md']).decode('utf-8')
     except Linked:
         raise Refused('linked-input')
     except (Gone, Unreadable, ValueError):
         raise Refused('board-unreadable')
-    finally:
-        os.close(root)
     row = board_row(text, task)
     if row is None:
         raise Refused('task-missing')
     return row
 
 
-def read_brief(workspace, brief):
+def read_brief(root, brief):
     """Return the brief's bytes; raises Refused with brief-unreadable or linked-input."""
-    try:
-        root = os.open(workspace, DIR)
-    except OSError:
-        raise Refused('brief-unreadable')
     try:
         return read_under(root, brief.split('/'))
     except Linked:
         raise Refused('linked-input')
     except (Gone, Unreadable):
         raise Refused('brief-unreadable')
-    finally:
-        os.close(root)
 
 
 def valid_record(b, session):
     if not isinstance(b, dict) or any(k not in b for k in KEYS) or b['schema'] != SCHEMA or b['session'] != session:
         return False
+    ttl = b['ttl_seconds']
     if not all(isinstance(b[k], str) for k in KEYS if k != 'ttl_seconds'):
         return False
-    ttl = b['ttl_seconds']
     if isinstance(ttl, bool) or not isinstance(ttl, int) or not brief_ok(b['brief']):
         return False
     if not (TIME.fullmatch(b['bound_at']) and TIME.fullmatch(b['expires_at']) and os.path.isabs(b['workspace'])):
@@ -284,24 +273,30 @@ def evaluate(checkout, identity, session, bindings, name, now):
     if now >= epoch_of(b['expires_at']):
         return 'stale', 'expired', b
     try:
-        brief, status = read_board(b['workspace'], b['task'])
+        root = open_root(b['workspace'])
     except Refused as refusal:
         return 'unknown', refusal.reason, b
-    if status in CLOSED:
-        return 'stale', 'task-closed', b
-    if brief != b['brief']:
-        return 'stale', 'brief-changed', b
     try:
-        digest = hashlib.sha256(read_brief(b['workspace'], brief)).hexdigest()
+        brief, status = read_board(root, b['task'])
+        if status in CLOSED:
+            return 'stale', 'task-closed', b
+        if brief != b['brief']:
+            return 'stale', 'brief-changed', b
+        if hashlib.sha256(read_brief(root, brief)).hexdigest() != b['brief_sha256']:
+            return 'stale', 'brief-changed', b
     except Refused as refusal:
         return 'unknown', refusal.reason, b
-    if digest != b['brief_sha256']:
-        return 'stale', 'brief-changed', b
+    finally:
+        os.close(root)
     return 'bound', None, b
 
 
+def dump(obj):
+    return json.dumps(obj, sort_keys=True) + '\n'
+
+
 def emit(obj, code):
-    sys.stdout.write(json.dumps(obj, sort_keys=True) + '\n')
+    sys.stdout.write(dump(obj))
     sys.stdout.flush()
     return code
 
@@ -326,35 +321,23 @@ def store(cfd, create):
         os.close(tackle)
 
 
-def open_lock(bindings):
-    """Open the store's lock file. Concurrent first creation can fail with ENOENT on macOS; retry."""
-    flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0)
-    for _ in range(50):
-        try:
-            return os.open('.lock', flags, 0o644, dir_fd=bindings)
-        except FileNotFoundError:
-            time.sleep(0.01)
-    return os.open('.lock', flags, 0o644, dir_fd=bindings)
+def stored(bindings):
+    return sorted((name[:-5], name) for name in os.listdir(bindings) if name.endswith('.json'))
 
 
 def cmd_bind(args, cfd, checkout, identity):
     workspace = os.path.realpath(args.workspace)
     try:
-        # Refuse before any write: links in the store, then the board and brief.
+        root = open_root(workspace)
         try:
-            probe = store(cfd, False)
-        except Linked:
-            raise Refused('linked-input')
-        except Unreadable:
-            raise Refused('invalid-binding')
-        if probe is not None:
-            os.close(probe)
-        brief, status = read_board(workspace, args.task)
-        if status in CLOSED:
-            raise Refused('task-closed')
-        if not brief_ok(brief):
-            raise Refused('brief-outside-workspace')
-        digest = hashlib.sha256(read_brief(workspace, brief)).hexdigest()
+            brief, status = read_board(root, args.task)
+            if status in CLOSED:
+                raise Refused('task-closed')
+            if not brief_ok(brief):
+                raise Refused('brief-outside-workspace')
+            digest = hashlib.sha256(read_brief(root, brief)).hexdigest()
+        finally:
+            os.close(root)
         try:
             bindings = store(cfd, True)
         except Linked:
@@ -364,16 +347,10 @@ def cmd_bind(args, cfd, checkout, identity):
     except Refused as refusal:
         return emit({'error': refusal.reason}, 6)
     try:
-        lock = open_lock(bindings)
-    except OSError:
-        os.close(bindings)
-        return emit({'error': 'linked-input'}, 6)
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        fcntl.flock(bindings, fcntl.LOCK_EX)
         now = time.time()
-        for name in sorted(os.listdir(bindings)):
-            other = name[:-5]
-            if not name.endswith('.json') or other == args.session:
+        for other, name in stored(bindings):
+            if other == args.session:
                 continue
             state, _, held = evaluate(checkout, identity, other, bindings, name, now)
             if state == 'bound' and held['task'] == args.task and held['role'] == args.role:
@@ -384,12 +361,11 @@ def cmd_bind(args, cfd, checkout, identity):
                    'brief_sha256': digest, 'bound_at': stamp(bound), 'expires_at': stamp(bound + args.ttl_seconds),
                    'ttl_seconds': args.ttl_seconds}
         ensure_ignore(bindings)
-        write_atomic(bindings, args.session + '.json', (json.dumps(binding, sort_keys=True, indent=2) + '\n').encode())
+        write_atomic(bindings, args.session + '.json', dump(binding).encode())
         return emit({'state': 'bound', 'reason': None, 'binding': binding}, 0)
     except OSError:
-        return emit({'error': 'invalid-binding'}, 6)
+        return emit({'error': 'write-failed'}, 6)
     finally:
-        os.close(lock)
         os.close(bindings)
 
 
@@ -436,13 +412,8 @@ def cmd_list(args, cfd, checkout, identity):
     if bindings is not None:
         try:
             now = time.time()
-            for name in sorted(os.listdir(bindings)):
-                if not name.endswith('.json'):
-                    continue
-                session = name[:-5]
+            for session, name in stored(bindings):
                 state, reason, held = evaluate(checkout, identity, session, bindings, name, now)
-                if state == 'unbound':
-                    continue
                 rows.append({'session': session, 'task': held and held['task'], 'role': held and held['role'],
                              'state': state, 'reason': reason})
         finally:
@@ -477,7 +448,7 @@ def parser():
         sub = commands.add_parser(name)
         sub.add_argument('--checkout', required=True, type=absolute)
         if name != 'list':
-            sub.add_argument('--session', required=True, type=pattern(NAME.pattern))
+            sub.add_argument('--session', required=True, type=pattern(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}'))
         if name == 'bind':
             sub.add_argument('--workspace', required=True, type=absolute)
             sub.add_argument('--task', required=True, type=pattern(r'T-[0-9]+'))
