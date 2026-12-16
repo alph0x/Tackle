@@ -29,10 +29,11 @@ Standard output is one JSON object (a list for `list`) on one line:
            is stale brief-changed, an unreadable brief is unknown brief-unreadable, a linked brief
            is unknown linked-input; otherwise bound. A linked .tackle or bindings directory is
            unknown linked-input.
-  release  {"released": true or false, "session": <id>}; exit 0, or 4 {"error": "linked-input"}.
+  release  {"released": true or false, "session": <id>}; exit 0, or 4 {"error": "linked-input"} on a
+           linked or unusable store, or 4 {"error": "write-failed"} when the file cannot be removed.
   list     [{"session", "task", "role", "state", "reason"}, ...] sorted by session; exit 0, or 4
-           with {"error": "linked-input"} on a linked store.
-Usage errors exit 2.
+           with {"error": "linked-input"} on a linked or unusable store.
+Usage errors exit 2. A filesystem error never escapes as a traceback: it maps to the codes above.
 
 A binding grants nothing by itself; a caller decides what a state permits. A session without a
 binding resolves unbound, so planning without one is unaffected. Exclusivity is per checkout:
@@ -79,7 +80,10 @@ class Refused(Exception):
 
 def refusal_of(name, dir_fd):
     """Linked when a failed no-follow open met a symlink, else Unreadable."""
-    mode = os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode
+    try:
+        mode = os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode
+    except OSError:
+        return Unreadable(name)
     return Linked(name) if stat.S_ISLNK(mode) else Unreadable(name)
 
 
@@ -335,6 +339,8 @@ def cmd_bind(args, cfd, checkout, identity):
             raise Refused('linked-input')
         except Unreadable:
             raise Refused('invalid-binding')
+        except OSError:
+            raise Refused('write-failed')
     except Refused as refusal:
         return emit({'error': refusal.reason}, 6)
     try:
@@ -389,6 +395,8 @@ def cmd_release(args, cfd, checkout, identity):
             released = True
         except FileNotFoundError:
             pass
+        except OSError:
+            return emit({'error': 'write-failed'}, 4)
         finally:
             os.close(bindings)
     return emit({'released': released, 'session': args.session}, 0)

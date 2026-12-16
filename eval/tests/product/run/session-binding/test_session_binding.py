@@ -483,6 +483,38 @@ class Contract(Base):
         self.assertEqual(run('release', '--checkout', self.checkout, '--session', 'exec-1')[:2],
                          (4, {'error': 'linked-input'}))
 
+    def forbid(self, path, mode):
+        os.chmod(path, mode)
+        self.addCleanup(os.chmod, path, 0o755)
+        if os.geteuid() == 0:
+            self.skipTest('permission bits do not bind the superuser')
+
+    def test_read_only_checkout_is_a_write_failure(self):
+        self.forbid(self.checkout, 0o555)
+        self.refused(self.bind('exec-1', tid(1)), 6, 'write-failed')
+        self.assertFalse((self.checkout / '.tackle').exists())
+        self.assertEqual(run('list', '--checkout', self.checkout)[:2], (0, []))
+
+    def test_read_only_tackle_directory_is_a_write_failure(self):
+        (self.checkout / '.tackle').mkdir()
+        self.forbid(self.checkout / '.tackle', 0o555)
+        self.refused(self.bind('exec-1', tid(1)), 6, 'write-failed')
+        self.assertEqual(os.listdir(self.checkout / '.tackle'), [])
+
+    def test_unsearchable_brief_directory_is_unreadable(self):
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        self.forbid(self.workspace / 'tasks', 0o600)
+        self.state(self.resolve('exec-1'), 4, 'unknown', 'brief-unreadable')
+        self.refused(self.bind('exec-2', tid(2)), 6, 'brief-unreadable')
+        self.assertEqual(run('list', '--checkout', self.checkout)[1][0]['reason'], 'brief-unreadable')
+
+    def test_release_in_a_read_only_store_is_a_write_failure(self):
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        self.forbid(self.checkout / '.tackle/bindings', 0o555)
+        self.assertEqual(run('release', '--checkout', self.checkout, '--session', 'exec-1')[:2],
+                         (4, {'error': 'write-failed'}))
+        self.assertTrue(self.file('exec-1').exists())
+
     def test_store_that_is_a_file(self):
         (self.checkout / '.tackle').mkdir()
         (self.checkout / '.tackle/bindings').write_text('x', encoding='utf-8')
