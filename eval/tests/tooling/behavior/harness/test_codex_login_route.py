@@ -960,7 +960,7 @@ pathlib.Path(paths[0]).write_text('escaped')
         def text(root):
             return rollout({'type': 'response_item', 'payload': {'type': 'message', 'role': 'developer', 'content': [
                 {'type': 'input_text', 'text': root + '- tackle: s (file: r' + '9/tackle/SKILL.md)'}]}})
-        home = Path('/opt/stage/home')
-        self.assertTrue(route.skill_listed(text('- `r' + '9` = `/opt/stage/home/skills`\n'), home))
-        self.assertFalse(route.skill_listed(text('- `r' + '9` = `/opt/elsewhere/skills`\n'), home))
-        self.assertFalse(route.skill_listed(text(''), home))
+        stage = Path('/opt/stage/codex')
+        self.assertTrue(route.skill_listed(text('- `r' + '9` = `/opt/stage/codex/skills`\n'), stage))
+        self.assertFalse(route.skill_listed(text('- `r' + '9` = `/opt/elsewhere/skills`\n'), stage))
+        self.assertFalse(route.skill_listed(text(''), stage))
