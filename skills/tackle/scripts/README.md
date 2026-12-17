@@ -38,6 +38,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
 | [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
 | [binding.py](binding.py) | `f06c71d96c212203f63dea4718c862dda426a251a536c6948907bab0c34af7d6` |
+| [closure_check.py](closure_check.py) | `eb30a78053cc9317e3c384f89e7864bfa02164293ffb5093844392954f24d2ab` |
 
 ## Consent
 
@@ -94,3 +95,4 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 | [`attempts_over_budget.py`](./attempts_over_budget.py) | `awk` with a fixed program over the history files | constant in the script | [Consent](#consent) | none |
 | [`prepared_job_example.py`](./prepared_job_example.py) | an isolated Python one-line check of the example job | environment switch between constants | [Consent](#consent) | isolated interpreter; working directory is the current directory at start |
 | [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, and the lifecycle `sh -c` command from the shipped retro template | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |
+| [`closure_check.py`](./closure_check.py) | `lint.py --row N` for rows 14 and 17 | constant template plus validated argument | [Consent](#consent) | isolated interpreter; working directory is a disposable copy of the workspace files the rows read; 300-second timeout; own process group |

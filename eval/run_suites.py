@@ -26,6 +26,11 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def changed_digests(root, paths):
+    """Map each changed path to the sha256 of its bytes now, or None when no file exists there."""
+    return {path: digest((root / path).read_bytes()) if (root / path).is_file() else None for path in paths}
+
+
 def awk_coverage(stdout):
     marker = b'TACKLE_AWK_COVERAGE='
     values = [line[len(marker):] for line in stdout.splitlines() if line.startswith(marker)]
@@ -278,6 +283,7 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
     selection = plan(root, manifest, changed=changed, phase=phase, manifest_baseline=manifest_baseline,
                      manifest_baseline_path=manifest_baseline_path,
                      manifest_baseline_sha256=manifest_baseline_sha256)
+    changed_sha256 = changed_digests(root, selection['changed'])
     baseline_inputs = {}
     if manifest_baseline_path is not None and manifest_baseline_sha256 is not None:
         baseline_inputs[str(manifest_baseline_path)] = manifest_baseline_sha256
@@ -288,7 +294,8 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
     if dry_run or not selection['selected']:
         report = dict(passed=None, tests=0, suites=[], selection=selection,
                       complete=False, registered_tests=selection['registered_tests'],
-                      scope='dry-run' if dry_run else 'no affected suites', inputs=baseline_inputs)
+                      scope='dry-run' if dry_run else 'no affected suites', inputs=baseline_inputs,
+                      changed_sha256=changed_sha256)
         (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
         print(json.dumps(report, indent=2), flush=True)
         return report
@@ -302,7 +309,7 @@ def run(root, manifest, output, *, changed=None, phase='development', dry_run=Fa
                   scope='complete registry' if selection['complete'] else 'selected families only',
                   runtime=platform.platform(), python=platform.python_version(),
                   registry_sha256=digest(json.dumps(manifest, sort_keys=True).encode()),
-                  inputs=inputs, suites=results)
+                  inputs=inputs, suites=results, changed_sha256=changed_sha256)
     (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
     return report
 

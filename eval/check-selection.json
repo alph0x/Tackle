@@ -8,6 +8,7 @@
     "eval/tests/tooling/validation-integrity",
     "eval/tests/product/run/execution",
     "eval/tests/product/run/focused-closure",
+    "eval/tests/product/run/closure-check",
     "eval/tests/product/run/evidence-capture",
     "eval/tests/product/run/usage",
     "eval/tests/tooling/maintaining/suite-integrity",
@@ -159,6 +160,17 @@
       ],
       "exclude": [],
       "reason": "Owned sources/fixtures and reviewed catalog/exact resource literals; fixture wildcard strings are excluded."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/closure_check.py",
+        "skills/tackle/scripts/lint.py"
+      ],
+      "families": [
+        "eval/tests/product/run/closure-check"
+      ],
+      "exclude": [],
+      "reason": "The closure check runs lint rows 14 and 17 on a disposable workspace copy and judges their output."
     },
     {
       "patterns": [

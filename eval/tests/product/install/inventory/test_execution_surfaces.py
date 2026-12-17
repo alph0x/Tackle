@@ -183,8 +183,8 @@ class ExecutionSurfaceTests(unittest.TestCase):
 
     def test_the_shipped_table_matches_the_shipped_scripts(self):
         self.assertEqual(problems(SCRIPTS, self.readme), [])
-        self.assertEqual(spawners(SCRIPTS), {'attempts_over_budget.py', 'capture.py', 'codex_run.py', 'evidence_capture.py', 'lint.py',
-                                             'lint_runner.py', 'migrate/compact.py', 'prepared_job_example.py'})
+        self.assertEqual(spawners(SCRIPTS), {'attempts_over_budget.py', 'capture.py', 'closure_check.py', 'codex_run.py', 'evidence_capture.py',
+                                             'lint.py', 'lint_runner.py', 'migrate/compact.py', 'prepared_job_example.py'})
 
     def test_a_row_without_calls_is_named(self):
         text = self.fixture(SCRIPTS, spawners(SCRIPTS) | {'plan_view.py'})

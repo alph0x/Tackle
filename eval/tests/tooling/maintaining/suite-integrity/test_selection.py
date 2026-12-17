@@ -1,4 +1,6 @@
 """Selection boundaries using the existing discovery fixture and native children."""
+import os
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -63,6 +65,45 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(result['tests'], 0)
                 self.assertEqual(result['suites'], [])
                 self.assertFalse(marker.exists())
+
+    def test_changed_paths_are_bound_to_their_bytes_in_every_report_shape(self):
+        notes = self.root / 'docs/plans/demo/notes.md'
+        notes.parent.mkdir(parents=True)
+        notes.write_text('notes\n')
+        digest = lambda path: hashlib.sha256((self.root / path).read_bytes()).hexdigest()
+        existing, deleted = 'src/producer.py', 'docs/plans/demo/gone.md'
+        shapes = {
+            'executed': ([existing, 'docs/plans/demo/notes.md', deleted], False),
+            'dry run': ([existing, 'docs/plans/demo/notes.md', deleted], True),
+            'no affected suites': (['docs/plans/demo/notes.md', deleted], False),
+        }
+        for i, (label, (changed, dry_run)) in enumerate(shapes.items()):
+            output = self.root / f'bound-{i}'
+            result = runner.run(self.root, self.manifest, output, changed=changed, dry_run=dry_run)
+            saved = json.loads((output / 'results.json').read_text())
+            self.assertEqual(result['changed_sha256'], saved['changed_sha256'], label)
+            self.assertEqual(set(saved['changed_sha256']), set(saved['selection']['changed']), label)
+            self.assertEqual(saved['changed_sha256'][deleted], None, label)
+            for path in saved['selection']['changed']:
+                if path != deleted:
+                    self.assertEqual(saved['changed_sha256'][path], digest(path), label)
+
+    def test_a_dry_run_report_is_flushed_so_a_closed_reader_is_reported_not_lost(self):
+        manifest = self.root / 'manifest.json'
+        manifest.write_text(json.dumps(self.manifest))
+        reader, writer = os.pipe()
+        os.close(reader)
+        environment = {key: value for key, value in os.environ.items() if key != 'PYTHONUNBUFFERED'}
+        try:
+            child = subprocess.run(
+                [sys.executable, '-B', runner.__file__, '--root', str(self.root), '--manifest', str(manifest),
+                 '--output', str(self.root / 'piped'), '--dry-run', '--changed', 'eval/example/test_example.py'],
+                stdout=writer, stderr=subprocess.PIPE, text=True, timeout=120, env=environment)
+        finally:
+            os.close(writer)
+        self.assertNotEqual(child.returncode, 0, child.stderr)
+        self.assertIn('suite discovery rejected: [Errno 32] Broken pipe', child.stderr)
+        self.assertTrue((self.root / 'piped/results.json').is_file())
 
     def test_partial_selection_validates_unselected_inventory(self):
         (self.root / 'eval/other/test_unregistered.py').write_text('')

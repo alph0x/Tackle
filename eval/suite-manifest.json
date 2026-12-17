@@ -88,6 +88,15 @@
       "purpose": "Focused completion receipts and artifact hashing."
     },
     {
+      "path": "eval/tests/product/run/closure-check",
+      "files": [
+        "test_closure_check.py"
+      ],
+      "tests": 23,
+      "category": "product",
+      "purpose": "A task cannot be marked Complete without its closure receipt, brief hash, fresh green affected suites and silent lint rows 14 and 17; lifecycle gaps stay advisory notes."
+    },
+    {
       "path": "eval/tests/product/run/evidence-capture",
       "files": [
         "test_capture_page_names_the_specification_guide.py",
@@ -121,7 +130,7 @@
         "test_suite_index.py",
         "test_concurrent_families.py"
       ],
-      "tests": 80,
+      "tests": 82,
       "source": "eval/tests/tooling/maintaining/suite-integrity",
       "category": "tooling",
       "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. Concurrent family runs keep results, counts and order, give each family its own temporary directory and run serial families alone. The recount reports each selected family's discovered count against its registered count without running a test, and a loader error or crashed child is a difference."
