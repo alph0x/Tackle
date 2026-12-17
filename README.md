@@ -162,6 +162,7 @@ The [`scripts/`](skills/tackle/scripts/README.md) folder holds the programs the 
 | Evaluation rounds | `evaluation_rounds.py` |
 | Prepared job example (interrupted apply-and-check recovery) | `prepared_job_example.py` |
 | Session binding (checkout, task, role and brief digest) | `binding.py` |
+| Closure check (refuses Complete without the closure receipt, brief hash and fresh green suites) | `closure_check.py` |
 
 The [manifest](skills/tackle/scripts/README.md) lists every script with its sha256. An explicit plan or run request authorizes `scripts/lint.py` for that request; an explicit request for a feature whose procedure is a script authorizes that script for that request; you can also authorize a named script directly. A general request to plan or run authorizes no other script ([consent](skills/tackle/scripts/README.md#consent)).
 
