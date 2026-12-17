@@ -93,6 +93,7 @@
         "test_closure_check.py"
       ],
       "tests": 23,
+      "source": "skills/tackle/scripts/closure_check.py",
       "category": "product",
       "purpose": "A task cannot be marked Complete without its closure receipt, brief hash, fresh green affected suites and silent lint rows 14 and 17; lifecycle gaps stay advisory notes."
     },
