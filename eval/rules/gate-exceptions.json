@@ -204,7 +204,7 @@
     "accepted": "2026-12-12"
   },
   {
-    "rule_id": "R-STATE-26",
+    "rule_id": "R-STATE-25",
     "statement_sha256": "5b656c5fa8002a0baa178d3ead1abfaacc71810d013abcf640162477fcc0dc38",
     "reason": "The added statement makes thirteen lint rows refuse a linked board before reading it. That refusal is mechanical: the row tests and the macOS probe prove it, and the Linux proof follows in its own task. No behavioral cohort measures how a lint row handles files, so none can give it honest evidence.",
     "accepted": "2026-12-15"

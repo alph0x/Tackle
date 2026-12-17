@@ -8342,7 +8342,7 @@
       "historical": []
     },
     {
-      "rule_id": "R-STATE-26",
+      "rule_id": "R-STATE-25",
       "statement": "Lint rows 1, 2, 3, 5, 7, 8, 10, 11, 12, 14, 17, 18 and 19 refuse a linked board before reading it: when docs, docs/plans, the workspace directory or its task-board.md is a symbolic link, the row prints linked board refused: <path> on stderr and exits 2.",
       "statement_sha256": "5b656c5fa8002a0baa178d3ead1abfaacc71810d013abcf640162477fcc0dc38",
       "home": "references/guides/lint-spec.md:32",
