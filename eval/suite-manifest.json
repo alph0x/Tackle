@@ -341,12 +341,13 @@
         "test_install_root.py",
         "test_script_manifest.py",
         "test_no_network_surface.py",
-        "test_execution_surfaces.py"
+        "test_execution_surfaces.py",
+        "test_system_change_scan.py"
       ],
-      "tests": 52,
+      "tests": 122,
       "source": "eval/install/inventory",
       "category": "product",
-      "purpose": "Installed artifact inventory, links, root resolution, the absence of network clients, endpoints and home lookups, and the scripts README table of scripts that start a child process."
+      "purpose": "Installed artifact inventory, links, root resolution, the absence of network clients, endpoints and home lookups, and the scripts README table of scripts that start a child process, and the static scan finding no system-level action in the scripts' own code."
     },
     {
       "path": "eval/tests/tooling/install/reading-budget",

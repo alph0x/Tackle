@@ -39,7 +39,7 @@
 <!-- Add the lines below only for the artifacts you actually created (delete the rest):
 | `design-contract.md` | Authoritative API/state/error surface tasks implement |
 | `foundations.md` | Reference verification: decision → principle → source |
-| `reference-docs/` | Read-only snapshots of external material (+ provenance) |
+| `reference-docs/` | Read-only copies the owner supplied (+ provenance) |
 | `external-questions/` | Packets sent to other teams |
 Add appendices here too (descriptive name, not numbered). -->
 

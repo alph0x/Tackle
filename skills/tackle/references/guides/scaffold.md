@@ -87,7 +87,7 @@ Create only when their trigger fires:
 - `team.md` — execution team roles and protocol (includes §Wave gates).
 - `current-work.md` — Coordinator continuity projection (multi-agent execution).
 - `reports/` — task closure reports (created at first task close, Full gate).
-- `reference-docs/` — read-only external snapshots.
+- `reference-docs/` — read-only owner-supplied copies.
 - `findings.md` — finding ledger of a multi-round verification ([verification rounds](verify.md#verification-rounds)).
 
 (`task-board.md` is a core artifact, not depth: the scaffold copies it, per the §File map in `AGENTS.tmpl.md`.)

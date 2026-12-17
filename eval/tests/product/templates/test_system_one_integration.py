@@ -439,8 +439,8 @@ class SystemOneIntegration(unittest.TestCase):
         ledger=json.loads((ROOT/'eval/rules/ledger.json').read_text())
         rel=next(r for r in ledger['rules'] if r['rule_id']=='R-REL-01')
         def no_network_rule(statement):
-            return (statement.startswith('Ordinary invocation performs no network access or') and 'installation mutation' in statement
-                    and "goes through the host's `typesafe-ai` skill" in statement and "only with the workspace's recorded consent" in statement
+            return (statement.startswith('Ordinary invocation performs no network access and') and 'changes no installed skill, host service or system setting' in statement
+                    and "uses the host's `typesafe-ai` skill" in statement and "only with the workspace's recorded consent" in statement
                     and 'exception' not in statement)
         self.assertTrue(no_network_rule(rel['statement']))
         self.assertFalse(no_network_rule(rel['statement'].replace("only with the workspace's recorded consent",'when configured')))

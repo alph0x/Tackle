@@ -2,7 +2,7 @@
 
 ## Boundary
 
-Ordinary Tackle invocation performs no network access or installation-tree mutation; an optional [Judgement Layer](system-one.md) goes through the host's `typesafe-ai` skill, only with the workspace's recorded consent. Tackle never
+Ordinary Tackle invocation performs no network access and changes no installed skill, host service or system setting ([what runs](security.md#what-runs)); an optional [Judgement Layer](system-one.md) uses the host's `typesafe-ai` skill, only with the workspace's recorded consent. Tackle never
 performs release checks, downloads, extraction, or installation-tree replacement, even when a newer
 release may exist. This guide is reference material for a user-controlled, out-of-band workflow
 only. Installing or updating the skill never migrates a workspace; an owner explicitly selects a workspace

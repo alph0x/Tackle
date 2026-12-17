@@ -517,6 +517,7 @@
         "MAINTAINING.md",
         "eval/install/inventory/**",
         "maintaining/install_root.py",
+        "maintaining/system_change_scan.py",
         "skills/tackle/**",
         "skills/tackle/references/guides/invocation.md",
         "skills/tackle/references/guides/lint-spec.md",
