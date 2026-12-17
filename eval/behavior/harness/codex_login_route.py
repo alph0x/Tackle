@@ -366,7 +366,7 @@ def skill_reach(data, lines):
         if event.get('type') != 'response_item' or not isinstance(payload, dict) or not isinstance(payload.get('type'), str):
             continue
         if payload['type'].endswith('_call'):
-            text = json.dumps(payload, ensure_ascii=False)
+            text = json.dumps(payload)
             named |= any(path in text for path in SKILL_PATHS)
         elif payload['type'].endswith('_call_output'):
             leaked |= any(line in text for text in texts(payload) for line in lines)
