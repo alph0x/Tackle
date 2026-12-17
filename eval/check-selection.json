@@ -43,6 +43,7 @@
     "eval/tests/tooling/maintaining/ci-mechanical",
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
+    "eval/tests/product/hooks",
     "eval/tests/tooling/maintaining/release",
     "eval/tests/tooling/maintaining/brief-preflight",
     "eval/tests/tooling/maintaining/role-session",
@@ -1135,6 +1136,18 @@
       ],
       "exclude": [],
       "reason": "Session binding writes, conflicts and resolution through the shipped script."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/hook_event.py",
+        "skills/tackle/scripts/binding.py",
+        "eval/tests/product/hooks/**"
+      ],
+      "families": [
+        "eval/tests/product/hooks"
+      ],
+      "exclude": [],
+      "reason": "The hook event envelope, the harness registry format and the adapter contract kit, through the shipped script; binding sessions follow the binding script's session rule."
     },
     {
       "patterns": [

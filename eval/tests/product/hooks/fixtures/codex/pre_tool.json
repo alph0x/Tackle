@@ -1,0 +1,36 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "Codex CLI 0.173.0 embedded schema pre-tool-use.command.input: every required key, a Bash call",
+  "sender": "codex",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "project",
+  "env": {"PATH": "/usr/bin:/bin"},
+  "native": {
+    "cwd": "/work/demo/src/../",
+    "hook_event_name": "PreToolUse",
+    "model": "gpt-5.5-codex",
+    "permission_mode": "default",
+    "session_id": "sess-alpha",
+    "tool_input": {"command": "git status --short", "file_path": "notes/todo.md"},
+    "tool_name": "Bash",
+    "tool_use_id": "call-alpha-one",
+    "transcript_path": "/home/demo/.codex/sessions/alpha.jsonl",
+    "turn_id": "turn-alpha-one"
+  },
+  "expect": {
+    "event": "pre_tool",
+    "native_event": "PreToolUse",
+    "sender": "codex",
+    "sender_evidence": ["payload:model", "payload:permission_mode"],
+    "session": "sess-alpha",
+    "binding_session": "sess-alpha",
+    "call_id": "call-alpha-one",
+    "tool": "shell",
+    "native_tool": "Bash",
+    "paths": ["/work/demo/notes/todo.md"],
+    "argv": ["git", "status", "--short"],
+    "cwd": "/work/demo",
+    "config_source": "project"
+  }
+}

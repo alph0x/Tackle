@@ -1,0 +1,21 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "Codex CLI 0.173.0 embedded schema permission-request.command.input: an event this adapter does not claim",
+  "sender": "codex",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "project",
+  "env": {},
+  "native": {
+    "cwd": "/work/demo",
+    "hook_event_name": "PermissionRequest",
+    "model": "gpt-5.5-codex",
+    "permission_mode": "default",
+    "session_id": "sess-alpha",
+    "tool_input": {"command": "rm -rf build"},
+    "tool_name": "Bash",
+    "transcript_path": null,
+    "turn_id": "turn-alpha-three"
+  },
+  "expect": {"event": null}
+}

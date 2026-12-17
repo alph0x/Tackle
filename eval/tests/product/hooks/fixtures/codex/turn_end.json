@@ -1,0 +1,30 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "Codex CLI 0.173.0 embedded schema stop.command.input: every required key",
+  "sender": "codex",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "user",
+  "env": {},
+  "native": {
+    "cwd": "/work/demo",
+    "hook_event_name": "Stop",
+    "last_assistant_message": "The summary text of the finished turn stays out of the envelope.",
+    "model": "gpt-5.5-codex",
+    "permission_mode": "acceptEdits",
+    "session_id": "sess-alpha",
+    "stop_hook_active": false,
+    "transcript_path": null,
+    "turn_id": "turn-alpha-two"
+  },
+  "expect": {
+    "event": "turn_end",
+    "sender": "codex",
+    "session": "sess-alpha",
+    "call_id": "turn-alpha-two",
+    "tool": null,
+    "native_tool": null,
+    "paths": [],
+    "argv": null
+  }
+}

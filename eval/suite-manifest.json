@@ -579,6 +579,16 @@
       "purpose": "Per-session task bindings: unbound planning, stale versus unknown resolution, conflicts by task and role, linked-store refusal, a self-ignoring store and 50 simultaneous binds."
     },
     {
+      "path": "eval/tests/product/hooks",
+      "files": [
+        "test_hook_event.py"
+      ],
+      "tests": 35,
+      "source": "skills/tackle/scripts/hook_event.py",
+      "category": "product",
+      "purpose": "Harness events in one shared format: envelope fields, versions and unknown fields, sender identification, the harness registry entry and the adapter contract kit replaying recorded native payloads."
+    },
+    {
       "path": "eval/tests/tooling/maintaining/release",
       "files": [
         "test_release_config.py",

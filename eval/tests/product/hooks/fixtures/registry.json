@@ -1,0 +1,38 @@
+{
+  "schema": "tackle-harness-registry/1",
+  "entries": [
+    {
+      "id": "codex",
+      "name": "OpenAI Codex",
+      "adapter": "codex.py",
+      "surfaces": {"cli": ["0.173.0"]},
+      "capabilities": {
+        "pre_tool": {"status": "documented-unverified", "evidence_kind": "local-inspection", "source": "Codex CLI 0.173.0 embedded schema pre-tool-use.command.input", "checked_at": "2026-12-15"},
+        "turn_end": {"status": "documented-unverified", "evidence_kind": "local-inspection", "source": "Codex CLI 0.173.0 embedded schema stop.command.input", "checked_at": "2026-12-15"},
+        "session_start": {"status": "documented-unverified", "evidence_kind": "local-inspection", "source": "Codex CLI 0.173.0 embedded schema session-start.command.input", "checked_at": "2026-12-15"},
+        "task_start": {"status": "unsupported", "evidence_kind": "doc", "source": "https://developers.openai.com/codex/hooks", "checked_at": "2026-12-15"},
+        "telemetry": {"status": "unknown", "evidence_kind": null, "source": null, "checked_at": null}
+      },
+      "sender_signals": {"env": [], "payload_keys": ["model", "permission_mode"]},
+      "ext": {}
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor command-line agent",
+      "adapter": null,
+      "surfaces": {"cli": ["2026.02.27"]},
+      "capabilities": {},
+      "sender_signals": {"env": ["CURSOR_VERSION"], "payload_keys": []},
+      "ext": {}
+    },
+    {
+      "id": "claude_code",
+      "name": "Claude Code",
+      "adapter": null,
+      "surfaces": {"cli": ["2.1.341"]},
+      "capabilities": {},
+      "sender_signals": {"env": ["CLAUDECODE", "CLAUDE_CODE_SESSION_ID"], "payload_keys": ["hook_event_name"]},
+      "ext": {}
+    }
+  ]
+}

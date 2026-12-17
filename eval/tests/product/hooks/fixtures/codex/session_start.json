@@ -1,0 +1,25 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "Codex CLI 0.173.0 embedded schema session-start.command.input: every required key; the schema has no turn id",
+  "sender": "codex",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "user",
+  "env": {},
+  "native": {
+    "cwd": "/work/demo",
+    "hook_event_name": "SessionStart",
+    "model": "gpt-5.5-codex",
+    "permission_mode": "plan",
+    "session_id": "sess-beta",
+    "source": "startup",
+    "transcript_path": null
+  },
+  "expect": {
+    "event": "session_start",
+    "sender": "codex",
+    "session": "sess-beta",
+    "binding_session": "sess-beta",
+    "call_id": null
+  }
+}

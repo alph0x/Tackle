@@ -1,0 +1,19 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "A Claude-format pre-tool payload that the Cursor agent sends when it loads another host's hook file; it sets CLAUDE_PROJECT_DIR too",
+  "sender": "cursor",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "project",
+  "env": {"CURSOR_VERSION": "2026.02.27", "CLAUDE_PROJECT_DIR": "/work/demo"},
+  "native": {
+    "cwd": "/work/demo",
+    "hook_event_name": "PreToolUse",
+    "session_id": "conv-gamma",
+    "tool_input": {"command": "ls"},
+    "tool_name": "Bash",
+    "tool_use_id": "call-gamma-one",
+    "transcript_path": null
+  },
+  "expect": {"event": "pre_tool", "tool": "shell"}
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "tackle-hook-fixture/1",
+  "source": "The same Claude-format payload with no positive sender signal: CLAUDE_PROJECT_DIR alone identifies nobody",
+  "sender": "unknown",
+  "surface": "cli",
+  "version": "0.173.0",
+  "config_source": "project",
+  "env": {"CLAUDE_PROJECT_DIR": "/work/demo"},
+  "native": {
+    "cwd": "/work/demo",
+    "hook_event_name": "PreToolUse",
+    "session_id": "conv-delta",
+    "tool_input": {"command": "ls"},
+    "tool_name": "Bash",
+    "tool_use_id": "call-delta-one",
+    "transcript_path": null
+  },
+  "expect": {"event": "pre_tool", "tool": "shell"}
+}

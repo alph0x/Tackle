@@ -40,6 +40,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [binding.py](binding.py) | `f06c71d96c212203f63dea4718c862dda426a251a536c6948907bab0c34af7d6` |
 | [closure_check.py](closure_check.py) | `eb30a78053cc9317e3c384f89e7864bfa02164293ffb5093844392954f24d2ab` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
+| [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
 
 ## Consent
 
@@ -97,3 +98,33 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 | [`prepared_job_example.py`](./prepared_job_example.py) | an isolated Python one-line check of the example job | environment switch between constants | [Consent](#consent) | isolated interpreter; working directory is the current directory at start |
 | [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, and the lifecycle `sh -c` command from the shipped retro template | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |
 | [`closure_check.py`](./closure_check.py) | `lint.py --row N` for rows 14 and 17 | constant template plus validated argument | [Consent](#consent) | isolated interpreter; working directory is a disposable copy of the workspace files the rows read; 300-second timeout; own process group |
+
+## Harness adapters
+
+[`hook_event.py`](hook_event.py) defines the shared hook event envelope (`tackle-hook-event/1`), the harness
+registry format (`tackle-harness-registry/1`) and the minimum adapter contract (`tackle-adapter/1`). Its module
+docstring states every field and the version rule. Adding a harness takes one adapter module and one registry entry,
+and no hook changes.
+
+An adapter is one Python module named after its registry id. It defines `CONTRACT`, `ID`, `SURFACES` (each surface
+with its supported versions), `CAPABILITIES`, `TOOL_MAP`, `LIMITS` and `EVIDENCE`, and the functions `detect`,
+`parse`, `respond` and `config_targets`. `CAPABILITIES` equals the capabilities its registry entry marks `verified`,
+`documented-unverified` or `partial`. `parse` returns `None` for an event the adapter does not claim, and
+`config_targets` opens no file. No adapter function starts a process, opens a network connection or writes a file.
+
+The sender is the one registry entry whose signals match the payload and the environment, never the file that loaded
+the hook, and `CLAUDE_PROJECT_DIR` is not a signal. An unknown sender gets no binding session. A sender other than the
+adapter's own harness gets the portable response: a deny is exit 2 with the reason on stderr.
+
+Each adapter comes with contract fixtures (`tackle-hook-fixture/1`): one recorded native payload per supported
+surface, version and event, one payload from another sender and one event it does not claim. The contract kit replays
+them:
+
+```sh
+python3 -I <skill>/scripts/hook_event.py kit --adapter <adapter .py> --registry <registry .json> --fixtures <directory>
+```
+
+It prints one JSON report and exits 0 with no finding, 1 with findings and 2 on a usage error or unreadable input.
+`hook_event.py validate --kind envelope|registry|fixture --file <file>` checks one document and exits 0 or 1 the same
+way. The kit imports the adapter module into its own process, so running it needs the authorization any script needs
+([Consent](#consent)).
