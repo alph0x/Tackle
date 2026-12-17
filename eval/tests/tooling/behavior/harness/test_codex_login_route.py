@@ -861,7 +861,7 @@ pathlib.Path(paths[0]).write_text('escaped')
                 try:
                     outcome, records, episodes, launches = case.episode_outcome(
                         'control', [('none', [], 0), ('none', [], 0)], second=False,
-                        options={'config': config, 'caps': caps, 'hook': hook})
+                        options={'config': config, 'caps': caps, 'hook': hook, 'sleep': [0, 3]})
                     self.assertEqual(outcome.returncode, 130, outcome.stderr)
                     cost = records[0]['cost']
                     self.assertEqual((records[0]['outcome'], records[0]['invalid_reason']), ('error', 'interrupted'))
@@ -975,6 +975,7 @@ pathlib.Path(paths[0]).write_text('escaped')
         launcher.chmod(0o700)
         self.data['launcher'] = str(launcher)
         self.data['caps'] = {'probe': 10000, 'development': 10000, 'heldout': 10000}
+        self.data['session_seconds'] = 30
         self.data.update(options.get('config', {}))
         self.data['caps'].update(options.get('caps', {}))
         self.save()
