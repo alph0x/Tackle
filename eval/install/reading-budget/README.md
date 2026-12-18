@@ -72,6 +72,7 @@ reads it only when the card sends it there, so none of it counts.
   10.8 then raises both limits to the measured 5512 and 1321 for the capability-not-progress routing sentence in both RUN cards (R-RUN-51), by the owner's decision.
   The next change raises the RUN limits to the measured 5609 and 1360 for the continuity cues (R-RUN-02, R-RUN-53, R-RUN-54 and R-PLAN-50), by the owner's decision. It adds no mandatory read and does not change the entry limit.
   10.8 then raises both limits to the measured 5640 and 1385 for the correction and round budgets that inform (R-RUN-08, R-PLAN-31): the RUN card names the default budget and its observed stop, and the task template names the budget that informs and the corridor budget that limits, by the owner's decision.
+  10.9 then raises both limits by 32 words each, from the measured tip limits to the measured 5672 and 1417, for the disk-footprint close rule (R-RUN-55, R-RUN-58): the RUN card removes role and task scratch only from its scratch record, its self-check confirms the removal, and its Depth section links the run guide's disk footprint section, which adds no mandatory read, by the owner's decision.
 - `--card <path>` measures another file as the card. It showed the old route: with `run.md` as the card,
   the chain was 13,722 words.
 

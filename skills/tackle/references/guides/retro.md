@@ -62,7 +62,7 @@ clock text never make a duration measured. A validation-child end is not a role-
 Mined from the exact-token recipe only after the coverage gate, never remembered; report the
 `n/a`-row counts alongside any permitted totals, and `n/a` for the whole section when the
 workspace has no `resource-usage.md`, the only ledger source; unexposed harness fields
-stay `n/a`, never estimated.
+stay `n/a`, never estimated. The close retro also reports the plan's disk footprint from the [footprint script](../../scripts/footprint.py): bytes still on disk, bytes removed and reserved residue per task, or `n/a` when the workspace has no scratch record.
 
 ### Conclusions
 

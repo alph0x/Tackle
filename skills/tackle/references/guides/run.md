@@ -440,3 +440,18 @@ If the executor is read-only, a named alternate writer already authorized by the
 Match the observed patch author to the assigned writer and the returned revision to the artifact being re-reviewed. Unknown authorship, unknown revision or mismatch leaves required proof pending and prevents Complete. Independently review the returned revision unless a recorded owner decision waives that review; a review waiver does not invent writer evidence or waive other required proof.
 
 An explicitly authorized Codex app-server route can perform this handoff in an existing isolated environment; see [Codex RUN](codex-run.md).
+
+<a id="disk-footprint"></a>
+## Disk footprint
+
+Tackle deletes scratch as it goes: each scratch path is recorded when it is created, with its owning task and role, its lifetime (role, task or plan) and what it keeps (nothing, evidence, or output a named command regenerates).
+Scratch includes worktrees, clones, mutation and registry temporaries, rehearsal targets and measurement copies; the record lives in the workspace's `scratch-record/`, which ignores itself.
+Delete scratch only from that record, never by elimination from a shared root; a path the record does not hold is refused, and removal never follows a link, crosses into another filesystem, or reads or enters a reserved tree, which stays in place as counted residue.
+Before a recorded path goes, every file the workspace cites from it is copied into the workspace, or the record names the command that regenerates it; a removal that would lose cited evidence is refused.
+Each role removes its role scratch when it finishes, and the task's role and task scratch goes at task close; the [closure check](../../scripts/closure_check.py) refuses Complete while the record shows any of it on disk.
+Before a long run, such as a full registry or a mutation run, check free space against the floor its brief states, and stop before the run starts when free space is below it.
+At initiative close, remove the plan's scratch, report its footprint, and offer the owner reversible compression of each archived workspace's verification records; compress only on the owner's yes and only when an extracted copy equals the archive catalog's inventory, and keep the texts and the catalog readable.
+Deleting archived evidence instead follows the [record lifecycle](record-lifecycle.md) retirement under an authorized policy.
+
+[`footprint.py`](../../scripts/footprint.py) applies these rules with the commands `record`, `capture`, `remove`, `close`, `check`, `space`, `footprint`, `compress` and `expand`; each prints one JSON value and exits 0 when done, 1 when scratch is left behind, 2 on a usage error, 3 below the floor, 4 when refused and 5 when the path is recorded for another owner.
+It runs under [script consent](../../scripts/README.md#consent); without consent, apply the same rules with the harness or the project's tools, or leave the scratch in place and report it.

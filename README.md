@@ -166,6 +166,7 @@ The [`scripts/`](skills/tackle/scripts/README.md) folder holds the programs the 
 | Closure check (refuses Complete without the closure receipt, brief hash and fresh green suites) | `closure_check.py` |
 | Project inventory (read-only map of how a project builds, tests and runs) | `project_inventory.py` |
 | Harness hook events (shared envelope, registry format and adapter contract kit) | `hook_event.py` |
+| Disk footprint (scratch record, removal only from it, free-space floor, reversible compression of archived records) | `footprint.py` |
 
 The [manifest](skills/tackle/scripts/README.md) lists every script with its sha256. An explicit plan or run request authorizes `scripts/lint.py` for that request; an explicit request for a feature whose procedure is a script authorizes that script for that request; you can also authorize a named script directly. A general request to plan or run authorizes no other script ([consent](skills/tackle/scripts/README.md#consent)).
 

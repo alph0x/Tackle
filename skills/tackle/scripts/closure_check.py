@@ -10,9 +10,10 @@ It reads docs/plans/<slug>/ and the files named by --changed, writes nothing the
     closure_check:note:<code>:<detail>       a lifecycle gap; advisory, never refuses
     closure_check:ready:<task>               last line, only when nothing was refused
 
-Refusals come in three groups, in this order: the task's report (a receipt line, a brief hash equal to the
-brief), the suite results (bound to the bytes of the changed files, covering every selected family), and lint
-rows 14 and 17 run on a disposable copy whose board shows the task Complete. Exit 0 when ready, 1 when refused,
+Refusals come in four groups, in this order: the task's report (a receipt line, a brief hash equal to the
+brief), the suite results (bound to the bytes of the changed files, covering every selected family), lint
+rows 14 and 17 run on a disposable copy whose board shows the task Complete, and the task's role and task
+scratch that the workspace's scratch record still shows on disk. Exit 0 when ready, 1 when refused,
 2 on a usage error (one `closure_check: ` line on stderr).
 """
 import argparse
@@ -30,6 +31,10 @@ import tempfile
 
 SLUG = re.compile(r'[a-z0-9][a-z0-9.-]*')
 TASK = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
+SCRATCH_RECORD = 'scratch-record'
+SCRATCH_SCHEMA = 'tackle-scratch/1'
+SCRATCH_LIFETIMES = ('role', 'task')
+SCRATCH_DONE = ('removed', 'residue')
 HASH = r'([0-9a-f]{64})'
 BRIEF_LINE = re.compile(r'\*\*Brief sha256\*\*: ' + HASH)
 ERRATUM_LINE = re.compile(r'\*\*Brief erratum\*\*: D-[0-9]+ · sha256 ' + HASH)
@@ -263,6 +268,32 @@ def check_lint(workspace, slug, board_text, status_column, index):
         REMOVE(root)
 
 
+def check_scratch(workspace, task):
+    """Refusals of group C-e: role or task scratch of the task that the scratch record still shows on disk."""
+    directory = os.path.join(workspace, SCRATCH_RECORD)
+    if not os.path.lexists(directory):
+        return []
+    if os.path.islink(directory) or not os.path.isdir(directory):
+        return [('scratch-record-invalid', SCRATCH_RECORD)]
+    left, refusals = [], []
+    for name in sorted(os.listdir(directory)):
+        if name.startswith('.') or not name.endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(directory, name), encoding='utf-8') as handle:
+                entry = json.load(handle)
+            if entry['schema'] != SCRATCH_SCHEMA or not isinstance(entry['path'], str):
+                raise ValueError(name)
+            path, state = entry['path'], entry['state']
+            mine = entry['task'] == task and entry['lifetime'] in SCRATCH_LIFETIMES
+        except (OSError, ValueError, KeyError, TypeError):
+            refusals.append(('scratch-record-invalid', name))
+            continue
+        if mine and state not in SCRATCH_DONE and os.path.lexists(path):
+            left.append(('scratch-left', path))
+    return refusals + sorted(left)
+
+
 def check_usage(workspace, task):
     """Advisory notes of group C-d; the usage policy never gates closure."""
     try:
@@ -333,6 +364,7 @@ def main(argv):
     refusals = check_report(workspace, task, brief if re.fullmatch(r'tasks/[^/]+\.md', brief) else None)
     refusals += check_results(results, changed, own_report)
     refusals += check_lint(workspace, slug, board_text, status_column, index)
+    refusals += check_scratch(workspace, task)
     for code, detail in refusals:
         print('closure_check:refused:%s:%s' % (code, detail))
     for code, detail in check_usage(workspace, task):

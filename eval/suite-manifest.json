@@ -92,10 +92,10 @@
       "files": [
         "test_closure_check.py"
       ],
-      "tests": 23,
+      "tests": 24,
       "source": "skills/tackle/scripts/closure_check.py",
       "category": "product",
-      "purpose": "A task cannot be marked Complete without its closure receipt, brief hash, fresh green affected suites and silent lint rows 14 and 17; lifecycle gaps stay advisory notes."
+      "purpose": "A task cannot be marked Complete without its closure receipt, brief hash, fresh green affected suites, silent lint rows 14 and 17 and removal of its recorded scratch; lifecycle gaps stay advisory notes."
     },
     {
       "path": "eval/tests/product/run/evidence-capture",
@@ -578,6 +578,16 @@
       "source": "skills/tackle/scripts/binding.py",
       "category": "product",
       "purpose": "Per-session task bindings: unbound planning, stale versus unknown resolution, conflicts by task and role, linked-store refusal, a self-ignoring store and 50 simultaneous binds."
+    },
+    {
+      "path": "eval/tests/product/run/disk-footprint",
+      "files": [
+        "test_footprint.py"
+      ],
+      "tests": 29,
+      "source": "skills/tackle/scripts/footprint.py",
+      "category": "product",
+      "purpose": "Scratch removal only from its positive record: role leftovers caught, unrecorded paths and uncaptured cited evidence refused, links, filesystems and reserved trees never crossed, the free-space floor and archived records compressed and restored exactly against the catalog inventory."
     },
     {
       "path": "eval/tests/product/hooks",

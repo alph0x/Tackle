@@ -38,9 +38,10 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
 | [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
 | [binding.py](binding.py) | `f06c71d96c212203f63dea4718c862dda426a251a536c6948907bab0c34af7d6` |
-| [closure_check.py](closure_check.py) | `eb30a78053cc9317e3c384f89e7864bfa02164293ffb5093844392954f24d2ab` |
+| [closure_check.py](closure_check.py) | `22c4085b810065a2a86564cf40ea497ca9f018329ea2201fa120967cc0202c8f` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
+| [footprint.py](footprint.py) | `f2f429b97850ba6c087ec86b1fb7b277de9d0199cd6a083d160736264e02d905` |
 
 ## Consent
 
@@ -81,7 +82,7 @@ For scripts other than `record.py`:
 
 On Windows, run a script with `py -3` (or `python`) in place of `python3`, for example
 `py -3 -I <skill>/scripts/plan_view.py ...`. The lint rows, which `lint.py` runs with `sh`, and the
-release self-lint gates are POSIX shell programs: run them in a POSIX shell such as Git Bash or WSL. For `record.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available.
+release self-lint gates are POSIX shell programs: run them in a POSIX shell such as Git Bash or WSL. For `record.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available. The `compress` and `expand` commands of `footprint.py` read the archive catalog through `workspace_archive.py` and need the same environment.
 
 ## Execution surfaces
 

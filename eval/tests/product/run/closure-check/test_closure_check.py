@@ -377,6 +377,32 @@ class ReadyAndRefusals(ClosureCheckCase):
         self.assert_refused(child, ['results-stale'])
         self.assertEqual(self.refusals(child)[0][1], NOTES)
 
+    def test_c12_recorded_task_scratch_still_on_disk_is_refused_last_until_it_is_removed(self):
+        tool = SCRIPT.parent / 'footprint.py'
+        workspace = os.path.realpath(self.ws)
+        work = Path(os.path.realpath(self.temp.name)) / 'work'
+        for name, task, lifetime in (('wt', TASK, 'task'), ('role', TASK, 'role'), ('later', TASK, 'plan'),
+                                     ('other', OTHER, 'task')):
+            (work / name).mkdir(parents=True)
+            subprocess.run([sys.executable, '-I', str(tool), 'record', '--workspace', workspace, '--path',
+                            str(work / name), '--task', task, '--role', 'executor', '--lifetime', lifetime,
+                            '--keep', 'none'], check=True, capture_output=True)
+        self.write_report(remains='Remains: nothing')
+        self.write_results()
+        child = self.run_check('--changed', SOURCE)
+        self.assert_refused(child, ['no-remains', 'lint-row-17', 'scratch-left', 'scratch-left'])
+        self.assertEqual([d for c, d in self.refusals(child) if c == 'scratch-left'],
+                         [str(work / 'role'), str(work / 'wt')])
+        self.write_report()
+        subprocess.run([sys.executable, '-I', str(tool), 'close', '--workspace', workspace, '--task', TASK,
+                        '--scope', 'task'], check=True, capture_output=True)
+        self.assert_ready(self.run_check('--changed', SOURCE))
+        self.assertTrue((work / 'later').is_dir() and (work / 'other').is_dir())
+        (self.ws / 'scratch-record' / 'broken.json').write_text('{', encoding='utf-8')
+        child = self.run_check('--changed', SOURCE)
+        self.assert_refused(child, ['scratch-record-invalid'])
+        self.assertEqual(self.refusals(child)[0][1], 'broken.json')
+
 
 class UsageErrors(ClosureCheckCase):
     def assert_usage(self, child):

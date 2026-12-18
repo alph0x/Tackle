@@ -68,6 +68,7 @@ INVENTORY = [
     (("at role finish, coordinator records finish/usage rows", "per run id",
       "exact harness-exposed tokens", "empty metrics", "provenance"), None),
     (("an executor cannot observe its own tokens",), None),
+    (("remove role and task scratch only from its scratch record", "never by elimination from a shared root"), None),
 ]
 
 # One row per existing obligation a self-check item may restate: (row, words that must all occur in the
@@ -80,6 +81,7 @@ SELF_CHECK = [
     ("board, history and usage", ("board", "history", "usage")),
     ("plan view", ("plan view",)),
     ("finish clock", ("finishat",)),
+    ("scratch", ("scratch",)),
 ]
 SELF_CHECK_WORDS = 12
 

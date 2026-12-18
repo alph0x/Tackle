@@ -71,6 +71,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
    - Never substitute validation end.
    - At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
    - An executor cannot observe its own tokens.
+   - Remove role and task scratch only from its scratch record, never by elimination from a shared root; see run.md Disk footprint.
    - **Self-check before the report says done:**
      - Task checks passed.
      - Task, unowned and no-progress pools stay within their limits.
@@ -79,6 +80,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
      - Board, history line and usage row are written.
      - Existing plan view rebuilt.
      - `finishAt` recorded for each role.
+     - Recorded role and task scratch is removed.
 
 ## State transitions
 

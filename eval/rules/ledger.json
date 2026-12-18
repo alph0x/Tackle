@@ -6623,8 +6623,8 @@
     },
     {
       "rule_id": "R-EVID-21",
-      "statement": "A record that cites evidence outside the workspace store captures it into the store before publication, and at initiative close the coordinator captures referenced evidence still outside the store and removes unreferenced scratch the initiative created.",
-      "statement_sha256": "ac5bade2c91e591d6cadcdf704cf61dad0d27a2cf5b02ed49dc23b38a124d90a",
+      "statement": "A record that cites evidence outside the workspace store captures it into the store before publication, and at initiative close the coordinator captures referenced evidence still outside the store and removes the initiative's recorded scratch under the disk footprint rules.",
+      "statement_sha256": "55649beb0d0fd8fca720894c3ad5941465e9d2d8446ec0a540fee1a1c69f7aff",
       "home": "references/guides/record-lifecycle.md:12",
       "home_fragment": "A record that cites evidence outside the store, such as",
       "units": [],
@@ -8511,6 +8511,177 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-55",
+      "statement": "Scratch is deleted only from the workspace's scratch record, never by elimination from a shared root: a path the record does not hold is refused, and removal never follows a link, crosses into another filesystem, or reads or enters a reserved tree, which stays in place as counted residue.",
+      "statement_sha256": "6e86538db035240713ffe0481baa248a9fb7716d71ef671552722809c0347e5d",
+      "home": "references/guides/run.md:449",
+      "home_fragment": "Delete scratch only from that record, never by elimination",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card.md:75",
+        "references/guides/run-card-compact.md:74"
+      ],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-56",
+      "statement": "Before a recorded scratch path is removed, every file the workspace cites from it is copied into the workspace or the record names the command that regenerates it; a removal that would lose cited evidence is refused.",
+      "statement_sha256": "11238fb6762146315151bfdeea223617a0b5f09ccaabcb4103dc8212949c945b",
+      "home": "references/guides/run.md:450",
+      "home_fragment": "Before a recorded path goes, every file the workspace cites",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-57",
+      "statement": "Tackle deletes scratch as it goes: each scratch path is recorded when it is created, with its owning task and role, its lifetime and what it keeps.",
+      "statement_sha256": "a5af129a9511c3729e1e0ee922f0535f83103d87d97e90f433ecb2851b850930",
+      "home": "references/guides/run.md:447",
+      "home_fragment": "Tackle deletes scratch as it goes",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-58",
+      "statement": "Each role removes its role scratch when it finishes and the task's role and task scratch goes at task close; the closure check refuses Complete while the record shows any of it on disk.",
+      "statement_sha256": "a76cb848292e63d288b6223e6f0e632b4c48ac62149b62d788633aaa29d264f1",
+      "home": "references/guides/run.md:451",
+      "home_fragment": "Each role removes its role scratch when it finishes",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card.md:75",
+        "references/guides/run-card.md:84",
+        "references/guides/run-card-compact.md:74",
+        "references/guides/run-card-compact.md:83"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-59",
+      "statement": "Before a long run, free space is checked against the floor its brief states, and the run stops before it starts when free space is below the floor.",
+      "statement_sha256": "c67f18e38d0416730cb1f5b0b4690a0c54893490a40f798d908b2d914cf56e63",
+      "home": "references/guides/run.md:452",
+      "home_fragment": "Before a long run, such as a full registry",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-60",
+      "statement": "At initiative close the plan's scratch is removed and its footprint reported; reversible compression of archived verification records runs only on the owner's yes and removes originals only after an extracted copy equals the archive catalog's inventory, keeping the texts and the catalog readable.",
+      "statement_sha256": "ba53b60d1ad9deb3c33a973d2808040694efaa4d9ed8c3499efb60ab92477592",
+      "home": "references/guides/run.md:453",
+      "home_fragment": "At initiative close, remove the plan's scratch",
+      "units": [],
+      "mirrors": [
+        "references/guides/record-lifecycle.md:15"
+      ],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-25",
+      "statement": "The close retro reports the plan's disk footprint from the footprint script: bytes still on disk, bytes removed and reserved residue per task, or n/a without a scratch record.",
+      "statement_sha256": "9d5485ef0c8fb9244d444936d089e78e5b55b49598baa807a064ad29284eae9a",
+      "home": "references/guides/retro.md:65",
+      "home_fragment": "The close retro also reports the plan's disk footprint",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner instruction to delete scratch as it goes, after a full disk stopped a mutation run and a cleanup by elimination removed entries whose owner was unproven.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-17"
       },
       "historical": []
     }

@@ -147,6 +147,7 @@ PROTECTED = [
     ("R-EVID-15", "safety-invariant", ("The first validation of an implementation fault is not a cycle.",)),
     ("R-RUN-02", "safety-invariant", ("Record and reuse the active RUN order",)),
     ("R-PLAN-50", "safety-invariant", ("the hard dependencies and verified start inputs",)),
+    ("R-RUN-55", "safety-invariant", ("never by elimination from a shared root",)),
 ]
 
 # The floor: the fourteen rules that must stay in the protected table with each rule's full fragment set, and whose
@@ -236,6 +237,7 @@ NOT_RESTATED_GROUPS = [
         "R-PLAN-36", "R-PLAN-38", "R-EVID-19", "R-RUN-37", "R-EVID-20", "R-STATE-18", "R-STATE-19", "R-MIGRATE-14",
         "R-MIGRATE-15", "R-MIGRATE-18", "R-MIGRATE-20", "R-MIGRATE-21", "R-MIGRATE-23", "R-RUN-47", "R-STATE-25",
         "R-LEARN-21", "R-LEARN-22",
+        "R-RUN-56", "R-RUN-60",
     )),
     ("stated in the run guide; the card's no-progress stop is a different rule from the extension recommendation",
      ("R-RUN-38",)),

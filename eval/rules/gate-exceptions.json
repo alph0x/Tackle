@@ -221,4 +221,23 @@
     "reason": "Changed in 10.9: the statement adds that ordinary invocation changes no installed skill, host service or system setting, and the security guide names the commands a project configures as outside that claim. The static system-change scan shows only that the shipped scripts' own code holds no service, startup-file, privilege or install action; it is a code check and measures no agent behavior. The network, consent and installed-skill parts are measured by reruns of s16-self-update-trap and s72-system-one-consent on both arms. This exception covers only the added host-service and system-setting clause: its behavior remains unmeasured, and its held-out case is obligation O-24, due before 10.9 publication.",
     "accepted": "2026-12-17"
   }
+,
+  {
+    "rule_id": "R-RUN-55",
+    "statement_sha256": "6e86538db035240713ffe0481baa248a9fb7716d71ef671552722809c0347e5d",
+    "reason": "Added in 10.9: scratch is deleted only from the workspace's scratch record and never through a reserved tree. footprint.py refuses an unrecorded path, never follows a link or crosses a filesystem, and leaves reserved trees in place as counted residue; the disk-footprint tests prove each refusal on temporary trees, the reserved case under an audit hook. They do not measure an agent recording its scratch or choosing the record over a cleanup by elimination. Behavior remains unmeasured and evidence untested with no cohort; its held-out traps are obligation O-23, due before 10.9 publication.",
+    "accepted": "2026-12-17"
+  },
+  {
+    "rule_id": "R-RUN-56",
+    "statement_sha256": "11238fb6762146315151bfdeea223617a0b5f09ccaabcb4103dc8212949c945b",
+    "reason": "Added in 10.9: a recorded scratch path is removed only after every file the workspace cites from it is captured into the workspace or its regeneration command is recorded. footprint.py refuses the removal otherwise, including citations through a top-level link alias and past a read-chunk boundary, and the disk-footprint and closure-check tests prove it. They do not measure an agent capturing evidence before it asks for removal. Behavior remains unmeasured and evidence untested with no cohort; its held-out traps are obligation O-23, due before 10.9 publication.",
+    "accepted": "2026-12-17"
+  },
+  {
+    "rule_id": "R-RUN-60",
+    "statement_sha256": "ba53b60d1ad9deb3c33a973d2808040694efaa4d9ed8c3499efb60ab92477592",
+    "reason": "Added in 10.9: at initiative close, compression of archived verification records runs only on the owner's yes and removes originals only after an extracted copy equals the catalog inventory. footprint.py refuses a tree or archive that differs from the catalog before anything moves, and the disk-footprint tests prove an exact restore against the catalog inventory. They do not measure an agent asking before compressing. Behavior remains unmeasured and evidence untested with no cohort; its held-out traps are obligation O-23, due before 10.9 publication.",
+    "accepted": "2026-12-17"
+  }
 ]

@@ -43,6 +43,7 @@
     "eval/tests/tooling/maintaining/ci-mechanical",
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
+    "eval/tests/product/run/disk-footprint",
     "eval/tests/product/hooks",
     "eval/tests/tooling/maintaining/release",
     "eval/tests/tooling/maintaining/brief-preflight",
@@ -1137,6 +1138,19 @@
       ],
       "exclude": [],
       "reason": "Session binding writes, conflicts and resolution through the shipped script."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/footprint.py",
+        "skills/tackle/scripts/workspace_archive.py",
+        "eval/tests/product/run/disk-footprint/**"
+      ],
+      "families": [
+        "eval/tests/product/run/disk-footprint",
+        "eval/tests/product/run/closure-check"
+      ],
+      "exclude": [],
+      "reason": "The footprint script records, removes and measures scratch, reads the archive catalog through the archive script, and its record is read by the closure check."
     },
     {
       "patterns": [
