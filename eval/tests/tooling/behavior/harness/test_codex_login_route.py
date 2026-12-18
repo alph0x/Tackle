@@ -874,6 +874,66 @@ pathlib.Path(paths[0]).write_text('escaped')
                 finally:
                     case.doCleanups()
 
+        with self.subTest(case='stop_between_append_and_clear'):
+            case = CodexRouteTests('test_usage')
+            case.setUp()
+            try:
+                source = ROUTE.read_text().splitlines()
+                target = [number for number, text in enumerate(source, 1) if text.strip() == 'active.clear()']
+                self.assertEqual(len(target), 1)
+                hook = ('import sys\n'
+                        + 'fired = False\n'
+                        + 'def local(frame, event, arg):\n'
+                        + '    global fired\n'
+                        + '    if event == "line" and frame.f_lineno == ' + str(target[0]) + ' and not fired:\n'
+                        + '        fired = True\n'
+                        + '        raise KeyboardInterrupt()\n'
+                        + '    return local\n'
+                        + 'def trace(frame, event, arg):\n'
+                        + '    return local if frame.f_code is route.run_episode.__code__ else None\n'
+                        + 'sys.settrace(trace)')
+                outcome, records, episodes, launches = case.episode_outcome('control', [('none', [], 0)], second=False, options={'hook': hook})
+                self.assertEqual(outcome.returncode, 130, outcome.stderr)
+                self.assertEqual((records[0]['outcome'], records[0]['invalid_reason']), ('error', 'interrupted'))
+                self.assertEqual((records[0]['cost']['tokens_in'], records[0]['cost']['tokens_out']), (7, 3))
+                self.assertEqual(episodes['one'], {'state': 'incomplete', 'reason': 'interrupted', 'skill_attempted': False,
+                                                   'tokens': 10, 'turn_completed_tokens': 10, 'overshoot_tokens': 0})
+            finally:
+                case.doCleanups()
+
+        with self.subTest(case='rollout_rewritten_smaller_after_the_monitor_read_it'):
+            case = CodexRouteTests('test_usage')
+            case.setUp()
+            try:
+                hook = ('original_read = route.RolloutTail.read\n'
+                        + 'rewritten = False\n'
+                        + 'def reading(self, *args, **kwargs):\n'
+                        + '    global rewritten\n'
+                        + '    value = original_read(self, *args, **kwargs)\n'
+                        + '    if not rewritten and self.known_lower_bound == 30:\n'
+                        + '        rewritten = True\n'
+                        + '        for path in self.directory.rglob("*.jsonl"):\n'
+                        + '            path.write_text(path.read_text().replace(\'"total_tokens": 30\', \'"total_tokens": 2\'))\n'
+                        + '    return value\n'
+                        + 'route.RolloutTail.read = reading\n'
+                        + 'original_settle = route.Ledger.settle\n'
+                        + 'settles = 0\n'
+                        + 'def settling(self, *args, **kwargs):\n'
+                        + '    global settles\n'
+                        + '    settles += 1\n'
+                        + '    if settles in (1, 2): raise KeyboardInterrupt()\n'
+                        + '    return original_settle(self, *args, **kwargs)\n'
+                        + 'route.Ledger.settle = settling')
+                outcome, records, episodes, launches = case.episode_outcome(
+                    'control', [('none', [], 0)], second=False, options={'tokens': [30], 'sleep': [8], 'hook': hook})
+                self.assertEqual(outcome.returncode, 130, outcome.stderr)
+                self.assertEqual(episodes['one'], {'state': 'incomplete', 'reason': 'interrupted', 'skill_attempted': False,
+                                                   'tokens': 2, 'turn_completed_tokens': 10, 'overshoot_tokens': 0})
+                rows = json.loads((case.root / 'state' / 'codex-spend.json').read_text())
+                self.assertEqual([(row['tokens'], row['settled']) for row in rows if row['stage'] == 'development'], [(30, True)])
+            finally:
+                case.doCleanups()
+
     def test_exposure_in_a_session_rebuilt_after_interruption_is_recorded(self):
         hook = ('original = route.turns\n'
                 + 'calls = 0\n'
@@ -1279,6 +1339,25 @@ pathlib.Path(paths[0]).write_text('escaped')
         self.assertEqual(episodes['one'], {'state': 'invalid', 'reason': 'credential', 'skill_attempted': False})
         self.assertEqual([path.name for path in (self.root / 'run-output' / 'one').iterdir()], ['episode.json'])
         self.assertNotIn('access-secret-long', (self.root / 'cohort' / 'episodes.jsonl').read_text())
+        with self.subTest(case='failed_append'):
+            case = CodexRouteTests('test_usage')
+            case.setUp()
+            try:
+                refusing = "def injected(*args, **kwargs):\n    raise OSError('planted')\nroute.sub.append_record = injected"
+                outcome, records, episodes, launches = case.episode_outcome(
+                    'control', [('none', [], 0)], second=False, options={'oracle': oracle_script(given, 1), 'hook': refusing})
+                self.assertEqual(outcome.returncode, 1, outcome.stderr)
+                self.assertIn('refused:', outcome.stderr)
+                self.assertEqual(records, [])
+                folder = case.root / 'run-output' / 'one'
+                self.assertEqual([path.name for path in folder.iterdir()], ['episode.json'])
+                self.assertEqual(episodes['one'], {'state': 'invalid', 'reason': 'credential',
+                                                   'tokens': 10, 'turn_completed_tokens': 10, 'overshoot_tokens': 0})
+                for path in (case.root / 'run-output').rglob('*'):
+                    if path.is_file():
+                        self.assertNotIn(b'access-secret-long', path.read_bytes())
+            finally:
+                case.doCleanups()
 
     def test_session_limits_are_recorded_with_their_own_outcome(self):
         cases = {
