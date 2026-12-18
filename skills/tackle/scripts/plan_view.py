@@ -30,7 +30,8 @@ UI = {
         a_views='Which view to show', a_cards='Components', a_diagram='Diagram', a_pics='Which picture to show', a_today='Today',
         a_after='After this plan', a_whole='Showing: the whole project', a_changed_only='Showing: only what changes, with its neighbors',
         a_new='New', a_change='Changed', a_stale='Source missing', a_planned='Planned', a_done='Done', a_uses='Uses', a_used='Used by',
-        a_sources='Sources', a_count='Components', a_changes='Changes', a_group_count='{count} components', a_nochange='This plan changes nothing in the map.',
+        a_sources='Sources', a_count='Components', a_changes='Affected components', a_group_count='{count} components', a_nochange='This plan changes nothing in the map.',
+        a_change_lines='Changes by task',
         a_none='No base map yet. Ask for one and this section shows the project before and after the plan.',
         a_mismatch='The map was verified at {have}, and the delta expects {want}.', a_pick='Select a component to see what it connects to.',
         states={},
@@ -72,7 +73,7 @@ UI = {
         a_rel_all='Recorded connections: {count}.', a_rel_focus='Connections involving {title}: {count}.',
         a_rel_list='Recorded component connections', a_rel_empty='No connections are recorded between the components shown in this map.',
         summary_focused='This plan has no task board. It lists {reqs} requirements.',
-        tb_tasks='tasks complete',
+        tb_tasks='tasks complete', tb_method='Planned with',
         tb_strip='One cell per task, in task order',
         legend='Legend',
         legend_met='Prerequisite complete',
@@ -125,7 +126,8 @@ UI = {
         a_views='Qué vista mostrar', a_cards='Componentes', a_diagram='Diagrama', a_pics='Qué imagen mostrar', a_today='Hoy',
         a_after='Después de este plan', a_whole='Se muestra: todo el proyecto', a_changed_only='Se muestra: solo lo que cambia, con sus vecinos',
         a_new='Nuevo', a_change='Cambiado', a_stale='Falta la fuente', a_planned='Planificado', a_done='Hecho', a_uses='Usa', a_used='Lo usa',
-        a_sources='Fuentes', a_count='Componentes', a_changes='Cambios', a_group_count='{count} componentes', a_nochange='Este plan no cambia nada del mapa.',
+        a_sources='Fuentes', a_count='Componentes', a_changes='Componentes afectados', a_group_count='{count} componentes', a_nochange='Este plan no cambia nada del mapa.',
+        a_change_lines='Cambios por tarea',
         a_none='Todavía no hay un mapa base. Pídelo y esta sección muestra el proyecto antes y después del plan.',
         a_mismatch='El mapa se verificó en {have}, y el delta espera {want}.', a_pick='Elige un componente para ver con qué se conecta.',
         states={'Draft': 'Borrador', 'Ready to run': 'Lista para ejecutar', 'In progress': 'En curso', 'Checking': 'En verificación',
@@ -169,7 +171,7 @@ UI = {
         a_rel_all='Conexiones registradas: {count}.', a_rel_focus='Conexiones que incluyen {title}: {count}.',
         a_rel_list='Conexiones registradas entre componentes', a_rel_empty='No hay conexiones registradas entre los componentes que muestra este mapa.',
         summary_focused='Este plan no tiene tablero de tareas. Lista {reqs} requisitos.',
-        tb_tasks='tareas completas',
+        tb_tasks='tareas completas', tb_method='Planificado con',
         tb_strip='Una celda por tarea, en orden',
         legend='Leyenda',
         legend_met='Requisito previo completo',
@@ -213,7 +215,7 @@ EXPORT_UI = {
                print='Export PDF', save_pdf='In the print dialog, choose Save as PDF.', print_error='Unable to open the print dialog.',
                methodology_unavailable='Not registered (n/a)', report_planned_tasks='Planned tasks and dependencies',
                report_plan='Plan report', report_progress='Progress report', report_scope='Scope', report_built='Built',
-               report_method='Methodology', report_printable='Printable report', report_tasks='Task progress',
+               report_method='Planned with', report_printable='Printable report', report_tasks='Task progress',
                report_task='Task', report_what='What', report_status='Status', report_brief='Brief',
                report_dependencies='Depends on', report_verification='Verification', report_snapshot='Latest recorded state',
                report_roles='Open sessions (current activity unconfirmed)', report_obligations='Open obligations', report_obligation='Obligation', report_owner='Owner', report_trigger='Trigger',
@@ -232,7 +234,7 @@ EXPORT_UI = {
                print='Exportar PDF', save_pdf='En el diálogo de impresión, elige Guardar como PDF.', print_error='No se pudo abrir el diálogo de impresión.',
                methodology_unavailable='Sin versión registrada (n/a)', report_planned_tasks='Tareas planificadas y dependencias',
                report_plan='Informe del plan', report_progress='Informe de avance', report_scope='Alcance', report_built='Generado',
-               report_method='Metodología', report_printable='Informe imprimible', report_tasks='Avance de tareas',
+               report_method='Planificado con', report_printable='Informe imprimible', report_tasks='Avance de tareas',
                report_task='Tarea', report_what='Qué', report_status='Estado', report_brief='Brief',
                report_dependencies='Depende de', report_verification='Verificación', report_snapshot='Último estado registrado',
                report_roles='Sesiones abiertas (actividad actual sin confirmar)', report_obligations='Obligaciones abiertas', report_obligation='Obligación', report_owner='Responsable', report_trigger='Disparador',
@@ -878,15 +880,18 @@ def open_obligations(board):
 
 RESOLVED_MARKS = ('\U0001F7E2', '✅')
 WAITING_STATES = ('Waiting on owner', 'Blocked')
+QUESTION_HEADING = re.compile(r'^##\s+(Q-\d+(?:\s+(?:to|a)\s+Q-\d+|\s*–\s*Q-\d+)?)\b(.*)$')
 
 
 def open_questions(text):
-    """Open questions of questions.md. A heading is `## Q-NN · title · state`; the state is the last `·` segment. A
-    question is open unless its state carries a resolved mark, so an unknown state counts as open. The Determines
-    field runs to a blank line, the next bold field, a comment or a heading, and its lines are joined."""
+    """Open questions of questions.md. A heading is `## Q-NN · title · state`, or `## Q-NN to Q-MM · title · state`
+    for a range (`a` in Spanish, or an en dash); the state is the last `·` segment. A question is open unless its
+    state carries a resolved mark, so an unknown state counts as open, and a heading with no state segment also
+    prints a build note. The Determines field runs to a blank line, the next bold field, a comment or a heading,
+    and its lines are joined."""
     found, current, field = [], None, False
     for line in text.splitlines():
-        heading = re.match(r'^##\s+(Q-\d+)\b(.*)$', line)
+        heading = QUESTION_HEADING.match(line)
         if heading or re.match(r'^#{1,2}\s', line):
             current, field = None, False
             if heading:
@@ -895,6 +900,8 @@ def open_questions(text):
                     parts = parts[1:]
                 state = parts[-1] if len(parts) > 1 else ''
                 title = ' · '.join(parts[:-1]) if len(parts) > 1 else ''.join(parts)
+                if len(parts) < 2:
+                    print('note: questions.md heading %s has no state, so it counts as open' % heading.group(1), file=sys.stderr)
                 if not any(mark in state for mark in RESOLVED_MARKS):
                     current = dict(id=heading.group(1), title=title, state=state, determines='')
                     found.append(current)
@@ -2359,19 +2366,49 @@ def rel3(rel):
 def arch_marks(changes):
     marks = {}
     for change in changes:
-        mark = marks.setdefault(change['id'], dict(op='change', tasks=[], states=[]))
+        mark = marks.setdefault(change['id'], dict(op='change', tasks=[], states=[], lines=[]))
         if change['op'] == 'add':
             mark['op'] = 'add'
         mark['tasks'].append(change['task'])
         mark['states'].append(change['state'])
+        if change.get('text'):
+            mark['lines'].append((change['task'], change['text']))
     return marks
+
+
+def task_refs(ids):
+    """Task ids joined by commas, each in its own span that never breaks inside the id."""
+    return ', '.join('<span class="tid">%s</span>' % esc(ident) for ident in ids)
+
+
+def first_descriptions(later, changes):
+    """Give each component that several delta entries touch the title and the text of the first entry that sets each
+    field, so a later task never replaces its description, and return one build note per component whose entries
+    give it different titles."""
+    entries = {}
+    for change in changes:
+        entries.setdefault(change['id'], []).append(change)
+    comps = {comp['id']: comp for comp in later['components']}
+    notes = []
+    for cid, found in entries.items():
+        if len(found) < 2:
+            continue
+        for field in ('title', 'text'):
+            first = next((entry[field] for entry in found if field in entry), None)
+            if first is not None:
+                comps[cid][field] = first
+        titles = [(entry['title'], entry['task']) for entry in found if 'title' in entry]
+        if len({title for title, _ in titles}) > 1:
+            notes.append('note: the map delta gives component %s different titles, and the page shows the first: %s' % (
+                cid, ', '.join('"%s" (%s)' % pair for pair in titles)))
+    return notes
 
 
 def arch_badges(cid, marks, stale_ids, ui):
     out = []
     if cid in marks:
         out.append('<span class="abadge %s">%s</span>' % (marks[cid]['op'], esc(ui['a_new'] if marks[cid]['op'] == 'add' else ui['a_change'])))
-        out.append('<span class="abadge plain">%s</span>' % esc(', '.join(sorted(set(marks[cid]['tasks'])))))
+        out.append('<span class="abadge plain">%s</span>' % task_refs(sorted(set(marks[cid]['tasks']))))
         out.append('<span class="abadge plain">%s</span>' % esc(ui['a_planned'] if 'planned' in marks[cid]['states'] else ui['a_done']))
     if cid in stale_ids:
         out.append('<span class="abadge old">%s</span>' % esc(ui['a_stale']))
@@ -2414,6 +2451,14 @@ def arch_component_kind(comp):
     return 'component'
 
 
+def change_lines(mark, ui):
+    """The list of each task's change line for a component that more than one delta entry touches, else ''."""
+    if not mark or len(mark['tasks']) < 2:
+        return ''
+    return '<ul class="component-changes" aria-label="%s">%s</ul>' % (esc(ui['a_change_lines']), ''.join(
+        '<li>%s %s</li>' % (task_refs([task]), esc(text)) for task, text in mark['lines']))
+
+
 def arch_cards(shown, groups, comps, rels, marks, stale_ids, pic, ui):
     out = []
     for index, group in enumerate(groups, 1):
@@ -2429,12 +2474,12 @@ def arch_cards(shown, groups, comps, rels, marks, stale_ids, pic, ui):
             cards.append(
                 '<article class="acard" data-pic="%s" %s data-kind="%s" data-group="%s" tabindex="0" role="button" aria-label="%s">'
                 '<p class="component-kicker">%s</p><h5>%s</h5><div class="abadges">%s</div>'
-                '<p class="component-role"><span class="visually-hidden">%s: </span>%s</p>'
+                '<p class="component-role"><span class="visually-hidden">%s: </span>%s</p>%s'
                 '<p class="component-counts"><span>%s <b>%d</b></span><span>%s <b>%d</b></span></p>'
                 '<details class="component-source"><summary>%s</summary>%s%s<p class="asrc"><b>%s</b>: %s</p></details></article>' % (
                     pic, arch_attrs(cid, rels, marks if pic == 'after' else {}, stale_ids), kind, esc(group['title']), esc(comp['title']),
                     esc(ui['a_types'][kind]), esc(comp['title']), arch_badges(cid, marks if pic == 'after' else {}, stale_ids, ui),
-                    esc(ui['a_role']), esc(comp.get('text', '')),
+                    esc(ui['a_role']), esc(comp.get('text', '')), change_lines(marks.get(cid) if pic == 'after' else None, ui),
                     esc(ui['a_in']), len(used), esc(ui['a_out']), len(uses), esc(ui['a_detail']),
                     '<p class="arel"><b>%s</b>: %s</p>' % (esc(ui['a_uses']), '; '.join(uses)) if uses else '',
                     '<p class="arel"><b>%s</b>: %s</p>' % (esc(ui['a_used']), '; '.join(used)) if used else '',
@@ -2677,6 +2722,8 @@ def arch_section(mapm, base, delta, scope, root, ui):
     """The Before and after section, and the island's map object. Assumes the delta passed validate."""
     later = mapm['after'](base, delta)
     changes = delta.get('changes', [])
+    for line in first_descriptions(later, changes):
+        print(line, file=sys.stderr)
     changed = sorted({c['id'] for c in changes})
     base_ids = sorted(c['id'] for c in base['components'])
     after_ids = sorted(c['id'] for c in later['components'])
@@ -2728,11 +2775,11 @@ def arch_section(mapm, base, delta, scope, root, ui):
     change_rows = ''.join(
         '<li><span class="abadge %s">%s</span><span class="change-title">%s</span><span class="change-tasks">%s</span></li>' % (
             'add' if cid in added else 'change', esc(ui['a_new'] if cid in added else ui['a_change']), esc(later_comps[cid]['title']),
-            esc(', '.join(sorted({c['task'] for c in changes if c['id'] == cid}))))
+            task_refs(sorted({c['task'] for c in changes if c['id'] == cid})))
         for cid in added + edited if cid in later_comps)
     figures = ('<dl class="arch-figures"><div><dt>%s</dt><dd>%d</dd></div><div><dt>%s</dt><dd>%d</dd></div>'
                '<div><dt>%s</dt><dd>%d</dd></div><div><dt>%s</dt><dd>%d</dd></div></dl>') % (
-                   esc(ui['a_count']), len(after_ids), esc(ui['a_changes']), len(changes), esc(ui['a_new']), len(added),
+                   esc(ui['a_count']), len(after_ids), esc(ui['a_changes']), len(added) + len(edited), esc(ui['a_new']), len(added),
                    esc(ui['a_change']), len(edited))
     notes = [ui['a_whole'] if scope == 'all' else ui['a_changed_only']]
     if not changes:
@@ -2790,7 +2837,8 @@ def title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, 
     cells.append((ui['built'], stamp))
     grid = ''.join('<div class="tb-cell-k"><dt>%s</dt><dd>%s</dd></div>' % (esc(k), esc(v)) for k, v in cells)
     return ('<aside class="title-block" aria-label="%s"><p class="tb-label">%s</p>%s%s<dl class="tb-grid">%s</dl>'
-            '<p class="tb-method">%s</p></aside>') % (esc(ui['progress']), esc(ui['progress']), figure, strip, grid, esc(method))
+            '<p class="tb-method">%s</p></aside>') % (esc(ui['progress']), esc(ui['progress']), figure, strip, grid,
+                                                      esc('%s %s' % (ui['tb_method'], method)))
 
 
 def status_section(summary, export_summary, fields, tasks, focused, snapshot, working_html, title, plan, ui, stale_prose=''):
@@ -2851,7 +2899,7 @@ def task_list(tasks, cover, down, live, summary, ui, counts, present):
             '<span class="task-id">%s</span><span class="pill"><span class="glyph g-%s" aria-hidden="true"></span>%s</span>%s'
             '<span class="task-title">%s</span>%s<span class="task-links">%s %d · %s %d</span></button>'
             '<div class="detail" id="detail-%s"><dl class="task-facts"><div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd>%s</dd></div>'
-            '<div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd><code>%s</code></dd></div></dl>'
+            '<div><dt>%s</dt><dd>%s</dd></div></dl>'
             '<p class="task-actions"><button type="button" class="tool" data-trace="up">%s</button><button type="button" class="tool" data-trace="down">%s</button></p></div></article>' % (
                 klass, t['id'], esc(t['status']), ' '.join(sorted(t['deps'])), ' '.join(sorted(down[t['id']])),
                 ' data-live="true"' if t['id'] in live else '', t['id'], t['id'], klass,
@@ -2859,7 +2907,7 @@ def task_list(tasks, cover, down, live, summary, ui, counts, present):
                 esc(t['title']), '<span class="task-purpose">%s</span>' % esc(purpose) if purpose else '',
                 esc(ui['needs']), len(t['deps']), esc(ui['unblocks']), len(down[t['id']]), t['id'],
                 esc(ui['needs']), chips(sorted(t['deps']), 'task-'), esc(ui['unblocks']), chips(sorted(down[t['id']]), 'task-'),
-                esc(ui['requirements']), chips(traced, 'requirement-'), esc(ui['brief']), esc(t['brief']),
+                esc(ui['requirements']), chips(traced, 'requirement-'),
                 esc(ui['trace_up']), esc(ui['trace_down'])))
     return ('<section class="sec" id="tasks"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
             '<div class="bar" role="toolbar" aria-label="%s">%s</div><div class="tasks">%s</div>'

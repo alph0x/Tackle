@@ -439,9 +439,9 @@ details>summary:hover{color:var(--accent-ink)}
 .arch-figures dd{margin:4px 0 0;font:800 30px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .arch-changes h3{margin:0 0 12px;color:var(--accent-ink)}
 .arch-changes ul{list-style:none;margin:0;padding:0;columns:2 230px;column-gap:28px}
-.arch-changes li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:14px;break-inside:avoid;margin-bottom:8px}
+.arch-changes li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:14px;break-inside:avoid;margin-bottom:8px}
 .change-title{font-weight:600}
-.change-tasks{color:var(--mut);font:500 11.5px var(--mono)}
+.change-tasks{grid-column:2;color:var(--mut);font:500 11.5px var(--mono)}
 .arch-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 0;border-top:1.5px solid var(--ink)}
 .seg[aria-selected="true"],.seg[aria-checked="true"]{background:var(--ink);color:var(--bg)}
 .arch-legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 0 auto;padding:0;color:var(--ink2);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
@@ -484,6 +484,9 @@ details>summary:hover{color:var(--accent-ink)}
 .abadge.change{border-color:var(--accent);color:var(--accent-ink)}
 .abadge.old{border-style:dashed;color:var(--ink2)}
 .abadge.plain{border-color:var(--line2);color:var(--ink2)}
+.tid{white-space:nowrap}
+.component-changes{margin:0;padding:0;list-style:none;color:var(--ink2);font-size:13px;line-height:1.45}
+.component-changes li{margin:0 0 4px}
 .apanel[data-view="diagram"] .canvas-bar{border-top:0}
 #architecture .band{fill:color-mix(in srgb,var(--ink) 2.5%,transparent);stroke:var(--line);stroke-width:1}
 #architecture .agroup-head{font:700 14px var(--sans);fill:var(--ink)}
