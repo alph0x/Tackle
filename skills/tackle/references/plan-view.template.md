@@ -558,6 +558,7 @@ details>summary:hover{color:var(--accent-ink)}
 .js .decision-story:not(.expanded) .decision-card:nth-child(n+7){display:none}
 .decision-date{color:var(--mut);font:600 12px/1.9 var(--mono)}
 .decision-text{margin:0;max-width:76ch;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.decision-card>.decision-text:first-child{grid-column:1/-1}
 .story-more{margin:10px 0 0 26px}
 .decision-archive{border-top:1.5px solid var(--ink);padding-top:16px}
 .decision-archive:not([open]){padding-bottom:0}
@@ -789,7 +790,7 @@ a.sibling-plan:hover,a.sibling-plan:focus-visible{border-color:var(--accent)}
 .report-meta dd{margin:0;padding:.6mm 4mm 2.4mm;border-bottom:.6pt solid var(--rule-print);font:600 9pt/1.3 var(--sans)}
 .report-meta dd:last-of-type{border-bottom:0}
 .report-body{display:block}
-.report-section{margin:0 0 6.5mm;break-inside:avoid;page-break-inside:avoid}
+.report-section{margin:0 0 6.5mm}
 .report-section h2{display:flex;align-items:center;gap:2.5mm;margin:0 0 3.5mm;padding-top:2.5mm;border-top:1.2pt solid var(--graphite-900);font:800 11pt/1.2 var(--sans);letter-spacing:.02em;text-transform:uppercase;break-after:avoid}
 .report-section h2::before{content:"";flex:none;width:2.6mm;height:2.6mm;background:var(--orange-600)}
 .report-section p{margin:0 0 2.5mm;max-width:170mm}

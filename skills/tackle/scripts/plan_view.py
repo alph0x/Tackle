@@ -59,6 +59,7 @@ UI = {
         n_waiting='Waiting', waiting='Waiting on you', waiting_lede='Open questions, tasks that wait on you or are blocked, and open obligations, read from the workspace files.',
         waiting_none='Nothing waits on you.', waiting_questions='Open questions', waiting_tasks='Tasks waiting or blocked',
         waiting_obligations='Open obligations', determines='Determines', obligation_owner='Owner', obligation_trigger='Trigger',
+        waiting_team='Waiting on the team', waiting_reason_missing='No reason recorded',
         milestones='Milestones', source_note='Outcomes and milestones come from the plan summary. States, counts and coverage come from the board and the plan.',
         task_purpose='Purpose', requirements_intro='Each requirement keeps its exact behavior, observable output, boundary cases and valid alternatives from the plan, with the tasks that cover it.',
         behavior='Required behavior', output='Observable output/effect', boundary='Boundary cases', alternative='Valid alternatives', source_details='Exact source details',
@@ -155,6 +156,7 @@ UI = {
         n_waiting='Pendiente', waiting='Esperando por ti', waiting_lede='Preguntas abiertas, tareas que esperan por ti o están bloqueadas, y obligaciones abiertas, leídas de los archivos del espacio de trabajo.',
         waiting_none='Nada espera por ti.', waiting_questions='Preguntas abiertas', waiting_tasks='Tareas en espera o bloqueadas',
         waiting_obligations='Obligaciones abiertas', determines='Determina', obligation_owner='Responsable', obligation_trigger='Disparador',
+        waiting_team='Esperando al equipo', waiting_reason_missing='Sin motivo registrado',
         milestones='Hitos', source_note='Los resultados y los hitos vienen del resumen del plan. Los estados, las cifras y la cobertura vienen del tablero y del plan.',
         task_purpose='Propósito', requirements_intro='Cada requisito conserva el comportamiento exacto, el resultado observable, los límites y las alternativas válidas del plan, con las tareas que lo cubren.',
         behavior='Comportamiento requerido', output='Resultado/efecto observable', boundary='Casos límite', alternative='Alternativas válidas', source_details='Detalles exactos de la fuente',
@@ -383,6 +385,9 @@ def read_board(ws, problems, lenient=False):
             raise
         text = ''
     states, rows = parse_board(text, problems)
+    for row in rows:
+        if row['status'] in WAITING_STATES:
+            row['reason'] = waiting_reason(ws, row['id'], row['verification'])
     return text, states, rows
 
 
@@ -628,7 +633,7 @@ def lite_fields(text):
 def parse_requirements(plan):
     found = {}
     for line in plan.splitlines():
-        match = re.match(r'^\|\s*`(R\d+)`\s*\|', line)
+        match = re.match(r'^\|\s*`?(R\d+)`?\s*\|', line)
         if match and match.group(1) not in found:
             parts = cells(line)
             found[match.group(1)] = (parts[1] if len(parts) > 1 else '', parts[2] if len(parts) > 2 else '')
@@ -909,11 +914,75 @@ def open_questions(text):
     return found
 
 
+PATH_TOKEN = re.compile(r'[\w.-]*/[\w./-]*[\w-]')
+
+
+def owner_owned(cell):
+    """An obligation is the owner's when its Owner cell, after one leading article (the, el, la) and up to the first
+    space, slash or comma, is Owner or Responsable."""
+    words = re.sub(r'^(?:the|el|la)\s+', '', cell.strip(), flags=re.I)
+    return re.split(r'[\s/,]', words, maxsplit=1)[0].lower() in ('owner', 'responsable')
+
+
+def own_report(ws, task, cell):
+    """The task's own report, reports/<task>-report.md, and its bytes, when that path is one of the Verification
+    cell's path tokens (backticks ignored) and the report reads as a regular file with no link followed: `reports` is
+    opened as a directory with O_NOFOLLOW relative to a descriptor of the workspace, the report with
+    O_NOFOLLOW|O_NONBLOCK relative to that directory, and fstat must show a regular file before any read. Otherwise
+    ('', None): no reason and no stamp key. No other path a cell names is ever opened."""
+    name = '%s-report.md' % task
+    if 'reports/' + name not in PATH_TOKEN.findall(cell.replace('`', ' ')):
+        return '', None
+    try:
+        top = os.open(ws, os.O_DIRECTORY)
+        try:
+            folder = os.open('reports', os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=top)
+        finally:
+            os.close(top)
+        try:
+            handle = os.open(name, os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
+        finally:
+            os.close(folder)
+        with os.fdopen(handle, 'rb') as stream:
+            if stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                return 'reports/' + name, stream.read()
+    except OSError:
+        pass
+    return '', None
+
+
+def waiting_reason(ws, task, cell):
+    """The one-line reason a waiting or blocked task shows. A cell with no path token is the reason itself. A cell with
+    one is never shown: its reason is the first sentence under the first `## Blocked` or `## Waiting` heading of the
+    task's own report (own_report), or '' when there is no such report or heading."""
+    if not PATH_TOKEN.search(cell.replace('`', ' ')):
+        return cell.strip()
+    data = own_report(ws, task, cell)[1]
+    try:
+        text = data.decode('utf-8') if data else ''
+    except UnicodeDecodeError:
+        text = ''
+    inside = False
+    for line in text.splitlines():
+        if re.match(r'^#{1,6}\s', line):
+            inside = bool(re.match(r'^##\s+(?:Blocked|Waiting)\b', line))
+            continue
+        if inside and line.strip():
+            reason = re.split(r'(?<=[.!?])\s', re.sub(r'\s+', ' ', line.replace('`', '')).strip(), maxsplit=1)[0]
+            return reason if len(reason) <= 240 else reason[:239].rsplit(' ', 1)[0] + '…'
+    return ''
+
+
 def waiting_section(questions, tasks, obligations, ui):
-    """What waits on the owner, read from the files: open questions, waiting or blocked tasks, open obligations."""
+    """What waits on the owner, read from the files: open questions, waiting or blocked tasks with their reason, and
+    the owner's open obligations; open obligations of anyone else wait on the team, in their own block."""
     def block(heading, items):
         return '<div class="status-block is-open"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (esc(heading), ''.join(
             '<li><b>%s</b>%s</li>' % (esc(head), '<span>%s</span>' % esc(text) if text else '') for head, text in items))
+
+    def obligation_items(found):
+        return [('%s · %s' % (o.get('obligation', ''), o.get('what', '')), '%s: %s · %s: %s' % (
+            ui['obligation_owner'], o.get('owner', ''), ui['obligation_trigger'], o.get('trigger', ''))) for o in found]
     blocks = []
     if questions:
         blocks.append(block(ui['waiting_questions'], [('%s · %s' % (q['id'], q['title']) if q['title'] else q['id'],
@@ -922,11 +991,16 @@ def waiting_section(questions, tasks, obligations, ui):
     waiting = [t for t in tasks if t['status'] in WAITING_STATES]
     if waiting:
         blocks.append(block(ui['waiting_tasks'], [('%s · %s' % (t['id'], t['title']), '%s · %s' % (
-            ui['states'].get(t['status'], t['status']), t['verification'])) for t in waiting]))
-    if obligations:
-        blocks.append(block(ui['waiting_obligations'], [('%s · %s' % (o.get('obligation', ''), o.get('what', '')), '%s: %s · %s: %s' % (
-            ui['obligation_owner'], o.get('owner', ''), ui['obligation_trigger'], o.get('trigger', ''))) for o in obligations]))
+            ui['states'].get(t['status'], t['status']), (t['reason'] if 'reason' in t else ''
+                                                          if PATH_TOKEN.search(t['verification']) else t['verification'].strip()) or ui['waiting_reason_missing']))
+            for t in waiting]))
+    mine = [o for o in obligations if owner_owned(o.get('owner', ''))]
+    if mine:
+        blocks.append(block(ui['waiting_obligations'], obligation_items(mine)))
     body = '<div class="status-blocks">%s</div>' % ''.join(blocks) if blocks else '<p class="status-now">%s</p>' % esc(ui['waiting_none'])
+    team = [o for o in obligations if not owner_owned(o.get('owner', ''))]
+    if team:
+        body += '<div class="status-blocks waiting-team">%s</div>' % block(ui['waiting_team'], obligation_items(team))
     return ('<section class="sec waiting" id="waiting"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s</section>') % (
         esc(ui['waiting']), esc(ui['waiting_lede']), body)
 
@@ -957,6 +1031,9 @@ def input_digests(ws, template_path, map_base, map_scope):
               for name in WORKSPACE_INPUTS}
     rows = read_board(ws, [], lenient=True)[2]
     for row in rows:
+        report, data = own_report(ws, row['id'], row['verification']) if row['status'] in WAITING_STATES else ('', None)
+        if report:
+            inputs[report] = hashlib.sha256(data).hexdigest()
         if not row['brief']:
             continue
         path, key, outside = resolve_brief(ws, row['brief'], siblings)
@@ -1264,11 +1341,12 @@ def executive_plan_story(export_summary, summary, decisions, title, objective, u
 
 
 def executive_task_state_counts(tasks):
+    """Task counts per state, in the order of the default states and then the others by name, as the hero orders them."""
     counts = {}
     for task in tasks:
         state = task.get('status', '')
         counts[state] = counts.get(state, 0) + 1
-    return counts
+    return {state: counts[state] for state in DEFAULT_STATES + sorted(set(counts) - set(DEFAULT_STATES)) if state in counts}
 
 
 def executive_progress_story(export_summary, summary, fields, tasks, focused, ui, export_ui, stale_as_of=''):
@@ -2124,7 +2202,8 @@ def load_export_summary(ws):
                       key_choices=_export_pairs(plan.get('key_choices'))),
             progress=dict(meaning=_summary_text(progress.get('meaning')), achievements=_export_pairs(progress.get('achievements')),
                           open_work=_export_pairs(progress.get('open_work')), dependency=_summary_text(progress.get('current_dependency')),
-                          next=_export_strings(progress.get('next')), evidence=_summary_text(progress.get('evidence'))),
+                          next=_export_strings(progress.get('next')),
+                          evidence='' if progress.get('evidence') == progress.get('meaning') else _summary_text(progress.get('evidence'))),
             as_of=_summary_text(authority.get('as_of')), board_states=_board_states(authority.get('canonical_states')))
     return None
 
@@ -2185,15 +2264,92 @@ def _prose_kinds(text, names):
 
 
 def export_prose_notes(ws):
-    """One stderr line per field and kind of export prose that names an id, a path, a backtick or a workspace."""
+    """One stderr line per field and kind of export prose that names an id, a path, a backtick or a workspace, then the
+    notes on the summaries' unknown keys and state counts."""
     path = next((candidate for candidate in (ws / 'view' / 'export-summary.json', ws / 'export-summary.json')
                  if candidate.is_file()), None)
     data = read_json(path)[0] if path else None
-    if not isinstance(data, dict):
-        return []
     names = _sibling_names(ws)
-    return ['note: the executive summary field %s contains a %s: %s' % (field, kind, match)
-            for field, text in _export_prose(data) for kind, match in _prose_kinds(text, names)]
+    found = ['note: the executive summary field %s contains a %s: %s' % (field, kind, match)
+             for field, text in _export_prose(data) for kind, match in _prose_kinds(text, names)] if isinstance(data, dict) else []
+    return found + summary_key_notes(ws) + prose_count_notes(ws)
+
+
+SUMMARY_KEYS = {'': frozenset('schema title kicker objective outcomes tasks milestones now next you decisions as_of board_states'.split())}
+EXPORT_SUMMARY_KEYS = {'': frozenset('schema title kicker context purpose combined plan progress authority'.split()),
+                       'plan': frozenset('themes scope roadmap key_choices'.split()), 'plan.scope': frozenset(('included', 'deferred')),
+                       'progress': frozenset('meaning achievements open_work current_dependency next evidence'.split()),
+                       'authority': frozenset(('as_of', 'canonical_states'))}
+
+
+def summary_key_notes(ws):
+    """One stderr line per key of a curated summary that the loader never reads, so ignored prose is never silent."""
+    lines = []
+    for name, files, known in (('the curated summary', ('view/summary.json', 'summary.json'), SUMMARY_KEYS),
+                               ('the executive summary', ('view/export-summary.json', 'export-summary.json'), EXPORT_SUMMARY_KEYS)):
+        path = next((ws / file for file in files if (ws / file).is_file()), None)
+        data = read_json(path)[0] if path else None
+        for where, keys in known.items():
+            node = data
+            for part in where.split('.') if where else ():
+                node = node.get(part) if isinstance(node, dict) else None
+            if isinstance(node, dict):
+                lines += ['note: %s ignores the unknown key %s' % (name, '%s.%s' % (where, key) if where else key)
+                          for key in node if key not in keys]
+    return lines
+
+
+EN_COUNTS = dict({word: number for number, word in enumerate(
+    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen '
+    'eighteen nineteen twenty'.split())})
+ES_COUNTS = dict({word: number for number, word in enumerate(
+    'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete '
+    'dieciocho diecinueve veinte'.split())}, una=1)
+CLAIM_FORMS = ((EN_COUNTS, r'(?<!of )(?<!of the )', r'of', r'tasks?', r'is|are', r'now'),
+               (ES_COUNTS, r'(?<!de )(?<!de las )(?<!de los )', r'de', r'tareas?', r'está|están', r'ya'))
+
+
+def prose_count_notes(ws):
+    """One stderr line per status-prose claim '<count> … tasks … <state>' in either summary whose count differs from
+    the board's; the claim is read in English or Spanish, with the board's states or their page labels."""
+    _, states, tasks = read_board(ws, [], lenient=True)
+    summary, export_summary = load_summary(ws), load_export_summary(ws)
+    if not tasks:
+        return []
+    counts = {}
+    for task in tasks:
+        counts[task['status']] = counts.get(task['status'], 0) + 1
+    names = {}
+    for state in states:
+        names[state.lower()] = state
+        for ui in UI.values():
+            names[ui['states'].get(state, state).lower()] = state
+    states_pattern = '|'.join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    patterns = [(words, re.compile(r'(?<![\w-])%s(\d+|%s)\s+(?:(?!%s\b)[\w-]+\s+){0,3}?(?:%s)\s+(?:%s)\s+(?:(?:%s)\s+)?(%s)(?=\s*(?:[.,;:!?)]|$))' % (
+        behind, '|'.join(sorted(words, key=len, reverse=True)), stop, noun, verb, adverb, states_pattern), re.I))
+        for words, behind, stop, noun, verb, adverb in CLAIM_FORMS]
+    fields = []
+    if summary:
+        fields.append(('the curated summary', 'now', summary.get('now', '')))
+        fields += [('the curated summary', '%s[%d]' % (key, index), text)
+                   for key, field in (('next', 'next'), ('you', 'owner')) for index, text in enumerate(summary.get(field, []))]
+    progress = export_summary.get('progress', {}) if export_summary else {}
+    if progress:
+        fields += [('the executive summary', 'progress.meaning', progress.get('meaning', '')),
+                   ('the executive summary', 'progress.current_dependency', progress.get('dependency', '')),
+                   ('the executive summary', 'progress.evidence', progress.get('evidence', ''))]
+        fields += [('the executive summary', 'progress.%s[%d]' % (key, index), '%s %s' % (pair['title'], pair['text']))
+                   for key in ('achievements', 'open_work') for index, pair in enumerate(progress.get(key, []))]
+        fields += [('the executive summary', 'progress.next[%d]' % index, text) for index, text in enumerate(progress.get('next', []))]
+    lines = []
+    for name, field, text in fields:
+        for words, found in sorted(((words, found) for words, pattern in patterns for found in pattern.finditer(text or '')),
+                                   key=lambda pair: pair[1].start()):
+            word, state = found.group(1).lower(), names[found.group(2).lower()]
+            said = int(word) if word.isdigit() else words[word]
+            if said != counts.get(state, 0):
+                lines.append('note: %s field %s says "%s", but the board has %d %s' % (name, field, found.group(0), counts.get(state, 0), state))
+    return lines
 
 
 def rel3(rel):

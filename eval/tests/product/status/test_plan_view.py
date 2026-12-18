@@ -4,6 +4,7 @@ The test runs a copy of `scripts/plan_view.py` (with `architecture_map.py` besid
 shipped template, and checks the page and its data island against the workspace it built. Ids are built
 at run time. The interactive behavior (click, trace, filter) is outside this oracle.
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -12,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -496,6 +498,453 @@ class PlanViewReadingTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(len(re.findall(r'<g class="node ', page)), count)
             self.assertLess(elapsed, 8, 'the layout took %.1f seconds' % elapsed)
+
+
+def island_of(page):
+    return json.loads(re.search(r'<script type="application/json" id="plan-view-data">(.*?)</script>', page, re.S).group(1))
+
+
+def waiting_part(page):
+    return re.search(r'<section class="sec waiting" id="waiting">.*?</section>', page, re.S).group(0)
+
+
+def waiting_items(section):
+    """The (head, text) items of each block of a waiting section, by block heading."""
+    return {heading: re.findall(r'<li><b>(.*?)</b>(?:<span>(.*?)</span>)?</li>', body)
+            for heading, body in re.findall(r'<h3>(.*?)</h3><ul class="status-list">(.*?)</ul>', section)}
+
+
+def obligation_rows(*rows):
+    return ('\n## Obligations\n\n| Obligation | What | Owner | Trigger | State | Discharge check | Reference |\n'
+            '|---|---|---|---|---|---|---|\n' + ''.join('| %s | %s | %s | Before release | Open | checked | n/a |\n' % row for row in rows))
+
+
+def declared_states():
+    return {task_id(1): 'Complete', task_id(2): 'In progress', task_id(3): 'Draft'}
+
+
+class PlanViewTruthTests(unittest.TestCase):
+    def test_requirement_rows_without_backticks_are_covered_by_their_tasks(self):
+        files = workspace_files()
+        files['plan.md'] = files['plan.md'].replace('`', '')
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'plain-ids')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        first, second, third = task_id(1), task_id(2), task_id(3)
+        self.assertEqual(island_of(page)['requirements'],
+                         {req_id(1): [first], req_id(2): [second, third], req_id(3): [third], req_id(4): []})
+        self.assertIn('<dd>3 / 4</dd>', page)
+        self.assertIn('>four<', page)
+
+    def test_waiting_tasks_show_a_reason_and_never_a_path(self):
+        files = workspace_files()
+        report = 'reports/%s-report.md' % task_id(2)
+        files['task-board.md'] = files['task-board.md'].replace('| In progress | v |', '| Blocked | `%s` |' % report).replace(
+            '| Draft | v |', '| Waiting on owner | waiting: %s |' % report)
+        files[report] = ('# Report\n\n## State\n\nBlocked here.\n\n## Blocked (owner decision)\n\n'
+                         'The check waits for the faster tool. The candidate stays in its worktree.\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'blocked')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        section = waiting_part(page)
+        self.assertEqual(section.count('The check waits for the faster tool.'), 1)
+        self.assertIn('Waiting on owner · No reason recorded', section)
+        self.assertNotIn('reports/', section)
+        self.assertNotIn('The candidate stays', section)
+        self.assertNotIn('Blocked here', section)
+
+    def test_a_verification_cell_that_names_no_file_is_the_reason(self):
+        files = workspace_files()
+        files['task-board.md'] = files['task-board.md'].replace('| Draft | v |', '| Waiting on owner | needs the owner cap |')
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'cell')
+        self.assertIn('needs the owner cap', waiting_part(page))
+
+    def test_a_report_reference_inside_a_cell_gives_the_reason_and_hides_the_cell(self):
+        files = workspace_files()
+        report, other = 'reports/%s-report.md' % task_id(2), 'reports/%s-report.md' % task_id(3)
+        brief = 'tasks/%s.md' % task_id(2)
+        files['task-board.md'] = files['task-board.md'].replace(
+            '| In progress | v |', '| Blocked | blocked under the owner/coordinator ruling; see `%s` and `%s` (owner) |' % (brief, report)).replace(
+            '| Draft | v |', '| Waiting on owner | waiting: %s |' % other)
+        files[brief] += '\n## Blocked\n\nThe brief line is not a reason.\n'
+        files[report] = '# Report\n\n## Blocked\n\nThe check waits for the faster tool. More.\n'
+        files[other] = '## Waiting\n\nThe cap waits for the owner. More.\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'mixed')
+        section = waiting_part(page)
+        self.assertIn('Blocked · The check waits for the faster tool.</span>', section)
+        self.assertIn('Waiting on owner · The cap waits for the owner.</span>', section)
+        self.assertNotIn('blocked under', section)
+        self.assertNotIn('brief line', section)
+        self.assertNotIn('waiting: ', section)
+
+    def test_a_report_outside_the_workspace_is_neither_read_nor_digested(self):
+        files = workspace_files()
+        report = 'reports/%s-report.md' % task_id(3)
+        files['task-board.md'] = files['task-board.md'].replace('| In progress | v |', '| Blocked | ../outside.md |').replace(
+            '| Draft | v |', '| Waiting on owner | %s |' % report)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'outside.md').write_text('# Outside\n\n## Blocked\n\nOutside line.\n', encoding='utf-8')
+            (Path(tmp) / 'outside' / 'reports').mkdir(parents=True)
+            (Path(tmp) / 'outside' / 'reports' / ('%s-report.md' % task_id(3))).symlink_to(Path(tmp) / 'outside.md')
+            result, page = page_of(tmp, files, 'outside')
+        self.assertNotIn('Outside line', page)
+        self.assertEqual(waiting_part(page).count('No reason recorded'), 2)
+        self.assertNotIn('outside.md', re.search(r'<meta name="tackle-input-digest" content="([^"]*)"', page).group(1))
+
+    def test_a_linked_reports_folder_or_a_heldout_report_gives_no_reason(self):
+        files = workspace_files()
+        report, held = 'reports/%s-report.md' % task_id(2), 'reports/%s-report.md' % task_id(3)
+        files['task-board.md'] = files['task-board.md'].replace('| In progress | v |', '| Blocked | %s |' % report).replace(
+            '| Draft | v |', '| Waiting on owner | %s |' % held)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'elsewhere').mkdir()
+            (Path(tmp) / 'elsewhere' / ('%s-report.md' % task_id(2))).write_text('## Blocked\n\nElsewhere line.\n', encoding='utf-8')
+            (Path(tmp) / 'linked').mkdir()
+            (Path(tmp) / 'linked' / 'reports').symlink_to(Path(tmp) / 'elsewhere')
+            result, linked = page_of(tmp, files, 'linked')
+            (Path(tmp) / 'held' / 'reports' / 'heldout').mkdir(parents=True)
+            (Path(tmp) / 'held' / 'reports' / 'heldout' / 'kept.md').write_text('## Blocked\n\nHeld line.\n', encoding='utf-8')
+            (Path(tmp) / 'held' / held).symlink_to(Path(tmp) / 'held' / 'reports' / 'heldout' / 'kept.md')
+            result, kept = page_of(tmp, files, 'held')
+        self.assertNotIn('Elsewhere line', linked)
+        self.assertNotIn(report, re.search(r'<meta name="tackle-input-digest" content="([^"]*)"', linked).group(1))
+        self.assertNotIn('Held line', kept)
+        self.assertIn('Waiting on owner · No reason recorded', waiting_part(kept))
+
+    def test_a_report_that_is_a_link_a_fifo_or_a_folder_is_never_read(self):
+        script = load_script('plan_view_race')
+        own_report, real_open = script['own_report'], os.open
+        task = task_id(2)
+        cell, name = 'see`reports/%s-report.md`' % task, '%s-report.md' % task
+        for case in ('report swapped', 'folder swapped', 'fifo', 'folder', None):
+            with tempfile.TemporaryDirectory() as tmp:
+                ws, outside = Path(tmp) / 'ws', Path(tmp) / 'outside'
+                (ws / 'reports').mkdir(parents=True)
+                outside.mkdir()
+                (outside / name).write_text('## Blocked\n\nOutside line.\n', encoding='utf-8')
+                if case == 'fifo':
+                    os.mkfifo(ws / 'reports' / name)
+                elif case == 'folder':
+                    (ws / 'reports' / name).mkdir()
+                else:
+                    (ws / 'reports' / name).write_text('## Blocked\n\nInside line.\n', encoding='utf-8')
+
+                def racing_open(path, flags, mode=0o777, *, dir_fd=None):
+                    if case == 'folder swapped' and path == 'reports':
+                        os.rename(ws / 'reports', Path(tmp) / 'moved')
+                        os.symlink(outside, ws / 'reports')
+                    if case == 'report swapped' and path == name:
+                        os.replace(ws / 'reports' / name, Path(tmp) / 'moved.md')
+                        os.symlink(outside / name, ws / 'reports' / name)
+                    return real_open(path, flags, mode, dir_fd=dir_fd)
+                got = []
+                script['os'].open = racing_open
+                try:
+                    reader = threading.Thread(target=lambda: got.append(own_report(ws, task, cell)), daemon=True)
+                    reader.start()
+                    reader.join(10)
+                finally:
+                    script['os'].open = real_open
+            self.assertEqual(got, [('reports/' + name, b'## Blocked\n\nInside line.\n') if case is None else ('', None)], case)
+
+    def test_a_report_reason_is_its_first_blocked_sentence_cut_at_a_word(self):
+        waiting_reason = load_script('plan_view_reason')['waiting_reason']
+        task = task_id(2)
+        cell = 'reports/%s-report.md' % task
+        words = ' '.join('abcdefg%02d' % n for n in range(40))
+        cases = [('Intro before any heading.\n## Blocked\n\nThe `fix` waits. Then more.\n', 'The fix waits.'),
+                 ('## Blocked\n\n' + 'x' * 240 + '\n', 'x' * 240),
+                 ('## Blocked\n\n' + 'x' * 241 + '\n', 'x' * 239 + '…'),
+                 ('## Blocked\n\n' + words + '\n', words[:229] + '…')]
+        for text, want in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / 'reports').mkdir()
+                (Path(tmp) / cell).write_text(text, encoding='utf-8')
+                self.assertEqual(waiting_reason(Path(tmp), task, cell), want)
+        self.assertEqual(waiting_reason(Path('.'), task, 'a`/`b'), 'a`/`b')
+
+    def test_input_digests_name_sibling_boards_views_and_briefs(self):
+        input_digests = load_script('plan_view_digests')['input_digests']
+        first, second, third = task_id(1), task_id(2), task_id(3)
+        sibling = '\n## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n| side | `docs/plans/side` | peer |\n'
+        for view in (True, False):
+            with tempfile.TemporaryDirectory() as tmp:
+                files = workspace_files()
+                board = files['task-board.md'].replace('`tasks/%s.md`' % second, '`../../../outside/%s.md`' % second).replace(
+                    '`tasks/%s.md`' % third, '')
+                files['task-board.md'] = board
+                files['AGENTS.md'] += sibling
+                ws, side = Path(tmp) / 'docs/plans/demo', Path(tmp) / 'docs/plans/side'
+                write_workspace(ws, files)
+                write_workspace(side, {'task-board.md': board})
+                if view:
+                    (side / 'plan-view.html').write_text('<html></html>', encoding='utf-8')
+                record = input_digests(ws, TEMPLATE, None, 'all')
+            inputs = record.get('inputs', record)
+            self.assertEqual(inputs.get('side:task-board.md'), hashlib.sha256(board.encode('utf-8')).hexdigest())
+            self.assertEqual(inputs.get('side:plan-view.html'), 'present' if view else 'absent')
+            self.assertEqual(inputs.get('../../../outside/%s.md' % second), 'outside the workspace')
+            self.assertEqual(inputs.get('tasks/%s.md' % first), hashlib.sha256(files['tasks/%s.md' % first].encode('utf-8')).hexdigest())
+            self.assertNotIn('', inputs)
+
+    def test_a_report_without_a_blocked_section_gives_no_reason_text(self):
+        files = workspace_files()
+        report = 'reports/%s-report.md' % task_id(2)
+        files['task-board.md'] = files['task-board.md'].replace('| In progress | v |', '| Blocked | %s |' % report)
+        files[report] = '# Report\n\n## State\n\nBlocked, see the board.\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'nosection')
+        section = waiting_part(page)
+        self.assertIn('Blocked · No reason recorded</span>', section)
+        self.assertNotIn('see the board', section)
+
+    def test_a_changed_blocked_report_makes_the_view_stale(self):
+        files = workspace_files()
+        report = 'reports/%s-report.md' % task_id(2)
+        files['task-board.md'] = files['task-board.md'].replace('| In progress | v |', '| Blocked | %s |' % report)
+        files[report] = '# Report\n\n## Blocked\n\nPaused.\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            result, out = run_recipe(tmp, files, 'stale')
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            workspace = Path(tmp) / 'stale'
+            command = [sys.executable, '-I', str(Path(tmp) / 'stale-view.py'), '--template', str(TEMPLATE), '--check', str(workspace), str(out)]
+            self.assertEqual(subprocess.run(command, capture_output=True, text=True, timeout=60).stdout.strip(), 'view current')
+            (workspace / report).write_text('# Report\n\n## Blocked\n\nPaused longer.\n', encoding='utf-8')
+            stale = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn(report, stale.stdout)
+
+    def test_open_obligations_of_others_wait_on_the_team_apart_from_the_owner(self):
+        files = workspace_files()
+        rows = [('O-%02d' % n, 'Item %d' % n, owner) for n, owner in enumerate(
+            ('Owner', 'Coordinator / ' + task_id(3), "Owners' council", 'Responsable', 'owner/coordinator', 'the owner', 'Owner, Coordinator'), 1)]
+        files['task-board.md'] += obligation_rows(*rows)
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'obligations')
+        blocks = re.findall(r'<div class="status-block is-open"><h3>(.*?)</h3>(.*?)</ul></div>', waiting_part(page), re.S)
+        holders = {heading: body for heading, body in blocks}
+        for ident in ('O-01', 'O-04', 'O-05', 'O-06', 'O-07'):
+            self.assertIn(ident, holders['Open obligations'])
+            self.assertNotIn(ident, holders['Waiting on the team'])
+        for ident in ('O-02', 'O-03'):
+            self.assertIn(ident, holders['Waiting on the team'])
+            self.assertNotIn(ident, holders['Open obligations'])
+
+    def test_the_export_prints_equal_evidence_once_and_counts_states_in_state_order(self):
+        files = workspace_files()
+        same = 'Only the recorded checks of finished work are claimed.'
+        files['view/export-summary.json'] = json.dumps({'progress': {'meaning': same, 'evidence': same}})
+        files['task-board.md'] = files['task-board.md'].replace(STATES, STATES + ', Parked, Aside').replace(
+            '| Complete | v |', '| Parked | v |', 1) + '| %s | Later | `tasks/%s.md` | none | Aside | v |\n' % (task_id(4), task_id(4))
+        files['tasks/%s.md' % task_id(4)] = '# Task\n\n- **Traces to**: %s\n' % req_id(4)
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'export')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(page.count(same), 2)
+        self.assertIn('Current task states:</strong> Draft: 1 · In progress: 1 · Aside: 1 · Parked: 1</p>', page)
+
+    def test_the_executive_summary_loader_reads_every_field(self):
+        load = load_script('plan_view_loader')['load_export_summary']
+        pair = lambda name: [{'title': name, 'text': name + ' text'}]
+        data = {'schema': 'executive-presentation/1', 'title': 'Title', 'kicker': 'Kicker', 'context': 'Context', 'purpose': 'Purpose',
+                'combined': 'Combined', 'plan': {'themes': pair('Theme'), 'scope': {'included': ['In'], 'deferred': ['Later']},
+                                                 'roadmap': pair('Stage'), 'key_choices': pair('Choice')},
+                'progress': {'meaning': 'Meaning', 'achievements': pair('Done'), 'open_work': pair('Open'),
+                             'current_dependency': 'Dependency', 'next': ['Next'], 'evidence': 'Evidence'},
+                'authority': {'as_of': 'today', 'canonical_states': {task_id(1): 'Draft'}}}
+        expected = dict(title='Title', kicker='Kicker', context='Context', purpose='Purpose', combined='Combined',
+                        plan=dict(themes=pair('Theme'), included=['In'], deferred=['Later'], roadmap=pair('Stage'), key_choices=pair('Choice')),
+                        progress=dict(meaning='Meaning', achievements=pair('Done'), open_work=pair('Open'), dependency='Dependency',
+                                      next=['Next'], evidence='Evidence'),
+                        as_of='today', board_states={task_id(1): 'Draft'})
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'view').mkdir()
+            (Path(tmp) / 'view' / 'export-summary.json').write_text(json.dumps(data), encoding='utf-8')
+            self.assertEqual(load(Path(tmp)), expected)
+            data['progress']['evidence'] = 'Meaning'
+            (Path(tmp) / 'view' / 'export-summary.json').write_text(json.dumps(data), encoding='utf-8')
+            self.assertEqual(load(Path(tmp))['progress']['evidence'], '')
+
+    def test_unknown_summary_keys_and_contradicting_state_counts_are_noted(self):
+        files = workspace_files()
+        quiet = ['One task is in progress.', 'Two tasks are not complete.', 'Two tasks will be complete next week.',
+                 'Two of the three tasks are complete.', 'Two tasks are Draft or In progress.', 'Two tasks complete the notes.',
+                 'Once one task is complete, the guide is written.']
+        files['view/summary.json'] = json.dumps({'now': 'Three tasks are in progress.', 'next': quiet,
+                                                 'mood': 'calm', 'as_of': 'today', 'board_states': declared_states()})
+        files['view/export-summary.json'] = json.dumps({'progress': {'meaning': '2 tasks are complete.', 'tone': 'calm',
+                                                                     'next': ['Dos tareas están en curso.']},
+                                                        'next': ['x'], 'plan': {'extra': 1, 'scope': {'later': []}},
+                                                        'authority': {'as_of': 'today', 'canonical_states': declared_states(), 'by': 'x'}})
+        with tempfile.TemporaryDirectory() as tmp:
+            result, page = page_of(tmp, files, 'notes')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        notes = [line for line in result.stderr.splitlines() if line.startswith('note: ')]
+        self.assertEqual(sorted(notes), sorted([
+            'note: the curated summary ignores the unknown key mood',
+            'note: the executive summary ignores the unknown key next',
+            'note: the executive summary ignores the unknown key plan.extra',
+            'note: the executive summary ignores the unknown key plan.scope.later',
+            'note: the executive summary ignores the unknown key progress.tone',
+            'note: the executive summary ignores the unknown key authority.by',
+            'note: the curated summary field now says "Three tasks are in progress", but the board has 1 In progress',
+            'note: the executive summary field progress.meaning says "2 tasks are complete", but the board has 1 Complete',
+            'note: the executive summary field progress.next[0] says "Dos tareas están en curso", but the board has 1 In progress']))
+
+    def test_the_waiting_section_prints_every_field_of_its_questions_tasks_and_obligations(self):
+        script = load_script('plan_view_waiting')
+        section, ui = script['waiting_section'], script['UI']['en']
+        question, bare, owner, team = 'Q-%02d' % 1, 'Q-%02d' % 2, 'O-%02d' % 1, 'O-%02d' % 2
+        questions = [dict(id=question, title='Which route', determines='the release path'), dict(id=bare, title='', determines='')]
+        tasks = [dict(id=task_id(2), title='Plain cell', status='Blocked', verification='  needs the sign-off  '),
+                 dict(id=task_id(3), title='Path cell', status='Waiting on owner', verification='see reports/x-report.md'),
+                 dict(id=task_id(4), title='Own reason', status='Blocked', verification='reports/y.md', reason='Held for the owner.'),
+                 dict(id=task_id(5), title='Empty reason', status='Blocked', verification='plain', reason=''),
+                 dict(id=task_id(6), title='Finished', status='Complete', verification='ok')]
+        obligations = [dict(obligation=owner, what='Sign off', owner='Owner', trigger='Before release'),
+                       dict(obligation=team, what='Prepare notes', owner='Coordinator', trigger='After merge')]
+        self.assertEqual(waiting_items(section(questions, tasks, obligations, ui)), {
+            'Open questions': [('%s · Which route' % question, 'Determines: the release path'), (bare, '')],
+            'Tasks waiting or blocked': [('%s · Plain cell' % task_id(2), 'Blocked · needs the sign-off'),
+                                         ('%s · Path cell' % task_id(3), 'Waiting on owner · No reason recorded'),
+                                         ('%s · Own reason' % task_id(4), 'Blocked · Held for the owner.'),
+                                         ('%s · Empty reason' % task_id(5), 'Blocked · No reason recorded')],
+            'Open obligations': [('%s · Sign off' % owner, 'Owner: Owner · Trigger: Before release')],
+            'Waiting on the team': [('%s · Prepare notes' % team, 'Owner: Coordinator · Trigger: After merge')]})
+
+    def test_the_waiting_section_says_nothing_waits_when_only_the_team_has_work_and_reads_in_spanish(self):
+        script = load_script('plan_view_waiting_none')
+        section, ui = script['waiting_section'], script['UI']
+        team = [dict(obligation='O-%02d' % 2, what='Prepare notes', owner='Coordinator', trigger='After merge')]
+        self.assertEqual(waiting_items(section([], [], [], ui['en'])), {})
+        self.assertIn('Nothing waits on you.', section([], [], [], ui['en']))
+        only_team = section([], [], team, ui['en'])
+        self.assertIn('Nothing waits on you.', only_team)
+        self.assertEqual(waiting_items(only_team), {'Waiting on the team': [('O-%02d · Prepare notes' % 2, 'Owner: Coordinator · Trigger: After merge')]})
+        tasks = [dict(id=task_id(3), title='Path cell', status='Waiting on owner', verification='see reports/x-report.md')]
+        spanish = waiting_items(section([], tasks, team + [dict(obligation='O-%02d' % 3, what='Firmar', owner='la responsable', trigger='Ya')], ui['es']))
+        self.assertEqual(spanish, {
+            'Tareas en espera o bloqueadas': [('%s · Path cell' % task_id(3), '%s · Sin motivo registrado' % ui['es']['states']['Waiting on owner'])],
+            'Obligaciones abiertas': [('O-%02d · Firmar' % 3, 'Responsable: la responsable · Disparador: Ya')],
+            'Esperando al equipo': [('O-%02d · Prepare notes' % 2, 'Responsable: Coordinator · Disparador: After merge')]})
+
+    def test_requirement_rows_and_lite_fields_read_with_every_column(self):
+        parse_requirements = load_script('plan_view_requirements')['parse_requirements']
+        first, second, third, fourth, fifth = (req_id(n) for n in (5, 6, 7, 8, 9))
+        plan = ('# Plan\n\n| Criterion | Required behavior | Check |\n|---|---|---|\n| %s |\n| %s | six text |\n| `%s` | seven text | seven check |\n\n'
+                '- Goal: a goal that names no requirement\n- Purpose (what ships): %s eight text. %s nine text\n'
+                '- Cases -> checks: %s eight check; %s nine check\n' % (first, second, third, fourth, fifth, fourth, fifth))
+        found, fields = parse_requirements(plan)
+        self.assertEqual(found, {first: ('', ''), second: ('six text', ''), third: ('seven text', 'seven check'),
+                                 fourth: ('eight text', 'eight check'), fifth: ('nine text', 'nine check')})
+        self.assertEqual(fields['goal'], 'a goal that names no requirement')
+
+    def test_a_board_with_bytes_that_are_not_text_reads_leniently_for_the_page_and_strictly_for_the_build(self):
+        script = load_script('plan_view_board')
+        read_board = script['read_board']
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / 'ws'
+            write_workspace(ws, workspace_files())
+            (ws / 'task-board.md').write_bytes((ws / 'task-board.md').read_bytes().replace(b'Third', b'Thi\xffrd'))
+            text, states, rows = read_board(ws, [], lenient=True)
+            self.assertIn('Thi\ufffdrd', text)
+            self.assertEqual([row['id'] for row in rows], [task_id(1), task_id(2), task_id(3)])
+            with self.assertRaises(UnicodeDecodeError):
+                read_board(ws, [], lenient=False)
+            (ws / 'view' / 'summary.json').write_text(json.dumps({'now': 'Three tasks are in progress.'}), encoding='utf-8')
+            self.assertEqual(script['prose_count_notes'](ws), [
+                'note: the curated summary field now says "Three tasks are in progress", but the board has 1 In progress'])
+
+    def test_unknown_key_notes_read_the_files_the_loaders_read(self):
+        notes = load_script('plan_view_keys')['summary_key_notes']
+        with tempfile.TemporaryDirectory() as tmp:
+            write_workspace(Path(tmp) / 'top', {'summary.json': json.dumps({'mood': 1}),
+                                                'export-summary.json': json.dumps({'extra': 1, 'progress': {'tone': 1}})})
+            self.assertEqual(notes(Path(tmp) / 'top'), ['note: the curated summary ignores the unknown key mood',
+                                                        'note: the executive summary ignores the unknown key extra',
+                                                        'note: the executive summary ignores the unknown key progress.tone'])
+            write_workspace(Path(tmp) / 'both', {'view/summary.json': json.dumps({'seen': 1}), 'summary.json': json.dumps({'hidden': 1}),
+                                                 'view/export-summary.json': json.dumps({'authority': {'by': 1}}),
+                                                 'export-summary.json': json.dumps({'hidden': 1})})
+            self.assertEqual(notes(Path(tmp) / 'both'), ['note: the curated summary ignores the unknown key seen',
+                                                         'note: the executive summary ignores the unknown key authority.by'])
+
+    def test_export_prose_notes_read_the_summary_file_the_loader_reads_and_list_their_notes_in_order(self):
+        notes = load_script('plan_view_notes')['export_prose_notes']
+        said = {'purpose': 'Covers %s.' % task_id(1), 'mood': 'calm', 'progress': {'meaning': 'Three tasks are in progress.'}}
+        expected = ['note: the executive summary field purpose contains a Tackle id: %s' % task_id(1),
+                    'note: the executive summary ignores the unknown key mood',
+                    'note: the executive summary field progress.meaning says "Three tasks are in progress", but the board has 1 In progress']
+        files = workspace_files()
+        files.pop('view/export-summary.json')
+        with tempfile.TemporaryDirectory() as tmp:
+            write_workspace(Path(tmp) / 'view', dict(files, **{'view/export-summary.json': json.dumps(said)}))
+            write_workspace(Path(tmp) / 'top', dict(files, **{'export-summary.json': json.dumps(said)}))
+            write_workspace(Path(tmp) / 'both', dict(files, **{'view/export-summary.json': json.dumps(said),
+                                                               'export-summary.json': json.dumps({'purpose': 'Covers %s.' % task_id(2)})}))
+            write_workspace(Path(tmp) / 'list', dict(files, **{'export-summary.json': json.dumps(['Covers %s.' % task_id(1)])}))
+            for case in ('view', 'top', 'both'):
+                self.assertEqual(notes(Path(tmp) / case), expected, case)
+            self.assertEqual(notes(Path(tmp) / 'list'), [])
+
+    def test_every_status_prose_field_is_compared_with_the_board(self):
+        prose_count_notes = load_script('plan_view_counts')['prose_count_notes']
+        files = workspace_files()
+        files['view/summary.json'] = json.dumps({'now': 'Three tasks are in progress.', 'next': ['Two tasks are complete.'],
+                                                 'you': ['Five tasks are draft.']})
+        files['view/export-summary.json'] = json.dumps({'progress': {
+            'meaning': 'Four tasks are blocked.', 'current_dependency': 'Two tasks are in progress.', 'evidence': 'Three tasks are complete.',
+            'achievements': [{'title': 'Done', 'text': 'Two tasks are in progress.'}],
+            'open_work': [{'title': 'Left', 'text': 'Three tasks are draft.'}],
+            'next': ['Zero tasks are blocked.', 'One task is complete.']}})
+        said = lambda who, field, claim, count, state: 'note: %s field %s says "%s", but the board has %d %s' % (who, field, claim, count, state)
+        curated, executive = 'the curated summary', 'the executive summary'
+        with tempfile.TemporaryDirectory() as tmp:
+            write_workspace(Path(tmp) / 'full', files)
+            write_workspace(Path(tmp) / 'empty', dict(files, **{
+                'task-board.md': '# Task board\n\nStates: Draft.\n\n| Task | What | Brief | Depends on | Status | Verification |\n|---|---|---|---|---|---|\n'}))
+            self.assertEqual(prose_count_notes(Path(tmp) / 'full'), [
+                said(curated, 'now', 'Three tasks are in progress', 1, 'In progress'),
+                said(curated, 'next[0]', 'Two tasks are complete', 1, 'Complete'),
+                said(curated, 'you[0]', 'Five tasks are draft', 1, 'Draft'),
+                said(executive, 'progress.meaning', 'Four tasks are blocked', 0, 'Blocked'),
+                said(executive, 'progress.current_dependency', 'Two tasks are in progress', 1, 'In progress'),
+                said(executive, 'progress.evidence', 'Three tasks are complete', 1, 'Complete'),
+                said(executive, 'progress.achievements[0]', 'Two tasks are in progress', 1, 'In progress'),
+                said(executive, 'progress.open_work[0]', 'Three tasks are draft', 1, 'Draft')])
+            self.assertEqual(prose_count_notes(Path(tmp) / 'empty'), [])
+
+    def test_the_executive_summary_loader_takes_its_file_and_schema_as_written(self):
+        load = load_script('plan_view_schema')['load_export_summary']
+
+        def loaded(files):
+            with tempfile.TemporaryDirectory() as tmp:
+                write_workspace(Path(tmp), files)
+                return load(Path(tmp))
+        self.assertEqual(loaded({'export-summary.json': json.dumps({'title': 'Top'})})['title'], 'Top')
+        self.assertEqual(loaded({'view/export-summary.json': json.dumps({'title': 'View'}),
+                                 'export-summary.json': json.dumps({'title': 'Top'})})['title'], 'View')
+        self.assertEqual(loaded({'export-summary.json': json.dumps({'schema': 'executive-presentation/1', 'title': 'Typed'})})['title'], 'Typed')
+        for schema in ('other/1', 5, ['executive-presentation']):
+            self.assertIsNone(loaded({'export-summary.json': json.dumps({'schema': schema, 'title': 'Typed'})}), schema)
+        self.assertIsNone(loaded({'export-summary.json': '[]'}))
+        self.assertIsNone(loaded({'export-summary.json': '{'}))
+        self.assertIsNone(loaded({}))
+
+    def test_a_state_that_extends_another_with_punctuation_is_read_whole(self):
+        prose_count_notes = load_script('plan_view_longest_state')['prose_count_notes']
+        files = workspace_files()
+        files['task-board.md'] = files['task-board.md'].replace(
+            'States: %s.' % STATES, 'States: %s, Blocked: owner.' % STATES).replace('| Draft | v |', '| Blocked: owner | v |')
+        with tempfile.TemporaryDirectory() as tmp:
+            for claim, expected in (('One task is blocked: owner.', []),
+                                    ('Two tasks are blocked: owner.', ['note: the curated summary field now says "Two tasks are blocked: owner", '
+                                                                       'but the board has 1 Blocked: owner'])):
+                files['view/summary.json'] = json.dumps({'now': claim})
+                write_workspace(Path(tmp) / 'ws', files)
+                self.assertEqual(prose_count_notes(Path(tmp) / 'ws'), expected, claim)
 
 
 if __name__ == '__main__':

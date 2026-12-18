@@ -106,9 +106,9 @@ names no requirement id, the script refuses with the Focused reason; it invents 
 - The page labels an open run `Open session`, or `Sesión abierta` on a Spanish page, so the badge never reads like
   the In progress state.
 - A Waiting on you section lists open questions from `questions.md` with their Determines line. It also lists tasks
-  that are Waiting on owner or Blocked, with their Verification cell, and Open board obligations with owner and trigger.
-  A question is open unless its state carries 🟢 or ✅. When nothing is open, one line says so. A Focused plan
-  shows its open questions only, and the PDF report keeps its own obligations table.
+  that are Waiting on owner or Blocked, each with one reason line, and the owner's Open board obligations with trigger.
+  A Verification cell with no path token (a word holding `/`) is the reason itself. A cell with one is never shown: the reason is the first sentence under the first `## Blocked` or `## Waiting` heading of the task's own report, `reports/<task id>-report.md`, read only when the cell names that path and the report opens as a regular file without following any link: neither the `reports` folder nor the report may be a link; that report is a page input too. No other path a cell names is read, and without that report or heading the page shows that no reason is recorded, so a cell whose only slash is prose, such as `owner/coordinator`, has no reason. An Open obligation is the owner's when its Owner cell, after one leading `the`, `el` or `la` and up to the first space, slash or comma, is Owner or Responsable; every other Open obligation is listed apart, under Waiting on the team.
+  A question is open unless its state carries 🟢 or ✅. When nothing is open, one line says so. A Focused plan shows its open questions only, and the PDF report keeps its own obligations table.
 - The footer shows the build time and the Methodology version of the workspace.
 - The page escapes every workspace string; no workspace text runs as script.
 - The interface has English and Spanish text. A declared language sets it, as the Language section says.
@@ -138,7 +138,7 @@ fallback. For a Full plan, a curated summary records the board it describes: `as
 `authority.as_of` and `authority.canonical_states` in `view/export-summary.json`. When the current task states
 differ, its status prose (now, next, you; achievements, open work, dependency, next steps, evidence) is set
 aside with a visible note, and the canonical records speak alone until the summary is updated. The Progress and Both reports of the PDF carry the same note. The build and its check also name, on stderr, each task whose state differs from the states a summary declares. The build warns about
-a summary that declares no board, since its prose cannot be checked. The report is independent of screen filters, theme and collapsed sections. The export is read by people who do not know the plan, so its prose names no task, decision, question or requirement ids, file paths, backticks or workspace names. The build warns on stderr for each field that contains one and never fails.
+a summary that declares no board, since its prose cannot be checked. The report is independent of screen filters, theme and collapsed sections. The export is read by people who do not know the plan, so its prose names no task, decision, question or requirement ids, file paths, backticks or workspace names. The build warns on stderr for each field that contains one and never fails. It also warns, without failing, for each key of either summary that the script does not read, and for each status-prose claim of the form "<count> tasks are <state>", or "<cuenta> tareas están <estado>" in Spanish, whose count differs from the board's; a qualified, scoped or conditional sentence in that form is compared with the whole board, and prose in any other form is not checked.
 
 The light A4 report uses readable sections and wrapping text. The page restores its title, temporary
 print attributes and focus after printing, cancellation or a print exception. Ordinary browser print uses

@@ -4290,8 +4290,8 @@
     },
     {
       "rule_id": "R-STATUS-20",
-      "statement": "The plan view shows a Waiting on you section read from the files: open questions from questions.md with their Determines line, open unless the state carries a resolved mark, tasks Waiting on owner or Blocked with their Verification cell, and Open board obligations with owner and trigger; when nothing is open one line says so, a Focused plan shows its open questions only, and the PDF report keeps its own obligations table.",
-      "statement_sha256": "206bec52b78fc5b5fb02cbd953c30ffbac75d71c31f1471db5b1437f60adb9fb",
+      "statement": "The plan view shows a Waiting on you section read from the files: open questions from questions.md with their Determines line, open unless the state carries a resolved mark, tasks Waiting on owner or Blocked each with one reason line, which is the Verification cell when it holds no path token and otherwise the first sentence under the Blocked or Waiting heading of the file its first path token names inside the workspace, never a path, and the Open obligations whose Owner cell starts with Owner or Responsable, while other Open obligations are listed apart under Waiting on the team; when nothing is open one line says so, a Focused plan shows its open questions only, and the PDF report keeps its own obligations table.",
+      "statement_sha256": "a41b2566122f7cfe191e4c3dfa435241a328ff0f9674b0e6cf05a01469bde1e0",
       "home": "references/guides/plan-view.md:108",
       "home_fragment": "A Waiting on you section lists open questions",
       "units": [],
@@ -4336,8 +4336,8 @@
     },
     {
       "rule_id": "R-STATUS-22",
-      "statement": "The export is read by people who do not know the plan, so its prose names no task, decision, question or requirement ids, file paths, backticks or workspace names. The build warns on stderr for each field that contains one and never fails.",
-      "statement_sha256": "f80a21add416a374605a056aa2d366d6962d229b42122ec98e7e5082a945fdf4",
+      "statement": "The export is read by people who do not know the plan, so its prose names no task, decision, question or requirement ids, file paths, backticks or workspace names. The build warns on stderr for each field that contains one and never fails. It also warns, without failing, for each key of either summary that the script does not read, and for each status-prose claim of the form \"<count> tasks are <state>\" whose count differs from the board's; prose in any other form is not checked.",
+      "statement_sha256": "483fe5d1c3d95b351923c91dc13cf5b83528b8ac5a22af5600c4247b08d30821",
       "home": "references/guides/plan-view.md:141",
       "home_fragment": "The export is read by people who do not know the plan, so it",
       "units": [],
