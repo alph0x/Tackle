@@ -71,8 +71,8 @@ def tracked_check(check):
         return result.returncode
     paths = [path for path in result.stdout.split(b'\0') if path]
     if check == 'count':
-        if len(paths) != 97:
-            print(f'expected 97 tracked installable files; found {len(paths)}', file=sys.stderr)
+        if len(paths) != 98:
+            print(f'expected 98 tracked installable files; found {len(paths)}', file=sys.stderr)
             return 1
     else:
         for path in paths:
