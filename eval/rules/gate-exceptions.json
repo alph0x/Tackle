@@ -208,5 +208,17 @@
     "statement_sha256": "5b656c5fa8002a0baa178d3ead1abfaacc71810d013abcf640162477fcc0dc38",
     "reason": "The added statement makes thirteen lint rows refuse a linked board before reading it. That refusal is mechanical: the row tests and the macOS probe prove it, and the Linux proof follows in its own task. No behavioral cohort measures how a lint row handles files, so none can give it honest evidence.",
     "accepted": "2026-12-15"
+  },
+  {
+    "rule_id": "R-LEARN-21",
+    "statement_sha256": "7d94246d2263c0520105b6e041eea73dabdfdff2e3443617ff69a12268244924",
+    "reason": "Added in 10.9 by the plain-language retro task. The rule requires each permanent deletion to be confirmed on its own, naming what cannot be recovered. Its held-out behavioral evidence does not exist yet: the owner chose a recorded exception for this rule and carries the held-out measurement as open obligation O-21. The text is covered by the guide ledger gate, the template tests and a cold read of a fixture retro, none of which shows that an agent follows the rule. No measured effect is claimed.",
+    "accepted": "2026-12-16"
+  },
+  {
+    "rule_id": "R-LEARN-22",
+    "statement_sha256": "ce4d158ee93180ffead7acf1ffcf0f2e65d618785aad6c34bbc600a3dfdd6a77",
+    "reason": "Added in 10.9 by the plain-language retro task. The rule says a request for explanation leaves every answer pending and grants no consent, and that silence is not a yes. Its held-out behavioral evidence does not exist yet: the owner chose a recorded exception for this rule and carries the held-out measurement as open obligation O-21. The text is covered by the guide ledger gate, the template tests and a cold read of a fixture retro, none of which shows that an agent follows the rule. No measured effect is claimed.",
+    "accepted": "2026-12-16"
   }
 ]

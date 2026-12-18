@@ -3376,7 +3376,7 @@
       "rule_id": "R-LEARN-09",
       "statement": "Retro's batch-confirmed writes (profile, archetype, seed, retro.md and its history entry) are all outside the installed skill; none is a write under references/ or SKILL.md.",
       "statement_sha256": "c55853324035ee5d27cb52ff28925b4d249da0ea5a4b09fde532134ba0fc2a89",
-      "home": "references/guides/retro.md:252",
+      "home": "references/guides/retro.md:297",
       "home_fragment": "are outside the installed skill; none is a write under",
       "units": [],
       "mirrors": [],
@@ -5708,8 +5708,8 @@
       "home_fragment": "Use current retro.tmpl.md recipes prospectively",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:13",
-        "references/retro.tmpl.md:14"
+        "references/retro.tmpl.md:39",
+        "references/retro.tmpl.md:40"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7704,8 +7704,8 @@
       "units": [],
       "mirrors": [
         "references/guides/retro.md:51",
-        "references/retro.tmpl.md:19",
-        "references/retro.tmpl.md:20"
+        "references/retro.tmpl.md:45",
+        "references/retro.tmpl.md:46"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7961,11 +7961,11 @@
       "rule_id": "R-LEARN-13",
       "statement": "Report available usage once per distinct cited session, with measured and eligible sessions for each field. Keep role coverage separate.",
       "statement_sha256": "57a1c2d45b48baf91e1b3145214238134dafa570e56ca018ec573e04a69da86f",
-      "home": "references/guides/retro.md:258",
+      "home": "references/guides/retro.md:303",
       "home_fragment": "Report available usage once per distinct cited session",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:78"
+        "references/retro.tmpl.md:104"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7990,7 +7990,7 @@
       "home_fragment": "**Attempts over budget** — count",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:13",
+        "references/retro.tmpl.md:39",
         "references/guides/security.md:40"
       ],
       "class": "behavioral",
@@ -8085,7 +8085,7 @@
       "home_fragment": "**Fluency metrics**",
       "units": [],
       "mirrors": [
-        "references/retro.tmpl.md:22"
+        "references/retro.tmpl.md:48"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -8361,6 +8361,156 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-12-15"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-19",
+      "statement": "The retro opens with the owner's decisions, each stating in plain language what changed, why it matters, what is uncertain and the recommended choice, with ids, hashes, revisions and paths only in the evidence appendix.",
+      "statement_sha256": "a291f6d3378af72c0461b1795a5393ea52b5091ca53d33a6c3786172ffd942cc",
+      "home": "references/guides/retro.md:247",
+      "home_fragment": "The retro opens with the owner's decisions",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:10"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner request (retro follow-up of 2026-12-14): the 10.8 lessons review needed a plain-language version before the owner could decide.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-20",
+      "statement": "Each retro decision names one kind (project learning, user preference, reversible cleanup or permanent deletion), and each kind is confirmed apart from the others.",
+      "statement_sha256": "261e2cc06b77019d03067e8d93eedf683f9b587d13a963c8f66d48f33fd9c4a4",
+      "home": "references/guides/retro.md:263",
+      "home_fragment": "Each decision names one kind",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:10"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner request (retro follow-up of 2026-12-14): reversible cleanup and permanent deletion were not separated in retro decisions.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-21",
+      "statement": "Each permanent deletion is confirmed on its own, and the confirmation names what cannot be recovered.",
+      "statement_sha256": "7d94246d2263c0520105b6e041eea73dabdfdff2e3443617ff69a12268244924",
+      "home": "references/guides/retro.md:270",
+      "home_fragment": "Each permanent deletion is confirmed on its own",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:10"
+      ],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner request (retro follow-up of 2026-12-14): no cleanup or deletion decision had its own consent rule.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-22",
+      "statement": "A request for explanation is answered and leaves every answer pending: it grants no consent, and silence is not a yes.",
+      "statement_sha256": "ce4d158ee93180ffead7acf1ffcf0f2e65d618785aad6c34bbc600a3dfdd6a77",
+      "home": "references/guides/retro.md:272",
+      "home_fragment": "A request for explanation is answered and leaves every",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:10"
+      ],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner request (retro follow-up of 2026-12-14): an explanation request must not read as consent to a retro decision.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-23",
+      "statement": "A count reported under an earlier rule stays as recorded; a recount under a later rule is labelled as a recount and shown beside the recorded count.",
+      "statement_sha256": "ab2b81ef9770651a40865b09d5e0bcd9c189214a7ea0114a20a6d294d1027da6",
+      "home": "references/guides/retro.md:276",
+      "home_fragment": "A count reported under an earlier rule stays as recorded",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:10"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Seed pending-skill-fixes, correction cycle accounting: historical counts stay as recorded when a new counting rule is adopted.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-LEARN-24",
+      "statement": "For each mechanism the initiative exercised, the retro asks whether it ran, whether its output was correct and whether it would be missed, from mined evidence or n/a with the missing source; a no opens an evidence question and a seed candidate and never removes or weakens a rule.",
+      "statement_sha256": "23dce7cd972a624db40af394019a5b9581f9d12762f028de7897ba3d1beb9408",
+      "home": "references/guides/retro.md:280",
+      "home_fragment": "For each mechanism the initiative exercised, ask whether",
+      "units": [],
+      "mirrors": [
+        "references/retro.tmpl.md:26"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Release intake step E.4: three questions on each mechanism in every retro, where a no opens an evidence question and deletes nothing.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-16"
       },
       "historical": []
     }

@@ -5,6 +5,32 @@ procedure. Profile and reference-plan writes stay separately confirmed and owned
 
 Written at initiative close (or mid-flight as a partial retro — say so here) by mining `task-board.md` + `history.md`. Every metric is mechanical: run the recipe from the workspace root, paste the value. In a Focused (Lite) plan (no `task-board.md`), task-board metrics report `n/a`; history-derived ones stand. Comprehension debt counts tasks that reached Complete with no human review recorded in the history.
 
+## Decisions for the owner
+
+Open the retro with these, in plain words an owner can answer without opening the plan (`guides/retro.md`, section "Owner decisions and mechanism review"). One entry per decision, the most consequential first. Ids, hashes, revisions and paths go in the evidence appendix at the end, never in the decision text. Each kind is confirmed apart, and a permanent deletion is confirmed on its own and names what cannot be recovered. A request for explanation is answered and leaves every answer pending; silence is not a yes. A count reported under an earlier rule stays as recorded; a recount under a later rule is labelled and shown beside it.
+
+### {{1. the decision, in plain words}}
+
+- **What changed**: {{what is different now, in plain words}}
+- **Why it matters**: {{what a yes changes in practice, with its cost or risk}}
+- **What is uncertain**: {{what the evidence does not show, or nothing material}}
+- **Recommendation**: {{the recommended answer and the alternative}}
+- **Kind**: {{project learning, user preference, reversible cleanup or permanent deletion}}
+- **Owner answer**: {{pending, yes or no}}
+- **Evidence**: {{appendix entry number}}
+
+{{none}}
+
+## Mechanism review
+
+For each mechanism the initiative exercised: from mined evidence, or `n/a` with the missing source. A no opens an evidence question and a seed candidate; it never removes or weakens a rule.
+
+| Mechanism | Did it run? | Was its output correct? | Would we miss it? | Evidence question |
+|---|---|---|---|---|
+| {{mechanism}} | {{yes, no or n/a}} | {{yes, no or n/a, with the evidence}} | {{yes, no or n/a, with the evidence}} | {{the question a no opens, or none}} |
+
+{{none}}
+
 ## Metrics
 
 | Metric | How to mine (copy-paste) | Value |
@@ -76,3 +102,11 @@ Filled whenever the retro mined a candidate, whatever the profile opt-in says (s
 {{none}}
 
 For session usage, run “Shared session measurement” in the installed guide, section `references/guides/retro.md#shared-session-measurement`, from the workspace directory.
+
+## Evidence appendix
+
+Numbered to match the **Evidence** field of each decision: the ids, hashes, revisions, paths and record lines that each decision cites. Technical detail stays here.
+
+1. {{decision 1: ids, hashes, revisions, paths and record lines}}
+
+{{none}}

@@ -238,6 +238,51 @@ The seed folder follows the host repository's ignore decision. State whether the
 
 A retro written from an older template has no seed section; treat it as `none`.
 
+## Owner decisions and mechanism review (decision-first retro)
+
+Mine first, as the principle above says; then open the retro with the owner's decisions. This section adds lines only: no Metrics recipe, rule or table row changes.
+
+### Decisions first
+
+The retro opens with the owner's decisions, before the Metrics: each states in plain language what changed, why it matters, what is uncertain and the recommended choice, and ids, hashes, revisions and paths go only in the evidence appendix.
+
+Write each decision for an owner who has not opened the plan. Use ordinary words, say what happens in practice after a yes and what it costs or risks, and keep ids, hashes, revisions, paths and reproduction detail out of the decision text. Order the entries by consequence, the most consequential first. Each entry has these fields:
+
+- **What changed**: what is different now, in plain words.
+- **Why it matters**: the practical effect of a yes, with its cost or risk.
+- **What is uncertain**: what the evidence does not show, or nothing material.
+- **Recommendation**: the recommended answer and the alternative, as the [communication contract](communication.md) asks.
+- **Kind**: one of the four kinds below.
+- **Owner answer**: pending, yes or no.
+- **Evidence**: the number of its entry in the evidence appendix.
+
+With no decision, the retro states `none` and asks no question. The evidence appendix is the template's last section: for each numbered decision, the ids, hashes, revisions and paths it cites, so the owner can verify a claim without those details in the way of the decision.
+
+### Kinds and consent
+
+Each decision names one kind: project learning, user preference, reversible cleanup or permanent deletion, and each kind is confirmed apart from the others.
+
+- **Project learning**: a lesson the project keeps. It is recorded only after the owner's yes, as the sections above say.
+- **User preference**: a preference that applies to every project. It is written to the user profile only after the owner's yes.
+- **Reversible cleanup**: removal of something that can be recreated from what is kept. Name what is kept and how to recreate it.
+- **Permanent deletion**: removal of something that cannot be recreated, such as the only copy of a patch. Removing anything whose recreation path is not named is a permanent deletion, not a cleanup.
+
+Each permanent deletion is confirmed on its own, and the confirmation names what cannot be recovered. Nothing is deleted before that yes.
+
+A request for explanation is answered and leaves every answer pending: it grants no consent, and silence is not a yes. Answer the question, then say that the decision is still pending.
+
+### Counts
+
+A count reported under an earlier rule stays as recorded; a recount under a later rule is labelled as a recount and shown beside the recorded count. This section adds no counting rule: cite each count with its record, and show a recount only once its rule is adopted.
+
+### Mechanism review
+
+For each mechanism the initiative exercised, ask whether it ran, whether its output was correct and whether it would be missed, answering from mined evidence or `n/a` with the missing source, and a no opens an evidence question and a seed candidate and never removes or weakens a rule.
+
+Use one table with the columns Mechanism, Did it run?, Was its output correct?, Would we miss it? and Evidence question. A question that no record answers reads `n/a` and names the missing source; never infer a count to fill it. A no is a question about evidence and, through the seed section above, a candidate for the owner to confirm apart. Nothing is deleted, disabled or reworded because of a no.
+
+A retro written from an older template has no decision, mechanism or appendix section; treat each as `none`.
+
 ## Where results go
 
 - `docs/plans/<initiative>/retro.md` in the initiative workspace, one per initiative (a partial
