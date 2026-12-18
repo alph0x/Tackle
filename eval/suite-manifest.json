@@ -581,9 +581,10 @@
     {
       "path": "eval/tests/product/hooks",
       "files": [
-        "test_hook_event.py"
+        "test_hook_event.py",
+        "test_case_matrix.py"
       ],
-      "tests": 35,
+      "tests": 53,
       "source": "skills/tackle/scripts/hook_event.py",
       "category": "product",
       "purpose": "Harness events in one shared format: envelope fields, versions and unknown fields, sender identification, the harness registry entry and the adapter contract kit replaying recorded native payloads."
