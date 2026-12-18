@@ -32,6 +32,9 @@ UI = {
         a_new='New', a_change='Changed', a_stale='Source missing', a_planned='Planned', a_done='Done', a_uses='Uses', a_used='Used by',
         a_sources='Sources', a_count='Components', a_changes='Affected components', a_group_count='{count} components', a_nochange='This plan changes nothing in the map.',
         a_change_lines='Changes by task',
+        critical='Critical path', critical_mark='On the critical path', bundle='{count} tasks',
+        critical_line='Next on the critical path: {next} · {title}. {count} unfinished tasks lead to the end: {chain}.',
+        graph_large='This plan has {count} tasks, so the stage list shows first. Open the diagram to see the arrows.',
         a_none='No base map yet. Ask for one and this section shows the project before and after the plan.',
         a_mismatch='The map was verified at {have}, and the delta expects {want}.', a_pick='Select a component to see what it connects to.',
         states={},
@@ -128,6 +131,9 @@ UI = {
         a_new='Nuevo', a_change='Cambiado', a_stale='Falta la fuente', a_planned='Planificado', a_done='Hecho', a_uses='Usa', a_used='Lo usa',
         a_sources='Fuentes', a_count='Componentes', a_changes='Componentes afectados', a_group_count='{count} componentes', a_nochange='Este plan no cambia nada del mapa.',
         a_change_lines='Cambios por tarea',
+        critical='Ruta crítica', critical_mark='En la ruta crítica', bundle='{count} tareas',
+        critical_line='Lo siguiente en la ruta crítica: {next} · {title}. {count} tareas sin terminar llevan al final: {chain}.',
+        graph_large='Este plan tiene {count} tareas, así que primero se muestra la lista por etapas. Abre el diagrama para ver las flechas.',
         a_none='Todavía no hay un mapa base. Pídelo y esta sección muestra el proyecto antes y después del plan.',
         a_mismatch='El mapa se verificó en {have}, y el delta espera {want}.', a_pick='Elige un componente para ver con qué se conecta.',
         states={'Draft': 'Borrador', 'Ready to run': 'Lista para ejecutar', 'In progress': 'En curso', 'Checking': 'En verificación',
@@ -1668,10 +1674,36 @@ def choose_layout(ids, stage, edges):
             late[i] = min(latest(k) for k in kids[i]) - 1 if kids[i] else (max(stage.values()) if stage[i] else 0)
         return late[i]
 
-    options = [(stage, layered(ids, stage, edges)), ({i: latest(i) for i in ids}, None)]
-    options[1] = (options[1][0], layered(ids, options[1][0], edges))
-    chosen, (order, chains, _) = min(options, key=lambda o: o[1][2])
-    return chosen, order, chains
+    options = []
+    for columns in (stage, {i: latest(i) for i in ids}):
+        kept, bundles = fan_in(ids, columns, edges)
+        options.append((columns, layered(ids, columns, kept), bundles))
+    chosen, (order, chains, _), bundles = min(options, key=lambda o: o[1][2])
+    return chosen, order, chains, bundles
+
+
+BUNDLE_MIN = 4
+
+
+def fan_in(ids, columns, edges):
+    """Bundle the arrows into one task from one column when there are at least BUNDLE_MIN of them and they come from at
+    least half of that column's boxes: one representative arrow, the middle source in task order, stays for the layout.
+    Returns the kept edges and the bundles, each with its target, its sources in task order and that representative."""
+    rank = {i: k for k, i in enumerate(ids)}
+    size = {}
+    for i in ids:
+        size[columns[i]] = size.get(columns[i], 0) + 1
+    groups = {}
+    for a, b in edges:
+        groups.setdefault((b, columns[a]), []).append(a)
+    bundles, dropped = [], set()
+    for (b, column), sources in groups.items():
+        if len(sources) >= BUNDLE_MIN and 2 * len(sources) >= size[column]:
+            sources = sorted(sources, key=rank.get)
+            rep = sources[len(sources) // 2]
+            bundles.append(dict(to=b, sources=sources, rep=rep))
+            dropped |= {(a, b) for a in sources if a != rep}
+    return [e for e in edges if e not in dropped], bundles
 
 
 def graph_svg(tasks, layout, live, ui):
@@ -1858,7 +1890,7 @@ def graph_nodes(tasks, externals=()):
     return nodes, {n['id']: n['deps'] for n in nodes}
 
 
-def stage_list(tasks, stage, edges, ui, externals=()):
+def stage_list(tasks, stage, edges, ui, externals=(), critical=()):
     """The same stages as a reading list: each task with what it needs, for narrow screens and readers without the picture."""
     by_stage = {}
     for t in tasks:
@@ -1874,11 +1906,12 @@ def stage_list(tasks, stage, edges, ui, externals=()):
         for t in listed:
             klass = STATE_CLASS.get(t['status'], 'draft')
             need = ', '.join('<span class="nb">%s</span>' % i for i in needs[t['id']]) or esc(ui['nothing'])
-            rows.append('<li><a class="stage-task s-%s" href="#task-%s" data-task="%s"><span class="glyph g-%s" aria-hidden="true"></span>'
+            mark = '<span class="stage-task-crit">%s</span>' % esc(ui['critical_mark']) if t['id'] in critical else ''
+            rows.append('<li><a class="stage-task s-%s" href="#task-%s" data-task="%s"%s><span class="glyph g-%s" aria-hidden="true"></span>'
                         '<span class="stage-task-id">%s</span><span class="stage-task-title">%s</span>'
-                        '<span class="stage-task-state">%s</span><span class="stage-task-needs">%s: %s</span></a></li>' % (
-                            klass, t['id'], t['id'], klass, t['id'], esc(t['title']), esc(ui['states'].get(t['status'], t['status'])),
-                            esc(ui['needs']), need))
+                        '<span class="stage-task-state">%s</span>%s<span class="stage-task-needs">%s: %s</span></a></li>' % (
+                            klass, t['id'], t['id'], ' data-critical="true"' if t['id'] in critical else '', klass, t['id'], esc(t['title']),
+                            esc(ui['states'].get(t['status'], t['status'])), mark, esc(ui['needs']), need))
             for slug, ref in t.get('sib_deps', []):
                 href = links.get(external_id(slug, ref))
                 if href:
@@ -2005,31 +2038,62 @@ def mermaid_element(element, text):
     return '<script type="text/plain" id="%s">%s</script>' % (element, text)
 
 
+LARGE_PLAN = 40
+READABLE_SCALE = 0.91
+
+
 def graph_section(tasks, present, stage, live, ui, externals=()):
-    """The graph section of a Full plan: legend, canvas, inspector, flow toggle and the stage list."""
+    """The graph section of a Full plan: legend, canvas, inspector, flow toggle and the stage list. Above LARGE_PLAN tasks
+    the stage list shows first and the diagram opens on request. The canvas carries the critical path and the fan-in
+    bundles, which the page's script draws on the picture; without script the stage list and the task cards still list
+    every dependency."""
     nodes, deps = graph_nodes(tasks, externals)
     ids = [n['id'] for n in nodes]
     edges = reduce_edges(ids, deps)
     layout = choose_layout(ids, stage, edges)
+    critical = critical_path(tasks)
+    large = len(tasks) > LARGE_PLAN
     legend = ''.join('<li><span class="glyph g-%s" aria-hidden="true"></span>%s</li>' % (
         STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s))) for s in present)
     legend += '<li><span class="line-mark met" aria-hidden="true"></span>%s</li><li><span class="line-mark open" aria-hidden="true"></span>%s</li>' % (
         esc(ui['legend_met']), esc(ui['legend_open']))
     return (
-        '<section class="sec flow" id="graph"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
+        '<section class="sec flow" id="graph"%s><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p>%s</header>'
         '<div class="canvas-bar"><ul class="legend" aria-label="%s">%s</ul><div class="canvas-tools">'
         '<button type="button" class="tool" id="clear-trace" hidden>%s</button><div class="zoom" role="group" aria-label="%s">'
         '<button type="button" class="tool" data-zoom="out" aria-label="%s">−</button><output class="zoom-level">100%%</output>'
         '<button type="button" class="tool" data-zoom="in" aria-label="%s">+</button><button type="button" class="tool" data-zoom="fit">%s</button></div>%s</div></div>%s'
-        '<div class="flow-stage"><div class="map"><div class="gscroll canvas" tabindex="0" role="region" aria-label="%s">%s</div></div>'
+        '<div class="flow-stage"><div class="map"><div class="gscroll canvas" tabindex="-1" data-readable="%s" data-critical="%s" data-bundles="%s" '
+        'data-bundle-label="%s" role="region" aria-label="%s">%s</div></div>'
         '<aside class="inspector" id="flow-inspector" aria-live="polite" data-open="%s"><p class="inspector-empty">%s</p><div class="inspector-body" hidden></div></aside></div>'
-        '<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="%s" data-hide="%s" hidden>%s</button>'
+        '<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="%s" data-hide="%s"%s>%s</button>'
         '%s<p class="flow-note">%s %s</p></section>') % (
-        esc(ui['graph']), esc(ui['graph_note']), esc(ui['legend']), legend, esc(ui['clear']), esc(ui['zoom']), esc(ui['zoom_out']),
+        ' data-large="true"' if large else '', esc(ui['graph']), esc(ui['graph_note']),
+        '<p class="flow-large">%s</p>' % esc(ui['graph_large'].format(count=len(tasks))) if large else '',
+        esc(ui['legend']), legend, esc(ui['clear']), esc(ui['zoom']), esc(ui['zoom_out']),
         esc(ui['zoom_in']), esc(ui['fit']), mermaid_tools('plan-view-mermaid-tasks', 'tasks.mmd', ui), mermaid_element('plan-view-mermaid-tasks', mermaid_tasks(tasks, externals)),
-        esc(ui['graph']), graph_svg(nodes, layout, live, ui), esc(ui['inspector_open']), esc(ui['inspector_empty']),
-        esc(ui['show_diagram']), esc(ui['hide_diagram']), esc(ui['show_diagram']),
-        stage_list(tasks, layout[0], edges, ui, externals), esc(ui['graph_reduced']), esc(ui['stage_note']))
+        READABLE_SCALE, ' '.join(critical), esc(json.dumps(layout[3], separators=(',', ':'))), esc(ui['bundle']), esc(ui['graph']),
+        graph_svg(nodes, layout[:3], live, ui), esc(ui['inspector_open']), esc(ui['inspector_empty']),
+        esc(ui['show_diagram']), esc(ui['hide_diagram']), '' if large else ' hidden', esc(ui['show_diagram']),
+        stage_list(tasks, layout[0], edges, ui, externals, critical), esc(ui['graph_reduced']), esc(ui['stage_note']))
+
+
+def critical_path(tasks):
+    """The longest chain of unfinished tasks, each needing the one before, that ends at an unfinished task no unfinished
+    task needs; a tie goes to the earlier task in task order, at the end and at each step back. Empty when every task
+    is complete."""
+    open_ids = [t['id'] for t in sorted(tasks, key=task_order) if t['status'] != 'Complete']
+    rank = {i: k for k, i in enumerate(open_ids)}
+    needs = {t['id']: sorted((d for d in t['deps'] if d in rank), key=rank.get) for t in tasks if t['id'] in rank}
+    longest = {}
+
+    def chain(i):
+        if i not in longest:
+            longest[i] = max((chain(d) for d in needs[i]), key=len, default=[]) + [i]
+        return longest[i]
+
+    needed = {d for i in open_ids for d in needs[i]}
+    return max((chain(i) for i in open_ids if i not in needed), key=len, default=[])
 
 
 def load_map_recipe(template_path):
@@ -2821,7 +2885,7 @@ def title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, 
     else:
         done = sum(1 for t in tasks if t['status'] == 'Complete')
         figure = '<p class="tb-figure"><b>%d</b><span class="tb-of">/%d</span><span>%s</span></p>' % (done, len(tasks), esc(ui['tb_tasks']))
-        marks = ''.join('<a class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s"><span class="visually-hidden">%s</span></a>' % (
+        marks = ''.join('<a class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s" tabindex="-1"><span class="visually-hidden">%s</span></a>' % (
             STATE_CLASS.get(t['status'], 'draft'), t['id'], t['id'],
             esc('%s · %s · %s' % (t['id'], t['title'], ui['states'].get(t['status'], t['status']))),
             esc('%s %s' % (t['id'], ui['states'].get(t['status'], t['status'])))) for t in tasks)
@@ -2861,6 +2925,11 @@ def status_section(summary, export_summary, fields, tasks, focused, snapshot, wo
         lead.append('<p class="status-stale" role="note">%s</p>' % esc(ui['stale_prose'].format(as_of=stale_prose)))
     if summary and summary.get('now'):
         lead.append('<p class="status-now"><span class="status-k">%s</span>%s</p>' % (esc(ui['now']), esc(summary['now'])))
+    chain = critical_path(tasks)
+    if chain:
+        titles = {t['id']: t['title'] for t in tasks}
+        lead.append('<p class="status-critical"><span class="status-k">%s</span>%s</p>' % (esc(ui['critical']), esc(ui['critical_line'].format(
+            next=chain[0], title=titles[chain[0]], count=len(chain), chain=' → '.join(chain)))))
     if summary and summary.get('owner'):
         lead.append('<div class="status-you"><h3>%s</h3><ul>%s</ul></div>' % (
             esc(ui['owner']), ''.join('<li>%s</li>' % esc(item) for item in summary['owner'])))

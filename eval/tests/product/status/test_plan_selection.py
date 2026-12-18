@@ -157,8 +157,8 @@ const env = load({ sizes: [['.gscroll', natural / 2]] });
 const svg = env.one('.flow-svg');
 const level = env.one('#graph .zoom-level');
 const scaleOf = () => Number(svg.getAttribute('width')) / natural;
-assert.ok(Math.abs(scaleOf() - 0.72) < 0.01, 'a wide picture keeps a readable minimum scale: ' + scaleOf());
-assert.strictEqual(level.textContent, '72%');
+assert.ok(Math.abs(scaleOf() - 0.91) < 0.01, 'a wide picture keeps the graph canvas readable minimum scale: ' + scaleOf());
+assert.strictEqual(level.textContent, '91%');
 env.one('#graph [data-zoom="fit"]').click();
 assert.ok(Math.abs(scaleOf() - (natural / 2 - 2) / natural) < 0.01, 'fit shows the whole width');
 env.one('#graph [data-zoom="in"]').click();
@@ -168,10 +168,75 @@ env.window.fire('resize');
 assert.ok(Math.abs(scaleOf() - zoomed) < 0.001, 'a chosen zoom survives a resize');
 const fresh = load({ sizes: [['.gscroll', natural * 3]] });
 assert.strictEqual(Number(fresh.one('.flow-svg').getAttribute('width')), natural, 'a roomy panel shows the natural size');
-fresh.one('.gscroll').clientWidth = natural * 0.9;
+fresh.one('.gscroll').clientWidth = natural * 0.95;
 fresh.window.fire('resize');
-assert.ok(Math.abs(Number(fresh.one('.flow-svg').getAttribute('width')) / natural - (natural * 0.9 - 2) / natural) < 0.01);
+assert.ok(Math.abs(Number(fresh.one('.flow-svg').getAttribute('width')) / natural - (natural * 0.95 - 2) / natural) < 0.01);
 """)
+
+    def test_the_graph_keeps_one_tab_stop_that_arrow_keys_move_and_fit_uses_the_tighter_dimension(self):
+        self.scenario(r"""
+const env = load();
+const nodes = env.all('.flow-svg .node');
+const at = (n) => { const box = n.querySelector('.node-box'); return { x: Number(box.getAttribute('x')), y: Number(box.getAttribute('y')) }; };
+const stops = () => nodes.filter((n) => n.getAttribute('tabindex') === '0').map((n) => n.getAttribute('data-task'));
+const active = () => env.document.activeElement.getAttribute('data-task');
+const press = (key) => env.document.activeElement.key(key);
+assert.deepStrictEqual(stops(), [T(1)], 'the first task is the only stop');
+env.one('.flow-svg .node[data-task="' + T(1) + '"]').focus();
+assert.strictEqual(press('ArrowLeft').defaultPrevented, false, 'nothing lies left of the first column');
+press('ArrowRight');
+assert.strictEqual(active(), T(2));
+assert.deepStrictEqual(stops(), [T(2)], 'the stop moves with the focus');
+press('End');
+assert.strictEqual(active(), nodes[nodes.length - 1].getAttribute('data-task'));
+press('Home');
+assert.strictEqual(active(), T(1));
+const columns = {};
+nodes.forEach((n) => { (columns[at(n).x] = columns[at(n).x] || []).push(n); });
+const pair = Object.keys(columns).map((x) => columns[x]).filter((col) => col.length > 1)[0].sort((a, b) => at(a).y - at(b).y);
+pair[0].focus();
+press('ArrowDown');
+assert.strictEqual(active(), pair[1].getAttribute('data-task'), 'down reaches the next box of the column');
+press('ArrowUp');
+assert.strictEqual(active(), pair[0].getAttribute('data-task'));
+const natural = Number(load().one('.flow-svg').getAttribute('width'));
+const wide = load({ sizes: [['.gscroll', natural * 3]] });
+const svg = wide.one('.flow-svg');
+const high = Number(svg.getAttribute('height'));
+wide.one('.gscroll').clientHeight = high / 2;
+wide.one('#graph [data-zoom="fit"]').click();
+assert.ok(Math.abs(Number(svg.getAttribute('width')) / natural - (high / 2 - 2) / high) < 0.01, 'fit keeps the whole height in view');
+""")
+
+    def test_the_graph_marks_the_critical_path_and_draws_a_large_fan_in_as_one_labelled_connector(self):
+        deps = {6: [1, 2, 3, 4, 5], 10: [7, 8, 9]}
+        files = fixture()
+        files['task-board.md'] = BOARD_HEAD + ''.join('| %s | Step %d | `tasks/%s.md` | %s | Draft | v |\n' % (
+            task_id(n), n, task_id(n), ', '.join(task_id(d) for d in deps.get(n, [])) or 'none') for n in range(1, 11))
+        files.update({'tasks/%s.md' % task_id(n): '# Task\n\n- **Traces to**: %s\n' % req_id(1) for n in range(1, 11)})
+        self.scenario(r"""
+const env = load();
+assert.deepStrictEqual(ids(env, '.flow-svg .node[data-critical]'), [T(2), T(3), T(4)]);
+assert.deepStrictEqual(env.all('.flow-svg .edge[data-critical]').map((e) => e.getAttribute('data-from') + '>' + e.getAttribute('data-to')).sort(),
+  [T(2) + '>' + T(3), T(3) + '>' + T(4)]);
+""")
+        self.scenario(r"""
+const env = load();
+const into = (n) => env.all('.flow-svg .edge[data-to="' + T(n) + '"]');
+assert.strictEqual(into(6).length, 1, 'one connector for the fan-in');
+const bundle = into(6)[0];
+assert.strictEqual(bundle.getAttribute('data-from'), [1, 2, 3, 4, 5].map(T).join(' '));
+assert.strictEqual(bundle.getAttribute('data-count'), '5');
+assert.ok(bundle.classList.contains('bundle') && bundle.classList.contains('open') && !bundle.classList.contains('met'));
+assert.strictEqual(bundle.getAttribute('data-critical'), 'true', 'the tie goes to the earlier end');
+assert.strictEqual((bundle.getAttribute('d').match(/ H/g) || []).length, 5, 'one tick per source');
+assert.ok(/^M[\d.]+ [\d.]+ V[\d.]+ M/.test(bundle.getAttribute('d')), 'the path starts with the spine');
+const label = env.all('.flow-svg .bundle-label');
+assert.deepStrictEqual(label.map((l) => l.textContent), ['5 tasks']);
+assert.deepStrictEqual(into(10).map((e) => e.getAttribute('data-from')), [7, 8, 9].map(T));
+env.one('.flow-svg .node[data-task="' + T(6) + '"]').click();
+assert.ok(bundle.classList.contains('up'), 'tracing a task lights the bundle that feeds it');
+""", render(files, 'fan-in'))
 
     def test_the_client_names_the_snapshot_and_opens_no_transport_even_on_a_loopback_address(self):
         self.scenario(r"""

@@ -1098,7 +1098,7 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         reqs = {req_id(1): ('one', 'check one'), req_id(2): ('two', '')}
         cover = {req_id(1): [task_id(1)], req_id(2): []}
         decisions, working, stamp = [{}, {}, {}], [{}], '2026-12-17 10:00'
-        cells = ''.join('<a role="listitem" class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s · %s · %s">'
+        cells = ''.join('<a role="listitem" class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s · %s · %s" tabindex="-1">'
                         '<span class="visually-hidden">%s %s</span></a>' % (k, i, i, i, t.replace('<', '&lt;').replace('>', '&gt;'), s, i, s)
                         for i, t, s, k in rows)
         grid = lambda *pairs: '<dl class="tb-grid">%s</dl>' % ''.join('<div class="tb-cell-k"><dt>%s</dt><dd>%s</dd></div>' % pair for pair in pairs)
@@ -1225,6 +1225,183 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         self.assertNotIn('data-pic="after"', still)
         self.assertNotIn('class="apics', still)
         self.assertNotIn('class="arch-changes"', still)
+
+
+def scale_files(rows):
+    """A workspace of board rows (task number, title, dependency numbers, state), each task with its brief."""
+    board = BOARD_HEAD + ''.join('| %s | %s | `tasks/%s.md` | %s | %s | v |\n' % (
+        task_id(n), title, task_id(n), ', '.join(task_id(d) for d in deps) or 'none', state) for n, title, deps, state in rows)
+    files = {'plan.md': '# Plan — Scale\n\nThe plan has many tasks.\n', 'task-board.md': board,
+             'view/summary.json': '{}', 'view/export-summary.json': '{}'}
+    files.update({'tasks/%s.md' % task_id(n): '# Task\n\n- **Traces to**: %s\n' % req_id(1) for n, _, _, _ in rows})
+    return files
+
+
+def scale_page(files, case):
+    with tempfile.TemporaryDirectory() as tmp:
+        return page_of(tmp, files, case)
+
+
+def esc_text(text):
+    """Text as the page escapes it."""
+    return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;').replace("'", '&#x27;')
+
+
+class PlanViewGraphScaleTests(unittest.TestCase):
+    def test_the_critical_path_is_the_longest_unfinished_chain_and_is_marked_in_the_graph_stage_list_and_status(self):
+        deps = {1: [], 2: [1], 3: [2], 4: [3], 5: [], 6: [5], 7: [6], 8: [4, 7], 9: [], 10: [9]}
+        rows = [(n, 'Step %d' % n, deps[n], 'Complete' if n <= 3 else 'Draft') for n in range(1, 11)]
+        result, page = scale_page(scale_files(rows), 'critical')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        chain = [task_id(n) for n in (5, 6, 7, 8)]
+        self.assertIn('<div class="gscroll canvas" tabindex="-1" data-readable="0.91" data-critical="%s" ' % ' '.join(chain), page)
+        self.assertEqual(re.findall(r'<a class="stage-task [^"]*" href="#task-(T-\d+)" data-task="T-\d+" data-critical="true">', page), chain)
+        self.assertEqual(page.count('<span class="stage-task-crit">On the critical path</span>'), 4)
+        self.assertIn('<p class="status-critical"><span class="status-k">Critical path</span>Next on the critical path: %s · Step 5. '
+                      '4 unfinished tasks lead to the end: %s.</p>' % (task_id(5), ' → '.join(chain)), page)
+
+    def test_a_fan_in_from_most_of_a_column_is_one_connector_and_a_small_one_keeps_its_arrows(self):
+        deps = {6: [1, 2, 3, 4, 5], 10: [7, 8, 9]}
+        rows = [(n, 'Step %d' % n, deps.get(n, []), 'Draft') for n in range(1, 11)]
+        result, page = scale_page(scale_files(rows), 'fan-in')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        bundles = [dict(to=task_id(6), sources=[task_id(n) for n in range(1, 6)], rep=task_id(3))]
+        self.assertIn(' data-bundles="%s" data-bundle-label="{count} tasks" ' % esc_text(json.dumps(bundles, separators=(',', ':'))), page)
+        into = lambda n: re.findall(r'<path class="edge ([^"]*)" data-from="([^"]*)" data-to="%s"' % task_id(n), page)
+        self.assertEqual(into(6), [('open', task_id(3))])
+        self.assertEqual(into(10), [('open', task_id(n)) for n in (7, 8, 9)])
+
+    def test_without_script_every_dependency_of_a_bundled_fan_in_stays_listed_on_the_page(self):
+        deps = {6: [1, 2, 3, 4, 5]}
+        rows = [(n, 'Step %d' % n, deps.get(n, []), 'Draft') for n in range(1, 7)]
+        result, page = scale_page(scale_files(rows), 'no-script')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        sources = [task_id(n) for n in range(1, 6)]
+        self.assertEqual(len(re.findall(r'<path class="edge [^"]*" data-from="[^"]*" data-to="%s"' % task_id(6), page)), 1)
+        stage = re.search(r'<a class="stage-task [^"]*" href="#task-%s".*?</a>' % task_id(6), page, re.S).group(0)
+        self.assertEqual(re.findall(r'<span class="nb">(T-\d+)</span>', stage), sources)
+        card = re.search(r'<article class="task [^"]*" id="task-%s".*?</article>' % task_id(6), page, re.S).group(0)
+        needs = re.search(r'<dt>Needs</dt><dd>(.*?)</dd>', card).group(1)
+        self.assertEqual(re.findall(r'<a class="ref" href="#task-(T-\d+)">', needs), sources)
+        self.assertIn('data-upstream="%s"' % ' '.join(sources), card)
+
+    def test_a_large_plan_lists_its_stages_first_and_its_hero_strip_holds_no_tab_stop(self):
+        rows = lambda count: [(n, 'Step %d' % n, [n - 1] if n > 1 else [], 'Draft') for n in range(1, count + 1)]
+        result, page = scale_page(scale_files(rows(41)), 'large')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('<section class="sec flow" id="graph" data-large="true">', page)
+        self.assertIn('<p class="flow-large">This plan has 41 tasks, so the stage list shows first. Open the diagram to see the arrows.</p>', page)
+        self.assertRegex(page, r'<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="[^"]*" data-hide="[^"]*">')
+        self.assertIn('<div class="gscroll canvas" tabindex="-1" data-readable="0.91" data-critical="%s" ' % ' '.join(task_id(n) for n in range(1, 42)), page)
+        cells = re.findall(r'<a role="listitem" class="tb-cell [^>]*>', page)
+        self.assertEqual(len(cells), 41)
+        self.assertTrue(all(cell.endswith(' tabindex="-1">') for cell in cells))
+        _, small = scale_page(scale_files(rows(40)), 'small')
+        self.assertIn('<section class="sec flow" id="graph">', small)
+        self.assertRegex(small, r'<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="[^"]*" data-hide="[^"]*" hidden>')
+
+
+class PlanViewGraphUnitTests(unittest.TestCase):
+    def test_bundles_and_the_critical_path_follow_their_rules_at_each_edge(self):
+        script = load_script('plan_view_graph_units')
+        fan_in, critical_path, choose_layout = script['fan_in'], script['critical_path'], script['choose_layout']
+        names = [task_id(n) for n in range(1, 10)]
+        columns = dict({name: 0 for name in names[:8]}, **{names[8]: 1})
+        four = [(names[n], names[8]) for n in range(4)]
+        self.assertEqual(fan_in(names, columns, four), ([four[2]], [dict(to=names[8], sources=names[:4], rep=names[2])]))
+        self.assertEqual(fan_in(names, columns, four[:3]), (four[:3], []))
+        many = dict(columns, extra=0)
+        nine = names + ['extra']
+        self.assertEqual(fan_in(nine, many, four), (four, []), 'four of nine boxes are under half the column')
+        five = [(names[n], names[8]) for n in range(5)]
+        self.assertEqual(fan_in(nine, many, five), ([five[2]], [dict(to=names[8], sources=names[:5], rep=names[2])]))
+        two = [(names[0], names[8]), (names[1], names[8]), (names[2], names[7]), (names[3], names[7])]
+        self.assertEqual(fan_in(names[:4] + names[7:], dict({n: 0 for n in names[:4]}, **{names[7]: 1, names[8]: 1}), two)[1], [])
+        stage = {names[n]: 0 for n in range(5)}
+        stage[names[5]] = 1
+        self.assertEqual(choose_layout(names[:6], stage, five[:0] + [(names[n], names[5]) for n in range(5)])[3],
+                         [dict(to=names[5], sources=names[:5], rep=names[2])])
+        tasks = [dict(id=task_id(n), status=status, deps=deps) for n, status, deps in (
+            (1, 'Complete', []), (2, 'Draft', [task_id(1)]), (3, 'Draft', [task_id(2)]), (4, 'Draft', []), (5, 'Draft', [task_id(4)]),
+            (6, 'Draft', [task_id(3), task_id(5)]), (7, 'Draft', []))]
+        self.assertEqual(critical_path(tasks), [task_id(2), task_id(3), task_id(6)])
+        self.assertEqual(critical_path(list(reversed(tasks))), [task_id(2), task_id(3), task_id(6)])
+        self.assertEqual(critical_path([dict(t, status='Complete') for t in tasks]), [])
+        self.assertEqual(critical_path([dict(id=task_id(1), status='Draft', deps=[])]), [task_id(1)])
+        wide = [dict(id=task_id(n), status='Draft', deps=[]) for n in (9, 10)] + [dict(id=task_id(11), status='Draft', deps=[task_id(10), task_id(9)])]
+        self.assertEqual(critical_path(wide), [task_id(9), task_id(11)], 'a tie goes to the earlier task by number, not by text')
+
+    def test_the_status_section_prints_its_lead_blocks_critical_line_and_snapshot(self):
+        script = load_script('plan_view_status_section')
+        status_section, ui = script['status_section'], script['UI']['en']
+        tasks = [dict(id=task_id(1), title='One', status='Complete', deps=[]), dict(id=task_id(2), title='Two <b>', status='Draft', deps=[task_id(1)])]
+        summary = {'now': 'Now text', 'owner': ['Decide <x>'], 'next': ['Summary next'], 'objective': 'Objective'}
+        progress = {'achievements': [dict(title='Won', text='Yes')], 'open_work': [dict(title='Left', text='No')], 'next': []}
+        page = status_section(summary, {'progress': progress}, {}, tasks, False, 'snap', '<div>work</div>', 'Title', '', ui, 'then')
+        self.assertEqual(page, (
+            '<section class="sec status" id="snapshot"><header class="sec-head"><h2>Where we are</h2><p class="status-headline">'
+            '1 of 2 recorded tasks are complete. 1 recorded tasks remain open or unfinished.</p></header><div class="status-grid"><div class="status-lead">'
+            '<p class="status-stale" role="note">%s</p><p class="status-now"><span class="status-k">Now</span>Now text</p>'
+            '<p class="status-critical"><span class="status-k">Critical path</span>Next on the critical path: %s · Two &lt;b&gt;. 1 unfinished tasks lead '
+            'to the end: %s.</p><div class="status-you"><h3>You</h3><ul><li>Decide &lt;x&gt;</li></ul></div><div>work</div></div><div class="status-blocks">'
+            '<div class="status-block"><h3>Recorded achievements</h3><ul class="status-list"><li><b>Won</b><span>Yes</span></li></ul></div>'
+            '<div class="status-block is-open"><h3>Open work</h3><ul class="status-list"><li><b>Left</b><span>No</span></li></ul></div>'
+            '<div class="status-block"><h3>Next recorded steps</h3><ol class="status-steps"><li>Summary next</li></ol></div></div></div>'
+            '<details class="snapshot-source"><summary>%s</summary><p class="mission-purpose"><b>Purpose</b>: Objective</p><pre class="snap">snap</pre>'
+            '</details></section>') % (esc_text(ui['stale_prose'].format(as_of='then')), task_id(2), task_id(2), esc_text(ui['mission_raw_snapshot'])))
+        quiet = status_section(None, None, {'state': 'Ready'}, [], True, '', '', 'Title', '# Plan\n\nThe objective line.\n', ui)
+        self.assertIn('<p class="status-headline">%s</p>' % esc_text(ui['mission_no_board']), quiet)
+        self.assertIn('<div class="status-lead"></div><div class="status-blocks"></div>', quiet)
+        self.assertIn('<pre class="snap">Ready</pre>', quiet)
+        self.assertIn('<pre class="snap">%s</pre>' % esc_text(ui['snapshot_none']), status_section(None, None, {}, [], True, '', '', 'Title', '', ui))
+        done = status_section(None, None, {}, [dict(tasks[0])], False, '', '', 'Title', '', ui)
+        self.assertIn('<p class="status-headline">1 of 1 recorded tasks are complete.</p>', done)
+        self.assertNotIn('status-critical', done)
+        open_only = status_section({'next': ['Summary step']}, {'progress': {'next': ['Export step']}}, {}, tasks[1:], False, '', '', 'Title', '', ui)
+        self.assertIn('<p class="status-headline">0 of 1 recorded tasks are complete. 1 recorded tasks remain open or unfinished.</p>', open_only)
+        self.assertIn('<ol class="status-steps"><li>Export step</li></ol>', open_only)
+
+    def test_the_stage_list_prints_each_stage_with_states_needs_marks_and_sibling_links(self):
+        script = load_script('plan_view_stage_list')
+        stage_list, ui = script['stage_list'], script['UI']['en']
+        tasks = [dict(id=task_id(1), title='One', status='Complete', deps=[]),
+                 dict(id=task_id(2), title='Two', status='Draft', deps=[task_id(1)], sib_deps=[('core', task_id(4)), ('lib', task_id(5))]),
+                 dict(id=task_id(3), title='Three <i>', status='In progress', deps=[task_id(11), task_id(1), task_id(1), 'my-app:' + task_id(2)])]
+        externals = [dict(id='x:core:' + task_id(4), href='../core/plan-view.html#task-' + task_id(4))]
+        row = ('<li><a class="stage-task s-{k}" href="#task-{i}" data-task="{i}"{c}><span class="glyph g-{k}" aria-hidden="true"></span>'
+               '<span class="stage-task-id">{i}</span><span class="stage-task-title">{t}</span><span class="stage-task-state">{s}</span>{m}'
+               '<span class="stage-task-needs">Needs: {n}</span></a>{x}</li>')
+        crit = ' data-critical="true"', '<span class="stage-task-crit">On the critical path</span>'
+        self.assertEqual(stage_list(tasks, {task_id(1): 0, task_id(2): 1, task_id(3): 1}, [], ui, externals, [task_id(2)]), (
+            '<ol class="stage-list" aria-label="Tasks by stage"><li class="stage-group"><p class="stage-head"><span>Stage 1</span><span>1 of 1 complete</span></p><ol>'
+            + row.format(k='done', i=task_id(1), c='', t='One', s='Complete', m='', n='nothing', x='')
+            + '</ol></li><li class="stage-group"><p class="stage-head"><span>Stage 2</span><span>0 of 2 complete</span></p><ol>'
+            + row.format(k='draft', i=task_id(2), c=crit[0], t='Two', s='Draft', m=crit[1],
+                         n='<span class="nb">%s</span>, <span class="nb">core · %s</span>, <span class="nb">lib · %s</span>' % (task_id(1), task_id(4), task_id(5)),
+                         x='<a class="stage-sibling" href="../core/plan-view.html#task-%s" data-sibling="core">Open core · %s in its plan</a>' % (task_id(4), task_id(4)))
+            + row.format(k='prog', i=task_id(3), c='', t='Three &lt;i&gt;', s='In progress', m='',
+                         n='<span class="nb">%s</span>, <span class="nb">my-app:%s</span>, <span class="nb">%s</span>' % (task_id(1), task_id(2), task_id(11)), x='')
+            + '</ol></li></ol>'))
+
+    def test_the_graph_section_marks_large_plans_and_carries_the_path_and_bundles(self):
+        script = load_script('plan_view_graph_section')
+        graph_section, ui = script['graph_section'], script['UI']['es']
+        tasks = [dict(id=task_id(n), title='Paso %d' % n, status='Draft', deps=[task_id(n - 1)] if n > 1 else []) for n in range(1, 42)]
+        stage = {task_id(n): n - 1 for n in range(1, 42)}
+        page = graph_section(tasks, ['Draft', 'Parked'], stage, set(), ui)
+        self.assertIn('<li><span class="glyph g-draft" aria-hidden="true"></span>Parked</li>', page)
+        self.assertIn('data-mermaid-copy="plan-view-mermaid-tasks"', page)
+        self.assertIn('data-mermaid-download="plan-view-mermaid-tasks" data-file="tasks.mmd"', page)
+        self.assertIn('<script type="text/plain" id="plan-view-mermaid-tasks">', page)
+        self.assertTrue(page.startswith('<section class="sec flow" id="graph" data-large="true"><header class="sec-head"><h2>'))
+        self.assertIn('<p class="flow-large">Este plan tiene 41 tareas, así que primero se muestra la lista por etapas. Abre el diagrama para ver las flechas.</p></header>', page)
+        self.assertIn('data-bundles="[]" data-bundle-label="{count} tareas" role="region"', page)
+        self.assertIn('class="tool flow-toggle" aria-expanded="false" data-show="%s" data-hide="%s">' % (esc_text(ui['show_diagram']), esc_text(ui['hide_diagram'])), page)
+        self.assertEqual(page.count('data-critical="true"'), 41)
+        small = graph_section(tasks[:40], ['Draft'], stage, set(), ui)
+        self.assertTrue(small.startswith('<section class="sec flow" id="graph"><header class="sec-head">'))
+        self.assertNotIn('flow-large', small)
+        self.assertIn('data-hide="%s" hidden>' % esc_text(ui['hide_diagram']), small)
 
 
 if __name__ == '__main__':
