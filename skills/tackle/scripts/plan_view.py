@@ -438,7 +438,12 @@ def read_siblings(ws):
 
 def declared_siblings(ws):
     """The declared sibling workspaces by slug in declaration order, each as (its folder, its Relation cell)."""
-    lines = sibling_lines(read(ws, 'AGENTS.md'))
+    return {slug: (repo_root(ws) / path, relation) for slug, (path, relation) in sibling_table(read(ws, 'AGENTS.md')).items()}
+
+
+def sibling_table(text):
+    """The `## Sibling workspaces` rows of an AGENTS.md text by slug, in declaration order, each as (its `docs/plans/<name>` path, its Relation cell)."""
+    lines = sibling_lines(text)
     start = next((i for i, line in enumerate(lines) if line.strip() == '## Sibling workspaces'), None)
     if start is None:
         return {}
@@ -447,7 +452,7 @@ def declared_siblings(ws):
         if line.startswith('## '):
             break
         stripped = line.strip()
-        if not (stripped.startswith('|') and stripped.endswith('|') and len(stripped) > 1):
+        if not (stripped.startswith('|') and stripped.endswith('|')):
             continue
         parts = cells(line)
         if not header:
@@ -457,7 +462,7 @@ def declared_siblings(ws):
             continue
         slug, path = parts[0], parts[1].strip('`').strip()
         if re.fullmatch(SIBLING_SLUG, slug) and re.fullmatch(r'docs/plans/%s' % SIBLING_SLUG, path) and slug not in found:
-            found[slug] = (repo_root(ws) / path, parts[2])
+            found[slug] = (path, parts[2])
     return found if header else {}
 
 

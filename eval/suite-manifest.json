@@ -228,9 +228,10 @@
         "test_warning_rows.py",
         "test_multibyte_locales.py",
         "test_consume_sources.py",
-        "test_board_link_refusal.py"
+        "test_board_link_refusal.py",
+        "test_row2_all_findings.py"
       ],
-      "tests": 251,
+      "tests": 253,
       "source": "eval/lint/rows",
       "category": "product",
       "purpose": "Canonical lint rows, formats, severities, AWK variants, lifecycle outcomes, clock coverage, Attempts evidence and the lint script that runs them. Rows 18 and 19 and the row 2 live-owner checks on planted defects, with rows 1-17 as the control arm. Row 14 closed-record hashes and errata. Row 7 closed-seal exemption, the row 14 protected baseline and the strict erratum line. Script and fixture cases cover inline and block producers, duplicate requirement definitions, and exact typed Q and generic waiting references. Functional row 18 cases reject nested fenced example-only producers and retain real inline/block producers before and after examples. Linked boards: thirteen rows refuse a linked board before reading it with exact streams and exit 2, and keep their results on valid workspaces."
@@ -385,9 +386,11 @@
         "test_closed_report_receipts.py",
         "test_owner_confinement.py",
         "test_content_symlinks.py",
-        "test_catalog_isolated_invocation.py"
+        "test_catalog_isolated_invocation.py",
+        "test_compact_siblings.py",
+        "test_compact_sibling_units.py"
       ],
-      "tests": 264,
+      "tests": 286,
       "source": "eval/migration",
       "category": "product",
       "purpose": "Workspace schema migration, scripts and census refusal. Migration keeps historical record paths, makes citations follow their moved files, leaves links into other workspaces unchanged, reports what history still cites, and keeps the text after a legacy status glyph as a board note. The 10.1 to 10.2 checklist adopts closed-record hashes without a schema change. Compact current-target catalog with retained historical provenance, isolated copy preparation, native and external admission, physical adoption, contention, interrupted recovery and reversible restore; protected schema adapters remain unchanged. Closed-report receipt additions preserve prior bytes, admit only the specifically required missing Complete-report carrier, and reject conflicting values, unrelated edits and fenced or quoted substitutes; owner truth and semantic admission remain separate. Typed nested evidence links survive the compact lifecycle, adapters and interrupted recovery without target reads or alias writes; root, control and required-regular checker inputs stay refused. The installed catalog runs both lint commands with an isolated interpreter that ignores ambient modules. The maintained catalog checker rejects stale installed-script digest rows and accepts an updated archive digest. It rejects superseded historical-file and unit-test instructions with the matching recipe diagnostic. First-verify history matches each installed catalog preparation template with and without a validated State snapshot."

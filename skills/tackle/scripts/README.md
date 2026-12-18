@@ -10,7 +10,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [evaluation_rounds.py](evaluation_rounds.py) | `b8f68b367b91eb6cf27687a7680dac54a4d56fb6cb6e3ff93382bc66c771ef0e` |
 | [correction_lineage.py](correction_lineage.py) | `38ad0d5ecc95ee721d9c15ad338c750b1dea78e96df3c8abdda9d087771eea60` |
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
-| [plan_view.py](plan_view.py) | `dc19c57d144c032ba0beea4b2f9de7ed1152ac85969ef9aebac280c3101438e5` |
+| [plan_view.py](plan_view.py) | `9a899670357db237241615733e2ad57e7a761f544ef439e5bc1c5650e88bb37f` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |
@@ -22,12 +22,12 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [migrate/step_3_to_4.py](migrate/step_3_to_4.py) | `effc084a74cb31c1aea0983e89bc94e0a08a3bd26137ec87ae9fc94b9c2846f5` |
 | [migrate/step_4_to_5.py](migrate/step_4_to_5.py) | `ae4dcf1ee639aa556fccf4ddbc1b70229b942d84e6a365c12009023af717501b` |
 | [migrate/step_pre3_to_3.py](migrate/step_pre3_to_3.py) | `b08e63d7182d5a51d30a1973ba3f098448a174e208e9739783688d7ca82ab4b3` |
-| [migrate/compact.py](migrate/compact.py) | `d902653db53881583ae2ac3977a1fbd388f346ccce390e7c747108bc959238c9` |
+| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `208265a4348dd3a45038a2b6c57498f8227565c06f4ef4c3495901d77fb5fd1a` |
-| [lint.py](lint.py) | `9971e06f795c645e26c7cd8c41d4074e8308659bf3feb65749a90e448bf7956f` |
+| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |
+| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |

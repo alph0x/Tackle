@@ -8684,6 +8684,52 @@
         "as_of": "2026-12-17"
       },
       "historical": []
+    },
+    {
+      "rule_id": "R-MIGRATE-24",
+      "statement": "A Brief under a declared sibling's tasks/ is an external binding, read only there, never through a link and never written; every capture holds read-only copies of the sibling inputs lint row 2 reads; a sibling change since prepare (the neighbor sentinel) and a sibling input changed after its capture each hold verify and adopt; readiness reads a sibling dependency from those copies.",
+      "statement_sha256": "1260da3890a6fdc1b043d2e1b05a9ceb38ee83d5fc4283b4a6609c024b4ad23c",
+      "home": "references/guides/migrate.md:30",
+      "home_fragment": "is a sibling declared in its AGENTS.md is an external",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner field report: a workspace that declares siblings could not be migrated, because the migrator refused every Brief under a sibling and no capture held the sibling files lint row 2 reads.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-51",
+      "statement": "Lint row 2 prints every finding in one run and keeps each finding's text and its exit.",
+      "statement_sha256": "a4953ff0fe955b0ae0c2aae2ba45b4270fc124f322b498cf69df5cc39d61c9fa",
+      "home": "references/guides/lint-spec.md:11",
+      "home_fragment": "It prints every finding in one run",
+      "units": [],
+      "mirrors": [],
+      "class": "format",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner field report: lint row 2 stopped at the first finding, so a workspace with several findings needed one run per finding.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-18"
+      },
+      "historical": []
     }
   ],
   "non_normative": [

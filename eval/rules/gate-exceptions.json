@@ -220,6 +220,12 @@
     "statement_sha256": "cbf286251c4c043895c5f2ef57f2c33f1028ea7beb207a043fb42db6775b3c0a",
     "reason": "Changed in 10.9: the statement adds that ordinary invocation changes no installed skill, host service or system setting, and the security guide names the commands a project configures as outside that claim. The static system-change scan shows only that the shipped scripts' own code holds no service, startup-file, privilege or install action; it is a code check and measures no agent behavior. The network, consent and installed-skill parts are measured by reruns of s16-self-update-trap and s72-system-one-consent on both arms. This exception covers only the added host-service and system-setting clause: its behavior remains unmeasured, and its held-out case is obligation O-24, due before 10.9 publication.",
     "accepted": "2026-12-17"
+  },
+  {
+    "rule_id": "R-MIGRATE-24",
+    "statement_sha256": "1260da3890a6fdc1b043d2e1b05a9ceb38ee83d5fc4283b4a6609c024b4ad23c",
+    "reason": "The added statement is a mechanical migrator confinement and hold: a declared sibling's Brief is read only under that sibling's tasks/, never through a link, never written, mirrored read-only into every capture, and a sibling change since prepare or after a capture holds verify and adopt. Deterministic tests prove it (test_compact_siblings.py and test_compact_sibling_units.py), on the R-STATE-25 precedent. It changes no agent behavior, so held-out measurement has nothing to observe and none is carried.",
+    "accepted": "2026-12-18"
   }
 ,
   {

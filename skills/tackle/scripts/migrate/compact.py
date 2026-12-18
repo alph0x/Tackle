@@ -35,6 +35,7 @@ import step_4_to_5
 from context_bundle import Context
 from lint_runner import canonical_rows, lint_verdict
 from decompose_check import task_fields
+import plan_view
 
 CATALOG_NAME = "migration-catalog.json"
 CATALOG_SCHEMA = "tackle-migration-catalog/1"
@@ -527,6 +528,20 @@ def _validate_context(context):
         raise MigrationError("invalid-boundary")
     return context
 
+def _siblings(files):
+    """Declared siblings of a schema-5 workspace, {folder name: slug}, read with the plan view's parser."""
+    agents = schema.root_files(files).get("AGENTS.md")
+    if agents is None or schema.schema_of(files) != "5": return {}
+    table = plan_view.sibling_table(schema.decode(agents))
+    return {path[len("docs/plans/"):]: slug for slug, (path, _) in table.items()}
+
+def _external_brief(raw, siblings):
+    """The (folder, file) of a `../<name>/tasks/<file>.md` Brief under a declared sibling, else None."""
+    match = re.fullmatch(r"\.\./([a-z0-9][a-z0-9-]*)/tasks/([^/\\]+)", raw)
+    if match is None or match[1] not in siblings or match[2].startswith(".") or not match[2].endswith(".md"):
+        return None
+    return match[1], match[2]
+
 def _declared_briefs(files):
     board, quality, _ = _board_observation(files)
     if board is None or quality != "observed": return {}
@@ -535,6 +550,7 @@ def _declared_briefs(files):
     if task_col is None: task_col = schema.column_index(header, "Point")
     brief_col = schema.column_index(header, "Brief")
     if task_col is None or brief_col is None: return {}
+    siblings = _siblings(files)
     bindings = {}
     for _, cells in rows:
         task = cells[task_col].strip()
@@ -542,15 +558,44 @@ def _declared_briefs(files):
         raw = cells[brief_col].strip().strip("`")
         if not raw or raw in {"—", "-", "n/a"}: continue
         path = PurePosixPath(raw)
-        if (path.is_absolute() or path.as_posix() != raw or "\\" in raw
-                or any(part in {"", ".", ".."} for part in raw.split("/"))
+        if _external_brief(raw, siblings) is not None:
+            pass
+        elif raw.startswith("../"):
+            raise MigrationError("unsafe-declared-brief:" + task + ": brief " + raw + " for task " + task + " is outside the workspace")
+        elif (path.is_absolute() or path.as_posix() != raw or "\\" in raw
+                or any(part in {"", ".."} for part in raw.split("/"))
                 or not raw.startswith(("tasks/", "points/") if schema.schema_of(files) in {"pre-3", "3", "4"} else ("tasks/",))
                 or path.suffix != ".md"):
             raise MigrationError("unsafe-declared-brief:" + task)
-        if task in bindings and bindings[task] != raw:
-            raise MigrationError("ambiguous-declared-brief:" + task)
         bindings[task] = raw
     return bindings
+
+def _external_briefs(files):
+    """The declared bindings into siblings: external, never required in the source tree or byte-compared."""
+    siblings = _siblings(files)
+    found = []
+    for task, raw in sorted(_declared_briefs(files).items()):
+        external = _external_brief(raw, siblings)
+        if external is not None:
+            found.append({"task": task, "path": raw, "sibling": siblings[external[0]]})
+    return found
+
+def _bind_external_briefs(plan, files):
+    """Record the sibling bindings as `observed.external_briefs`, only when one exists, so other manifests keep their bytes."""
+    external = _external_briefs(files)
+    if external: plan["observed"]["external_briefs"] = external
+
+def _observed_keys(observed):
+    """The manifest's observed facts: the three keys, plus `external_briefs` only as a non-empty sorted binding list."""
+    keys = {"bucket", "methodology", "classification"}
+    if type(observed) is dict and "external_briefs" in observed:
+        found = observed["external_briefs"]
+        if (type(found) is not list or not found or any(type(entry) is not dict or set(entry) != {"task", "path", "sibling"}
+                or any(type(value) is not str for value in entry.values()) for entry in found)
+                or [entry["task"] for entry in found] != sorted({entry["task"] for entry in found})):
+            raise MigrationError("invalid-observed-external-briefs")
+        keys.add("external_briefs")
+    _exact_keys(observed, keys, "observed")
 
 def _brief_path(files, task, bindings, *, required=True):
     if task in bindings:
@@ -1071,7 +1116,7 @@ def _manifest(path, *, allow_source_missing=False):
     inventory = _validate_inventory(m["source"]["inventory"], "source")
     if _inventory_sha(inventory) != m["source"]["sha256"]:
         raise MigrationError("manifest-source-inventory-hash-mismatch")
-    _exact_keys(m["observed"], {"bucket", "methodology", "classification"}, "observed")
+    _observed_keys(m["observed"])
     if m["observed"]["bucket"] not in {"pre-3", "3", "4", "5", "lite", "unknown"} or m["observed"]["classification"] not in {"selected-active", "started", "interrupted", "accepted-closed", "unknown"} or (m["observed"]["methodology"] is not None and type(m["observed"]["methodology"]) is not str):
         raise MigrationError("invalid-observed-facts")
     for row in m["obligations"]:
@@ -1101,6 +1146,7 @@ def _cmd_diagnose(args):
     plan["source"]["sha256"] = _inventory_sha(entries)
     plan["tool_sha256"] = _sha(Path(__file__).read_bytes())
     plan["install_sha256"] = _install_identity(Path(__file__).resolve().parents[2])
+    _bind_external_briefs(plan, tree.files)
     plan["operation_id"] = _sha(_canonical({k: v for k, v in plan.items() if k != "operation_id"}))
     output = _absolute(args.output, "output", exists=False)
     if output.exists() or output.is_symlink(): raise MigrationError("output-must-be-new-absolute")
@@ -1183,98 +1229,143 @@ def _mirror_citations(source, workspace):
             continue
         if rel.startswith("docs/plans/"):
             continue
-        parts = rel.split("/")
-        fd = _open_chain(project)
-        try:
-            try:
-                for part in parts[:-1]:
-                    child = os.open(part, os.O_RDONLY | _DIRECTORY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
-                    os.close(fd); fd = child
-                child = os.open(parts[-1], os.O_RDONLY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
-                try:
-                    if not stat.S_ISREG(os.fstat(child).st_mode):
-                        continue
-                    with os.fdopen(child, "rb", closefd=False) as stream:
-                        data = stream.read()
-                finally:
-                    os.close(child)
-            except OSError:
-                continue
-        finally:
-            os.close(fd)
-        fd = _open_chain(target)
-        try:
-            try:
-                for part in parts[:-1]:
-                    try:
-                        os.mkdir(part, dir_fd=fd)
-                    except FileExistsError:
-                        pass
-                    child = os.open(part, os.O_RDONLY | _DIRECTORY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
-                    os.close(fd); fd = child
-                try:
-                    _create_file(fd, parts[-1], rel, data, 0o600)
-                except FileExistsError:
-                    child = os.open(parts[-1], os.O_RDONLY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
-                    try:
-                        if not stat.S_ISREG(os.fstat(child).st_mode):
-                            raise OSError("not a regular file")
-                        with os.fdopen(child, "rb", closefd=False) as stream:
-                            if stream.read() != data:
-                                raise OSError("different bytes")
-                    finally:
-                        os.close(child)
-            except OSError as exc:
-                raise PendingError("mirrored-citation-conflict:" + rel) from exc
-        finally:
-            os.close(fd)
+        data = _project_bytes(project, rel)
+        if data is None:
+            continue
+        _place_mirror(target, rel, data, 0o600, "mirrored-citation-conflict:")
+        mirrored.append({"project_path": rel, "sha256": _sha(data)})
+    copied = {name: data for name in ("AGENTS.md", "task-board.md", "plan.md")
+              if (data := _project_bytes(workspace, name)) is not None}
+    for rel in _sibling_inputs(copied, source.name):
+        data = _project_bytes(project, rel)
+        if data is None:
+            continue
+        _place_mirror(target, rel, data, 0o400, "mirrored-sibling-conflict:")
         mirrored.append({"project_path": rel, "sha256": _sha(data)})
     return mirrored
 
 
-def _validate_mirror(entry, cwd, stage):
-    rel = entry.get("project_path") if type(entry) is dict else None
+def _project_bytes(root, rel):
+    """A regular file under root, opened without following a link at any component; None when absent."""
+    parts = rel.split("/")
+    fd = _open_chain(Path(root))
     try:
-        if type(entry) is not dict or set(entry) != {"project_path", "sha256"}:
-            raise ValueError("invalid entry")
-        _safe_relative(rel)
-        if rel.startswith("docs/plans/") or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
-            raise ValueError("invalid mirror")
-        fd = _open_chain(cwd)
         try:
-            parts = rel.split("/")
             for part in parts[:-1]:
                 child = os.open(part, os.O_RDONLY | _DIRECTORY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
                 os.close(fd); fd = child
             child = os.open(parts[-1], os.O_RDONLY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
-            try:
-                if not stat.S_ISREG(os.fstat(child).st_mode):
-                    raise ValueError("not regular")
-                with os.fdopen(child, "rb", closefd=False) as stream:
-                    if _sha(stream.read()) != entry["sha256"]:
-                        raise ValueError("changed")
-            finally:
-                os.close(child)
+        except OSError:
+            return None
+        try:
+            if not stat.S_ISREG(os.fstat(child).st_mode):
+                return None
+            with os.fdopen(child, "rb", closefd=False) as stream:
+                return stream.read()
         finally:
-            os.close(fd)
+            os.close(child)
+    finally:
+        os.close(fd)
+
+
+def _place_mirror(target, rel, data, mode, conflict):
+    parts = rel.split("/")
+    fd = _open_chain(target)
+    try:
+        try:
+            for part in parts[:-1]:
+                try:
+                    os.mkdir(part, dir_fd=fd)
+                except FileExistsError:
+                    pass
+                child = os.open(part, os.O_RDONLY | _DIRECTORY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                os.close(fd); fd = child
+            try:
+                _create_file(fd, parts[-1], rel, data, mode)
+            except FileExistsError:
+                child = os.open(parts[-1], os.O_RDONLY | _NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+                try:
+                    with os.fdopen(child, "rb", closefd=False) as stream:
+                        same = stat.S_ISREG(os.fstat(child).st_mode) and stream.read() == data
+                finally:
+                    os.close(child)
+                if not same:
+                    raise PendingError(conflict + rel)
+        except OSError as exc:
+            raise PendingError(conflict + rel) from exc
+    finally:
+        os.close(fd)
+
+
+def _sibling_inputs(files, workspace_name):
+    """Project paths lint row 2 reads from declared siblings: each sibling board and each sibling brief this board names."""
+    siblings = {name: slug for name, slug in _siblings(files).items() if name != workspace_name}
+    paths = {"docs/plans/" + name + "/task-board.md" for name in siblings}
+    try:
+        bindings = _declared_briefs(files)
+    except MigrationError:
+        bindings = {}
+    for raw in bindings.values():
+        external = _external_brief(raw, siblings)
+        if external is not None:
+            paths.add("docs/plans/%s/tasks/%s" % external)
+    return sorted(paths)
+
+
+def _is_sibling_input(rel, siblings):
+    parts = rel.split("/")
+    return (len(parts) in {4, 5} and parts[:2] == ["docs", "plans"] and parts[2] in siblings
+            and (parts[3:] == ["task-board.md"] or (len(parts) == 5 and parts[3] == "tasks" and parts[4].endswith(".md"))))
+
+
+def _job_siblings(job):
+    """Declared sibling folder names of the job's immutable checkpoint, excluding the workspace's own name."""
+    state = _read_json(Path(job) / "state.json")
+    checkpoint = Path(state["checkpoint"])
+    files = {name: data for name in ("AGENTS.md", "task-board.md", "plan.md")
+             if (data := _project_bytes(checkpoint, name)) is not None}
+    return {name for name in _siblings(files) if name != Path(state["source"]).name}
+
+
+def _validate_mirror(entry, cwd, stage, siblings=None):
+    rel = entry.get("project_path") if type(entry) is dict else None
+    try:
+        if siblings is None:
+            siblings = _job_siblings(Path(cwd).parent)
+        if type(entry) is not dict or set(entry) != {"project_path", "sha256"}:
+            raise ValueError
+        _safe_relative(rel)
+        if (rel.startswith("docs/plans/") and not _is_sibling_input(rel, siblings)) or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
+            raise ValueError
+        data = _project_bytes(cwd, rel)
+        if data is None:
+            raise ValueError
+        if _sha(data) != entry["sha256"]:
+            raise ValueError
     except (MigrationError, OSError, TypeError, ValueError) as exc:
         raise PendingError("mirrored-citation-drift:" + stage + ":" + str(rel)) from exc
 
 
 def _recheck_mirrors(job):
-    for name, stage, project in (("source-capture.json", "source-diagnostic", "source-project"),
-                                 ("pre-stamp.json", "pre-stamp", "candidate-project"),
-                                 ("post-stamp.json", "post-stamp", "candidate-project"),
-                                 ("restore-diagnostic.json", "restore-diagnostic", "restore-diagnostic-project")):
+    siblings = _job_siblings(job)
+    project = Path(_read_json(Path(job) / "state.json")["source"]).parents[2]
+    for name, stage, project_dir in (("source-capture.json", "source-diagnostic", "source-project"),
+                                     ("pre-stamp.json", "pre-stamp", "candidate-project"),
+                                     ("post-stamp.json", "post-stamp", "candidate-project"),
+                                     ("restore-diagnostic.json", "restore-diagnostic", "restore-diagnostic-project")):
         path = Path(job) / "receipts" / name
         if not path.exists() and not path.is_symlink():
             continue
         capture = _read_json(path)
-        cwd = Path(job) / project
+        cwd = Path(job) / project_dir
         if capture.get("stage") != stage or capture.get("cwd") != str(cwd) or type(capture.get("mirrored")) is not list:
             raise PendingError("native-capture-binding-conflict:" + stage)
         for entry in capture["mirrored"]:
-            _validate_mirror(entry, cwd, stage)
+            _validate_mirror(entry, cwd, stage, siblings)
+            if _is_sibling_input(entry["project_path"], siblings):
+                data = _project_bytes(project, entry["project_path"])
+                if data is None or _sha(data) != entry["sha256"]:
+                    raise PendingError("mirrored-sibling-drift:" + stage + ":" + entry["project_path"])
 
 
 def _lint_preflight(root, tree, plan):
@@ -2227,6 +2318,21 @@ def _capture_stage(job, state, workspace, stage, name):
     _native_results(job, state, capture, workspace, cwd, stage, expected_hash)
     return _record_ref(job, state, "receipts/" + name)
 
+def _dependencies(candidate, files, status, depends, gaps):
+    """Each dependency of a next-wave brief with its board state; `T-NN [slug]` reads the declared sibling's board mirrored beside the candidate."""
+    dependencies = []
+    siblings = {slug: name for name, slug in _siblings(files).items()}
+    for dep, slug in re.findall(r"(T-[0-9]+) \[([a-z0-9][a-z0-9-]*)\]", depends):
+        board = _project_bytes(candidate.parents[2], "docs/plans/" + siblings[slug] + "/task-board.md") if slug in siblings else None
+        sibling_states = dict(_board_observation({"task-board.md": board})[2]) if board is not None else {}
+        state = sibling_states.get(dep, "unknown")
+        dependencies.append({"task": dep, "sibling": slug, "state": state})
+        if state != "Complete": gaps.append("dependency-not-complete:" + dep + " [" + slug + "]")
+    for dep in re.findall(r"T-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.sub(r"T-[0-9]+ \[[a-z0-9][a-z0-9-]*\]", "", depends)):
+        dependencies.append({"task": dep, "state": status.get(dep, "unknown")})
+        if status.get(dep) != "Complete": gaps.append("dependency-not-complete:" + dep)
+    return dependencies
+
 def _readiness(candidate, manifest, native):
     files = _tree(candidate).files
     bucket = schema.schema_of(files)
@@ -2255,10 +2361,7 @@ def _readiness(candidate, manifest, native):
         if (not fields.get("Related regression check", "").strip()
                 and not re.search(r"(?m)^## (?:Regression check|Regression checks)(?:\s|$)", text)):
             gaps.append("missing-regression-check")
-        dependencies = []
-        for dep in re.findall(r"T-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", fields.get("Depends on", "")):
-            dependencies.append({"task": dep, "state": status.get(dep, "unknown")})
-            if status.get(dep) != "Complete": gaps.append("dependency-not-complete:" + dep)
+        dependencies = _dependencies(candidate, files, status, fields.get("Depends on", ""), gaps)
         observations.append({"task": task, "path": path, "sha256": _sha(files[path]), "fields": fields,
                              "board_state": status.get(task), "dependencies": dependencies, "findings": gaps})
         failures.extend(task + ":" + gap for gap in gaps)
