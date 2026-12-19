@@ -43,14 +43,14 @@ class Row2Tests(unittest.TestCase):
         self.assertIn(prefix + 'evidence', lines)
         self.assertIn('missing brief: tasks/%s.md' % task(2), lines)
         self.assertEqual(len(lines), 3, lines)
-        self.assertEqual((code, err), (1, ''))
+        self.assertEqual((code, err), (2, ''))
 
     def test_row_2_keeps_the_output_and_exit_of_a_single_finding(self):
         brief = 'tasks/%s.md' % task(2)
         cases = (('evidence', lambda ws: (ws / 'evidence').mkdir(),
-                  (1, 'mixed workspace paths: docs/plans/%s/evidence\n' % SLUG)),
-                 ('brief', lambda ws: (ws / brief).unlink(), (0, 'missing brief: %s\n' % brief)),
-                 ('history', lambda ws: (ws / 'history.md').unlink(), (1, 'missing: docs/plans/%s/history.md\n' % SLUG)))
+                  (2, 'mixed workspace paths: docs/plans/%s/evidence\n' % SLUG)),
+                 ('brief', lambda ws: (ws / brief).unlink(), (1, 'missing brief: %s\n' % brief)),
+                 ('history', lambda ws: (ws / 'history.md').unlink(), (2, 'missing: docs/plans/%s/history.md\n' % SLUG)))
         for name, plant, expected in cases:
             root, ws = self.workspace()
             plant(ws)
