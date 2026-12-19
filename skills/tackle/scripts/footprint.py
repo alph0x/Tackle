@@ -53,6 +53,7 @@ TASK = re.compile(r'[A-Za-z][A-Za-z0-9]*-[0-9]+')
 ROLE = re.compile(r'[a-z][a-z-]{0,31}')
 PATH_RUN = re.compile(rb'[A-Za-z0-9._/+-]*')
 NOFOLLOW = getattr(os, 'O_NOFOLLOW', 0)
+NONBLOCK = getattr(os, 'O_NONBLOCK', 0)
 ALIAS_ROOT = '/'
 CHUNK = 1 << 20
 SHOWN = 5
@@ -246,12 +247,22 @@ def citations(workspace, paths):
     return found
 
 
+class NotRegular(OSError):
+    pass
+
+
+def open_regular(path):
+    """The file opened for reading without following a link or waiting on a pipe; anything but a regular file raises."""
+    fd = os.open(path, os.O_RDONLY | NOFOLLOW | NONBLOCK)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise NotRegular('not a regular file: %s' % path)
+    return os.fdopen(fd, 'rb')
+
+
 def sha256_file(path):
     digest = hashlib.sha256()
-    fd = os.open(path, os.O_RDONLY | NOFOLLOW)
-    with os.fdopen(fd, 'rb') as stream:
-        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-            raise OSError('not a regular file: %s' % path)
+    with open_regular(path) as stream:
         for block in iter(lambda: stream.read(CHUNK), b''):
             digest.update(block)
     return digest.hexdigest()
@@ -452,10 +463,11 @@ def cmd_capture(args):
     target = os.path.join(workspace, relative)
     if os.path.realpath(os.path.dirname(target)) != os.path.dirname(target):
         raise Refused('linked-path', path=os.path.dirname(target), what='capture folder')
-    reader = os.open(file, os.O_RDONLY | NOFOLLOW)
-    with os.fdopen(reader, 'rb') as source:
-        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-            raise Refused('not-a-regular-file', file=file)
+    try:
+        source = open_regular(file)
+    except NotRegular:
+        raise Refused('not-a-regular-file', file=file)
+    with source:
         os.makedirs(os.path.dirname(target), exist_ok=True)
         try:
             writer = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o644)

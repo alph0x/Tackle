@@ -8,19 +8,24 @@ the restored tree equals the catalog inventory, and a changed tree or archive is
 
 Every case runs on a fresh repository root in a temporary directory; reserved folders exist only there.
 """
+import collections
 import contextlib
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import re
 import shutil
+import signal
+import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT))
@@ -88,6 +93,12 @@ class Case(unittest.TestCase):
         self.alias_root.mkdir()
         self.addCleanup(setattr, footprint, 'ALIAS_ROOT', footprint.ALIAS_ROOT)
         footprint.ALIAS_ROOT = str(self.alias_root)
+        signal.signal(signal.SIGALRM, self.expired)
+        signal.alarm(30)
+        self.addCleanup(signal.alarm, 0)
+
+    def expired(self, number, frame):
+        raise AssertionError('the case ran for 30 seconds: a loop that does not end')
 
     def run_main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
@@ -517,6 +528,9 @@ class ArchivedRecords(Case):
         (records / 'link').symlink_to('a.txt')
         (records / 'T' / RESERVED_DIR).mkdir(parents=True)
         (records / 'T' / RESERVED_DIR / 'secret.txt').write_text('reserved', encoding='utf-8')
+        self.publish()
+
+    def publish(self):
         self.inventory = archive._inventory(self.archived)
         card = dict(title='Old plan', purpose='p', accepted_result='r', exclusions=[], reusable_decisions=[],
                     closed_at=None, delivery_state='unknown', delivery_links=[], verification_links=[])
@@ -622,6 +636,187 @@ class ArchivedRecords(Case):
         self.assertEqual((code, value['refused']), (4, 'catalog-unreadable'))
         self.assertTrue((self.archived / 'verification-records/a.txt').exists())
 
+    def packed_with_note(self):
+        self.assertEqual(self.compress()[0], 0)
+        packed = self.archived / 'verification-records.tar.xz'
+        note = self.archived / 'verification-records.COMPRESSED.json'
+        return packed, note, json.loads(note.read_text(encoding='utf-8'))
+
+    def test_compress_refuses_what_the_catalog_and_the_archive_folder_do_not_support(self):
+        code, value, err = self.run_main('compress', '--repo', 'relative', '--id', 'old-plan')
+        self.assertEqual((code, value), (2, None))
+        self.assertIn('--repo must be an absolute normalized path', err)
+        sys.path.insert(0, str(SCRIPTS))
+        import workspace_archive
+        before = snapshot(self.plans)
+        pending = [{'id': 'old-plan', 'direction': 'archive'}]
+        with mock.patch.object(workspace_archive, '_pending', return_value=pending):
+            self.assertEqual(self.compress(), (4, {'refused': 'pending-transaction', 'id': 'old-plan'}, ''))
+        self.assertEqual(snapshot(self.plans), before)
+        moved = self.base / 'moved'
+        self.archived.rename(moved)
+        for make in (lambda: self.archived.symlink_to(moved), lambda: self.archived.write_text('file'), lambda: None):
+            make()
+            self.assertEqual(self.compress()[:2], (4, {'refused': 'not-archived', 'id': 'old-plan'}))
+            if os.path.lexists(self.archived):
+                self.archived.unlink()
+        moved.rename(self.archived)
+        (self.plans / '.archive/catalog.json').unlink()
+        (self.plans / 'archive-index.md').unlink()
+        code, value, _ = self.compress()
+        self.assertEqual((code, value['refused']), (4, 'catalog-unreadable'))
+
+    def test_a_plan_without_records_or_under_a_reserved_name_has_nothing_to_compress(self):
+        catalog = json.loads((self.plans / '.archive/catalog.json').read_text(encoding='utf-8'))
+        card = catalog['entries']['old-plan']['card']
+        bare = self.plans / '.archive/bare-plan'
+        bare.mkdir()
+        (bare / 'plan.md').write_text('# Bare\n', encoding='utf-8')
+        named = self.plans / '.archive' / RESERVED_DIR
+        (named / 'verification-records').mkdir(parents=True)
+        (named / 'verification-records/a.txt').write_text('a', encoding='utf-8')
+        for name, folder in (('bare-plan', bare), (RESERVED_DIR, named)):
+            inventory = archive._inventory(folder)
+            catalog['entries'][name] = dict(id=name, original='docs/plans/' + name, archive='docs/plans/.archive/' + name,
+                                            state='archived', revision=archive._revision(inventory),
+                                            inventory=inventory, qualification='0' * 64, card=card)
+        (self.plans / '.archive/catalog.json').write_bytes(archive._canonical(catalog))
+        (self.plans / 'archive-index.md').write_bytes(archive._render_index(catalog))
+        for name in ('bare-plan', RESERVED_DIR):
+            code, value, _ = self.compress(id=name)
+            self.assertEqual((code, value['refused']), (4, 'nothing-to-compress'))
+        base = self.base / 'plan' / RESERVED_DIR
+        (base / 'verification-records/sub').mkdir(parents=True)
+        (base / 'verification-records/sub/x.txt').write_text('x', encoding='utf-8')
+        self.assertEqual(sorted(footprint.tree_rows(str(base))), ['verification-records'])
+
+    def test_compress_refuses_an_existing_archive_or_note_an_odd_file_and_a_failed_round_trip(self):
+        packed = self.archived / 'verification-records.tar.xz'
+        note = self.archived / 'verification-records.COMPRESSED.json'
+        packed.write_bytes(b'x')
+        self.assertEqual(self.compress()[1], {'refused': 'already-compressed', 'id': 'old-plan'})
+        packed.unlink()
+        note.write_text('{}', encoding='utf-8')
+        self.assertEqual(self.compress()[1], {'refused': 'already-compressed', 'id': 'old-plan'})
+        note.unlink()
+        before = snapshot(self.plans)
+        with mock.patch.object(footprint, 'extracted', lambda *_: (tempfile.mkdtemp(dir=self.base), False)):
+            self.assertEqual(self.compress()[:2], (4, {'refused': 'round-trip-mismatch', 'id': 'old-plan'}))
+        self.assertEqual(snapshot(self.plans), before)
+        os.mkfifo(self.archived / 'verification-records/pipe')
+        self.assertEqual(self.compress()[:2], (4, {'refused': 'unsupported-file', 'name': 'verification-records/pipe'}))
+
+    def test_the_archive_is_reproducible_and_carries_the_catalog_modes(self):
+        self.assertEqual(self.compress()[0], 0)
+        with tarfile.open(self.archived / 'verification-records.tar.xz') as packed:
+            members = {member.name: (member.mtime, member.mode) for member in packed.getmembers()}
+        expected = {name: (0, row['mode']) for name, row in self.inventory.items()
+                    if name.startswith('verification-records') and RESERVED_DIR not in name.split('/')}
+        self.assertEqual(members, expected)
+
+    def test_expand_checks_the_note_and_the_round_trip_and_the_final_tree(self):
+        packed, note, value = self.packed_with_note()
+        good = packed.read_bytes()
+
+        def put(**changes):
+            note.write_text(json.dumps(dict(value, **changes)), encoding='utf-8')
+
+        note.write_text('[]', encoding='utf-8')
+        self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-archive', 'id': 'old-plan'}))
+        for changes in ({'schema': 'other'}, {'id': 'other'}, {'revision': 'other'}):
+            put(**changes)
+            self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-archive', 'id': 'old-plan'}))
+        put()
+        with mock.patch.object(footprint, 'extracted', lambda *_: (tempfile.mkdtemp(dir=self.base), False)):
+            self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'round-trip-mismatch', 'id': 'old-plan'}))
+        with tarfile.open(packed) as source, tarfile.open(self.base / 'short.tar.xz', 'w:xz') as short:
+            for member in source.getmembers():
+                if member.name != 'verification-records/a.txt':
+                    short.addfile(member, source.extractfile(member) if member.isfile() else None)
+        packed.write_bytes((self.base / 'short.tar.xz').read_bytes())
+        put(archive_sha256=sha(packed.read_bytes()))
+        self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'archive-incomplete'}))
+        packed.write_bytes(good)
+        put()
+        os.chmod(self.archived / 'verification-records/T', 0o700)
+        code, out, _ = self.compress('expand')
+        self.assertEqual((code, out['restored']), (0, 7))
+        self.assertEqual(archive._inventory(self.archived), self.inventory)
+        packed, note, value = self.packed_with_note()
+        real, calls = footprint.tree_rows, []
+
+        def lying(base):
+            calls.append(base)
+            return real(base) if len(calls) < 3 else {}
+
+        with mock.patch.object(footprint, 'tree_rows', lying):
+            self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'restore-mismatch', 'id': 'old-plan'}))
+        self.assertTrue(packed.exists() and note.exists())
+
+    @unittest.skipUnless(hasattr(os, 'lchmod'), 'the host cannot set the mode of a link')
+    def test_the_mode_of_a_link_is_restored_too(self):
+        os.lchmod(self.archived / 'verification-records/link', 0o700)
+        self.publish()
+        self.assertEqual(self.compress()[0], 0)
+        code, out, _ = self.compress('expand')
+        self.assertEqual((code, out['restored']), (0, 7))
+        self.assertEqual(archive._inventory(self.archived), self.inventory)
+
+    def test_the_sibling_archive_script_wins_over_a_module_earlier_on_the_path(self):
+        decoy = self.base / 'decoy'
+        decoy.mkdir()
+        (decoy / 'workspace_archive.py').write_text('raise SystemExit(97)\n', encoding='utf-8')
+        driver = ('import runpy, sys\nsys.path.insert(0, sys.argv[1])\nscript = sys.argv[2]\n'
+                  'sys.argv = [script, "compress", "--repo", sys.argv[3], "--id", "old-plan"]\n'
+                  'runpy.run_path(script, run_name="__main__")\n')
+        child = subprocess.run([sys.executable, '-B', '-c', driver, str(decoy), str(SCRIPT), str(self.repo)],
+                               capture_output=True, text=True, timeout=120)
+        self.assertEqual(child.returncode, 0, child.stderr)
+
+    def test_extraction_stays_private_until_modes_are_applied_and_the_archive_preset_is_fixed(self):
+        old = os.umask(0o022)
+        self.addCleanup(os.umask, old)
+        presets, seen = [], []
+        real_open, real_apply, real_rmtree = tarfile.open, footprint.apply_modes, shutil.rmtree
+
+        def open_spy(*args, **kwargs):
+            if kwargs.get('mode') == 'w:xz':
+                presets.append(kwargs.get('preset'))
+            return real_open(*args, **kwargs)
+
+        def apply_spy(base, rows):
+            modes = {name: (row['kind'], stat.S_IMODE(os.lstat(os.path.join(base, name)).st_mode))
+                     for name, row in rows.items()
+                     if row['kind'] != 'symlink' and os.path.lexists(os.path.join(base, name))}
+            seen.append(('apply', os.path.basename(base), modes))
+            return real_apply(base, rows)
+
+        def rmtree_spy(path, *args, **kwargs):
+            modes = {name: stat.S_IMODE(os.stat(os.path.join(directory, name)).st_mode)
+                     for directory, dirs, _ in os.walk(path) for name in dirs}
+            seen.append(('rmtree', os.path.basename(path), modes))
+            return real_rmtree(path, *args, **kwargs)
+
+        with mock.patch.object(footprint.tarfile, 'open', open_spy), \
+                mock.patch.object(footprint, 'apply_modes', apply_spy), \
+                mock.patch.object(footprint.shutil, 'rmtree', rmtree_spy):
+            self.assertEqual(self.compress()[0], 0)
+            self.assertEqual(self.compress('expand')[0], 0)
+        self.assertEqual(set(presets), {6})
+        applies = [item for item in seen if item[0] == 'apply']
+        scratch = [item for item in applies if item[1].startswith('.footprint-')]
+        live = [item for item in applies if not item[1].startswith('.footprint-')]
+        self.assertEqual((len(scratch), len(live)), (2, 1))
+        for _, _, modes in scratch:
+            self.assertEqual({mode for kind, mode in modes.values() if kind == 'directory'}, {0o700})
+            self.assertEqual({mode for kind, mode in modes.values() if kind == 'file'}, {0o600})
+        self.assertEqual([live[0][2]['verification-records/' + name][1] for name in ('sub', 'empty')], [0o700, 0o700])
+        removals = [item for item in seen if item[0] == 'rmtree']
+        self.assertEqual(len(removals), 2)
+        for _, name, modes in removals:
+            self.assertTrue(name.startswith('.footprint-'), name)
+            self.assertEqual(set(modes.values()), {0o700})
+
 
 class ReservedTreesAreNeverEntered(unittest.TestCase):
     """The shipped script under Python's audit hook: no open, listing or walk reaches a reserved tree."""
@@ -673,6 +868,319 @@ print('RESULT ' + json.dumps({'codes': codes, 'bad': bad, 'events': len(seen)}))
         self.assertEqual(after, reserved_before)
         self.assertNotIn(RESERVED_DIR, child.stdout.rsplit('RESULT ', 1)[0])
         self.assertEqual(archive._inventory(case.archived), case.inventory)
+
+
+class CommandLine(Case):
+    FLAGS = {
+        'record': ['--workspace', '--path', '--task', '--role', '--lifetime', '--keep'],
+        'capture': ['--workspace', '--path', '--file', '--to'],
+        'remove': ['--workspace', '--path', '--task'],
+        'close': ['--workspace', '--task', '--scope'],
+        'check': ['--workspace', '--task', '--scope'],
+        'space': ['--path', '--floor-bytes'],
+        'footprint': ['--workspace'],
+        'compress': ['--repo', '--id'],
+        'expand': ['--repo', '--id'],
+    }
+    VALUES = {'--workspace': '/w', '--path': '/p', '--task': TASK, '--role': 'executor', '--lifetime': 'task',
+              '--keep': 'none', '--file': '/f', '--to': 't', '--scope': 'task', '--floor-bytes': '5',
+              '--repo': '/r', '--id': 'x'}
+
+    def test_every_required_flag_and_every_help_request_is_a_usage_error(self):
+        for command, flags in self.FLAGS.items():
+            for missing in flags:
+                argv = [command] + [word for flag in flags if flag != missing for word in (flag, self.VALUES[flag])]
+                code, value, err = self.run_main(*argv)
+                self.assertEqual((code, value, err),
+                                 (2, None, 'footprint: the following arguments are required: %s\n' % missing),
+                                 (command, missing))
+            code, value, err = self.run_main(command, '-h')
+            self.assertEqual((code, value), (2, None), command)
+            self.assertTrue(err.startswith('footprint: '), err)
+        code, value, err = self.run_main('-h')
+        self.assertEqual((code, value), (2, None))
+        self.assertEqual(self.run_main(), (2, None, 'footprint: a command is required\n'))
+
+    def test_usage_errors_name_the_flag_and_the_rule(self):
+        for command, flag, others in (
+                ('record', '--workspace', ['--path', self.scratch, '--task', TASK, '--role', 'executor', '--lifetime',
+                                           'task', '--keep', 'none']),
+                ('record', '--path', ['--workspace', self.ws, '--task', TASK, '--role', 'executor', '--lifetime',
+                                      'task', '--keep', 'none']),
+                ('capture', '--path', ['--workspace', self.ws, '--file', self.scratch / 'f', '--to', 'x']),
+                ('capture', '--file', ['--workspace', self.ws, '--path', self.scratch, '--to', 'x']),
+                ('remove', '--path', ['--workspace', self.ws, '--task', TASK]),
+                ('space', '--path', ['--floor-bytes', '5']),
+                ('footprint', '--workspace', []),
+                ('close', '--workspace', ['--task', TASK, '--scope', 'task']),
+                ('compress', '--repo', ['--id', 'x'])):
+            code, value, err = self.run_main(command, flag, 'relative', *others)
+            self.assertEqual((code, value), (2, None), (command, flag))
+            self.assertTrue(err.startswith('footprint: %s must be an absolute normalized path' % flag), err)
+        code, value, err = self.run_main('record', '--workspace', self.ws, '--path',
+                                         self.scratch / 'y', '--task', 'task', '--role', 'executor', '--lifetime',
+                                         'task', '--keep', 'none')
+        self.assertEqual((code, err), (2, 'footprint: --task must be a task id and --role a lowercase role name\n'))
+        code, value, err = self.run_main('record', '--workspace', self.ws, '--path', self.scratch / 'y', '--task', TASK,
+                                         '--role', 'executor', '--lifetime', 'task', '--keep', 'regenerable',
+                                         '--regenerate', '  ')
+        self.assertEqual((code, err), (2, 'footprint: --keep regenerable needs --regenerate COMMAND\n'))
+        for command in ('close', 'check'):
+            code, value, err = self.run_main(command, '--workspace', self.ws, '--task', TASK, '--scope', 'role')
+            self.assertEqual((code, value, err), (2, None, 'footprint: --scope role needs --role\n'), command)
+        code, value, err = self.run_main('space', '--path', self.base, '--floor-bytes', '0')
+        self.assertEqual((code, value, err), (2, None, 'footprint: --floor-bytes must be positive\n'))
+
+    def test_the_free_space_floor_is_inclusive(self):
+        usage = collections.namedtuple('usage', 'total used free')(1000, 900, 100)
+        with mock.patch.object(footprint.shutil, 'disk_usage', return_value=usage):
+            code, value, _ = self.run_main('space', '--path', self.base, '--floor-bytes', 100)
+            self.assertEqual((code, value['below'], value['free_bytes']), (0, False, 100))
+            code, value, _ = self.run_main('space', '--path', self.base, '--floor-bytes', 101)
+            self.assertEqual((code, value['below']), (3, True))
+
+    def test_a_linked_workspace_is_refused_and_output_keys_are_sorted(self):
+        link = self.base / 'ws-link'
+        link.symlink_to(self.ws)
+        code, value, _ = self.run_main('footprint', '--workspace', link)
+        self.assertEqual((code, value), (4, {'refused': 'linked-path', 'path': str(link), 'what': 'workspace'}))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = footprint.main(['remove', '--workspace', str(self.ws), '--path', str(self.scratch / 'x'),
+                                   '--task', TASK])
+        self.assertEqual((code, out.getvalue()),
+                         (4, '{"path": "%s", "refused": "unrecorded"}\n' % (self.scratch / 'x')))
+
+
+class RecordAndCaptureDetails(Case):
+    def stored(self, path):
+        return json.loads(Path(footprint.entry_file(str(self.ws), str(path))).read_text(encoding='utf-8'))
+
+    def test_a_record_file_is_canonical_json_with_a_clock_stamp_and_a_hidden_temporary(self):
+        path = self.make('stamped')
+        replaced = []
+        real = os.replace
+
+        def spy(source, target):
+            replaced.append(os.path.basename(source))
+            return real(source, target)
+
+        with mock.patch.object(footprint.os, 'replace', spy):
+            entry = self.record(path)
+        self.assertTrue(replaced and all(name.startswith('.tmp-') for name in replaced), replaced)
+        file = Path(footprint.entry_file(str(self.ws), str(path)))
+        self.assertEqual((len(file.stem), file.parent), (16, self.ws / 'scratch-record'))
+        self.assertEqual(file.read_text(encoding='utf-8'), json.dumps(entry, sort_keys=True, indent=1) + '\n')
+        stamp = r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ'
+        self.assertRegex(entry['recorded_at'], stamp)
+        self.run_main('close', '--workspace', self.ws, '--task', TASK, '--scope', 'task')
+        removed = self.stored(path)
+        self.assertRegex(removed['removed_at'], stamp)
+        self.assertEqual(removed['removed_bytes'], 10)
+
+    def test_a_path_already_gone_removes_zero_bytes(self):
+        gone = self.scratch / 'never-made'
+        self.record(gone)
+        self.run_main('close', '--workspace', self.ws, '--task', TASK, '--scope', 'task')
+        self.assertEqual((self.stored(gone)['state'], self.stored(gone)['removed_bytes']), ('removed', 0))
+
+    def test_recording_keeps_the_regeneration_command_and_fills_the_identity_once(self):
+        regen = self.make('regen')
+        entry = self.record(regen, keep='regenerable', regenerate='make again')
+        self.assertEqual((entry['keep'], entry['regenerate']), ('regenerable', 'make again'))
+        plain = self.make('plain')
+        self.assertIsNone(self.record(plain, keep='none', regenerate='ignored')['regenerate'])
+        later = self.scratch / 'later'
+        self.assertIsNone(self.record(later)['identity'])
+        later.mkdir()
+        filled = self.record(later)
+        info = os.lstat(later)
+        self.assertEqual(filled['identity'], '%d:%d' % (info.st_dev, info.st_ino))
+        self.assertEqual(self.stored(later), filled)
+        later.rename(self.scratch / 'away')
+        later.mkdir()
+        self.assertEqual(self.record(later), filled)
+        self.assertEqual(self.stored(later), filled)
+        there = self.make('there')
+        first = self.record(there)
+        self.assertEqual(self.record(there), first)
+
+    def test_a_recording_path_behind_a_link_is_refused_as_the_path(self):
+        (self.base / 'linked').symlink_to(self.scratch)
+        target = self.base / 'linked' / 'x'
+        code, value, _ = self.run_main('record', '--workspace', self.ws, '--path', target, '--task', TASK, '--role',
+                                       'executor', '--lifetime', 'task', '--keep', 'none')
+        self.assertEqual((code, value), (4, {'refused': 'linked-path', 'path': str(target), 'what': 'path'}))
+
+    def test_a_linked_record_folder_and_a_foreign_entry_file_are_refused(self):
+        elsewhere = self.base / 'elsewhere'
+        elsewhere.mkdir()
+        (self.ws / 'scratch-record').symlink_to(elsewhere)
+        code, value, _ = self.run_main('record', '--workspace', self.ws, '--path', self.scratch / 'p', '--task', TASK,
+                                       '--role', 'executor', '--lifetime', 'task', '--keep', 'none')
+        self.assertEqual((code, value), (4, {'refused': 'linked-path', 'path': str(self.ws / 'scratch-record'),
+                                             'what': 'scratch record'}))
+        code, value, _ = self.run_main('check', '--workspace', self.ws, '--task', TASK, '--scope', 'task')
+        self.assertEqual((code, value), (4, {'refused': 'invalid-record', 'file': 'scratch-record'}))
+        (self.ws / 'scratch-record').unlink()
+        target = self.scratch / 'owned'
+        self.record(self.make('seed'))
+        Path(footprint.entry_file(str(self.ws), str(target))).write_text(
+            json.dumps({'schema': 'other/1', 'path': str(target)}), encoding='utf-8')
+        code, value, _ = self.run_main('record', '--workspace', self.ws, '--path', target, '--task', TASK, '--role',
+                                       'executor', '--lifetime', 'task', '--keep', 'none')
+        self.assertEqual((code, value['refused']), (4, 'invalid-record'))
+
+    def test_the_record_folder_skips_foreign_files_and_rejects_malformed_entries(self):
+        self.assertEqual(self.run_main('check', '--workspace', self.ws, '--task', TASK, '--scope', 'task')[:2],
+                         (0, {'left_behind': []}))
+        self.record(self.make('a'))
+        store = self.ws / 'scratch-record'
+        (store / '.gitignore').write_text('', encoding='utf-8')
+        self.record(self.make('b'))
+        self.assertEqual((store / '.gitignore').read_text(encoding='utf-8'), '*\n')
+        (store / 'notes.txt').write_text('hello', encoding='utf-8')
+        (store / '.hidden.json').write_text('{', encoding='utf-8')
+        code, value, _ = self.run_main('check', '--workspace', self.ws, '--task', TASK, '--scope', 'task')
+        self.assertEqual((code, len(value['left_behind'])), (1, 2))
+        (store / 'notes.txt').unlink()
+        (store / '.hidden.json').unlink()
+        for text in ('[]', json.dumps({'schema': 'other/1', 'path': '/x'})):
+            (store / 'odd.json').write_text(text, encoding='utf-8')
+            code, value, _ = self.run_main('check', '--workspace', self.ws, '--task', TASK, '--scope', 'task')
+            self.assertEqual((code, value), (4, {'refused': 'invalid-record', 'file': 'odd.json'}))
+
+    def test_capture_refusals_modes_and_the_kept_state(self):
+        lock = self.make('lock', files=('cite.py', 'o.py'))
+        (lock / 'sub').mkdir()
+        (lock / 'lnk').symlink_to(lock / 'cite.py')
+        self.record(lock)
+        head = ['capture', '--workspace', self.ws, '--path', lock]
+        for to in ('a/./b', 'a/../b', 'a//b', './b', '/abs', 'x/', ''):
+            code, value, err = self.run_main(*head, '--file', lock / 'cite.py', '--to', to)
+            self.assertEqual((code, value), (2, None), to)
+            self.assertTrue(err.startswith('footprint: --to must be'), err)
+        code, value, _ = self.run_main(*head, '--file', lock / 'lnk', '--to', 'r/l')
+        self.assertEqual((code, value), (4, {'refused': 'linked-path', 'path': str(lock / 'lnk'), 'what': 'file'}))
+        (self.ws / 'folder-link').symlink_to(self.scratch)
+        code, value, _ = self.run_main(*head, '--file', lock / 'cite.py', '--to', 'folder-link/x')
+        self.assertEqual((code, value), (4, {'refused': 'linked-path', 'path': str(self.ws / 'folder-link'),
+                                             'what': 'capture folder'}))
+        code, value, _ = self.run_main(*head, '--file', lock / 'sub', '--to', 'r/d')
+        self.assertEqual((code, value), (4, {'refused': 'not-a-regular-file', 'file': str(lock / 'sub')}))
+        os.mkfifo(lock / 'pipe')
+        code, value, _ = self.run_main(*head, '--file', lock / 'pipe', '--to', 'r/p')
+        self.assertEqual((code, value), (4, {'refused': 'not-a-regular-file', 'file': str(lock / 'pipe')}))
+        self.assertFalse((self.ws / 'r').exists())
+        self.assertEqual(self.stored(lock)['keep'], 'none')
+        old = os.umask(0o022)
+        self.addCleanup(os.umask, old)
+        code, value, _ = self.run_main(*head, '--file', lock / 'cite.py', '--to', 'r/cite.py')
+        self.assertEqual(code, 0)
+        self.assertEqual(stat.S_IMODE(os.stat(self.ws / 'r/cite.py').st_mode), 0o644)
+        self.assertEqual(self.stored(lock)['keep'], 'evidence')
+        regen = self.make('regen', files=('x.py',))
+        self.record(regen, keep='regenerable', regenerate='again')
+        code, value, _ = self.run_main('capture', '--workspace', self.ws, '--path', regen, '--file', regen / 'x.py',
+                                       '--to', 'r/x.py')
+        self.assertEqual(code, 0)
+        self.assertEqual(self.stored(regen)['keep'], 'regenerable')
+        code, value, err = self.run_main('remove', '--workspace', self.ws, '--path', 'relative', '--task', TASK)
+        self.assertEqual((code, value), (2, None))
+
+
+class Predicates(Case):
+    def test_reserved_and_containment_are_judged_on_whole_path_components(self):
+        reserved = footprint.reserved
+        self.assertTrue(reserved(['variants', 'h1']))
+        self.assertFalse(reserved(['h1', 'variants']))
+        self.assertFalse(reserved(['home', 'variants']))
+        self.assertTrue(reserved(['', 'a', 'variants', 'h2', 'x']))
+        self.assertFalse(footprint.inside('/a/bc', '/a/b'))
+        self.assertTrue(footprint.inside('/a/b/c', '/a/b'))
+        self.assertTrue(footprint.inside('/x', '/'))
+        code, value, _ = self.run_main('record', '--workspace', self.ws, '--path', '/', '--task', TASK, '--role',
+                                       'executor', '--lifetime', 'task', '--keep', 'none')
+        self.assertEqual((code, value['refused']), (4, 'protected-path'))
+        sibling = Path(str(self.ws) + '-sibling')
+        sibling.mkdir()
+        self.assertEqual(self.record(sibling)['path'], str(sibling))
+
+    def test_sizes_count_files_and_skip_other_filesystems(self):
+        self.assertEqual(footprint.measure(str(self.scratch / 'missing')), 0)
+        lone = self.scratch / 'one.bin'
+        lone.write_bytes(b'z' * 33)
+        self.assertEqual(footprint.measure(str(lone)), 33)
+        tree = self.make('tree', files=('a.txt',))
+        (tree / 'd1').mkdir()
+        (tree / 'd1/x').write_bytes(b'1')
+        (tree / 'd2').mkdir()
+        real = os.lstat
+
+        def other_device(path, *args, **kwargs):
+            info = real(path, *args, **kwargs)
+            if path == str(tree):
+                fields = list(info)
+                fields[2] += 1
+                return os.stat_result(fields)
+            return info
+
+        with mock.patch.object(footprint.os, 'lstat', other_device):
+            self.assertEqual(footprint.measure(str(tree)), 10)
+            self.assertEqual(footprint.delete(str(tree)), (10, 2))
+        self.assertEqual(sorted(os.listdir(tree)), ['d1', 'd2'])
+        self.assertEqual((tree / 'd1/x').read_bytes(), b'1')
+        with self.assertRaisesRegex(OSError, 'not a regular file'):
+            footprint.sha256_file(str(tree))
+
+    def test_a_folder_swapped_after_its_rename_is_refused_and_left_in_place(self):
+        path = self.make('raced')
+        self.record(path)
+        real = footprint.identity
+
+        def swapped(target):
+            return 'x:y' if target.endswith('.unlink.%d' % os.getpid()) else real(target)
+
+        with mock.patch.object(footprint, 'identity', swapped):
+            code, value, _ = self.run_main('remove', '--workspace', self.ws, '--path', path, '--task', TASK)
+        self.assertEqual((code, value), (4, {'refused': 'identity-changed', 'path': str(path)}))
+        self.assertEqual((self.scratch / ('raced.unlink.%d' % os.getpid()) / 'a.txt').read_bytes(), b'x' * 10)
+
+    def test_a_file_in_the_workspace_that_is_only_a_link_is_not_a_citation(self):
+        path = self.make('cited')
+        self.record(path)
+        outside = self.base / 'outside.md'
+        outside.write_text('see %s/a.txt' % path, encoding='utf-8')
+        (self.ws / 'notes.md').symlink_to(outside)
+        code, value, _ = self.run_main('remove', '--workspace', self.ws, '--path', path, '--task', TASK)
+        self.assertEqual((code, value['state']), (0, 'removed'))
+
+    def test_a_mention_at_the_very_start_or_on_a_chunk_edge_is_found_whole(self):
+        path = self.make('edge')
+        self.record(path)
+        self.cite('%s/a.txt tail' % path)
+        code, value, _ = self.run_main('remove', '--workspace', self.ws, '--path', path, '--task', TASK)
+        self.assertEqual((code, value['cited']), (4, [str(path / 'a.txt')]))
+        (self.ws / REPORT).unlink()
+        needle = str(path)
+        keep = len(needle) + 4096
+        run = '/a.txt' + 'q' * 5000
+        head = b'-' * (footprint.CHUNK - keep)
+        self.cite((head + (needle + run).encode()).decode(), name='verification-records/edge.txt')
+        found = footprint.citations(str(self.ws), [str(path)])[str(path)]
+        self.assertEqual(len(found), 1, [len(cited) for _, cited in found])
+
+    def test_a_path_run_is_read_four_kilobytes_past_a_mention_on_a_chunk_edge(self):
+        path = self.make('edge2')
+        self.record(path)
+        needle = str(path)
+        head = b'-' * (footprint.CHUNK - len(needle) - 4096 - 1)
+        self.cite((head + (needle + '/a.txt' + 'q' * 5000).encode()).decode(), name='verification-records/edge.txt')
+        found = footprint.citations(str(self.ws), [str(path)])[str(path)]
+        self.assertEqual([len(cited) for _, cited in found], [len(needle) + 4097])
+
+    def test_the_program_is_named_in_its_usage(self):
+        self.assertEqual(footprint.parser().prog, 'footprint.py')
 
 
 if __name__ == '__main__':

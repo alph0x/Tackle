@@ -41,7 +41,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [closure_check.py](closure_check.py) | `22c4085b810065a2a86564cf40ea497ca9f018329ea2201fa120967cc0202c8f` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
-| [footprint.py](footprint.py) | `f2f429b97850ba6c087ec86b1fb7b277de9d0199cd6a083d160736264e02d905` |
+| [footprint.py](footprint.py) | `5140c30170809024e44459c71a627f72a526cfd375a3633ed2efb299e49423e9` |
 
 ## Consent
 
