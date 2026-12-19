@@ -1112,9 +1112,9 @@ class Predicates(Case):
         lone.write_bytes(b'z' * 33)
         self.assertEqual(footprint.measure(str(lone)), 33)
         tree = self.make('tree', files=('a.txt',))
-        (tree / 'd1').mkdir()
-        (tree / 'd1/x').write_bytes(b'1')
-        (tree / 'd2').mkdir()
+        (tree / 'left').mkdir()
+        (tree / 'left/x').write_bytes(b'1')
+        (tree / 'right').mkdir()
         real = os.lstat
 
         def other_device(path, *args, **kwargs):
@@ -1128,8 +1128,8 @@ class Predicates(Case):
         with mock.patch.object(footprint.os, 'lstat', other_device):
             self.assertEqual(footprint.measure(str(tree)), 10)
             self.assertEqual(footprint.delete(str(tree)), (10, 2))
-        self.assertEqual(sorted(os.listdir(tree)), ['d1', 'd2'])
-        self.assertEqual((tree / 'd1/x').read_bytes(), b'1')
+        self.assertEqual(sorted(os.listdir(tree)), ['left', 'right'])
+        self.assertEqual((tree / 'left/x').read_bytes(), b'1')
         with self.assertRaisesRegex(OSError, 'not a regular file'):
             footprint.sha256_file(str(tree))
 
