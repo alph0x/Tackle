@@ -88,7 +88,7 @@ def fake_row(argv, cwd):
     if row == 5:
         code = 1
     elif row == 3:
-        out = b'finding'
+        out, code = b'finding', 1
     elif row == 4:
         err = b'oops \xfe'
     elif row == 6:
@@ -96,7 +96,7 @@ def fake_row(argv, cwd):
     elif row == 7:
         code, sig = -9, 9
     elif row == 8:
-        out = b'note \xff'
+        out, code = b'note \xff', 3
     elif row == 9:
         code, launch = 127, 'boom'
     return out, err, code, sig, timed_out, launch, 1.0, 2.0, 3.0
@@ -151,7 +151,7 @@ print(json.dumps(results))
 
 def clean_row(row):
     return {'row': row, 'argv': [sys.executable, '-I', LINT, '--row', str(row), 'ws'],
-            'child_exit': 1 if row == 5 else 0, 'signal': None, 'timeout': False, 'launch_error': None,
+            'child_exit': 0, 'signal': None, 'timeout': False, 'launch_error': None,
             'inputs_stable': True, 'verdict': 'PASS', 'stdout': '', 'stdout_sha256': EMPTY,
             'stderr': '', 'stderr_sha256': EMPTY}
 
@@ -193,13 +193,14 @@ class LintPreflightContractTests(unittest.TestCase):
                 'source_sha256': SOURCE_SHA, 'workspace': root, 'skipped': None,
                 'mirrored': ['mirror-a', 'mirror-b']})
             expected = [clean_row(row) for row in range(1, 22)]
-            expected[2].update(verdict='FAIL', stdout='finding',
+            expected[2].update(verdict='FAIL', stdout='finding', child_exit=1,
                                stdout_sha256='8bf18252cb6dadd5f42fca108271e688696209cdb6fae22e32318b204e6eb37d')
             expected[3].update(verdict='ERROR', stderr='oops �',
                                stderr_sha256='1f7185fca7438ad7f38b7557d68d60a265efab5a7ed1f49a343970390a71a9ea')
+            expected[4].update(verdict='ERROR', child_exit=1)
             expected[5].update(verdict='ERROR', timeout=True)
             expected[6].update(verdict='ERROR', child_exit=-9, signal=9)
-            expected[7].update(verdict='WARN', stdout='note �',
+            expected[7].update(verdict='WARN', stdout='note �', child_exit=3,
                                stdout_sha256='15e58d8744ade2b2f5d938769f6f2f82f888b3a546fd1188cdba6fbbe50fb7cb')
             expected[8].update(verdict='ERROR', child_exit=127, launch_error='boom')
             expected[9].update(verdict='ERROR', inputs_stable=False)

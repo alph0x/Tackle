@@ -33,7 +33,7 @@ import step_pre3_to_3
 import step_3_to_4
 import step_4_to_5
 from context_bundle import Context
-from lint_runner import canonical_rows, lint_verdict
+from lint_runner import canonical_rows, status_verdict as lint_verdict  # `lint.py --row N` exits with the row's verdict
 from decompose_check import task_fields
 import plan_view
 

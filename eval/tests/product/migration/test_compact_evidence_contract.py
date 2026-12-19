@@ -54,7 +54,7 @@ class CheckNativeContract(unittest.TestCase):
     def row(self, argv, cwd):
         number = int(argv[4])
         self.calls.append(number)
-        out, err, code, sig, timed_out, launch = b'', b'', 1 if number == 5 else 0, None, False, None
+        out, err, code, sig, timed_out, launch = b'', b'', 0, None, False, None
         if number == 6:
             timed_out = True
         if number == 9:
@@ -88,7 +88,7 @@ class CheckNativeContract(unittest.TestCase):
             runtime = result.pop('runtime')
             self.assertTrue(0 <= runtime < 60, runtime)
             timed_out, launch = number == 6, 'boom' if number == 9 else None
-            code = 127 if number == 9 else 1 if number == 5 else 0
+            code = 127 if number == 9 else 0
             self.assertEqual(result, {
                 'row': number, 'argv': self.argv(number), 'cwd': str(self.cwd), 'start': 1.0, 'end': 2.0,
                 'actor': str(os.getuid()), 'script_sha256': compact._sha(b'# lint stand-in\n'),
@@ -160,7 +160,7 @@ class NativeResultsContract(unittest.TestCase):
                 'row': number, 'argv': [sys.executable, '-I', str(self.script), '--row', str(number), 'ws'],
                 'cwd': '/project', 'workspace': '/project/docs/plans/ws', 'script_sha256': 'script',
                 'command_sha256': 'cmd-%d' % number, 'source_sha256': 'source', 'catalog_sha256': 'catalog',
-                'install_sha256': 'install', 'exit': 1 if number == 5 else 0, 'child_exit': 1 if number == 5 else 0,
+                'install_sha256': 'install', 'exit': 0, 'child_exit': 0,
                 'workspace_sha256_before': 'tree', 'workspace_sha256_after': 'tree', 'timeout': False,
                 'launch_error': None, 'signal': None, 'inputs_stable': True, 'artifacts_present': True,
                 'verdict': 'PASS', 'stdout': {'path': 'out', 'sha256': '0'}, 'stderr': {'path': 'err', 'sha256': '0'}}

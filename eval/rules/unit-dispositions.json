@@ -9828,7 +9828,7 @@
       "unit_sha256": "8047b8f1035f900ada17f1dbc390fc95f8643b6237e84b51306435d66cce479a",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout and stderr through unchanged and exiting with the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR.",
       "destination_unit_sha256": null
     },
     {
@@ -17757,7 +17757,7 @@
       "unit_sha256": "c3e71800c5ba98c9c736e7abb85d056fb5e5483b6027bc871530f19c9fbc8020",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout and stderr through unchanged and exiting with the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21501,7 +21501,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -22243,7 +22243,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -22538,7 +22538,7 @@
       "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -22682,7 +22682,7 @@
       "unit_sha256": "0c9ac41bb5c4cba070b8590f5da4181f1b152faf5c72390500e0da3e9c4debec",
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
-      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout, stderr and exit through unchanged.",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout and stderr through unchanged and exiting with the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23021,7 +23021,7 @@
       "unit_sha256": "8da472210df07f34b829b4ad553e7e674d8289617d070b3e5be7680ff185fa0c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -23030,7 +23030,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
       "destination_unit_sha256": null
     },
     {
@@ -23057,7 +23057,7 @@
       "unit_sha256": "2c2c2ee53cb9ad3638d7a74496c2118cdfd8e2bb99571572835d4bd483184ae9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -23910,7 +23910,7 @@
       "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -23919,7 +23919,7 @@
       "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24258,7 +24258,7 @@
       "unit_sha256": "9cba448d48bc2772779f064a70987a60f03599f16294a63cdd47ee9fcce30293",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "83a8eb83861ab8ddda57ee77e25f5eea030d3440187d489317d5adce3ac12c19",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24423,7 +24423,7 @@
       "unit_sha256": "1afac3b52a004ed828dee83be076a4b749538e9841d54e5d7de4ec76bf264fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -24432,7 +24432,7 @@
       "unit_sha256": "5ebfda4b67c761f2da56dbf5fb8d8c7cd3c2eeaffbd68020b6856283a3b25082",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24441,7 +24441,7 @@
       "unit_sha256": "9894b617124a22d4cbb3a108aa21b80104e0be41aeffd98b9ab2ec89f2d24606",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -24459,7 +24459,7 @@
       "unit_sha256": "8897898f8c96ce1f8bedb68af5c1157b182a1527669d911591c77a5f0eb26c89",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
       "destination_unit_sha256": null
     },
     {
@@ -24468,7 +24468,7 @@
       "unit_sha256": "aa79c34d54f5a27405115b9181dde0525c423683d0ff268ebf81b747414b5475",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
       "destination_unit_sha256": null
     },
     {
@@ -24477,7 +24477,7 @@
       "unit_sha256": "404c9ecf41cda01ffce561bee8928a9dadba24d85f74f7812317799e03f0abf5",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24495,7 +24495,52 @@
       "unit_sha256": "d7a3102ab7e4147bc65d1a4da61b7e51487abf802138142d44b91427d9cfde45",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "| 16 · Lifecycle validity — exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
+      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 25,
+      "unit_sha256": "85368cdc6b89fe1724ac62c651584d6379e5ad3157266c43c05c88c77f76711e",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "b421205c07a5e871412eedd0b977cb4838035db1dd262995e8d25d806986942c",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 30,
+      "unit_sha256": "84bea80dbb4c8624f3b228b28a8a160168baf877fd359e4ec1d8d6184c0ee1ea",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 85,
+      "unit_sha256": "4b7f34e509060771f716bf6d55c8400b0995cdaeb8f5b0c4b689afd3ba6140c3",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)): `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and `--row N` runs one row, passing its stdout and stderr through unchanged and exiting with the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/full-checks.md",
+      "line": 132,
+      "unit_sha256": "0e9c76f37e377bb4ad5f82455628d0fd7777b43928eabc0e1e1950ff02222bb6",
+      "disposition": "reworded",
+      "destination": "references/guides/full-checks.md",
+      "note": "Interpret **stdout, stderr and real exit together** using the canonical condition; the exits below are the raw row program's, so row 5's empty-output exit 1 is the program's, and `--row 5` reports that pass as 0:",
       "destination_unit_sha256": null
     }
   ]

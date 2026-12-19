@@ -9,12 +9,15 @@ references/guides/lint-spec.md specifies each row: what it checks, its pass cond
 This file holds each row's program, byte for byte, as the constant ROW_NN. A run substitutes the slug
 for every <slug> in the program and runs it with `sh -c` in the current directory.
 
-With --row N, it runs row N and passes the row's stdout, stderr and exit status through unchanged.
-Without --row, it runs rows 1-21 in order, prints each row's stdout under a `row N` header line (its
-stderr goes to stderr), and ends with `lint: K/21 rows silent`, where K counts the rows that printed
-nothing. It then exits 0 only when every row passes: no stderr, an allowed exit (0; 0 or 1 for rows 5,
-6, 11, 15 and 16), no output except a warn finding (rows 8, 13, 15, 20 and 21), and exit 1 for a silent row 5
-or 0 for any other silent row except 15. It exits 1 otherwise and 2 on a usage error or an invalid slug.
+With --row N, it runs row N, passes the row's stdout and stderr through unchanged, and exits with the row's
+verdict: 0 PASS, 1 FAIL, 3 WARN or 2 ERROR. A row passes with no stderr, an allowed exit (0; 0 or 1 for rows 5,
+6, 11, 15 and 16), no output, and exit 1 for row 5, 0 or 1 for row 15 and 0 for any other row. Output under
+those conditions is a finding: WARN for rows 8, 13, 15, 20 and 21, FAIL for any other row. Anything else is
+ERROR, and a row ended by a signal ends the script with the same signal. Without --row, it runs rows 1-21 in
+order, prints each row's stdout under a `row N` header line (its stderr goes to stderr), then
+`lint: row N <verdict>` for every row that did not pass, and ends with `lint: K/21 rows silent`, where K counts
+the rows that printed nothing. It exits 0 when every row passed, 3 when no row failed or erred but one warned,
+1 otherwise, and 2 on a usage error or an invalid slug.
 
 The programs use plain sh, grep, sed and awk only, and none of them contains the pipe character:
 shell `A || B` is spelled `if A; then :; else B; fi`, an alternation in awk is spelled as summed tests,
@@ -340,6 +343,7 @@ ROW_21 = r'''LC_ALL=C; export LC_ALL; ws=docs/plans/<slug>; for f in "$ws/histor
 
 
 SLUG = re.compile(r'[a-z0-9][a-z0-9.-]*')
+STATUS = {'PASS': 0, 'FAIL': 1, 'ERROR': 2, 'WARN': 3}
 
 
 def program(number, slug):
@@ -347,12 +351,19 @@ def program(number, slug):
     return globals()['ROW_%02d' % number].replace('<slug>', slug).encode('utf-8')
 
 
-def passes(number, code, stdout, stderr):
+def verdict(number, code, stdout, stderr):
+    """Row `number`'s verdict from its program's exit and streams: PASS, FAIL, WARN or ERROR."""
     if stderr or code not in ((0, 1) if number in (5, 6, 11, 15, 16) else (0,)):
-        return False
+        return 'ERROR'
     if stdout:
-        return number in (8, 13, 15, 20, 21)
-    return code == 1 if number == 5 else (number == 15 or code == 0)
+        return 'WARN' if number in (8, 13, 15, 20, 21) else 'FAIL'
+    if code == 1 if number == 5 else (number == 15 or code == 0):
+        return 'PASS'
+    return 'ERROR'
+
+
+def passes(number, code, stdout, stderr):
+    return verdict(number, code, stdout, stderr) in ('PASS', 'WARN')
 
 
 def main(argv):
@@ -367,13 +378,17 @@ def main(argv):
         print('lint: invalid slug %r' % slug, file=sys.stderr)
         return 2
     if number is not None:
-        code = subprocess.run([b'sh', b'-c', program(number, slug)]).returncode
-        if code < 0:
-            signal.signal(-code, signal.SIG_DFL)
-            os.kill(os.getpid(), -code)
-        return code
+        result = subprocess.run([b'sh', b'-c', program(number, slug)], capture_output=True)
+        sys.stdout.buffer.write(result.stdout)
+        sys.stdout.buffer.flush()
+        sys.stderr.buffer.write(result.stderr)
+        sys.stderr.buffer.flush()
+        if result.returncode < 0:
+            signal.signal(-result.returncode, signal.SIG_DFL)
+            os.kill(os.getpid(), -result.returncode)
+        return STATUS[verdict(number, result.returncode, result.stdout, result.stderr)]
     silent = 0
-    ok = True
+    verdicts = []
     for number in range(1, 22):
         result = subprocess.run([b'sh', b'-c', program(number, slug)], capture_output=True)
         sys.stdout.buffer.write(b'row %d\n' % number + result.stdout)
@@ -381,9 +396,14 @@ def main(argv):
         sys.stderr.buffer.write(result.stderr)
         sys.stderr.buffer.flush()
         silent += not (result.stdout or result.stderr)
-        ok = ok and passes(number, result.returncode, result.stdout, result.stderr)
+        verdicts.append(verdict(number, result.returncode, result.stdout, result.stderr))
+    for number, found in enumerate(verdicts, 1):
+        if found != 'PASS':
+            print('lint: row %d %s' % (number, found))
     print('lint: %d/21 rows silent' % silent)
-    return 0 if ok else 1
+    if set(verdicts) <= {'PASS'}:
+        return 0
+    return 3 if set(verdicts) <= {'PASS', 'WARN'} else 1
 
 
 if __name__ == '__main__':

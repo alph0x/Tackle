@@ -85,7 +85,7 @@ declared selectors establishes whether those bytes cover the obligation.
 Run all 21 rows during PLAN before Ready with [`scripts/lint.py`](../../scripts/lint.py), which an
 explicit plan or run request authorizes ([script consent](../../scripts/README.md#consent)):
 `python3 -I <skill>/scripts/lint.py <slug>` from the repository root runs rows 1-21 in order, and
-`--row N` runs one row, passing its stdout, stderr and exit through unchanged. Each row's program is
+`--row N` runs one row, passing its stdout and stderr through unchanged and exiting with the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR. Each row's program is
 that file's `ROW_NN` constant with only a validated single-component slug (`[a-z0-9][a-z0-9.-]*`)
 substituted for `<slug>`. For a captured record, save the canonical source snapshot/hash,
 row number, command bytes and pass condition. Reject missing/duplicate rows, malformed row constants and
@@ -129,7 +129,7 @@ The runner (outside cwd, it lists itself and the capture script under `programs`
 WARN, 1 otherwise; a refused configuration ends with a named `ValueError`, and the runner runs only with the
 owner's explicit authorization for this use ([script consent](../../scripts/README.md#consent)).
 
-Interpret **stdout, stderr and real exit together** using the canonical condition:
+Interpret **stdout, stderr and real exit together** using the canonical condition; the exits below are the raw row program's, so row 5's empty-output exit 1 is the program's, and `--row 5` reports that pass as 0:
 
 | Rows | Empty-output pass | Findings | Execution error |
 |---|---|---|---|

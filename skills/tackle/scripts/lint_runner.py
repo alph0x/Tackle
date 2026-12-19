@@ -53,6 +53,24 @@ def lint_verdict(row, record, stdout, stderr):
     return 'PASS'
 
 
+def status_verdict(row, record, stdout, stderr):
+    """Verdict of one `lint.py --row N` run, whose exit status is the row's verdict: 0 PASS, 1 FAIL, 3 WARN, 2 ERROR."""
+    if row not in range(1, 22):
+        raise ValueError('unknown row')
+    code = record['child_exit']
+    if type(code) is not int or any(type(record.get(key)) is not bool
+            for key in ('timeout', 'inputs_stable', 'artifacts_present')):
+        return 'ERROR'
+    if (record['timeout'] or record['launch_error'] or record['signal'] is not None
+            or stderr or not record['inputs_stable'] or not record['artifacts_present']):
+        return 'ERROR'
+    if not stdout:
+        return 'PASS' if code == 0 else 'ERROR'
+    if row in (8, 13, 15, 20, 21):
+        return 'WARN' if code == 3 else 'ERROR'
+    return 'FAIL' if code == 1 else 'ERROR'
+
+
 def captured_lint_verdict(source, expected_sha256, slug, row, script, record, observation, capture_program=None):
     try:
         if capture_program is not None and record.get('program') != capture_program:
@@ -91,7 +109,7 @@ def prepare_lint(config_path):
     """Read and validate the whole configuration before any directory is created."""
     root = Path.cwd().resolve()
     trusted_capture_sha256 = '6916733f6f8858212455e08151d08a9eefa86fc79ee0783ed5c0c05ce929bea6'
-    trusted_lint_sha256 = '617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621'
+    trusted_lint_sha256 = 'a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c'
     def local(name):
         path = (root / name).resolve()
         path.relative_to(root)

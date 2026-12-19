@@ -560,7 +560,7 @@ class CompactMigrationTests(unittest.TestCase):
                 self.assertTrue(actual['complete'])
                 for stream in ('stdout', 'stderr'):
                     self.assertEqual(digest((job / actual[stream]['path']).read_bytes()), actual[stream]['sha256'])
-                observed = base.NAMESPACE['lint_verdict'](check['row'],
+                observed = base.NAMESPACE['status_verdict'](check['row'],
                     dict(child_exit=actual['exit'], timeout=actual['timeout'], launch_error=actual['launch_error'],
                          signal=actual['signal'], inputs_stable=True, artifacts_present=True),
                     (job / actual['stdout']['path']).read_bytes(), (job / actual['stderr']['path']).read_bytes())
@@ -1472,7 +1472,7 @@ runpy.run_path(module,run_name='__main__')
             agents.write_text(agents.read_text().replace('Tackle 10.1.0', 'Tackle ' + catalog_target()))
             meta, out, err = self.run_child([sys.executable, '-I', str(installed / 'scripts/lint.py'),
                 '--row', '14', bad_candidate.name], lab / 'stamp-only-job/candidate-project')
-            verdict = base.NAMESPACE['lint_verdict'](14,
+            verdict = base.NAMESPACE['status_verdict'](14,
                 dict(child_exit=meta['exit'], timeout=meta['timeout'], launch_error=meta['launch_error'],
                      signal=meta['signal'], inputs_stable=True, artifacts_present=True), out, err)
             self.assertEqual(verdict, 'FAIL')
@@ -2337,7 +2337,7 @@ print(json.dumps({'swapped': swapped, 'mirrored': mirrored}))
                     out, err = row['stdout'].encode(), row['stderr'].encode()
                     self.assertEqual((digest(out), digest(err)), (row['stdout_sha256'], row['stderr_sha256']))
                     record = {k: row[k] for k in ('child_exit', 'signal', 'timeout', 'launch_error', 'inputs_stable')}
-                    self.assertEqual(row['verdict'], runner.lint_verdict(row['row'], dict(record, artifacts_present=True), out, err))
+                    self.assertEqual(row['verdict'], runner.status_verdict(row['row'], dict(record, artifacts_present=True), out, err))
                 return result, report, stderr
 
             project, source = self.fixture(lab, old=False)
@@ -2396,10 +2396,10 @@ print(json.dumps({'swapped': swapped, 'mirrored': mirrored}))
             board.write_text(board.read_text().replace('| Draft |', '| In progress |'))
             brief = neighbor / 'tasks' / ('{}-{:04d}.md'.format('T', 2))
             brief.write_text(brief.read_text().replace('`owned/check-observed.txt`', '`/invalid-scope`'))
-            meta, out, err = self.run_child([sys.executable, '-I', installed / 'scripts/lint.py', '--row', '8', source.name], project, 0)
+            meta, out, err = self.run_child([sys.executable, '-I', installed / 'scripts/lint.py', '--row', '8', source.name], project, 3)
             live = dict(child_exit=meta['exit'], signal=meta['signal'], timeout=meta['timeout'],
                         launch_error=meta['launch_error'], inputs_stable=True, artifacts_present=True)
-            self.assertEqual(runner.lint_verdict(8, live, out, err), 'WARN')
+            self.assertEqual(runner.status_verdict(8, live, out, err), 'WARN')
             _, report, _ = preflight(source, 'neighbor')
             self.assertEqual(report['rows'][7]['verdict'], 'PASS')
 

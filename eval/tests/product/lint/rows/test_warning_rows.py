@@ -185,7 +185,7 @@ class WarningRowTests(unittest.TestCase):
         self.observe(21, root, expected)
         self.observe(21, root, expected, env=LOCALE)
 
-    def test_a_warning_alone_exits_zero_and_leaves_the_row_not_silent(self):
+    def test_a_warning_alone_exits_three_and_leaves_the_row_not_silent(self):
         clean = self.run_all(self.workspace())
         self.assertEqual(clean.stdout.decode().splitlines()[-1], 'lint: 21/21 rows silent')
         for number, mutate in ((20, lambda root: self.history(root, ['', '### State snapshot (demo)', *KEYED, *bullets(13)])),
@@ -194,10 +194,10 @@ class WarningRowTests(unittest.TestCase):
                 root = self.workspace()
                 mutate(root)
                 ran = self.run_all(root)
-                self.assertEqual((ran.returncode, ran.stderr), (0, b''))
+                self.assertEqual((ran.returncode, ran.stderr), (3, b''))
                 text = ran.stdout.decode()
                 self.assertRegex(text, r'row %d\n(snapshot block|session tmp path)' % number)
-                self.assertTrue(text.endswith('lint: 20/21 rows silent\n'), text)
+                self.assertTrue(text.endswith('lint: row %d WARN\nlint: 20/21 rows silent\n' % number), text)
 
     def run_all(self, root):
         return subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), base.SLUG], cwd=root, capture_output=True, timeout=120)

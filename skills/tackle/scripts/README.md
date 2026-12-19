@@ -22,12 +22,12 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [migrate/step_3_to_4.py](migrate/step_3_to_4.py) | `effc084a74cb31c1aea0983e89bc94e0a08a3bd26137ec87ae9fc94b9c2846f5` |
 | [migrate/step_4_to_5.py](migrate/step_4_to_5.py) | `ae4dcf1ee639aa556fccf4ddbc1b70229b942d84e6a365c12009023af717501b` |
 | [migrate/step_pre3_to_3.py](migrate/step_pre3_to_3.py) | `b08e63d7182d5a51d30a1973ba3f098448a174e208e9739783688d7ca82ab4b3` |
-| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |
+| [migrate/compact.py](migrate/compact.py) | `1c7481a3f84473c20771bb63ec59f8baff329317be52cc0ab0dab60b63d368b2` |
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |
-| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |
+| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |
+| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |
