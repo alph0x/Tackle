@@ -403,6 +403,32 @@ class ReadyAndRefusals(ClosureCheckCase):
         self.assert_refused(child, ['scratch-record-invalid'])
         self.assertEqual(self.refusals(child)[0][1], 'broken.json')
 
+    def test_c13_an_unusable_or_malformed_scratch_record_is_refused_and_foreign_files_are_skipped(self):
+        record = self.ws / 'scratch-record'
+        self.write_report()
+        self.write_results()
+        record.write_text('not a folder', encoding='utf-8')
+        child = self.run_check('--changed', SOURCE)
+        self.assert_refused(child, ['scratch-record-invalid'])
+        self.assertEqual(self.refusals(child)[0][1], 'scratch-record')
+        record.unlink()
+        elsewhere = Path(os.path.realpath(self.temp.name)) / 'elsewhere'
+        elsewhere.mkdir()
+        record.symlink_to(elsewhere, target_is_directory=True)
+        child = self.run_check('--changed', SOURCE)
+        self.assert_refused(child, ['scratch-record-invalid'])
+        self.assertEqual(self.refusals(child)[0][1], 'scratch-record')
+        record.unlink()
+        record.mkdir()
+        (record / 'notes.txt').write_text('not a record', encoding='utf-8')
+        self.assert_ready(self.run_check('--changed', SOURCE))
+        entry = {'schema': 'tackle-scratch/2', 'path': str(elsewhere), 'task': TASK, 'lifetime': 'task',
+                 'state': 'recorded'}
+        (record / 'odd.json').write_text(json.dumps(entry), encoding='utf-8')
+        child = self.run_check('--changed', SOURCE)
+        self.assert_refused(child, ['scratch-record-invalid'])
+        self.assertEqual(self.refusals(child)[0][1], 'odd.json')
+
 
 class UsageErrors(ClosureCheckCase):
     def assert_usage(self, child):
