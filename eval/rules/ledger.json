@@ -8730,6 +8730,52 @@
         "as_of": "2026-12-18"
       },
       "historical": []
+    },
+    {
+      "rule_id": "R-STATE-26",
+      "statement": "Lint row 16 exempts only the ledger's first N bytes recorded in resource-usage.prefix, with matching length, sha256 and git blob and an owner decision quoting that sha256 and the sealed commit; every later row is validated as its own lifecycle, and a record that does not match voids the exemption and fails the row.",
+      "statement_sha256": "7a5c01bf48568a0488f3df30062e52479d4c005ba4f03f3eb166a9c62d169e01",
+      "home": "references/guides/lint-spec.md:55",
+      "home_fragment": "record exempts exactly the ledger's first N bytes",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner field report: a workspace whose ledger starts with rows the owner waived, written under an earlier lifecycle vocabulary, could not be migrated, because row 16 validated every row and verify needs its PASS.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-18"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-MIGRATE-25",
+      "statement": "Migration never rewrites the usage ledger: the waived prefix is delimited from adoption evidence (a git commit and blob only), never from the current file, and is written only after the owner's decision and only when every failing row lies inside it; verify accepts row 16 only as PASS and checks the record itself.",
+      "statement_sha256": "ca15149ac01c3fffc219f6b9a7d1082ee46e17fd4b3c504c1df57fcbcb1ec5ae",
+      "home": "references/guides/migrate.md:192",
+      "home_fragment": "Migration never rewrites `resource-usage.md`.",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Owner field report: the ledger's waived rows can be neither fixed nor removed, because the migrator only lets the ledger grow from its preserved bytes, so the waived prefix has to be recorded outside the ledger.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-18"
+      },
+      "historical": []
     }
   ],
   "non_normative": [

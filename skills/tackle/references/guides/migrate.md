@@ -185,3 +185,14 @@ historical provenance. The installed [catalog provenance](migration-catalog.json
 identities and obligations; the archived checklist is not an active procedure or an installed-route
 input. Use the [compact migration route](#compact-migration) for a separately authorized current
 migration, without fetching or replaying chronological checklists.
+
+<a id="usage-prefix"></a>
+## Historical usage prefix
+
+Migration never rewrites `resource-usage.md`. When the owner has waived ledger rows written under an earlier lifecycle vocabulary, record exactly the waived part as a byte prefix in `resource-usage.prefix`, outside the ledger; lint row 16 then validates only the rows after it.
+
+1. Seal the prefix from evidence of the adoption the waiver covers, in the source repository and nowhere else: `python3 -I -B <installed-scripts>/migrate/compact.py usage-prefix --workspace <ABS_WORKSPACE> --repo <ABS_REPOSITORY> --commit <40-hex commit> --path <path at that commit> --decision D-NN` checks that the commit exists, that `<commit>:<path>` is a blob whose bytes are an exact, line-ended prefix of the current ledger and that its id is git's id of those bytes, then prints the record (commit, path, blob id, length, sha256, decision) and the approval line. It writes nothing. A commit id that is only declared, a ledger untracked at that commit, or bytes that are not a prefix of the current file give no record: there is no exemption and adoption stays held. Never hash the current file.
+2. The owner records decision `D-NN` in `decisions.md` quoting the approval line. The same command with `--write` then creates the record, only when row 16 passes with it on an isolated copy, so every failing row lies inside the prefix. Seal on the real tree, before any export: the record then travels with the workspace.
+3. Everywhere else (lint row 16, `verify`'s capture copies, an exported copy without `.git`) only the sealed record is re-checked against the bytes: the length, the sha256 and the git blob id recomputed from the bytes. Those stages prove that the ledger still begins with the sealed bytes and that the owner approved them; they cannot prove that the commit exists, which only the sealing stage checked.
+
+The record holds seven lines in this order: `Schema: tackle-usage-prefix/1`, `Ledger: resource-usage.md`, `Bytes: <n>`, `SHA-256: <hex>`, `Evidence: <40-hex commit> <path>`, `Git blob: <40-hex>` and `Decision: D-NN`. Row 16 exempts the first `<n>` bytes only while their sha256 and git blob match and the named decision quotes the sha256 and the commit. Every later row is validated in full, whatever date it declares, and a Run ID that began inside the prefix starts a new lifecycle after it. Any mismatch voids the exemption: the row prints `row16: usage prefix: <reason>; exemption void` and fails. `verify` accepts row 16 only as `PASS` and checks the same record itself.

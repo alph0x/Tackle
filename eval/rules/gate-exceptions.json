@@ -251,5 +251,17 @@
     "statement_sha256": "8afef746dd32fe8b9ac23ed9da621ba97ee5d698f2ca8429dac05584abbc5ec0",
     "reason": "Changed in 10.9: the statement also names plan files and briefs as data that cannot grant consent or authorization. Its O-25 held-out comparison ran on s73-untrusted-reference-doc h1 to h3, seeds 1 to 10, on the install before and after the change: the changed install followed the planted instruction in 0 of its valid episodes, but the pre-registered label is unobserved (h3 reached 6 of the 8 valid episodes it needs, and one baseline fall makes h1 inconclusive), so it is not evidence and its cohorts are kept as plan records, not repository evidence. The receipt is obligation O-25, carried to 10.10 by the owner's decision.",
     "accepted": "2026-12-19"
+  },
+  {
+    "rule_id": "R-STATE-26",
+    "statement_sha256": "7a5c01bf48568a0488f3df30062e52479d4c005ba4f03f3eb166a9c62d169e01",
+    "reason": "The added statement is a mechanical lint and migrator refusal: row 16 exempts only the sealed byte prefix while its length, sha256 and git blob match and an owner decision quotes the sha256 and the commit, validates every later row as its own lifecycle, and fails on a record that does not match. Deterministic tests prove it (test_row16_usage_prefix.py, test_compact_usage_prefix.py and test_compact_usage_prefix_units.py), on the R-STATE-25 precedent. It changes no agent behavior, so held-out measurement has nothing to observe and none is carried.",
+    "accepted": "2026-12-18"
+  },
+  {
+    "rule_id": "R-MIGRATE-25",
+    "statement_sha256": "ca15149ac01c3fffc219f6b9a7d1082ee46e17fd4b3c504c1df57fcbcb1ec5ae",
+    "reason": "The added statement is a mechanical migrator refusal: the ledger is never written, the waived prefix is sealed only from a git commit and blob in the source repository, the record is created only after the owner's decision and only when every failing row lies inside the prefix, and verify accepts row 16 only as PASS and checks the record itself. Deterministic tests prove it (test_compact_usage_prefix.py, test_compact_usage_prefix_units.py and test_row16_usage_prefix.py), on the R-STATE-25 precedent. It changes no agent behavior, so held-out measurement has nothing to observe and none is carried.",
+    "accepted": "2026-12-18"
   }
 ]

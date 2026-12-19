@@ -22,12 +22,12 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [migrate/step_3_to_4.py](migrate/step_3_to_4.py) | `effc084a74cb31c1aea0983e89bc94e0a08a3bd26137ec87ae9fc94b9c2846f5` |
 | [migrate/step_4_to_5.py](migrate/step_4_to_5.py) | `ae4dcf1ee639aa556fccf4ddbc1b70229b942d84e6a365c12009023af717501b` |
 | [migrate/step_pre3_to_3.py](migrate/step_pre3_to_3.py) | `b08e63d7182d5a51d30a1973ba3f098448a174e208e9739783688d7ca82ab4b3` |
-| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |
+| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |
-| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |
+| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |
+| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |
@@ -97,7 +97,7 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 | [`evidence_capture.py`](./evidence_capture.py) | the argv configured at the top of the script; by default an isolated unittest discovery | constant in the script | [Consent](#consent) | working directory is the current directory at start; timeout set in the script |
 | [`attempts_over_budget.py`](./attempts_over_budget.py) | `awk` with a fixed program over the history files | constant in the script | [Consent](#consent) | none |
 | [`prepared_job_example.py`](./prepared_job_example.py) | an isolated Python one-line check of the example job | environment switch between constants | [Consent](#consent) | isolated interpreter; working directory is the current directory at start |
-| [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, and the lifecycle `sh -c` command from the shipped retro template | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |
+| [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, the lifecycle `sh -c` command from the shipped retro template, and for `usage-prefix` read-only `git rev-parse` and `git cat-file` in the named source repository | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |
 | [`closure_check.py`](./closure_check.py) | `lint.py --row N` for rows 14 and 17 | constant template plus validated argument | [Consent](#consent) | isolated interpreter; working directory is a disposable copy of the workspace files the rows read; 300-second timeout; own process group |
 
 ## Harness adapters

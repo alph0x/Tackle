@@ -2116,7 +2116,65 @@ def _history_usage_prefix_findings(expected, current):
     for name in ("history.md", "resource-usage.md"):
         if name in expected and (name not in current or not current[name].startswith(expected[name])):
             findings.append("preserved-byte-prefix-drift:" + name)
+    if USAGE_PREFIX in current:
+        reason = _usage_prefix_record(current)[1]
+        if reason: findings.append("usage-prefix-invalid:" + reason)
     return findings
+
+USAGE_PREFIX = "resource-usage.prefix"
+GIT_TIMEOUT = 60
+_PREFIX_LINES = (("Schema", r"tackle-usage-prefix/1"), ("Ledger", r"resource-usage\.md"), ("Bytes", r"[1-9][0-9]*"),
+                 ("SHA-256", r"[0-9a-f]{64}"), ("Evidence", r"[0-9a-f]{40} [^ ]+"), ("Git blob", r"[0-9a-f]{40}"), ("Decision", r"D-[0-9]+"))
+
+
+def _usage_prefix_record(files):
+    """(values, reason): the approved historical prefix of resource-usage.md, or why its record grants nothing.
+
+    The values come from the adoption evidence (commit, path, length, sha256, git blob) and the owner's decision, an
+    active one (lint-spec row 14's definition) whose body holds the approval line; they are checked against the ledger,
+    never derived from it. Lint row 16 applies the same rule."""
+    data = files.get(USAGE_PREFIX)
+    if data is None: return None, None
+    lines = data.decode("utf-8", "replace").split("\n")
+    if len(lines) != len(_PREFIX_LINES) + 1 or lines[-1] != "": return None, "malformed"
+    value = {}
+    for line, (key, pattern) in zip(lines, _PREFIX_LINES):
+        match = re.fullmatch(re.escape(key) + r": (" + pattern + r")", line)
+        if match is None: return None, "malformed"
+        value[key] = match[1]
+    ledger = files.get("resource-usage.md", b"")
+    size = int(value["Bytes"])
+    prefix = ledger[:size]
+    if size > len(ledger): return None, "longer-than-ledger"
+    if not prefix.endswith(b"\n"): return None, "not-at-line-boundary"
+    if _sha(prefix) != value["SHA-256"]: return None, "sha256-differs"
+    if hashlib.sha1(b"blob %d\x00" % size + prefix).hexdigest() != value["Git blob"]: return None, "git-blob-differs"
+    approval = _approval_line(value)
+    approved = active = False
+    fence = ""
+    for line in schema.decode(files.get("decisions.md", b"")).split("\n"):
+        body = re.sub(r"^ {0,3}", "", line)  # fenced blocks are skipped as lint row 14 skips them (lock-3 L2)
+        mark = body[:1]
+        run = len(body) - len(body.lstrip(mark))
+        if fence:
+            if mark == fence and run >= width and not body[run:].strip(" \t\r\v\f"): fence = ""
+            continue
+        if mark in {"`", "~"} and run >= 3:
+            fence, width = mark, run
+            continue
+        if line.startswith("## "):
+            active = (re.match(r"## " + re.escape(value["Decision"]) + r"(?:[ \t]|$)", line) is not None and "⤴" not in line
+                      and "superseded by" not in line.lower()
+                      and any(segment.strip(" \t\r\v\f") in {"active", "✅ active"} for segment in line.split("·")[1:]))
+        elif active and line.strip(" \t\r\v\f") == approval:
+            approved = True
+    if not approved: return None, "decision-does-not-quote-it"
+    return value, None
+
+def _approval_line(value):
+    """The line the owner's active decision must hold, as `usage-prefix` prints it."""
+    return "Approved usage prefix: resource-usage.md %s bytes sha256 %s (adoption commit %s)." % (
+        value["Bytes"], value["SHA-256"], value["Evidence"].replace(" ", ", "))
 
 def _transformed_checkpoint(state, manifest):
     return _adapter_chain(_tree(state["checkpoint"]).files, manifest["observed"]["methodology"], manifest["context"])
@@ -2887,11 +2945,76 @@ def _cmd_restore(args):
                 return 0
             raise PendingError("restore-physical-conflict")
 
+def _git(repo, *arguments):
+    """One read-only git query in the named source repository; never run in an isolated copy."""
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    child = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), *arguments], capture_output=True, env=environment, timeout=GIT_TIMEOUT)
+    return child.returncode, child.stdout
+
+def _sealed_prefix(repo, commit, path, ledger):
+    """Verify the adoption evidence in the source repository and return (length, sha256, blob id) of the waived prefix.
+
+    The commit must exist, `<commit>:<path>` must be a blob whose bytes are an exact, line-ended prefix of the
+    current ledger, and the blob id must be git's id of those bytes. Nothing is taken from the operator's word."""
+    if not (Path(repo) / ".git").exists(): raise MigrationError("usage-prefix-needs-source-repository")
+    code, out = _git(repo, "rev-parse", "--verify", "--quiet", commit + "^{commit}")
+    if code != 0 or out.strip().decode("ascii", "replace") != commit: raise PendingError("usage-prefix-refused:commit-not-found")
+    code, out = _git(repo, "rev-parse", "--verify", "--quiet", commit + ":" + path)
+    blob = out.strip().decode("ascii", "replace")
+    if code != 0 or _git(repo, "cat-file", "-t", blob) != (0, b"blob\n"): raise PendingError("usage-prefix-refused:not-a-blob-at-commit")
+    code, data = _git(repo, "cat-file", "blob", blob)
+    if code != 0 or hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest() != blob: raise PendingError("usage-prefix-refused:blob-id-differs")
+    if not data or not ledger.startswith(data): raise PendingError("usage-prefix-refused:not-a-prefix")
+    if not data.endswith(b"\n"): raise PendingError("usage-prefix-refused:not-at-line-boundary")
+    return len(data), _sha(data), blob
+
+def _cmd_usage_prefix(args):
+    """Seal the approved historical prefix of resource-usage.md from git evidence and print its record.
+
+    Stage 1, provenance, runs only here, in the source repository: the commit, the blob at the path and its bytes.
+    The isolated stages (lint row 16, verify's captures, an exported copy) re-check only the sealed bytes.
+    With --write, and only when an active owner decision already holds the approval line and row 16 then passes on an
+    isolated copy, the record is created; the ledger is never written."""
+    root = _absolute(args.workspace, "workspace", exists=True, directory=True)
+    repo = _absolute(args.repo, "repository", exists=True, directory=True)
+    if not re.fullmatch(r"[0-9a-f]{40}", args.commit) or not re.fullmatch(r"[^ /][^ ]*", args.path) or ".." in args.path.split("/"):
+        raise MigrationError("invalid-usage-prefix-argument:Evidence")
+    if not re.fullmatch(r"D-[0-9]+", args.decision): raise MigrationError("invalid-usage-prefix-argument:Decision")
+    files = dict(_tree(root).files)
+    if schema.schema_of(files) not in {"5", "lite"}: raise MigrationError("usage-prefix-requires-current-structure")
+    if USAGE_PREFIX in files and args.write: raise PendingError("usage-prefix-record-exists")
+    size, digest, blob = _sealed_prefix(repo, args.commit, args.path, files.get("resource-usage.md", b""))
+    value = {"Schema": "tackle-usage-prefix/1", "Ledger": "resource-usage.md", "Bytes": str(size), "SHA-256": digest,
+             "Evidence": args.commit + " " + args.path, "Git blob": blob, "Decision": args.decision}
+    record = "".join("%s: %s\n" % (key, value[key]) for key, _ in _PREFIX_LINES).encode("utf-8")
+    files[USAGE_PREFIX] = record
+    _, reason = _usage_prefix_record(files)
+    if reason and reason != "decision-does-not-quote-it": raise PendingError("usage-prefix-refused:" + reason)
+    sys.stdout.write(record.decode("utf-8"))
+    sys.stdout.write(_approval_line(value) + "\n")
+    if not args.write: return 0
+    if reason: raise PendingError("usage-prefix-refused:" + reason)
+    install = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory() as temporary:
+        workspace = Path(os.path.realpath(temporary)) / "docs" / "plans" / root.name
+        workspace.parent.mkdir(parents=True)
+        _materialize(files, workspace)
+        argv = [sys.executable, "-I", str(install / "scripts" / "lint.py"), "--row", "16", root.name]
+        stdout, stderr, child_exit, child_signal, timed_out, launch_error, _, _, _ = _run_lint_row(argv, workspace.parents[2])
+        verdict = lint_verdict(int(argv[4]), {"child_exit": child_exit, "signal": child_signal, "timeout": timed_out,
+                                    "launch_error": launch_error, "inputs_stable": True, "artifacts_present": True}, stdout, stderr)
+    if verdict != "PASS": raise PendingError("failing-rows-outside-prefix")
+    fd = os.open(root / USAGE_PREFIX, os.O_WRONLY | os.O_CREAT | os.O_EXCL | _NOFOLLOW, 0o644)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(record); stream.flush(); os.fsync(stream.fileno())
+    return 0
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="compact.py")
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("diagnose"); d.add_argument("--workspace", required=True); d.add_argument("--target", required=True); d.add_argument("--context", required=True); d.add_argument("--output", required=True); d.set_defaults(run=_cmd_diagnose)
     p = sub.add_parser("prepare"); p.add_argument("--manifest", required=True); p.add_argument("--job", required=True); p.set_defaults(run=_cmd_prepare)
+    u = sub.add_parser("usage-prefix"); u.add_argument("--workspace", required=True); u.add_argument("--repo", required=True); u.add_argument("--commit", required=True); u.add_argument("--path", required=True); u.add_argument("--decision", required=True); u.add_argument("--write", action="store_true"); u.set_defaults(run=_cmd_usage_prefix)
     for name, fn in (("verify", _cmd_verify), ("adopt", _cmd_adopt), ("restore", _cmd_restore)):
         q = sub.add_parser(name); q.add_argument("--job", required=True); q.set_defaults(run=fn)
     args = parser.parse_args(argv)

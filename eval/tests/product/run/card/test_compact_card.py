@@ -236,7 +236,7 @@ NOT_RESTATED_GROUPS = [
         "R-EVID-16", "R-STATUS-11", "R-RUN-24", "R-PLAN-25", "R-INTAKE-11", "R-RUN-28", "R-RUN-33", "R-RUN-34",
         "R-PLAN-36", "R-PLAN-38", "R-EVID-19", "R-RUN-37", "R-EVID-20", "R-STATE-18", "R-STATE-19", "R-MIGRATE-14",
         "R-MIGRATE-15", "R-MIGRATE-18", "R-MIGRATE-20", "R-MIGRATE-21", "R-MIGRATE-23", "R-MIGRATE-24", "R-RUN-47",
-        "R-STATE-25", "R-LEARN-21", "R-LEARN-22",
+        "R-STATE-25", "R-STATE-26", "R-MIGRATE-25", "R-LEARN-21", "R-LEARN-22",
         "R-RUN-56", "R-RUN-60",
     )),
     ("stated in the run guide; the card's no-progress stop is a different rule from the extension recommendation",

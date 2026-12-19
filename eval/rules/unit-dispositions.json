@@ -21501,7 +21501,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
       "destination_unit_sha256": null
     },
     {
@@ -22243,7 +22243,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
       "destination_unit_sha256": null
     },
     {
@@ -22538,7 +22538,7 @@
       "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
       "destination_unit_sha256": null
     },
     {
@@ -23021,7 +23021,7 @@
       "unit_sha256": "8da472210df07f34b829b4ad553e7e674d8289617d070b3e5be7680ff185fa0c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
       "destination_unit_sha256": null
     },
     {
@@ -23030,7 +23030,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
       "destination_unit_sha256": null
     },
     {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |",
+      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
       "destination_unit_sha256": null
     },
     {
@@ -23057,7 +23057,7 @@
       "unit_sha256": "2c2c2ee53cb9ad3638d7a74496c2118cdfd8e2bb99571572835d4bd483184ae9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
       "destination_unit_sha256": null
     },
     {
@@ -23910,7 +23910,7 @@
       "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
       "destination_unit_sha256": null
     },
     {
@@ -23919,7 +23919,7 @@
       "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |",
+      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
       "destination_unit_sha256": null
     },
     {
@@ -24258,7 +24258,7 @@
       "unit_sha256": "9cba448d48bc2772779f064a70987a60f03599f16294a63cdd47ee9fcce30293",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
       "destination_unit_sha256": null
     },
     {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "83a8eb83861ab8ddda57ee77e25f5eea030d3440187d489317d5adce3ac12c19",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |",
+      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
       "destination_unit_sha256": null
     },
     {
@@ -24423,7 +24423,7 @@
       "unit_sha256": "1afac3b52a004ed828dee83be076a4b749538e9841d54e5d7de4ec76bf264fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `cd01893c1814e2eb9b59fb8107f4f1703254c256abcf22b428e41cde28018404` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
       "destination_unit_sha256": null
     },
     {
@@ -24432,7 +24432,7 @@
       "unit_sha256": "5ebfda4b67c761f2da56dbf5fb8d8c7cd3c2eeaffbd68020b6856283a3b25082",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `0c82955caf10dd422c8a775a26abfd80950e085d4355d8d54b0ef7358d98a8df` |",
+      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
       "destination_unit_sha256": null
     },
     {
@@ -24441,7 +24441,7 @@
       "unit_sha256": "9894b617124a22d4cbb3a108aa21b80104e0be41aeffd98b9ab2ec89f2d24606",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `2b618d82af428f76f2238677f0438dce76489e38862bda033d8dcf511932ca2d` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
       "destination_unit_sha256": null
     },
     {
@@ -24451,6 +24451,51 @@
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [plan_view.py](plan_view.py) | `9a899670357db237241615733e2ad57e7a761f544ef439e5bc1c5650e88bb37f` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 25,
+      "unit_sha256": "8897898f8c96ce1f8bedb68af5c1157b182a1527669d911591c77a5f0eb26c89",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `4f34d165dfd0d4605fbfabf28ebf8bf6580b3a3ec2a418823ccdc6ee7cfc102f` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "aa79c34d54f5a27405115b9181dde0525c423683d0ff268ebf81b747414b5475",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `3a3ccfc9efae4db3f8f0df889c45593731625229076768f8b1790f049c546361` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 30,
+      "unit_sha256": "404c9ecf41cda01ffce561bee8928a9dadba24d85f74f7812317799e03f0abf5",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `617deefc2d772dcb71f8822d8a944f313af600b0463d69ac2d124f937deca621` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 100,
+      "unit_sha256": "94a9672878b8b2778e2cd196b9911a2d709de94e4848d28693e5eae47506d606",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, the lifecycle `sh -c` command from the shipped retro template, and for `usage-prefix` read-only `git rev-parse` and `git cat-file` in the named source repository | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/lint-spec.md",
+      "line": 55,
+      "unit_sha256": "d7a3102ab7e4147bc65d1a4da61b7e51487abf802138142d44b91427d9cfde45",
+      "disposition": "reworded",
+      "destination": "references/guides/lint-spec.md",
+      "note": "| 16 · Lifecycle validity — exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
       "destination_unit_sha256": null
     }
   ]
