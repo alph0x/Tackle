@@ -5814,7 +5814,7 @@
       "unit_sha256": "ea13427d713da2dd2c12b3bdd94b2051bf7d045ec68a557fb9678318c613ad38",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero |",
+      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
       "destination_unit_sha256": null
     },
     {
@@ -6710,7 +6710,7 @@
       "unit_sha256": "f5a3b54660f2cdc011c6a2cfe94bd962d7e0d10172bc1a3def8ef689df38691d",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero |",
+      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -10406,7 +10406,7 @@
       "unit_sha256": "fbb8a97fbcf2b85d54c93a670edb0f7c3c932e04a190cf519f875cf998d877bf",
       "disposition": "reworded",
       "destination": "references/guides/lint-spec.md",
-      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero |",
+      "note": "| 16 \u00b7 Lifecycle validity \u2014 exactly one start, at most one legal terminal after it, stable Task/Role, valid Outcome and nonnegative or unknown counters; a positive Attempts count requires task-linked failed correction or one authorized escalation rather than a count label; legacy Point remains readable; a `resource-usage.prefix` record exempts exactly the ledger's first N bytes while their length, sha256 and git blob match it and the decision it names quotes the sha256 and the commit (migrate.md, Historical usage prefix), and every later row is validated as its own lifecycle | 0 lines of output and exit 0; malformed state or unsupported known Attempts prints row16, line and Run ID diagnostics and exits nonzero; a record that does not match prints `row16: usage prefix: <reason>; exemption void` and the row fails |",
       "destination_unit_sha256": null,
       "dropped": [
         {
