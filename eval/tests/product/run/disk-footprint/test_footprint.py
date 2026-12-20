@@ -71,6 +71,18 @@ def snapshot(base):
     return found
 
 
+class WithoutLchmod:
+    """The os module as a host without os.lchmod sees it; every other name is the real one."""
+
+    def __init__(self, real):
+        self.real = real
+
+    def __getattr__(self, name):
+        if name == 'lchmod':
+            raise AttributeError(name)
+        return getattr(self.real, name)
+
+
 def relative_snapshot(base, names):
     found = {}
     for name in names:
@@ -753,14 +765,22 @@ class ArchivedRecords(Case):
             self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'restore-mismatch', 'id': 'old-plan'}))
         self.assertTrue(packed.exists() and note.exists())
 
-    @unittest.skipUnless(hasattr(os, 'lchmod'), 'the host cannot set the mode of a link')
-    def test_the_mode_of_a_link_is_restored_too(self):
-        os.lchmod(self.archived / 'verification-records/link', 0o700)
-        self.publish()
+    def round_trip(self):
         self.assertEqual(self.compress()[0], 0)
         code, out, _ = self.compress('expand')
         self.assertEqual((code, out['restored']), (0, 7))
         self.assertEqual(archive._inventory(self.archived), self.inventory)
+
+    def test_the_mode_of_a_link_is_restored_too(self):
+        # Without os.lchmod a restored link keeps the mode the host gives every new link, which the catalog holds.
+        # A host that has lchmod runs that path with lchmod hidden from the script, then sets a mode and restores it.
+        hidden = mock.patch.object(footprint, 'os', WithoutLchmod(os)) if hasattr(os, 'lchmod') else contextlib.nullcontext()
+        with hidden:
+            self.round_trip()
+        if hasattr(os, 'lchmod'):
+            os.lchmod(self.archived / 'verification-records/link', 0o700)
+            self.publish()
+            self.round_trip()
 
     def test_the_sibling_archive_script_wins_over_a_module_earlier_on_the_path(self):
         decoy = self.base / 'decoy'
