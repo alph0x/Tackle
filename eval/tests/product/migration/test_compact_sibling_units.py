@@ -18,6 +18,10 @@ from maintaining.install_root import current_root
 SPEC = importlib.util.spec_from_file_location('tackle_sibling_units', current_root(ROOT) / 'scripts/migrate/compact.py')
 compact = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(compact)
+# The supported target is the one the installed catalog names; each release's migration step moves both together.
+TARGET = json.loads((current_root(ROOT) / 'references/guides/migration-catalog.json').read_text())['target_methodology']
+# A release version has exactly three numeric parts, so the target with a fourth is a near miss no release can carry.
+UNSUPPORTED_TARGET = TARGET + '.0'
 
 HEADER = '| Task | What | Brief | Depends on | Verification | Status |\n|---|---|---|---|---|---|\n'
 SIBLINGS = ('# Agents\n\n## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
@@ -423,7 +427,7 @@ def fixture(lab, siblings=False, receipt=True):
 
 
 def context_for(lab, name='context.json'):
-    value = {'workspace': 'demo', 'target': '10.8.0', 'next_wave': [], 'optional_requests': [], 'date': '2026-12-18',
+    value = {'workspace': 'demo', 'target': TARGET, 'next_wave': [], 'optional_requests': [], 'date': '2026-12-18',
              'run_id': 'units', 'boundary': {'at_boundary': True, 'source_receipt_sha256': 'a' * 64}}
     return write(lab / name, json.dumps(value)), value
 
@@ -440,7 +444,7 @@ class DiagnoseCommandTests(unittest.TestCase):
 
     def run_diagnose(self, lab, ws, rows, **change):
         path, _ = context_for(lab)
-        values = dict(workspace=str(ws), target='10.8.0', context=str(path), output=str(lab / 'out/manifest.json'))
+        values = dict(workspace=str(ws), target=TARGET, context=str(path), output=str(lab / 'out/manifest.json'))
         values.update(change)
         (lab / 'out').mkdir(exist_ok=True)
         seen = []
@@ -522,7 +526,7 @@ class DiagnoseCommandTests(unittest.TestCase):
             (lab / 'side.lint.json').write_text('x')
             other, _ = context_for(lab, 'other.json')
             other.write_text(other.read_text().replace('"demo"', '"other"'))
-            for change, code in (({'target': '10.9.0'}, 'unsupported-target'), ({'context': str(other)}, 'workspace-context-mismatch'),
+            for change, code in (({'target': UNSUPPORTED_TARGET}, 'unsupported-target'), ({'context': str(other)}, 'workspace-context-mismatch'),
                                  ({'output': str(lab / 'taken.json')}, 'output-must-be-new-absolute'),
                                  ({'output': str(lab / 'side.json')}, 'lint-preflight-must-be-new'),
                                  ({'output': str(ws / 'inside.json')}, 'output-must-be-external'),
