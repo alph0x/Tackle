@@ -263,5 +263,11 @@
     "statement_sha256": "ca15149ac01c3fffc219f6b9a7d1082ee46e17fd4b3c504c1df57fcbcb1ec5ae",
     "reason": "The added statement is a mechanical migrator refusal: the ledger is never written, the waived prefix is sealed only from a git commit and blob in the source repository, the record is created only after the owner's decision and only when every failing row lies inside the prefix, and verify accepts row 16 only as PASS and checks the record itself. Deterministic tests prove it (test_compact_usage_prefix.py, test_compact_usage_prefix_units.py and test_row16_usage_prefix.py), on the R-STATE-25 precedent. It changes no agent behavior, so held-out measurement has nothing to observe and none is carried.",
     "accepted": "2026-12-18"
+  },
+  {
+    "rule_id": "R-STATE-28",
+    "statement_sha256": "913753840f36aa40b121cc9a0b5a31a311560326174909b09f3bbf47f952603b",
+    "reason": "The added statement makes lint row 8 skip reserved trees in its symbolic-link listing and remove that listing on every exit, a signal included. That behaviour is mechanical, as the linked-board refusal of R-STATE-25 is: the row tests, the signal test under sh and dash and the contract prove it on temporary trees. No behavioral cohort measures how a lint row walks files, so none can give it honest evidence, and no held-out obligation is opened.",
+    "accepted": "2026-12-18"
   }
 ]

@@ -1,4 +1,7 @@
+import contextlib
+import hashlib
 import importlib.util
+import io
 from pathlib import Path
 import json
 import os
@@ -7,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[5] / 'maintaining/brief_preflight.py'
 spec = importlib.util.spec_from_file_location('brief_preflight', SCRIPT)
@@ -326,6 +330,18 @@ class PreflightCli(unittest.TestCase):
         result = self.invoke('scope', out, tree=self.tree, workspace=self.workspace, brief=self.brief)
         return result, out
 
+    def run_script(self, *args, cwd=None):
+        return subprocess.run([sys.executable, '-I', '-B', str(SCRIPT), *args], env=self.env, cwd=cwd,
+                              capture_output=True, text=True)
+
+    def assert_refused(self, result, reason, out=None):
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (2, '', 'refused: ' + reason + '\n'))
+        if out is not None:
+            self.assertFalse(out.exists())
+
+    def set_guard(self, body):
+        (self.tree / 'eval/rules/committed_text.py').write_text(body)
+
     def test_scope_and_consumer_detection(self):
         result, out = self.scope('scope')
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
@@ -334,6 +350,244 @@ class PreflightCli(unittest.TestCase):
         self.assertEqual(report['consumers'][0]['selection']['families'], ['eval/tests/sample'])
         self.assertEqual(report['consumers'][0]['manifest'], ['eval/tests/sample'])
         self.assertEqual((out / 'seal.stdout').read_text(), '')
+
+    def test_a_family_without_source_is_matched_by_its_path_and_the_scope_run_completes(self):
+        manifest_path = self.tree / 'eval/suite-manifest.json'
+        manifest = json.loads(manifest_path.read_text())
+        manifest['suites'].append({'path': 'eval/tests/legacy', 'files': ['test_legacy.py'], 'tests': 1,
+                                   'category': 'tooling', 'purpose': 'fixture without source'})
+        manifest_path.write_text(json.dumps(manifest))
+        mapping_path = self.tree / 'eval/check-selection.json'
+        mapping = json.loads(mapping_path.read_text())
+        mapping['families'].append('eval/tests/legacy')
+        mapping_path.write_text(json.dumps(mapping))
+        (self.tree / 'eval/tests/legacy').mkdir(parents=True)
+        (self.tree / 'eval/tests/legacy/test_legacy.py').write_text('import unittest\n')
+        self.commit()
+        self.brief.write_text('- **Write scope**: `source.py`, `eval/tests/legacy/test_legacy.py`\n')
+        result, out = self.scope('no-source')
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        report = json.loads((out / 'preflight.json').read_text())
+        self.assertEqual([(c['path'], c['manifest']) for c in report['consumers']],
+                         [('source.py', ['eval/tests/sample']),
+                          ('eval/tests/legacy/test_legacy.py', ['eval/tests/legacy'])])
+
+    def test_a_variant_named_h_without_a_digit_is_never_read(self):
+        variants = 'eval/scenarios/demo/variants/'
+        hidden = [variants + 'h' + 'idden', variants + 'h%d' % 2]
+        visible = variants + 'visible'
+        for folder in hidden + [visible]:
+            (self.tree / folder).mkdir(parents=True)
+            (self.tree / folder / 'reader.py').write_text('source.py\n')
+        self.commit()
+        result, out = self.scope('reserved-variants')
+        self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+        text = (out / 'preflight.json').read_text()
+        report = json.loads(text)
+        self.assertEqual(report['consumers'][0]['pinned'], [{'path': visible + '/reader.py', 'named': False}])
+        self.assertNotIn(variants + 'h', text)
+
+    def test_family_covers_matches_whole_path_segments(self):
+        suite = {'path': 'eval/tests/sample', 'source': 'tools/lib/'}
+        cases = (('eval/tests/sample/test_a.py', True), ('eval/tests/samples/test_a.py', False),
+                 ('eval/tests/', True), ('eval/tests/sam', False), ('tools/lib/', True), ('tools/lib/x.py', True),
+                 ('tools/library.py', False), ('tools', True), ('too', False))
+        for path, expected in cases:
+            self.assertIs(module.family_covers(suite, path), expected, path)
+        for sourceless in ({'path': 'eval/tests/legacy'}, {'path': 'eval/tests/legacy', 'source': ''}):
+            self.assertIs(module.family_covers(sourceless, 'eval/tests/legacy/test_x.py'), True)
+            self.assertIs(module.family_covers(sourceless, 'tools/lib/x.py'), False)
+
+    def test_every_refusal_names_its_reason_and_leaves_no_output(self):
+        tree, workspace, brief = str(self.tree), str(self.workspace), str(self.brief)
+        for args, missing in ((['scope', '--tree', tree, '--workspace', workspace, '--out', 'unused'], '--brief'),
+                              (['worktree', '--repo', tree, '--tree', tree, '--out', 'unused'], '--base'),
+                              (['committed', '--tree', tree, '--workspace', workspace, '--out', 'unused'], '--base'),
+                              ([], 'subcommand')):
+            result = self.run_script(*args, cwd=self.root)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn('the following arguments are required: ' + missing, result.stderr)
+        out = self.root / 'refused'
+        values = {'tree': tree, 'workspace': workspace, 'brief': brief, 'out': str(out)}
+        for name in values:
+            args = [item for key, value in values.items() for item in ('--' + key, '' if key == name else value)]
+            self.assert_refused(self.run_script('scope', *args), 'empty path argument: --' + name, out)
+        base = self.git(self.tree, 'rev-parse', 'HEAD')
+        result = self.run_script('worktree', '--repo', '', '--tree', tree, '--base', base, '--out', str(out))
+        self.assert_refused(result, 'empty path argument: --repo', out)
+        existing = self.root / 'existing'
+        existing.mkdir()
+        self.assert_refused(self.scope('existing')[0], 'output already exists')
+        self.assertEqual(list(existing.iterdir()), [])
+        result = self.invoke('scope', out, tree=self.tree / '.git', workspace=self.workspace, brief=self.brief)
+        self.assert_refused(result, 'tree is not a git work tree', out)
+        (self.tree / 'loose.txt').write_text('loose\n')
+        self.assert_refused(self.scope('refused')[0], 'scope tree is not clean', out)
+        (self.tree / 'loose.txt').unlink()
+        other = self.root / 'other'
+        other.mkdir()
+        result = self.invoke('scope', out, tree=self.tree, workspace=other, brief=self.brief)
+        self.assert_refused(result, 'workspace is not a directory under docs/plans', out)
+        outside = self.workspace / 'outside.md'
+        outside.write_text(self.brief.read_text())
+        result = self.invoke('scope', out, tree=self.tree, workspace=self.workspace, brief=outside)
+        self.assert_refused(result, 'brief is not under workspace tasks', out)
+        original = (self.tree / 'eval/rules/committed_text.py').read_text()
+        for body, reason in (('ID_PATTERN = None\n', 'committed text guard has no scanner'),
+                             ('def scan_committed_text(tree, base, name):\n    return []\n',
+                              'committed text guard has no path pattern')):
+            self.set_guard(body)
+            self.commit()
+            self.assert_refused(self.scope('refused')[0], reason, out)
+        self.set_guard(original)
+        guide = self.tree / 'skills/tackle/references/guides/verify.md'
+        seal = guide.read_text()
+        guide.write_text('no seal here\n')
+        self.commit()
+        self.assert_refused(self.scope('refused')[0], 'seal block not found', out)
+        guide.write_text(seal)
+        self.commit()
+        self.brief.write_text('- **Write scope**: `/`\n')
+        self.assert_refused(self.scope('refused')[0], 'invalid repository-relative changed path', out)
+        self.brief.write_text('- **Write scope**: `source.py`\n')
+        nested = self.root / 'nested/deeper/report'
+        result = self.invoke('scope', nested, tree=self.tree, workspace=self.workspace, brief=self.brief)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((nested / 'preflight.json').is_file())
+        blob = self.git(self.tree, 'rev-parse', 'HEAD:source.py')
+        result = self.invoke('committed', out, tree=self.tree, base=blob, workspace=self.workspace)
+        self.assert_refused(result, "Command '%r' returned non-zero exit status 128." % (
+            ['git', '-C', tree, 'rev-parse', '--verify', blob + '^{commit}'],), out)
+        self.set_guard('import re, shutil, sys\nID_PATTERN = re.compile("$^")\n'
+                       'def scan_committed_text(tree, base, name):\n'
+                       '    shutil.rmtree(sys.argv[sys.argv.index("--out") + 1])\n'
+                       '    raise ValueError("scan failed")\n')
+        result = self.invoke('committed', out, tree=self.tree, base=base, workspace=self.workspace)
+        self.assert_refused(result, 'scan failed', out)
+        self.set_guard('import re\nID_PATTERN = re.compile("$^")\n'
+                       'def scan_committed_text(tree, base, name):\n    raise ValueError("scan failed")\n')
+        result = self.invoke('committed', out, tree=self.tree, base=base, workspace=self.workspace)
+        self.assert_refused(result, 'scan failed', out)
+
+    def test_worktree_findings_name_their_kind_and_tree(self):
+        base = self.git(self.tree, 'rev-parse', 'HEAD')
+        self.git(self.tree, 'tag', '-a', 'fixture-tag', '-m', 'fixture')
+        linked = self.root / 'linked'
+        self.git(self.tree, 'worktree', 'add', '--quiet', '--detach', str(linked), base)
+        result = self.invoke('worktree', self.root / 'tagged', repo=self.tree, tree=linked, base='fixture-tag')
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        other = self.root / 'other'
+        other.mkdir()
+        self.git(other, 'init', '-q')
+        self.git(other, 'commit', '-q', '--allow-empty', '-m', 'other')
+        out = self.root / 'unlinked'
+        result = self.invoke('worktree', out, repo=self.tree, tree=other, base=base)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads((out / 'preflight.json').read_text())['findings'],
+                         [{'kind': 'not-linked-worktree', 'detail': str(other)},
+                          {'kind': 'head-not-base', 'detail': str(other)}])
+        inner = self.tree / 'inner'
+        self.git(self.tree, 'worktree', 'add', '--quiet', '--detach', str(inner), base)
+        out = self.root / 'inner-report'
+        result = self.invoke('worktree', out, repo=self.tree, tree=inner, base=base)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads((out / 'preflight.json').read_text())['findings'],
+                         [{'kind': 'inside-repository', 'detail': str(inner)}])
+
+    def test_committed_restores_the_index_variable_and_refuses_a_changed_index(self):
+        base = self.git(self.tree, 'rev-parse', 'HEAD')
+        index = self.tree / self.git(self.tree, 'rev-parse', '--git-path', 'index')
+        self.addCleanup(sys.modules.pop, 'preflight_committed_text', None)
+        stream = io.StringIO()
+        with mock.patch.dict(os.environ, self.env, clear=True), contextlib.redirect_stdout(stream), \
+                contextlib.redirect_stderr(stream):
+            for name, preset in (('unset', None), ('preset', str(index))):
+                if preset is None:
+                    os.environ.pop('GIT_INDEX_FILE', None)
+                else:
+                    os.environ['GIT_INDEX_FILE'] = preset
+                argv = ['brief_preflight.py', 'committed', '--tree', str(self.tree), '--base', base,
+                        '--workspace', str(self.workspace), '--out', str(self.root / name)]
+                with mock.patch.object(sys, 'argv', argv):
+                    self.assertEqual(module.main(), 0, stream.getvalue())
+                self.assertEqual(os.environ.get('GIT_INDEX_FILE'), preset)
+        (self.tree / 'staged.txt').write_text('staged\n')
+        self.set_guard('import os, re, subprocess\nID_PATTERN = re.compile("$^")\n'
+                       'def scan_committed_text(tree, base, name):\n'
+                       '    env = dict(os.environ)\n'
+                       '    env.pop("GIT_INDEX_FILE")\n'
+                       '    subprocess.run(["git", "-C", str(tree), "add", "staged.txt"], env=env, check=True)\n'
+                       '    return []\n')
+        out = self.root / 'changed-index'
+        result = self.run_script('committed', '--tree', str(self.tree), '--base', base,
+                                 '--workspace', str(self.workspace), '--out', str(out), cwd=self.root)
+        self.assert_refused(result, 'real index changed', out)
+
+    def test_scope_report_holds_every_consumer_field_input_and_finding(self):
+        (self.tree / 'reader.py').write_text('source.py\nzeta\n')
+        (self.tree / 'source.py2.py').write_text('value = 2\n')
+        (self.tree / 'zeta').mkdir()
+        (self.tree / 'zeta/a.py').write_text('value = 3\n')
+        held = 'held' + 'out'
+        (self.tree / 'docs' / held).mkdir(parents=True)
+        (self.tree / 'docs' / held / 'reader.py').write_text('source.py\n')
+        self.commit()
+        other = self.workspace / 'tasks/other.md'
+        other.write_text('other\n')
+        contract = self.workspace / 'design-contract.md'
+        contract.write_text('contract\n')
+        self.brief.write_text('- **Write scope**: `source.py`, `zeta/`, `fresh/`, `myexample.py`, `examples.py`, '
+                              '`test_data.json`\n')
+        out = self.root / 'report'
+        result = self.run_script('scope', '--tree', 'tree', '--workspace', 'main/docs/plans/example',
+                                 '--brief', 'main/docs/plans/example/tasks/example.md', '--out', 'report',
+                                 cwd=self.root)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        text = (out / 'preflight.json').read_text()
+        report = json.loads(text)
+        self.assertEqual(text, json.dumps(report, indent=2) + '\n')
+        self.assertEqual(sorted(report), ['consumers', 'exit', 'findings', 'inputs', 'subcommand'])
+        self.assertEqual((report['subcommand'], report['exit']), ('scope', 1))
+        self.assertEqual(report['inputs'], {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+                                            for path in (self.brief, other, contract)})
+        self.assertEqual(report['findings'], [
+            {'kind': 'unnamed-consumer', 'detail': 'source.py: reader.py'},
+            {'kind': 'unnamed-consumer', 'detail': 'zeta/: reader.py'},
+            {'kind': 'unmapped-path', 'detail': 'fresh/'},
+            {'kind': 'unmapped-path', 'detail': 'myexample.py'},
+            {'kind': 'unmapped-path', 'detail': 'examples.py'},
+            {'kind': 'unmapped-path', 'detail': 'test_data.json'}])
+        self.assertEqual(report['consumers'][0], {
+            'path': 'source.py', 'new': False, 'files': ['source.py'],
+            'selection': {'families': ['eval/tests/sample'],
+                          'reasons': {'eval/tests/sample': [{'changed': 'source.py', 'reason': 'fixture'}]},
+                          'unknown': []},
+            'manifest': ['eval/tests/sample'], 'pinned': [{'path': 'reader.py', 'named': False}], 'hash': []})
+        self.assertEqual([(c['path'], c['new'], c['files']) for c in report['consumers'][1:3]],
+                         [('zeta/', False, ['zeta/a.py']), ('fresh/', True, [])])
+        self.assertNotIn(held, text)
+        for scope, absent in (('`test_new.py`, `eval/suite-manifest.json`', 'unregistered-test'),
+                              ('`new.py`, `eval/check-selection.json`', 'unmapped-path')):
+            self.brief.write_text('- **Write scope**: ' + scope + '\n')
+            result, out = self.scope('registered-' + absent)
+            self.assertNotIn(absent, {f['kind'] for f in json.loads((out / 'preflight.json').read_text())['findings']})
+        self.brief.write_text('# A brief without a write scope\n')
+        result, out = self.scope('no-write-scope')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads((out / 'preflight.json').read_text())['findings'],
+                         [{'kind': 'write-scope-missing', 'detail': 'no Write scope line'}])
+
+    def test_a_failed_seal_is_a_finding_of_its_output_or_of_its_failure(self):
+        guide = self.tree / 'skills/tackle/references/guides/verify.md'
+        for index, (script, details) in enumerate((('exit 3', ['seal command failed']),
+                                                   ('echo drift\n   exit 1', ['drift']),
+                                                   ("printf '\\377\\n'\n   exit 1", ['\ufffd']))):
+            guide.write_text('<a id="seal-integrity-command"></a>\n\n   ```sh\n   ' + script + '\n   ```\n')
+            self.commit()
+            result, out = self.scope('seal-%d' % index)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(json.loads((out / 'preflight.json').read_text())['findings'],
+                             [{'kind': 'seal', 'detail': detail} for detail in details])
 
     def test_markdown_required_command_requires_bindings(self):
         header = ('- **Detail**: full\n'

@@ -8801,6 +8801,29 @@
         "as_of": "2026-12-19"
       },
       "historical": []
+    },
+    {
+      "rule_id": "R-STATE-28",
+      "statement": "Lint row 8 never lists or enters a reserved tree: its symlink listing skips eval/scenarios/*/variants/h* and every folder named heldout, so a path through a link inside one is compared like an ordinary path, and the row removes the listing on every exit, a signal included.",
+      "statement_sha256": "913753840f36aa40b121cc9a0b5a31a311560326174909b09f3bbf47f952603b",
+      "home": "references/guides/lint-spec.md:13",
+      "home_fragment": "That listing never enters a reserved tree",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.9.0",
+        "trigger": "Lint row 8 listed every symbolic link from the repository root into a temporary file, reserved trees included, and a killed run left that listing behind.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-19"
+      },
+      "historical": []
     }
   ],
   "non_normative": [

@@ -321,6 +321,20 @@ def commands(text, findings):
                 if len(following) >= 2:
                     findings.append({'kind': 'changed-several-paths', 'detail': line.strip()})
 
+
+def family_covers(suite, path):
+    """Whether a manifest family's path or source holds the path or lies under it.
+
+    A family without source (eval/TESTING.md lets existing programmatic fixtures omit it) is matched by its path only.
+    """
+    bare = path.rstrip('/')
+    if path.startswith(suite['path'] + '/') or suite['path'].startswith(bare + '/'):
+        return True
+    source = suite.get('source')
+    return bool(source) and (path == source or path.startswith(source.rstrip('/') + '/')
+                             or source.startswith(bare + '/'))
+
+
 def main():
     parser = argparse.ArgumentParser()
     subs = parser.add_subparsers(dest='subcommand', required=True)
@@ -425,7 +439,7 @@ def main():
                 if not paths or content != ', '.join('`' + p + '`' for p in paths):
                     findings.append({'kind': 'write-scope-text', 'detail': content})
             tracked = git(tree, 'ls-files', '-z').split('\0')
-            tracked = [p for p in tracked if p and 'heldout' not in Path(p).parts and not re.search(r'eval/scenarios/.*/variants/h\d', p)]
+            tracked = [p for p in tracked if p and 'heldout' not in Path(p).parts and not re.search(r'eval/scenarios/.*/variants/h', p)]
             contents = {}
             for tracked_path in tracked:
                 file = tree / tracked_path
@@ -440,11 +454,7 @@ def main():
                 new = not files if path.endswith('/') else path not in tracked
                 result = selection.select(tree, manifest, [path.rstrip('/')], 'development')
                 selected = {'families': result['selected'], 'reasons': result['reasons'], 'unknown': result['unknown_paths']}
-                suites = [s['path']
-                          for s in manifest['suites']
-                          if path.startswith(s['path'] + '/') or s['path'].startswith(path.rstrip('/') + '/')
-                          or path == s['source'] or path.startswith(s['source'].rstrip('/') + '/')
-                          or s['source'].startswith(path.rstrip('/') + '/')]
+                suites = [s['path'] for s in manifest['suites'] if family_covers(s, path)]
                 pinned, hashes = [], []
                 target_hash = hashlib.sha256(contents[path]).hexdigest() if not new and not path.endswith('/') and path in contents else None
                 for other in tracked:

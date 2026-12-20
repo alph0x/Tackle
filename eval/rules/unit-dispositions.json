@@ -22243,7 +22243,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -23030,7 +23030,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -23910,7 +23910,7 @@
       "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -23919,7 +23919,7 @@
       "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -24258,7 +24258,7 @@
       "unit_sha256": "9cba448d48bc2772779f064a70987a60f03599f16294a63cdd47ee9fcce30293",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "83a8eb83861ab8ddda57ee77e25f5eea030d3440187d489317d5adce3ac12c19",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -24414,7 +24414,7 @@
       "unit_sha256": "2fec95ab2416fd03ecbf8fe6b7a7de9553400503a509e5ade4bf38e7ed4b5a77",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [closure_check.py](closure_check.py) | `22c4085b810065a2a86564cf40ea497ca9f018329ea2201fa120967cc0202c8f` |",
+      "note": "| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |",
       "destination_unit_sha256": null
     },
     {
@@ -24432,7 +24432,7 @@
       "unit_sha256": "5ebfda4b67c761f2da56dbf5fb8d8c7cd3c2eeaffbd68020b6856283a3b25082",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -24441,7 +24441,7 @@
       "unit_sha256": "9894b617124a22d4cbb3a108aa21b80104e0be41aeffd98b9ab2ec89f2d24606",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -24468,7 +24468,7 @@
       "unit_sha256": "aa79c34d54f5a27405115b9181dde0525c423683d0ff268ebf81b747414b5475",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -24477,7 +24477,7 @@
       "unit_sha256": "404c9ecf41cda01ffce561bee8928a9dadba24d85f74f7812317799e03f0abf5",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -24513,7 +24513,7 @@
       "unit_sha256": "b421205c07a5e871412eedd0b977cb4838035db1dd262995e8d25d806986942c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
       "destination_unit_sha256": null
     },
     {
@@ -24522,7 +24522,7 @@
       "unit_sha256": "84bea80dbb4c8624f3b228b28a8a160168baf877fd359e4ec1d8d6184c0ee1ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
       "destination_unit_sha256": null
     },
     {
@@ -24541,6 +24541,33 @@
       "disposition": "reworded",
       "destination": "references/guides/full-checks.md",
       "note": "Interpret **stdout, stderr and real exit together** using the canonical condition; the exits below are the raw row program's, so row 5's empty-output exit 1 is the program's, and `--row 5` reports that pass as 0:",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "2a3a29da1cd18590eaf3346af0938ec30a5ca361841fb2bd3bb0e0472f93657a",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 30,
+      "unit_sha256": "ca35fb9c96ff1e304c712457d284ec7524fc96f8aa45994f45954745724f34b0",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 41,
+      "unit_sha256": "f3f2b86b2ce7417519843d33e084683172be32a3a474e4575ee95b483f5bcbc0",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |",
       "destination_unit_sha256": null
     }
   ]

@@ -297,6 +297,40 @@ class ReadyAndRefusals(ClosureCheckCase):
             self.write_results()
             self.assert_ready(self.run_check('--changed', SOURCE))
 
+    def test_only_a_marker_of_the_openers_character_and_length_closes_a_report_fence(self):
+        report = 'docs/plans/demo/reports/%s-report.md' % TASK
+        hashed = HASH_LINE + self.brief_sha()
+        for opener, inner in (('```', '~~~'), ('````', '```'), ('~~~~', '~~~')):
+            self.put(report, '\n'.join(['# report', '', hashed, '', opener, inner, REMAINS, opener, '']))
+            self.write_results()
+            child = self.run_check('--changed', SOURCE)
+            self.assertEqual(child.returncode, 1, opener + inner + child.stdout)
+            self.assertEqual(self.codes(child)[:1], ['no-remains'], opener + inner + child.stdout)
+        self.put(report, '\n'.join(['# report', '', hashed, '', '```', '~~~', '````', '', REMAINS, '']))
+        self.write_results()
+        self.assert_ready(self.run_check('--changed', SOURCE))
+
+    def test_a_board_row_inside_a_fence_that_holds_another_marker_does_not_decide_the_row(self):
+        header = '| Task | What | Brief | Depends on | Verification | Status |\n|---|---|---|---|---|---|\n'
+        for opener, inner in (('```', '~~~'), ('````', '```')):
+            fenced = '%s\n%s\n%s| %s | Work | tasks/%s.md | none | pending | Draft |\n%s\n\n' % (
+                opener, inner, header, TASK, OTHER, opener)
+            self.write_board('Checking', before=fenced)
+            self.write_results()
+            self.assert_ready(self.run_check('--changed', SOURCE))
+
+    def test_a_rule_or_inline_code_opens_no_fence_and_both_marker_lines_are_fenced(self):
+        report = 'docs/plans/demo/reports/%s-report.md' % TASK
+        hashed = HASH_LINE + self.brief_sha()
+        for line in ('---', '`code` here'):
+            self.put(report, '\n'.join(['# report', '', hashed, '', line, REMAINS, '']))
+            self.write_results()
+            self.assert_ready(self.run_check('--changed', SOURCE))
+        self.write_usage(USAGE_HEAD + usage_row(RUN, 'start') + '```\nnote\n```\n' + usage_row(RUN, 'finish'))
+        child = self.run_check('--changed', SOURCE)
+        self.assert_ready(child)
+        self.assertEqual(self.notes(child), [])
+
     def test_a_board_without_a_brief_file_under_tasks_is_refused(self):
         self.write_board('Checking', brief_cell='pending')
         self.write_results()

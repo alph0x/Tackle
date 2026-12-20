@@ -3,14 +3,21 @@ link, a link to a directory and a link deeper in the path, is reported as unreso
 compared. The row lists the tree's links once and reads that list in awk, so the command starts no
 process per path; an ordinary path beside the links still collides.
 
+The listing never enters a reserved tree (a held-out variant or a held-out folder), so a link there is
+neither listed nor reported, and the row removes its listing on every exit, a signal included.
+
 Each fixture is built here, at run time, from the workspace shape row 8 reads: an active board row and a
-brief whose Write scope line names the path.
+brief whose Write scope line names the path. Reserved names are built at run time inside a temporary
+directory.
 """
 import os
-import re
+import shutil
+import signal
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import test_lint_rows as base
 
@@ -18,6 +25,14 @@ import test_lint_rows as base
 BOARD = ('Schema: tackle-workspace/5\n\n| Task | What | Brief | Depends on | Status | Verification |\n'
          '|---|---|---|---|---|---|\n| %s | Work | tasks/%s.md | none | In progress | pending |\n')
 BRIEF = '# Task %s — Work\n\n- **Write scope**: %s\n'
+FIND_SHIM = ('#!/bin/sh\n'
+             'printf "call\\n" >> "$SHIM_LOG"\n'
+             '"$SHIM_FIND" "$@" | tee -a "$SHIM_LIST"\n'
+             '%s')
+
+
+def lines_of(path):
+    return path.read_text().splitlines() if path.exists() else []
 
 
 class Row8Symlinks(unittest.TestCase):
@@ -43,9 +58,33 @@ class Row8Symlinks(unittest.TestCase):
         verdict, child = base.run_row(8, root, None)
         return verdict, child.stdout.decode(), child.stderr.decode()
 
-    def test_listing_stays_under_tmpdir(self):
-        from unittest.mock import patch
+    def run_with_find_shim(self, root, after='', shell=None):
+        """Row 8 under a find that logs each call and its listing, then runs `after`; the TMPDIR it leaves.
 
+        Without `shell` the row runs as the suite runs it; with one, the compiled program runs under that shell.
+        """
+        with tempfile.TemporaryDirectory(prefix='row8-find-') as temporary:
+            scratch = Path(temporary)
+            requested, bin_dir = scratch / 'requested', scratch / 'bin'
+            requested.mkdir()
+            bin_dir.mkdir()
+            shim = bin_dir / 'find'
+            shim.write_text(FIND_SHIM % after)
+            shim.chmod(0o755)
+            env = {'TMPDIR': str(requested), 'SHIM_LOG': str(scratch / 'calls.log'),
+                   'SHIM_LIST': str(scratch / 'listing.log'), 'SHIM_FIND': shutil.which('find'),
+                   'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']}
+            with patch.dict(os.environ, env):
+                if shell is None:
+                    verdict, child = base.run_row(8, root, None)
+                else:
+                    verdict, child = None, subprocess.run([shell, '-c', base.rows()[8]['command'].decode()],
+                                                          cwd=root, capture_output=True, timeout=30)
+            calls, listing = lines_of(scratch / 'calls.log'), lines_of(scratch / 'listing.log')
+            left = sorted(entry.name for entry in requested.iterdir())
+        return verdict, child, calls, listing, left
+
+    def test_listing_stays_under_tmpdir(self):
         root = self.root()
         self.write_workspace(root, 'plan-a', '`linked/file.py`')
         self.write_workspace(root, 'plan-b', '`linked/file.py`')
@@ -117,7 +156,46 @@ class Row8Symlinks(unittest.TestCase):
     def test_the_row_starts_no_process_per_path(self):
         command = base.rows()[8]['command'].decode()
         self.assertNotRegex(command, r'(?<![.\w])system\(')
-        self.assertEqual(len(re.findall(r'find \. -type l', command)), 1)
+        root = self.root()
+        self.write_workspace(root, 'plan-a', '`linked/file.py`, `src/inner/deep/file.py`, `dangling`')
+        self.write_workspace(root, 'plan-b', '`src/inner/file.py`, `src`')
+        verdict, child, calls, listing, left = self.run_with_find_shim(root)
+        self.assertEqual(verdict, 'WARN', (child.stdout, child.stderr))
+        self.assertEqual(calls, ['call'])
+        self.assertEqual(sorted(listing), ['./dangling', './linked', './src/inner/deep'])
+        self.assertEqual(left, [])
+
+    def test_a_link_inside_a_reserved_tree_is_neither_listed_nor_reported(self):
+        root = self.root()
+        hidden = 'eval/scenarios/demo/variants/' + 'h%d' % 1
+        visible = 'eval/scenarios/demo/variants/visible'
+        held = 'docs/plans/plan-a/' + 'held' + 'out'
+        for folder in (hidden, visible, held):
+            (root / folder).mkdir(parents=True)
+            os.symlink(os.path.relpath(root / 'target', root / folder), root / folder / 'linked')
+        self.write_workspace(root, 'plan-a', ', '.join('`%s/linked/file.py`' % f for f in (hidden, held, visible)))
+        self.write_workspace(root, 'plan-b', '`other/file.py`')
+        verdict, child, calls, listing, left = self.run_with_find_shim(root)
+        self.assertEqual(verdict, 'WARN', (child.stdout, child.stderr))
+        self.assertEqual(child.stdout.decode().splitlines(),
+                         ['unresolved scope: %s/linked/file.py (symlink component)' % visible])
+        self.assertEqual(sorted(listing), sorted(['./dangling', './linked', './src/inner/deep',
+                                                  './%s/linked' % visible]))
+        self.assertEqual(left, [])
+
+    def test_a_row_ended_by_a_signal_removes_its_listing(self):
+        shells = [path for path in (shutil.which('sh'), shutil.which('dash')) if path]
+        for shell in shells:
+            for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                root = self.root()
+                self.write_workspace(root, 'plan-a', '`linked/file.py`')
+                self.write_workspace(root, 'plan-b', '`linked/file.py`')
+                after = 'kill -s %s "$PPID"\n' % signal.Signals(number).name[3:]
+                verdict, child, calls, listing, left = self.run_with_find_shim(root, after, shell)
+                self.assertEqual(child.returncode, -number, (shell, number, child.stdout, child.stderr))
+                self.assertEqual((child.stdout, child.stderr), (b'', b''))
+                self.assertEqual(calls, ['call'])
+                self.assertEqual(left, [], (shell, number))
 
 
 if __name__ == '__main__':

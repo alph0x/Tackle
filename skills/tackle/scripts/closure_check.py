@@ -39,7 +39,8 @@ HASH = r'([0-9a-f]{64})'
 BRIEF_LINE = re.compile(r'\*\*Brief sha256\*\*: ' + HASH)
 ERRATUM_LINE = re.compile(r'\*\*Brief erratum\*\*: D-[0-9]+ · sha256 ' + HASH)
 REMAINS_LINE = '**Remains**:'
-FENCES = ('```', '~~~')
+FENCE_CHARACTERS = '`~'
+FENCE_LENGTH = 3
 CELL_SPLIT = re.compile(r'(?<!\\)\|')
 INNER = slice(1, -1)
 WORKSPACE_FILES = ('plan.md', 'AGENTS.md', 'task-board.md', 'decisions.md', 'history.md', 'history-archive.md')
@@ -80,18 +81,39 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def is_fence(line):
-    return line.lstrip().startswith(FENCES)
+def fence_marker(line):
+    """The run of backticks or tildes that starts the stripped line, when it is at least three long; else ''."""
+    text = line.lstrip()
+    character = text[:1]
+    if not character or character not in FENCE_CHARACTERS:
+        return ''
+    run = len(text) - len(text.lstrip(character))
+    return text[:run] if run >= FENCE_LENGTH else ''
+
+
+def unfenced(lines):
+    """Pair each line with whether it lies outside every fenced code block.
+
+    A marker opens a block. Inside it only a marker of the opener's character and at least the opener's length
+    closes it, as lint rows 14 and 17 close one; both marker lines count as fenced.
+    """
+    opener = ''
+    for line in lines:
+        marker = fence_marker(line)
+        if opener:
+            if marker[:1] == opener[:1] and len(marker) >= len(opener):
+                opener = ''
+            yield line, False
+        elif marker:
+            opener = marker
+            yield line, False
+        else:
+            yield line, True
 
 
 def outside_fences(text):
     """The lines of text that are not inside a fenced code block."""
-    fenced = False
-    for line in text.splitlines():
-        if is_fence(line):
-            fenced = not fenced
-        elif not fenced:
-            yield line
+    return (line for line, outside in unfenced(text.splitlines()) if outside)
 
 
 def cells_of(line):
@@ -118,13 +140,9 @@ def bare(cell):
 
 def board_row(text, task):
     """The (brief cell, status column index, raw line index) of the task's board row, or None."""
-    fenced = False
     header = None
-    for index, line in enumerate(text.split('\n')):
-        if is_fence(line):
-            fenced = not fenced
-            continue
-        if fenced or not line.startswith('|'):
+    for index, (line, outside) in enumerate(unfenced(text.split('\n'))):
+        if not outside or not line.startswith('|'):
             continue
         cells = cells_of(line)
         if header is None:

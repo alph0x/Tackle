@@ -26,8 +26,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `5e261b4b8e84e5ae45ff17d96d1ed67b4ce7d08a30bfbf352d31ba8734151f5f` |
-| [lint.py](lint.py) | `a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c` |
+| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |
+| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |
@@ -38,7 +38,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
 | [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
 | [binding.py](binding.py) | `f06c71d96c212203f63dea4718c862dda426a251a536c6948907bab0c34af7d6` |
-| [closure_check.py](closure_check.py) | `22c4085b810065a2a86564cf40ea497ca9f018329ea2201fa120967cc0202c8f` |
+| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
 | [footprint.py](footprint.py) | `5140c30170809024e44459c71a627f72a526cfd375a3633ed2efb299e49423e9` |

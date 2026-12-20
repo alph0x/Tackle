@@ -92,7 +92,7 @@
       "files": [
         "test_closure_check.py"
       ],
-      "tests": 25,
+      "tests": 28,
       "source": "skills/tackle/scripts/closure_check.py",
       "category": "product",
       "purpose": "A task cannot be marked Complete without its closure receipt, brief hash, fresh green affected suites, silent lint rows 14 and 17 and removal of its recorded scratch; lifecycle gaps stay advisory notes."
@@ -232,7 +232,7 @@
         "test_row2_all_findings.py",
         "test_row16_usage_prefix.py"
       ],
-      "tests": 263,
+      "tests": 265,
       "source": "eval/lint/rows",
       "category": "product",
       "purpose": "Canonical lint rows, formats, severities, AWK variants, lifecycle outcomes, clock coverage, Attempts evidence and the lint script that runs them. Rows 18 and 19 and the row 2 live-owner checks on planted defects, with rows 1-17 as the control arm. Row 14 closed-record hashes and errata. Row 7 closed-seal exemption, the row 14 protected baseline and the strict erratum line. Script and fixture cases cover inline and block producers, duplicate requirement definitions, and exact typed Q and generic waiting references. Functional row 18 cases reject nested fenced example-only producers and retain real inline/block producers before and after examples. Linked boards: thirteen rows refuse a linked board before reading it with exact streams and exit 2, and keep their results on valid workspaces."
@@ -630,7 +630,7 @@
     {
       "path": "eval/tests/tooling/maintaining/brief-preflight",
       "files": ["test_brief_preflight.py"],
-      "tests": 19,
+      "tests": 27,
       "source": "maintaining/brief_preflight.py",
       "category": "tooling",
       "purpose": "Brief preflight command forms and worktree hygiene. Script and fixture cases cover per-command cwd, native condition and evidence, declared inheritance, inline required commands, and inert parsing. Functional scope CLI cases cover admitted declarations, data boundaries, malformed introducers and per-command legacy block evidence."

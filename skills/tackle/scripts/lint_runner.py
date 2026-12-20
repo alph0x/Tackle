@@ -109,7 +109,7 @@ def prepare_lint(config_path):
     """Read and validate the whole configuration before any directory is created."""
     root = Path.cwd().resolve()
     trusted_capture_sha256 = '6916733f6f8858212455e08151d08a9eefa86fc79ee0783ed5c0c05ce929bea6'
-    trusted_lint_sha256 = 'a7ac29c1a0b274209c490e64a9b2ebffbc824d85aa2cf95bb45cdef3e0594c2c'
+    trusted_lint_sha256 = 'd0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0'
     def local(name):
         path = (root / name).resolve()
         path.relative_to(root)
