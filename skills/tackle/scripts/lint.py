@@ -366,6 +366,46 @@ def passes(number, code, stdout, stderr):
     return verdict(number, code, stdout, stderr) in ('PASS', 'WARN')
 
 
+def run_row(number, slug) -> subprocess.CompletedProcess:
+    result = subprocess.run(
+        [b'sh', b'-c', program(number, slug)], capture_output=True
+    )
+    if (number not in (2, 3, 18) or result.returncode != 0
+            or result.stdout or result.stderr):
+        return result
+
+    try:
+        workspace = os.getcwd()
+        plans = os.path.join(workspace, 'docs', 'plans')
+        for path in (os.path.join(workspace, 'docs'), plans):
+            if os.path.islink(path):
+                raise OSError('symlinked plans ancestor: ' + path)
+
+        member = os.path.join(plans, slug)
+        marker = os.path.join(plans, '.initiative-transition')
+        if os.path.islink(member):
+            raise OSError('symlinked plan: ' + member)
+        descriptor = os.path.join(member, 'initiative.json')
+        if not (os.path.lexists(descriptor) or os.path.lexists(marker)):
+            return result
+
+        initiative = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'initiative.py')
+        extension = subprocess.run(
+            [sys.executable, '-I', initiative, 'docs/plans/' + slug, '--lint'],
+            capture_output=True
+        )
+    except OSError as exc:
+        return subprocess.CompletedProcess(
+            result.args, 2, b'', ('lint: %s\n' % exc).encode('utf-8', 'replace')
+        )
+
+    if extension.returncode == 1 and extension.stdout and not extension.stderr:
+        return subprocess.CompletedProcess(
+            result.args, 0, extension.stdout, b''
+        )
+    return extension
+
+
 def main(argv):
     number = None
     if len(argv) == 4 and argv[1] == '--row' and argv[2].isdigit() and 1 <= int(argv[2]) <= 21:
@@ -378,7 +418,7 @@ def main(argv):
         print('lint: invalid slug %r' % slug, file=sys.stderr)
         return 2
     if number is not None:
-        result = subprocess.run([b'sh', b'-c', program(number, slug)], capture_output=True)
+        result = run_row(number, slug)
         sys.stdout.buffer.write(result.stdout)
         sys.stdout.buffer.flush()
         sys.stderr.buffer.write(result.stderr)
@@ -390,7 +430,7 @@ def main(argv):
     silent = 0
     verdicts = []
     for number in range(1, 22):
-        result = subprocess.run([b'sh', b'-c', program(number, slug)], capture_output=True)
+        result = run_row(number, slug)
         sys.stdout.buffer.write(b'row %d\n' % number + result.stdout)
         sys.stdout.buffer.flush()
         sys.stderr.buffer.write(result.stderr)

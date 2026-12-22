@@ -113,3 +113,5 @@ does not inspect archived histories for card queries. The active set is still un
 explicitly selected workspace; selection adds obligations and never exempts an active workspace.
 If an explicitly selected path resolves into archive storage, stop and ask its owner to resolve or
 restore it before linting. Discovery exclusion is not evidence that a direct reader remains valid.
+
+For an opted-in initiative, Python extends the existing shell checks in rows 2, 3, and 18 to validate initiative identity and dependencies; it does not add a 22nd row. The initiative CLI's `--lint` produces no output on success, including when the workspace has no initiative descriptor. A content or validation finding returns exit code 1 with a JSON `error` on stdout; an OS execution error returns exit code 2 with a JSON `error` on stdout. Distinguish these outcomes rather than treating execution failure as a clean content check. See [Parent and child delivery](scaffold.md#parent-and-child-delivery) for the opt-in descriptors and constraints.

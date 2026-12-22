@@ -35,3 +35,4 @@ An obligation that outlives its task, or belongs to the initiative with no task,
 |---|---|---|---|---|---|---|
 <!-- Add O-NN rows only when an obligation outlives its task. No column is named Status, so the task readers skip these rows. -->
 
+For an opted-in parent or child board, keep task dependencies local and use verified contracts for cross-member handoffs; see [Parent and child delivery](guides/scaffold.md#parent-and-child-delivery).

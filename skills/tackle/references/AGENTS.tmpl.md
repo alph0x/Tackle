@@ -160,3 +160,5 @@ Only declared siblings resolve; a dependency on an undeclared sibling is reporte
 
 Resume in the order of `references/guides/status.md#cold-resume-read-order`; the Run guide covers resuming an
 interrupted execution.
+
+For optional parent and child delivery, follow [Parent and child delivery](guides/scaffold.md#parent-and-child-delivery), including exclusive coordinator ownership and read-only status checks.

@@ -109,7 +109,7 @@ def prepare_lint(config_path):
     """Read and validate the whole configuration before any directory is created."""
     root = Path.cwd().resolve()
     trusted_capture_sha256 = '6916733f6f8858212455e08151d08a9eefa86fc79ee0783ed5c0c05ce929bea6'
-    trusted_lint_sha256 = 'd0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0'
+    trusted_lint_sha256 = 'df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e'
     def local(name):
         path = (root / name).resolve()
         path.relative_to(root)
@@ -153,6 +153,60 @@ def prepare_lint(config_path):
 
 def run_lint(config_path):
     return execute_lint(prepare_lint(config_path), config_path)
+
+
+def initiative_verdict(root, slug, number, verdict, batch, timeout):
+    if number not in (2, 3, 18) or verdict != 'PASS':
+        return verdict
+
+    try:
+        if not isinstance(slug, str) or not slug or slug in ('.', '..') or '/' in slug:
+            return 'ERROR'
+
+        root = Path(root)
+        batch = Path(batch)
+
+        def present_without_following(parts):
+            path = root
+            for index, part in enumerate(parts):
+                path = path / part
+                try:
+                    info = path.lstat()
+                except (FileNotFoundError, NotADirectoryError):
+                    return False
+                if index == len(parts) - 1:
+                    return True
+                if info.st_mode & 0o170000 == 0o120000:
+                    return True
+            return False
+
+        if not (
+            present_without_following(('docs', 'plans', slug, 'initiative.json'))
+            or present_without_following(('docs', 'plans', '.initiative-transition'))
+        ):
+            return verdict
+
+        stdout_path = batch / ('initiative-%02d.stdout' % number)
+        stderr_path = batch / ('initiative-%02d.stderr' % number)
+        with stdout_path.open('wb') as stdout, stderr_path.open('wb') as stderr:
+            result = subprocess.run(
+                [sys.executable, '-I', str(Path(__file__).with_name('initiative.py')),
+                 'docs/plans/' + slug, '--lint'],
+                cwd=root,
+                stdout=stdout,
+                stderr=stderr,
+                timeout=timeout,
+            )
+
+        output = stdout_path.read_bytes()
+        errors = stderr_path.read_bytes()
+        if result.returncode == 0 and not output and not errors:
+            return 'PASS'
+        if result.returncode == 1 and output and not errors:
+            return 'FAIL'
+        return 'ERROR'
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 'ERROR'
 
 
 def execute_lint(plan, config_path):
@@ -202,6 +256,7 @@ def execute_lint(plan, config_path):
                                                programs.get('capture'))
         except (OSError, ValueError, UnicodeError):
             pass
+        verdict = initiative_verdict(root, config['slug'], number, verdict, batch, config['timeout_seconds'])
         results[number] = dict(row=number, source_sha256=trusted_lint_sha256,
                                command_sha256=rows[number]['command_sha256'], verdict=verdict,
                                capture_exit=result.returncode,

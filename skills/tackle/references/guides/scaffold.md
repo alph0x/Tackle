@@ -98,6 +98,81 @@ A workspace may declare sibling workspaces in its AGENTS.md, and a task may then
 
 A row of a `## Sibling workspaces` table in AGENTS.md, under the header `| Sibling | Path | Relation |`, declares a sibling; its path must be `docs/plans/` followed by one folder name. Rows, comments and fenced blocks are read as the plan view reads them, and a row failing these checks declares nothing. A dependency on a sibling's task is written `T-NN [sibling]` with exactly one space; repeated references in one cell count once. A brief may be `../<name>/tasks/<file>` when `<name>` is a declared sibling, resolving only under that sibling's tasks/ folder. Lint row 2 checks each sibling a dependency names, reporting an undeclared sibling, a missing or older sibling task-board.md, and a task id not on that board; a sibling named only by a brief is not checked. A task whose sibling dependency is not Complete is not Ready to run; lint does not check that state.
 
+## Parent and child delivery
+
+Parent and child delivery is optional and builds on the existing workspace boards. Use one parent workspace for a version and one child workspace per feature. A version links to at most one parent; each child belongs to exactly one parent, delivers one feature with its tests, and does not publish. Only the parent publishes. PLAN prepares work by feature; RUN claims work within a member; STATUS aggregates without writing.
+
+Put each member directly under `docs/plans/<slug>` and add `initiative.json` to opt in. Slugs match `[a-z0-9][a-z0-9.-]*`. Paths and files must be confined to the member, with no symlinks, hard-linked files, ambiguous member aliases, chained parents, multiple membership, or dependency cycles. Member descriptors must agree reciprocally. An interrupted `.initiative-transition` affecting a member blocks inspection rather than authorizing repair.
+
+The parent descriptor has schema `tackle-initiative/1`, a nonempty roadmap `version`, a positive integer `revision`, a nonempty map of child slugs to distinct nonempty roadmap feature IDs, a `contracts` array, and an `integration` value that is either null or a parent-relative receipt path. For example:
+
+```json
+{
+  "schema": "tackle-initiative/1",
+  "version": "1.0.0",
+  "revision": 1,
+  "children": {"feature-a": "FEATURE-A", "feature-b": "FEATURE-B"},
+  "contracts": [
+    {"from": "feature-a:T-0001", "to": "feature-b:T-0001", "receipt": null},
+    {"from": "feature-a:T-0001", "to": "release:T-0001", "receipt": null},
+    {"from": "feature-b:T-0001", "to": "release:T-0001", "receipt": null}
+  ],
+  "integration": null
+}
+```
+
+For a parent slug `release`, the reciprocal child descriptors are:
+
+```json
+{"schema":"tackle-initiative/1","parent":"release","feature":"FEATURE-A"}
+```
+
+```json
+{"schema":"tackle-initiative/1","parent":"release","feature":"FEATURE-B"}
+```
+
+Children must not contain parent-only fields `version`, `revision`, `children`, `contracts`, or `integration`. The roadmap must contain the version and exactly one plan link for it, matching the parent slug and revision. Each mapped feature must exist, be active rather than retired, and target that version. Update and verify these mappings as part of coordinated planning.
+
+Keep integration tasks and references to children on the parent board; do not copy child tasks there or maintain editable aggregate percentages. Each member retains its own `tackle-workspace/5` board, task briefs, history, reports, and obligations. Task `Depends on` entries are local IDs only; never encode a direct dependency on another child's task. Instead, declare a contract from a child producer to a task in another child or the parent. Contract objects have exactly `from`, `to`, and `receipt`; endpoint IDs are member-qualified, and each pair and receipt path must be unique. A null receipt is pending and blocks its consumer and downstream tasks. An accepted contract requires a complete producer and verified integrated handoff; another child consumes only that accepted contract.
+
+For example, after integrating and reviewing the producer's output, set its contract's `receipt` to `receipts/a-to-b.json` and put this exact-key record in the parent workspace:
+
+```json
+{
+  "from": "feature-a:T-0001",
+  "to": "feature-b:T-0001",
+  "revision": "integrated-revision-id",
+  "report_sha256": "<64 lowercase hexadecimal SHA-256 of feature-a/reports/T-0001-report.md>",
+  "evidence": "verification-records/a-handoff.md",
+  "evidence_sha256": "<64 lowercase hexadecimal SHA-256 of the evidence file>"
+}
+```
+
+Replace the illustrative values with the actual integrated revision and digests. The nonempty evidence file is relative to the producer workspace and records the tests, obligations, contract review and integration evidence needed to verify the handoff. A receipt cannot accept a stale report, missing or mismatched evidence, an incomplete producer, or a producer blocked by a pending upstream contract. Complete tasks must have complete dependencies. Each child must also have a contract to a parent task for closure coverage.
+
+With script consent, run [initiative.py](../../scripts/initiative.py) from the Git root. Set `skill` to the installation directory. The positional workspace is a direct `docs/plans/<slug>` member. These commands inspect or check eligibility; none claims, closes, or writes the workspace:
+
+```sh
+python3 -I "$skill/scripts/initiative.py" docs/plans/release
+python3 -I "$skill/scripts/initiative.py" docs/plans/feature-a --claim T-0001
+python3 -I "$skill/scripts/initiative.py" docs/plans/release --close
+python3 -I "$skill/scripts/initiative.py" docs/plans/release --lint
+```
+
+The ordinary inspection returns aggregate JSON, including eligible tasks, pending contracts, open obligations, an input digest, and `can_close`. `--claim` checks a task ID with two or more digits in the selected member; `--close` checks the parent only. `--lint` is silent on success and also succeeds for a workspace without a descriptor. A read-only `--claim` cannot acquire a lasting lock. The coordinator is responsible for locking the entire claim/read/write transaction, preventing concurrent claims and writes, and rechecking eligibility under exclusive initiative ownership immediately before changing the board. At most one task across the initiative may be In progress, Checking, or Interrupted. Apply the same exclusive ownership and fresh recheck to coordinated close and other initiative mutations.
+
+Before closing, complete every task in every member, resolve all open obligations, accept all contracts, and perform joint integration verification. Obtain the current digest from inspection and place an integration receipt in the parent, for example `receipts/integration.json`:
+
+```json
+{
+  "digest": "<64 lowercase hexadecimal digest returned by inspection>",
+  "evidence": "verification-records/joint-integration.md",
+  "evidence_sha256": "<64 lowercase hexadecimal SHA-256 of the parent evidence file>"
+}
+```
+
+Set the parent's `integration` to that receipt path. The parent evidence must be nonempty and substantiate joint integration. The digest covers tracked initiative inputs, including boards, required briefs, history, completed reports, contract receipts and evidence, and the roadmap snapshot; the integration pointer, integration receipt and its evidence are excluded to avoid self-reference. Any relevant input change requires a fresh inspection and integration receipt. Verify missing briefs, evidence, history and integration, not merely task status, then recheck `--close` under exclusive ownership before the parent performs the authorized close and publication.
+
 <a id="multi-repository-workspace"></a>
 ## Multi-repository workspace
 

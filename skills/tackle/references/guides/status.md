@@ -119,3 +119,5 @@ conflict is reported as pending/diagnostic and blocks affected detail; STATUS ne
 finishes it. A list, resume, selected archived id or explicit operation request does not itself
 authorize a move. Archive and restore require a separate scoped RUN operation and fresh writer
 observation. See [the archive transaction boundary](context-lifecycle.md#completed-workspace-archive).
+
+For opted-in parent and child delivery, aggregate the initiative without writes; do not claim, repair, close, or publish during STATUS. See [Parent and child delivery](scaffold.md#parent-and-child-delivery) for the read-only inspection interface, handoff and closure checks, and coordinator locking boundary.

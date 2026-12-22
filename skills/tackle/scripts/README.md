@@ -10,6 +10,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [evaluation_rounds.py](evaluation_rounds.py) | `b8f68b367b91eb6cf27687a7680dac54a4d56fb6cb6e3ff93382bc66c771ef0e` |
 | [correction_lineage.py](correction_lineage.py) | `38ad0d5ecc95ee721d9c15ad338c750b1dea78e96df3c8abdda9d087771eea60` |
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
+| [initiative.py](initiative.py) | `6f54144186bdf4e3683f7b8932e87fa85835b1c07f5253740ef7105fe3c4b073` |
 | [roadmap.py](roadmap.py) | `cdf2f782fac5185690b65fcc6ee0bc5a49ce256cd0105db1821e3083257b41cb` |
 | [plan_view.py](plan_view.py) | `9a899670357db237241615733e2ad57e7a761f544ef439e5bc1c5650e88bb37f` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
@@ -27,8 +28,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
-| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |
-| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |
+| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |
+| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |
 | [context_bundle.py](context_bundle.py) | `5bed1907877c5bb016d8555969eef0c564f70b11aa7bf707849b3cf4b1c0d63f` |
 | [record_store.py](record_store.py) | `8983f36d60a19894cbc215b8d34a3805d82fa50d03195650af9c58d3b8e4d640` |
 | [decompose_check.py](decompose_check.py) | `22a9efddfbcf7ef33dfeac625c3c2fcdd786b99bb3beda6f555b872f2c15a6f5` |
@@ -93,8 +94,8 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 |---|---|---|---|---|
 | [`roadmap.py`](./roadmap.py) | `git rev-parse`, `git check-ignore` and `git ls-files` | constant template plus validated argument | [Consent](#consent) | repository root, no shell |
 | [`codex_run.py`](./codex_run.py) | configured Codex app-server and one declared acceptance check per reviewer | caller's specification | [Consent](#consent) | caller-provided isolated environment; app-server read-only profile; no native shell or network tools; check timeout 300 seconds |
-| [`lint.py`](./lint.py) | `sh -c` with one lint row program per row | constant template plus validated argument | [Consent](#consent) | none |
-| [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |
+| [`lint.py`](./lint.py) | `sh -c` with one lint row program per row; `initiative.py --lint` for adopted members | constant template plus validated argument | [Consent](#consent) | none |
+| [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; `initiative.py --lint` for adopted members; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |
 | [`capture.py`](./capture.py) | the argv a capture specification declares | caller's specification | [Consent](#consent) | working directory is the current directory at start; timeout from the specification |
 | [`evidence_capture.py`](./evidence_capture.py) | the argv configured at the top of the script; by default an isolated unittest discovery | constant in the script | [Consent](#consent) | working directory is the current directory at start; timeout set in the script |
 | [`attempts_over_budget.py`](./attempts_over_budget.py) | `awk` with a fixed program over the history files | constant in the script | [Consent](#consent) | none |
