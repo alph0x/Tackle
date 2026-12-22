@@ -54,6 +54,10 @@ On results/resume, verify and act before Pick this turn. Complete Claim before r
 Failed integration blocks merging; failed execution blocks its step. Both block dependents, not permitted diagnosis.
 Missing authority blocks only affected actions. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites.
 First await checks progressing unaided within limits. Handle notifications automatically; otherwise report pending work and resume on next invocation. Never reconfirm RUN or retry blindly.
+After reviews, commits, handoffs or plan splits, re-read the affected boards and continue in scope.
+A next-step summary is not execution. If no row is eligible, check permitted preparation across the
+selected members: resolve prerequisites from evidence, finish the brief and obtain required review.
+Promote only on current readiness, then return to Pick. Never expand a named order or bypass a gate.
 Report affected actions, evidence and unblock conditions.
 Standalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,
 negated execution and examples are not operative authorization. Record the interpreted scope,

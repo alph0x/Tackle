@@ -1012,8 +1012,8 @@
     },
     {
       "rule_id": "R-RUN-02",
-      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone. After a partial result or resume, continue authorized, feasible work before Pick in the same turn, including permitted recovery, handoff or clearing a requirement; checkpoints and pending checks do not stop work, failed integration blocks merging, failed execution blocks its step, both block dependents but not permitted diagnosis, and missing authority blocks only actions requiring it; identify what cannot proceed, the evidence and what unblocks it, without treating pending work as failure or retrying blindly. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites. Await checks that can progress unaided within limits; handle notifications automatically, otherwise report pending work. Never request reconfirmation of an active order.",
-      "statement_sha256": "d9878aa276b42d84dd76c17d4e28a23135fcea71d009194bf32149bc0db35f99",
+      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone. After a partial result or resume, continue authorized, feasible work before Pick in the same turn, including permitted recovery, handoff or clearing a requirement; checkpoints and pending checks do not stop work, failed integration blocks merging, failed execution blocks its step, both block dependents but not permitted diagnosis, and missing authority blocks only actions requiring it; identify what cannot proceed, the evidence and what unblocks it, without treating pending work as failure or retrying blindly. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites. Await checks that can progress unaided within limits; handle notifications automatically, otherwise report pending work. Never request reconfirmation of an active order. Reviews, commits, handoffs and plan splits return to authorized work, not a next-step summary. If no row is eligible, perform permitted preparation for an in-scope Draft, recheck readiness and return to Pick without claiming a Draft or widening selection.",
+      "statement_sha256": "6a66a8096612cefd91b1bcaf0f52274e390c9f54df00b2ba3fac073a16fec239",
       "home": "references/guides/communication.md:46",
       "home_fragment": "An explicit RUN order, including PLAN+RUN",
       "units": [],
@@ -2250,7 +2250,7 @@
         "**STATUS** `status [<workspace>]` Read-only stat"
       ],
       "mirrors": [
-        "references/guides/communication.md:58"
+        "references/guides/communication.md:62"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -3224,7 +3224,7 @@
       "rule_id": "R-COMM-17",
       "statement": "After an owner answer in a PLAN or RUN session, the coordinator records the decision with its source, updates the affected rows, runs the workspace lint, and then acts.",
       "statement_sha256": "434c696a5be84388ec151786f49022468a6907dba49d9608ed8a0d1e281b3300",
-      "home": "references/guides/communication.md:67",
+      "home": "references/guides/communication.md:71",
       "home_fragment": "Record the decision in `decisions.md` with its source",
       "units": [],
       "mirrors": [],
@@ -3247,7 +3247,7 @@
       "rule_id": "R-COMM-18",
       "statement": "A dispatch outside a task brief names goal, inputs, forbidden actions, return shape and return check, and the coordinator adds a missing return check before it sends the dispatch.",
       "statement_sha256": "0f2d8a6ee5015dabbf4476c7a49c68755cbf85ee40928b9114358c3555c0d812",
-      "home": "references/guides/communication.md:81",
+      "home": "references/guides/communication.md:85",
       "home_fragment": "Goal: one observable result.",
       "units": [],
       "mirrors": [

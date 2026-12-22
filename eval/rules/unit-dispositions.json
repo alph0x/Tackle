@@ -24861,6 +24861,24 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; `initiative.py --lint` for adopted members; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 6,
+      "unit_sha256": "50b6386ab97f12b570996068d7d8bd9bb9cdb231d0fb88d9c827bca68d88430c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 6,
+      "unit_sha256": "50b6386ab97f12b570996068d7d8bd9bb9cdb231d0fb88d9c827bca68d88430c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+      "destination_unit_sha256": null
     }
   ]
 }

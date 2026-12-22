@@ -3,7 +3,7 @@
 RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed). For `fast`, use `run-card-compact.md`, a shorter form of this card.
 
 1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
-   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)). Active RUN: checkpoints never pause work. On results/resume, continue authorized work this turn before Pick; stop only affected actions.
+   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)). Active RUN: checkpoints never pause work. On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
    `Waiting on owner` row. Record task-local stops; Pick within scope. If none, stop picking, not active RUN.
