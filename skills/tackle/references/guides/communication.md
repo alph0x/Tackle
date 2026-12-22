@@ -16,7 +16,7 @@ Ask the owner only for what the agent may not decide or provide. The [RUN card](
 | Material product ambiguity or changed requirement | Describe the concrete unresolved choice, recommend an option, explain consequences and identify affected tasks. Ask once, group related choices and continue independent work. |
 | Information available through permitted tools | Inspect the relevant source or perform a bounded diagnostic before asking the user. An informational question is not automatically a decision or blocker. |
 | Operational failure or unavailable capability | State expected versus observed behavior, known or unknown cause, verification record and the capability needed to continue. Apply only the bounded recovery permitted by the task; otherwise block affected work. |
-| Destructive/external action or access beyond authorization | Prepare the concrete result and request the missing authorization at the action boundary. Ordinary implementation or recovery scope does not implicitly authorize credentials, global installation or restricted access. Reuse specific existing authorization when present and obey environment restrictions. |
+| Destructive/external action or access beyond authorization | Prepare the concrete result. Request missing authorization at the action boundary; defer blocking prompts until feasible authorized work ends. Implementation or recovery does not imply credentials, global installation or restricted access. Reuse specific existing authorization; respect environment restrictions. |
 
 ## Actionable blocker recovery
 
@@ -49,12 +49,12 @@ its task selection, scope, permissions, decisions and budgets from the recorded 
 records. Reconcile interrupted effects and keep spent cycles; a handoff points to authority, never grants it.
 A named order never picks a different task. A `--one` order ends after its claimed task stops or closes.
 Pick the next eligible task only while the same order remains active and its selection permits it.
-A status question or comment during RUN is answered briefly, then work continues.
-After a partial result, use the task's remaining obligations to choose the next authorized action.
-If the coordinator can take it, dispatch it, or clear its prerequisite within the existing limits,
-do so in the same turn. A progress update can accompany that action. If one check needs the owner,
-finish any independent, authorized steps before yielding. When none remain, identify the specific
-external input or stop condition that prevents further progress.
+Answer status questions or comments briefly, then continue active RUN. Checkpoints aren't stops.
+On results/resume, verify and act before Pick this turn. Complete Claim before repairs; respect selection, budgets and stops.
+Failed integration blocks merging; failed execution blocks its step. Both block dependents, not permitted diagnosis.
+Missing authority blocks only affected actions. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites.
+First await checks progressing unaided within limits. Handle notifications automatically; otherwise report pending work and resume on next invocation. Never reconfirm RUN or retry blindly.
+Report affected actions, evidence and unblock conditions.
 Standalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,
 negated execution and examples are not operative authorization. Record the interpreted scope,
 not a keyword match. This policy does not grant source execution to a diagnostic request.

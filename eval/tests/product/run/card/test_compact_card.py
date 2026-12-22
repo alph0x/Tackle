@@ -84,7 +84,7 @@ PICK_FRAGMENTS = (
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
-    "If none, report what awaits whom; stop.",
+    "If none, stop picking, not active RUN.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -212,7 +212,7 @@ PICK_FLOOR = (
     "Otherwise choose first `Ready to run` board row with Complete dependencies and write scope intersects no "
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
-    "If none, report what awaits whom; stop.",
+    "If none, stop picking, not active RUN.",
 )
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
@@ -232,6 +232,7 @@ NOT_RESTATED_GROUPS = [
      ("R-COMM-06",)),
     ("stated only in the entry file; the card holds no unit about footers or length targets", ("R-COMM-08",)),
     (_OTHER_GUIDE, (
+        "R-ENTRY-08", "R-PLAN-53", "R-RUN-61",
         "R-PLAN-11", "R-RUN-17", "R-EVID-11", "R-REL-03", "R-RUN-23", "R-INTAKE-08", "R-STATE-12", "R-STATE-14",
         "R-EVID-16", "R-STATUS-11", "R-RUN-24", "R-PLAN-25", "R-INTAKE-11", "R-RUN-28", "R-RUN-33", "R-RUN-34",
         "R-PLAN-36", "R-PLAN-38", "R-EVID-19", "R-RUN-37", "R-EVID-20", "R-STATE-18", "R-STATE-19", "R-MIGRATE-14",
@@ -670,7 +671,7 @@ class CompactCardTests(unittest.TestCase):
     def test_a_unit_moved_under_another_step_is_rejected(self):
         line = [l for l in self.compact.split("\n") if "Ask only when work widens effects or risk" in l][0]
         moved = cut(self.compact, line + "\n", "")
-        moved = cut(moved, "report what awaits whom; stop.\n", "report what awaits whom; stop.\n" + line + "\n")
+        moved = cut(moved, "stop picking, not active RUN.\n", "stop picking, not active RUN.\n" + line + "\n")
         self.assertRejected(moved, "detached unit")
 
     def test_the_pick_rule_is_kept_as_full_card_units_under_step_two(self):

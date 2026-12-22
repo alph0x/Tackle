@@ -3,10 +3,10 @@
 RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).
 
 1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
-   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)).
+   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)). Active RUN: checkpoints never pause work. On results/resume, continue authorized work this turn before Pick; stop only affected actions.
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
-   `Waiting on owner` row. Record task-local stops; Pick within scope. If none, report what awaits whom; stop.
+   `Waiting on owner` row. Record task-local stops; Pick within scope. If none, stop picking, not active RUN.
    - Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide;
      the [table](communication.md#decide-whether-input-is-needed) explains each case.
    - The `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
@@ -84,7 +84,7 @@ RUN starts only after explicit execution intent, including a scoped PLAN+RUN req
 
 ## State transitions
 
-Entry state: the state held before. A blank budget cell spends nothing; no transition resets spent
+Entry state: previous. Blank: no charge; no transition resets spent
 cycles.
 
 | From | To | Trigger | Budget effect |
