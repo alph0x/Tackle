@@ -10,6 +10,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [evaluation_rounds.py](evaluation_rounds.py) | `b8f68b367b91eb6cf27687a7680dac54a4d56fb6cb6e3ff93382bc66c771ef0e` |
 | [correction_lineage.py](correction_lineage.py) | `38ad0d5ecc95ee721d9c15ad338c750b1dea78e96df3c8abdda9d087771eea60` |
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
+| [roadmap.py](roadmap.py) | `cdf2f782fac5185690b65fcc6ee0bc5a49ce256cd0105db1821e3083257b41cb` |
 | [plan_view.py](plan_view.py) | `9a899670357db237241615733e2ad57e7a761f544ef439e5bc1c5650e88bb37f` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |
@@ -41,7 +42,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
-| [footprint.py](footprint.py) | `5140c30170809024e44459c71a627f72a526cfd375a3633ed2efb299e49423e9` |
+| [footprint.py](footprint.py) | `b60df38d3e2e44482591a2668d7cb0ba777ee9ea3920997b6d0d85ad9cc7454b` |
 
 ## Consent
 
@@ -78,11 +79,11 @@ macOS `/tmp` aliases). When these operations are unavailable, including native W
 
 ## Windows
 
-For scripts other than `record.py`:
+For scripts other than `record.py`, `roadmap.py` and `workspace_archive.py`:
 
 On Windows, run a script with `py -3` (or `python`) in place of `python3`, for example
 `py -3 -I <skill>/scripts/plan_view.py ...`. The lint rows, which `lint.py` runs with `sh`, and the
-release self-lint gates are POSIX shell programs: run them in a POSIX shell such as Git Bash or WSL. For `record.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available. The `compress` and `expand` commands of `footprint.py` read the archive catalog through `workspace_archive.py` and need the same environment.
+release self-lint gates are POSIX shell programs: run them in a POSIX shell such as Git Bash or WSL. For `record.py`, `roadmap.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available. The `compress` and `expand` commands of `footprint.py` read the archive catalog through `workspace_archive.py` and need the same environment.
 
 ## Execution surfaces
 
@@ -90,6 +91,7 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 
 | Script | Starts | Decided by | Consent | Confinement |
 |---|---|---|---|---|
+| [`roadmap.py`](./roadmap.py) | `git rev-parse`, `git check-ignore` and `git ls-files` | constant template plus validated argument | [Consent](#consent) | repository root, no shell |
 | [`codex_run.py`](./codex_run.py) | configured Codex app-server and one declared acceptance check per reviewer | caller's specification | [Consent](#consent) | caller-provided isolated environment; app-server read-only profile; no native shell or network tools; check timeout 300 seconds |
 | [`lint.py`](./lint.py) | `sh -c` with one lint row program per row | constant template plus validated argument | [Consent](#consent) | none |
 | [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |

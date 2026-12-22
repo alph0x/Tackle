@@ -74,3 +74,7 @@ owner resolution or restoration, never silently dropped or restored by lookup. A
 or restore is a distinct write operation and needs its own scoped RUN authorization, qualified
 closure/reference evidence and current writer observation. A normal resume never performs archive
 recovery or repairs pending metadata.
+
+## Roadmap
+
+Use [Roadmap](roadmap.md) through an explicit request in Tackle; it does not run automatically during PLAN or RUN. The owner must request each mutation individually. Seeds are never imported automatically, and reads and comparisons never write. Script execution requires explicit [Consent](../../scripts/README.md#consent).
