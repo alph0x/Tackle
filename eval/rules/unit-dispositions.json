@@ -3423,7 +3423,7 @@
       "unit_sha256": "898007a1e9492dc21fb07898742ec2743286c3dcbf5063e8ecb69ca0e561482e",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "A status question or comment during RUN is answered briefly, then work continues.",
+      "note": "Answer status questions or comments briefly, then continue active RUN.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -3718,7 +3718,7 @@
       "unit_sha256": "07221fbb292c9d5063e1302388f785711d3799f79af05505237413306285421b",
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
-      "note": "A status question or comment during RUN is answered briefly, then work continues.",
+      "note": "Answer status questions or comments briefly, then continue active RUN.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18213,7 +18213,7 @@
       "unit_sha256": "bc4977a312823cf73777cadda8bbe18cfaf16828cff52c22acdc1cde7b51b867",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none, stop picking, not active RUN.",
       "destination_unit_sha256": null
     },
     {
@@ -23075,7 +23075,7 @@
       "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none, stop picking, not active RUN.",
       "destination_unit_sha256": null
     },
     {
@@ -23126,7 +23126,7 @@
       "unit_sha256": "6ea04a5253335ca3fb8801ecedf5a93f03dabadf42d1bb7c233c33a522d67cb2",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none, stop picking, not active RUN.",
       "destination_unit_sha256": null
     },
     {
@@ -23694,7 +23694,7 @@
       "unit_sha256": "656765692f677df2b1307d063f4430e4b258a7cfa75f908b3d368d6ef64f5edb",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none, stop picking, not active RUN.",
       "destination_unit_sha256": null
     },
     {
@@ -23745,7 +23745,7 @@
       "unit_sha256": "656765692f677df2b1307d063f4430e4b258a7cfa75f908b3d368d6ef64f5edb",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "If none, report what awaits whom; stop.",
+      "note": "If none, stop picking, not active RUN.",
       "destination_unit_sha256": null
     },
     {
@@ -24674,6 +24674,157 @@
           "reason": "migration catalog target bumped to 10.9.0"
         }
       ]
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 52,
+      "unit_sha256": "604d88fdd108df986a5c8e961a132acb613e01e05423fbf03ee8ab85454975dd",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Answer status questions or comments briefly, then continue active RUN.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 53,
+      "unit_sha256": "3b12bf8f6c33bec3b86c2307f98b1a79782f794f22c879e38ee3f6117183dfa1",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "On results/resume, verify and act before Pick this turn. Complete Claim before repairs; respect selection, budgets and stops.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 54,
+      "unit_sha256": "b685b02bc0b27eec4f25c2e6d724125538baecb26fa1262ac9f3ca8090e8fed6",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "On results/resume, verify and act before Pick this turn. Complete Claim before repairs; respect selection, budgets and stops.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "coordinator",
+          "reason": "The instruction addresses the active RUN actor directly; Claim still governs assignments and preflight."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 55,
+      "unit_sha256": "af5bc17a7d1a2bf5e1756f2e2f4ea1c66a8199afaeda14960bf694e1fbedd74d",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "During work, report a change, finding or uncertainty being resolved, at the host's update cadence, and continue after stating the next authorized action.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 55,
+      "unit_sha256": "ef9b407b422284e9317c52377ff7323a7c2f29f7f4c20fdebb9fbeb20823ae29",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Missing authority blocks only affected actions. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "The limit applies to any number of checks awaiting permission, not just a single check."
+        },
+        {
+          "token": "owner",
+          "reason": "Missing authority covers owner approval and other permissions; the owner still decides, as specified under Actionable blocker recovery."
+        }
+      ]
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 56,
+      "unit_sha256": "0a8caf973a10e8b37b6dd238ed38fb95aa5dbc0d252fac22142dc03c32358a1e",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "Report affected actions, evidence and unblock conditions.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 3,
+      "unit_sha256": "22692230c77ffbe77122b2ab2218221d02c96a9febd99b2cd88355bcbbe1b006",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "For `fast`, use `run-card-compact.md`, a shorter form of this card.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 88,
+      "unit_sha256": "0fbbabed54249f90910189d44d51fca2541f2b999b6b1a5bb9f24add30823c2d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Entry state: previous.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 88,
+      "unit_sha256": "d9bff077675f6371d5c94e72b9d2d2511cfbca885d602331512596de6030bb55",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Blank: no charge; no transition resets spent cycles.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 87,
+      "unit_sha256": "0fbbabed54249f90910189d44d51fca2541f2b999b6b1a5bb9f24add30823c2d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Entry state: previous.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 87,
+      "unit_sha256": "d9bff077675f6371d5c94e72b9d2d2511cfbca885d602331512596de6030bb55",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Blank: no charge; no transition resets spent cycles.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 44,
+      "unit_sha256": "e4c33b4bf7f90e831baf91a4c5fb03b10c8acef7a06fb2a47c5fca52549fc4a2",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [footprint.py](footprint.py) | `b60df38d3e2e44482591a2668d7cb0ba777ee9ea3920997b6d0d85ad9cc7454b` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 81,
+      "unit_sha256": "f90fdd24c651c70993ae5ccc3c38c02b51e258b24c45351be5239523b458d8cc",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "For scripts other than `record.py`, `roadmap.py` and `workspace_archive.py`:",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 85,
+      "unit_sha256": "3438e5a1f3371da355626387c5e428d5f2bda3fd066aacaf1d2e2a0d352efee7",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "For `record.py`, `roadmap.py` and `workspace_archive.py`, use an existing supported POSIX environment when needed; the manual record fallback above also remains available.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/communication.md",
+      "line": 19,
+      "unit_sha256": "8a30ead99b19d80ab95958200906c80a46c70037b11b8e0df93c35d9a5f755d6",
+      "disposition": "reworded",
+      "destination": "references/guides/communication.md",
+      "note": "| Destructive/external action or access beyond authorization | Prepare the concrete result. Request missing authorization at the action boundary; defer blocking prompts until feasible authorized work ends. Implementation or recovery does not imply credentials, global installation or restricted access. Reuse specific existing authorization; respect environment restrictions. |",
+      "destination_unit_sha256": null
     }
   ]
 }

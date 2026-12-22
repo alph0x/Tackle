@@ -9,6 +9,16 @@
   ],
   "suites": [
     {
+      "path": "eval/tests/product/roadmap",
+      "files": [
+        "test_roadmap.py"
+      ],
+      "tests": 28,
+      "source": "skills/tackle/scripts/roadmap.py",
+      "category": "product",
+      "purpose": "Roadmap revision history, competing writers, Git visibility, dependencies and exact capacity decisions across moves and plan links."
+    },
+    {
       "path": "eval/tests/product/plan",
       "files": [
         "test_controlled_writing.py",
@@ -391,9 +401,10 @@
         "test_compact_siblings.py",
         "test_compact_sibling_units.py",
         "test_compact_usage_prefix.py",
-        "test_compact_usage_prefix_units.py"
+        "test_compact_usage_prefix_units.py",
+        "test_template_identity.py"
       ],
-      "tests": 298,
+      "tests": 306,
       "source": "eval/migration",
       "category": "product",
       "purpose": "Workspace schema migration, scripts and census refusal. Migration keeps historical record paths, makes citations follow their moved files, leaves links into other workspaces unchanged, reports what history still cites, and keeps the text after a legacy status glyph as a board note. The 10.1 to 10.2 checklist adopts closed-record hashes without a schema change. Compact current-target catalog with retained historical provenance, isolated copy preparation, native and external admission, physical adoption, contention, interrupted recovery and reversible restore; protected schema adapters remain unchanged. Closed-report receipt additions preserve prior bytes, admit only the specifically required missing Complete-report carrier, and reject conflicting values, unrelated edits and fenced or quoted substitutes; owner truth and semantic admission remain separate. Typed nested evidence links survive the compact lifecycle, adapters and interrupted recovery without target reads or alias writes; root, control and required-regular checker inputs stay refused. The installed catalog runs both lint commands with an isolated interpreter that ignores ambient modules. The maintained catalog checker rejects stale installed-script digest rows and accepts an updated archive digest. It rejects superseded historical-file and unit-test instructions with the matching recipe diagnostic. First-verify history matches each installed catalog preparation template with and without a validated State snapshot."
@@ -588,9 +599,10 @@
     {
       "path": "eval/tests/product/run/disk-footprint",
       "files": [
-        "test_footprint.py"
+        "test_footprint.py",
+        "test_archive_refusals.py"
       ],
-      "tests": 55,
+      "tests": 76,
       "source": "skills/tackle/scripts/footprint.py",
       "category": "product",
       "purpose": "Scratch removal only from its positive record: role leftovers caught, unrecorded paths and uncaptured cited evidence refused, links, filesystems and reserved trees never crossed, the free-space floor and archived records compressed and restored exactly against the catalog inventory."
@@ -661,8 +673,8 @@
     },
     {
       "path": "eval/tests/tooling/maintaining/heldout-blind",
-      "files": ["test_heldout_blind_check.py"],
-      "tests": 13,
+      "files": ["test_heldout_blind_check.py", "test_archived_manifest.py"],
+      "tests": 51,
       "source": "maintaining/heldout_blind_check.py",
       "category": "tooling",
       "purpose": "Path-exposure check of a manifest-named reserved set across the graft index, graft cards and Git-visible tree on planted fixtures; no content search."

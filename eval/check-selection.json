@@ -1,6 +1,7 @@
 {
   "version": 1,
   "families": [
+    "eval/tests/product/roadmap",
     "eval/tests/product/validator",
     "eval/tests/product/plan",
     "eval/tests/product/run/card",
@@ -56,6 +57,12 @@
     "eval/tests/product/readiness"
   ],
   "rules": [
+    {
+      "patterns": ["skills/tackle/scripts/roadmap.py", "skills/tackle/references/guides/roadmap.md", "skills/tackle/references/guides/invocation.md", "eval/tests/product/roadmap/**"],
+      "families": ["eval/tests/product/roadmap"],
+      "exclude": [],
+      "reason": "Versioned roadmap entry point, documented operations and their CLI and core regressions."
+    },
     {
       "patterns": [
         "eval/plan/**",
@@ -1208,7 +1215,7 @@
       "reason": "Differential mutation check, its relevance mapping, its changed-function helper and the rule text its tests read."
     },
     {
-      "patterns": ["maintaining/heldout_blind_check.py"],
+      "patterns": ["maintaining/heldout_blind_check.py", "skills/tackle/scripts/workspace_archive.py"],
       "families": ["eval/tests/tooling/maintaining/heldout-blind"],
       "exclude": [],
       "reason": "Held-out path-exposure checking."

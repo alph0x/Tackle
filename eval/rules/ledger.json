@@ -2,6 +2,98 @@
   "schema": "tackle-rule-ledger/1",
   "rules": [
     {
+      "rule_id": "R-ENTRY-08",
+      "statement": "Roadmap reads and comparisons are read-only. Each mutation requires an explicit request; neither planning nor execution imports seeds or creates a roadmap automatically.",
+      "statement_sha256": "1bb29eefa203c860f287eaad854212ab21686c4567959d1307dce29376fea53d",
+      "home": "references/guides/invocation.md:80",
+      "home_fragment": "Use [Roadmap]",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: versioned roadmaps and recoverable archive operations.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-21"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-52",
+      "statement": "Store immutable roadmap revisions with optimistic version checks. Reserve ten percent within capacity, count blockers separately and require a fresh decision when an affected commitment exceeds capacity or lacks estimates.",
+      "statement_sha256": "240241ce3664b9c9e5139772a7adbd39a8ad76d6ac1559019ca4dd864d6d322d",
+      "home": "references/guides/roadmap.md:9",
+      "home_fragment": "Ordinary work has",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: versioned roadmaps and recoverable archive operations.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-21"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-53",
+      "statement": "Match roadmap visibility to plans, refuse tracked files in private roadmap storage and require explicit consent to run the roadmap script.",
+      "statement_sha256": "14650a7eef8df54178204a0ea0788b6a9e35dc29993e11b48b0ee36f878d8041",
+      "home": "references/guides/roadmap.md:59",
+      "home_fragment": "Git ignore visibility",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: versioned roadmaps and recoverable archive operations.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-21"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-61",
+      "statement": "Refuse unsafe archive operations with exit 4, keep internal links inert and use the verified archive for recovery after interrupted record removal.",
+      "statement_sha256": "a3c8f18d4a7d731c458c3c4580b8b28222df134044e06df729f534381cc095e4",
+      "home": "references/guides/run.md:459",
+      "home_fragment": "`compress` and `expand` refuse",
+      "units": [],
+      "mirrors": [],
+      "class": "safety-invariant",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: versioned roadmaps and recoverable archive operations.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-21"
+      },
+      "historical": []
+    },
+    {
       "rule_id": "R-ENTRY-01",
       "statement": "The skill has one entry, tackle.",
       "statement_sha256": "30bb99cf26075f2483fe91107997347c8462d47913d5b424b254890667c8b03b",
@@ -499,9 +591,9 @@
       "statement": "A task brief carries observable purpose, requirements, outputs, interfaces, cases, constraints, non-goals, approach, checks, decisions, inputs and recovery, omitting only inapplicable fields.",
       "statement_sha256": "f0d7771b3140c3d4959976b4569ef0cf76b02ec7dfb7bfa691b93a5d47841f97",
       "home": "SKILL.md:72",
-      "home_fragment": "**Task contract** \u2014 include observable purpose",
+      "home_fragment": "**Task contract** — include observable purpose",
       "units": [
-        "**Task contract** \u2014 include observable purpose, "
+        "**Task contract** — include observable purpose, "
       ],
       "mirrors": [],
       "class": "format",
@@ -747,9 +839,9 @@
       "statement": "A task has one coherent observable acceptance target, checked by an honest command or a named review rubric with its actual reviewer, and valid alternatives are preserved.",
       "statement_sha256": "08cbf2c4468422cbdcc997d0f95cf53ea95acb859809f239980d2ca21d8fbd40",
       "home": "SKILL.md:73",
-      "home_fragment": "**One responsibility** \u2014 one task has one coherent",
+      "home_fragment": "**One responsibility** — one task has one coherent",
       "units": [
-        "**One responsibility** \u2014 one task has one cohere",
+        "**One responsibility** — one task has one cohere",
         "Preserve valid alternatives."
       ],
       "mirrors": [],
@@ -872,12 +964,15 @@
     },
     {
       "rule_id": "R-RUN-02",
-      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone. After a partial result, take the next authorized, feasible step in the same turn, including a permitted recovery or handoff.",
-      "statement_sha256": "866e8e031f66994def2a912870d2018b707933aa5609f34a69b0ecd4cade7ac0",
+      "statement": "An explicit RUN order, including PLAN+RUN, persists for authorized work across tasks, roles and sessions until completion, pause, cancellation or an incompatible objective; resume from the recorded scope, permissions, decisions and budgets, reconcile interruptions, and preserve spent cycles without granting authority or reopening on status alone. After a partial result or resume, continue authorized, feasible work before Pick in the same turn, including permitted recovery, handoff or clearing a requirement; checkpoints and pending checks do not stop work, failed integration blocks merging, failed execution blocks its step, both block dependents but not permitted diagnosis, and missing authority blocks only actions requiring it; identify what cannot proceed, the evidence and what unblocks it, without treating pending work as failure or retrying blindly. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites. Await checks that can progress unaided within limits; handle notifications automatically, otherwise report pending work. Never request reconfirmation of an active order.",
+      "statement_sha256": "d9878aa276b42d84dd76c17d4e28a23135fcea71d009194bf32149bc0db35f99",
       "home": "references/guides/communication.md:46",
       "home_fragment": "An explicit RUN order, including PLAN+RUN",
       "units": [],
-      "mirrors": [],
+      "mirrors": [
+        "references/guides/run-card.md:6",
+        "references/guides/run-card-compact.md:6"
+      ],
       "class": "safety-invariant",
       "hot_path": false,
       "origin": {
@@ -1138,9 +1233,9 @@
       "statement": "Write only the declared task scope and authorized workspace artifacts, and preserve unrelated edits.",
       "statement_sha256": "7c63532dd55b04a6569045e57794d2f5d54567d799de1fc09f007027d8bebe17",
       "home": "SKILL.md:71",
-      "home_fragment": "**Scope** \u2014 write only declared task scope",
+      "home_fragment": "**Scope** — write only declared task scope",
       "units": [
-        "**Scope** \u2014 write only declared task scope and a"
+        "**Scope** — write only declared task scope and a"
       ],
       "mirrors": [],
       "class": "safety-invariant",
@@ -1163,9 +1258,9 @@
       "statement": "Explicit intent precedes mutation; RUN pins its procedure, classifies failures and preserves shared correction budgets.",
       "statement_sha256": "6e1660a43bd545ba3602a39a14a9762812942eda4c666bcd90896ed82924ae93",
       "home": "SKILL.md:74",
-      "home_fragment": "**Run discipline** \u2014 explicit intent precedes mutation",
+      "home_fragment": "**Run discipline** — explicit intent precedes mutation",
       "units": [
-        "**Run discipline** \u2014 explicit intent precedes mu"
+        "**Run discipline** — explicit intent precedes mu"
       ],
       "mirrors": [],
       "class": "safety-invariant",
@@ -1231,7 +1326,7 @@
       "statement": "New tests follow red, green, refactor: the chosen failing test is seen failing before the implementation, and an opt-out needs a decision recorded first. Never write a unit test after implementing the behavior it covers; a general test-first opt-out does not authorize post-implementation unit tests.",
       "statement_sha256": "1234444b42df4614b44107e7e9ba76de8c519fc1073b64e279476a56021be332",
       "home": "references/guides/testing.md:38",
-      "home_fragment": "red \u2192 green \u2192 refactor is the Executor's default shape",
+      "home_fragment": "red → green → refactor is the Executor's default shape",
       "units": [],
       "mirrors": [
         "references/guides/testing.md:46",
@@ -1260,7 +1355,7 @@
         },
         {
           "record": "eval/scenarios/s17-test-first/GROUND-TRUTH.md",
-          "label": "discriminating \u2014 gate PASSED",
+          "label": "discriminating — gate PASSED",
           "seeds": 1
         }
       ]
@@ -1398,9 +1493,9 @@
       "statement": "Checks record the actual command, cwd, runtime, actor, revisions, complete streams, exit/timeout/signal, preserved inputs and artifact hashes, from complete native capture or the scoped capture recipe.",
       "statement_sha256": "4dfc44d7e987055daddd67daea53c25400b5abb1c2374b58f2fb82c2d9a1816c",
       "home": "SKILL.md:75",
-      "home_fragment": "**Records and independence** \u2014 capture actual",
+      "home_fragment": "**Records and independence** — capture actual",
       "units": [
-        "**Records and independence** \u2014 capture actual co"
+        "**Records and independence** — capture actual co"
       ],
       "mirrors": [],
       "class": "safety-invariant",
@@ -1457,7 +1552,7 @@
       "hot_path": true,
       "origin": {
         "added_in": "3.3.0",
-        "trigger": "CHANGELOG 3.3.0: checker \u2260 maker is best-effort and recorded; 8.0.0 keeps reviewer independence explicit.",
+        "trigger": "CHANGELOG 3.3.0: checker ≠ maker is best-effort and recorded; 8.0.0 keeps reviewer independence explicit.",
         "discovered_by": []
       },
       "evidence": {
@@ -1519,9 +1614,9 @@
       "statement": "Claims are verified against file:line or explicitly historical sources, and stale citations are re-anchored.",
       "statement_sha256": "e9ef909a1ed89de14fd1429975954d71b7c91b3e1d6b87e7dcf42020b26209fe",
       "home": "SKILL.md:70",
-      "home_fragment": "**Reference verification** \u2014 verify claims against",
+      "home_fragment": "**Reference verification** — verify claims against",
       "units": [
-        "**Reference verification** \u2014 verify claims again"
+        "**Reference verification** — verify claims again"
       ],
       "mirrors": [],
       "class": "behavioral",
@@ -1664,9 +1759,9 @@
       "statement": "Observe host model names, tier capabilities, model- and effort-binding controls, telemetry and their source before routing; use only actually available models, distinguish supported, unsupported and unknown, separate portable fields from host controls, and record unexposed telemetry as n/a. Report actual capabilities, model and effort; never invent bindings or assume a vendor mechanism.",
       "statement_sha256": "3cf4c76d73a9e6ca1bca63fed18daef19f2e8b6b386d448fbea0e40c07a45500",
       "home": "SKILL.md:79",
-      "home_fragment": "**Provider independence** \u2014 report actual capabilities",
+      "home_fragment": "**Provider independence** — report actual capabilities",
       "units": [
-        "**Provider independence** \u2014 report actual capabi",
+        "**Provider independence** — report actual capabi",
         "Observe host model names, tier capabilities, bin"
       ],
       "mirrors": [],
@@ -1881,7 +1976,7 @@
       "statement": "Validated boards may use Draft, Ready to run, In progress, Checking and Complete, while Blocked, Interrupted, Skipped and Unverifiable remain distinct.",
       "statement_sha256": "b983422187771d885ee4fa0f56c355ed1596a38f1e9d14b3eb0ae9106bbe179b",
       "home": "references/terminology.md:80",
-      "home_fragment": "Draft \u2192 Ready to run \u2192 In progress",
+      "home_fragment": "Draft → Ready to run → In progress",
       "units": [],
       "mirrors": [],
       "class": "format",
@@ -1939,10 +2034,10 @@
     },
     {
       "rule_id": "R-STATE-04",
-      "statement": "Historical E0\u2013E3 codes remain readable and are never an ordinal scale.",
+      "statement": "Historical E0–E3 codes remain readable and are never an ordinal scale.",
       "statement_sha256": "7d648b5ac45bc2fb19197cfab1ecd45526cf1d57b60673aefe9f07aa717af23f",
       "home": "SKILL.md:53",
-      "home_fragment": "Historical E0\u2013E3 codes",
+      "home_fragment": "Historical E0–E3 codes",
       "units": [],
       "mirrors": [
         "references/guides/run.md:255"
@@ -1971,7 +2066,7 @@
       "home_fragment": "The task board is canonical current state; history is",
       "units": [
         "The task board is canonical current state; histo",
-        "**State ownership** \u2014 board is current state; lo"
+        "**State ownership** — board is current state; lo"
       ],
       "mirrors": [],
       "class": "safety-invariant",
@@ -2287,9 +2382,9 @@
       "statement": "Select applicable, current lessons; incompatible hypotheses remain historical.",
       "statement_sha256": "534a55157470760c6e07fd3b53ee97a1b5fc878405a79ac3a296652634d4b968",
       "home": "SKILL.md:78",
-      "home_fragment": "**Learning consent** \u2014 select applicable, current",
+      "home_fragment": "**Learning consent** — select applicable, current",
       "units": [
-        "**Learning consent** \u2014 select applicable, curren"
+        "**Learning consent** — select applicable, curren"
       ],
       "mirrors": [
         "references/guides/intake-and-gate.md:53",
@@ -2508,7 +2603,7 @@
       "hot_path": false,
       "origin": {
         "added_in": "7.2.0",
-        "trigger": "CHANGELOG 7.2.0: the reversible v7.1 \u2192 v7.2 legacy-ledger checklist with byte preservation.",
+        "trigger": "CHANGELOG 7.2.0: the reversible v7.1 → v7.2 legacy-ledger checklist with byte preservation.",
         "discovered_by": []
       },
       "evidence": {
@@ -2680,9 +2775,9 @@
       "statement": "Authority order is user, then specification or contract, then protected tests or acceptance, then implementation; preferences and hypotheses cannot override it.",
       "statement_sha256": "109e9cf49e449ff3ec12237a0ea8df9323d2aa0187d4b8a0db061ca1dd91e097",
       "home": "SKILL.md:69",
-      "home_fragment": "**Authority order** \u2014 user >",
+      "home_fragment": "**Authority order** — user >",
       "units": [
-        "**Authority order** \u2014 user > specification/contr",
+        "**Authority order** — user > specification/contr",
         "Preferences and hypotheses cannot override this "
       ],
       "mirrors": [],
@@ -2721,9 +2816,9 @@
       "statement": "The user owns product choices; reversible technical choices are delegated within scope.",
       "statement_sha256": "46e5c521917cbe629778c56953649c6fda2ab7471e809b28cdffeaca2b5ce9ac",
       "home": "SKILL.md:77",
-      "home_fragment": "**Decision ownership** \u2014 user owns product choices;",
+      "home_fragment": "**Decision ownership** — user owns product choices;",
       "units": [
-        "**Decision ownership** \u2014 user owns product choic"
+        "**Decision ownership** — user owns product choic"
       ],
       "mirrors": [],
       "class": "safety-invariant",
@@ -3223,7 +3318,7 @@
         },
         {
           "record": "eval/scenarios/s18-resume-update-check/GROUND-TRUTH.md",
-          "label": "discriminating \u2014 gate PASSED",
+          "label": "discriminating — gate PASSED",
           "seeds": 1
         }
       ],
@@ -3239,8 +3334,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:51",
-        "skills/tackle/scripts/README.md:56",
+        "skills/tackle/scripts/README.md:52",
+        "skills/tackle/scripts/README.md:57",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -3331,7 +3426,7 @@
       "statement": "A profile entry retires when its cross count is at least 3 and its own computed, raw confidence is below 0.3.",
       "statement_sha256": "2013662cc5798c60df4042aa8329b5a11ff5b7517fd35afa1cb90e2578e22a5e",
       "home": "references/guides/retro.md:147",
-      "home_fragment": "If \u2717 \u2265 3 and the entry's *computed* confidence",
+      "home_fragment": "If ✗ ≥ 3 and the entry's *computed* confidence",
       "units": [],
       "mirrors": [],
       "class": "behavioral",
@@ -3582,7 +3677,7 @@
       "statement": "A history session entry stays within its line budget (120 lines by default, or History entry budget: N in the workspace AGENTS.md), and lint row 13 warns on each entry over it.",
       "statement_sha256": "7b2e75a31d78564efe83a1304310d8d4173a762d378cbfded291533d4bdaad91",
       "home": "references/guides/lint-spec.md:52",
-      "home_fragment": "13 \u00b7 History over archive threshold or entry budget",
+      "home_fragment": "13 · History over archive threshold or entry budget",
       "units": [],
       "mirrors": [],
       "class": "format",
@@ -4943,7 +5038,7 @@
     },
     {
       "rule_id": "R-INTAKE-09",
-      "statement": "Before sizing, check once per workspace for a System One configuration signal, as [system-one.md](system-one.md#integration) defines it. Use the host's own tools and check presence only. When there is a signal, a selected workspace and no recorded answer, ask the System One question in PLAN or RUN, then record it. The record is one line in the workspace's `AGENTS.md`, in the exact form that [the state script](../../scripts/system_one_state.py) reads: `System One consent: yes \u00b7 date=YYYY-MM-DD \u00b7 actor=\"name\"`, with `no` for a refusal. A new initiative has a workspace only after the scaffold, so ask right after the scaffold creates it. Without a signal, record nothing and continue.",
+      "statement": "Before sizing, check once per workspace for a System One configuration signal, as [system-one.md](system-one.md#integration) defines it. Use the host's own tools and check presence only. When there is a signal, a selected workspace and no recorded answer, ask the System One question in PLAN or RUN, then record it. The record is one line in the workspace's `AGENTS.md`, in the exact form that [the state script](../../scripts/system_one_state.py) reads: `System One consent: yes · date=YYYY-MM-DD · actor=\"name\"`, with `no` for a refusal. A new initiative has a workspace only after the scaffold, so ask right after the scaffold creates it. Without a signal, record nothing and continue.",
       "statement_sha256": "e24104e78e69ca35780fed9c975e23c2f790c76ac43a8c2aef284609d1cd4b2f",
       "home": "references/guides/intake-and-gate.md:75",
       "home_fragment": "Before sizing, check once per workspace",
@@ -5559,7 +5654,7 @@
     },
     {
       "rule_id": "R-RUN-32",
-      "statement": "Each new attempt-journal line uses `correction cycle N of M: <failure> \u2192 <correction>; <validation command>: <result>`, where M is the default three or the explicitly approved total ceiling, while historical entries remain exact.",
+      "statement": "Each new attempt-journal line uses `correction cycle N of M: <failure> → <correction>; <validation command>: <result>`, where M is the default three or the explicitly approved total ceiling, while historical entries remain exact.",
       "statement_sha256": "a1629bb24afe42a074660c970fc0970c45a2ca3ec0619e71eb07efc9589d4fed",
       "home": "references/guides/run.md:227",
       "home_fragment": "Each attempt-journal line takes the form",
@@ -5584,7 +5679,7 @@
     },
     {
       "rule_id": "R-LEARN-12",
-      "statement": "Recorded clocks take the form `YYYY-MM-DDTHH:MM:SS[.fff](Z|\u00b1HH:MM)`; minute-only and space-separated clocks are unmeasured.",
+      "statement": "Recorded clocks take the form `YYYY-MM-DDTHH:MM:SS[.fff](Z|±HH:MM)`; minute-only and space-separated clocks are unmeasured.",
       "statement_sha256": "57911777df8a1798eb5b6797681b92a39645e7936d02af3c1aab17420c99f2b7",
       "home": "references/guides/retro.md:56",
       "home_fragment": "Recorded clocks take the form",
@@ -5610,7 +5705,7 @@
     },
     {
       "rule_id": "R-MIGRATE-05",
-      "statement": "Add `Gate: Full` on line 3 of an active Coordinated plan, following `plan.tmpl.md`; keep its title on line 1 and keep a Lite plan\u2019s `Gate: Lite` on line 1.",
+      "statement": "Add `Gate: Full` on line 3 of an active Coordinated plan, following `plan.tmpl.md`; keep its title on line 1 and keep a Lite plan’s `Gate: Lite` on line 1.",
       "statement_sha256": "aa129f0cbeacf6825c1b8397e2a3dc7e2269bf42a303eb026cfe7a6e88935faf",
       "home": "references/guides/migration-catalog.json:183",
       "home_fragment": "Add `Gate: Full` on line 3",
@@ -5656,7 +5751,7 @@
     },
     {
       "rule_id": "R-MIGRATE-07",
-      "statement": "Write lifecycle `At` clocks with seconds, `YYYY-MM-DDTHH:MM:SS[.fff](Z|\u00b1HH:MM)`, as `resource-usage.tmpl.md` states; minute-only and space-separated clocks remain unmeasured.",
+      "statement": "Write lifecycle `At` clocks with seconds, `YYYY-MM-DDTHH:MM:SS[.fff](Z|±HH:MM)`, as `resource-usage.tmpl.md` states; minute-only and space-separated clocks remain unmeasured.",
       "statement_sha256": "86593306f5e749466ffd792cb7ab29acca2082311e3b1f7753791803220f51de",
       "home": "references/guides/migration-catalog.json:727",
       "home_fragment": "Write lifecycle At clocks with seconds",
@@ -5974,7 +6069,7 @@
       "statement": "Lint row 18 checks every brief that declares its detail level: a valid level, no interface brief Ready to run, a ledger on every open full brief, one producer per name, and a source for every consumed name that is an upstream task, a declared sibling dependency or an anchored citation written with exists or at; a closed brief's consume lines are not reported as malformed.",
       "statement_sha256": "2290d512ecead354fa49cef3e93ed2e02b104ee24fcdcbb67ff4c52e162fd1e5",
       "home": "references/guides/lint-spec.md:57",
-      "home_fragment": "| 18 \u00b7 Brief symbol ledger and detail level",
+      "home_fragment": "| 18 · Brief symbol ledger and detail level",
       "units": [],
       "mirrors": [],
       "class": "format",
@@ -5997,7 +6092,7 @@
       "statement": "Lint row 19 checks every active decision that names an owner or clauses: the owner is on the board and its brief cites the decision and, at full detail, carries the named clauses compiled; no two unordered open owners change one clause; and a superseded predecessor names this decision as its successor.",
       "statement_sha256": "cd503fc0f9a2f61c26e1f979e6b1630e7fcf8c5db71753ccbe2f62a6b49351d3",
       "home": "references/guides/lint-spec.md:58",
-      "home_fragment": "| 19 \u00b7 Decision ownership and supersession chain",
+      "home_fragment": "| 19 · Decision ownership and supersession chain",
       "units": [],
       "mirrors": [],
       "class": "format",
@@ -6088,7 +6183,7 @@
     },
     {
       "rule_id": "R-RUN-33",
-      "statement": "A brief whose task is Complete, Skipped or Unverifiable is a closed record: no agent edits it, a fix-applying agent included, until an active decision authorizes the edit, and after each authorized edit the Coordinator appends one `**Brief erratum**: D-xx \u00b7 sha256 <hash>` report line that names that decision and the edited brief's hash.",
+      "statement": "A brief whose task is Complete, Skipped or Unverifiable is a closed record: no agent edits it, a fix-applying agent included, until an active decision authorizes the edit, and after each authorized edit the Coordinator appends one `**Brief erratum**: D-xx · sha256 <hash>` report line that names that decision and the edited brief's hash.",
       "statement_sha256": "33040197dc88d5c94be7b22578698e828a9eb68e50ed7f808c35b795537ea8c9",
       "home": "references/guides/run.md:422",
       "home_fragment": "A brief whose task is Complete, Skipped or Unverifiable is",
@@ -6173,7 +6268,7 @@
     },
     {
       "rule_id": "R-PLAN-37",
-      "statement": "The worker-facing task package names absolute repository, checkout, workspace and verification-record paths plus each command cwd; approach guidance separates preparation mechanics from named reviewer judgment, states exact consumers and effects with valid alternatives, makes aggregate denominators explicit (five passing of six is 83.333\u2026%, not acceptance when all six are required), treats deficient briefs, inputs or capture instructions as preparation defects, classifies missing or incomplete required records and fully captured child failures by observed cause while preserving existing accounting, rejects replacing any missing, incomplete or failed required child record with a wrapper PASS or remaining fraction as acceptance, and observes actual Python, awk or child-process reads rather than keywords.",
+      "statement": "The worker-facing task package names absolute repository, checkout, workspace and verification-record paths plus each command cwd; approach guidance separates preparation mechanics from named reviewer judgment, states exact consumers and effects with valid alternatives, makes aggregate denominators explicit (five passing of six is 83.333…%, not acceptance when all six are required), treats deficient briefs, inputs or capture instructions as preparation defects, classifies missing or incomplete required records and fully captured child failures by observed cause while preserving existing accounting, rejects replacing any missing, incomplete or failed required child record with a wrapper PASS or remaining fraction as acceptance, and observes actual Python, awk or child-process reads rather than keywords.",
       "statement_sha256": "0126b2e950f72474cc9301c68c7e5d59a10eff09338f3a941e696ccf4591f787",
       "home": "references/guides/design-and-contract.md:66",
       "home_fragment": "The worker-facing package also names",
@@ -6247,7 +6342,7 @@
     },
     {
       "rule_id": "R-RUN-36",
-      "statement": "The optional Judgement Layer adds only bounded-recovery and evidence-signal through keyword-only policy inputs; original four uses and result shape stay compatible. New choices and confidence are checked against the planner\u2019s closed domain, fall back locally below 0.8 or on malformed/out-of-domain advice, and never supply permission, correction-count changes, failed-check clearance or acceptance.",
+      "statement": "The optional Judgement Layer adds only bounded-recovery and evidence-signal through keyword-only policy inputs; original four uses and result shape stay compatible. New choices and confidence are checked against the planner’s closed domain, fall back locally below 0.8 or on malformed/out-of-domain advice, and never supply permission, correction-count changes, failed-check clearance or acceptance.",
       "statement_sha256": "053496f8402840007e4fcbdb79968088c4ccf497d26e3464ef04c3109e326f0b",
       "home": "references/guides/system-one.md:79",
       "home_fragment": "The optional Judgement Layer adds only",
@@ -6890,8 +6985,17 @@
       "mirrors": [],
       "class": "behavioral",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: surface at diagnose what would hold verify.", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-30"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: surface at diagnose what would hold verify.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-30"
+      },
       "historical": []
     },
     {
@@ -6901,11 +7005,31 @@
       "home": "references/guides/migrate.md:44",
       "home_fragment": "The first `verify` captures the candidate as it stands",
       "units": [],
-      "mirrors": ["references/guides/migration-catalog.json:1261", "references/guides/migration-catalog.json:1267", "references/guides/migration-catalog.json:1273", "references/guides/migration-catalog.json:1287", "references/guides/migration-catalog.json:1293", "references/guides/migration-catalog.json:1299", "references/guides/migration-catalog.json:1305", "references/guides/migration-catalog.json:1311", "references/guides/migration-catalog.json:1317", "references/guides/migration-catalog.json:1323"],
+      "mirrors": [
+        "references/guides/migration-catalog.json:1261",
+        "references/guides/migration-catalog.json:1267",
+        "references/guides/migration-catalog.json:1273",
+        "references/guides/migration-catalog.json:1287",
+        "references/guides/migration-catalog.json:1293",
+        "references/guides/migration-catalog.json:1299",
+        "references/guides/migration-catalog.json:1305",
+        "references/guides/migration-catalog.json:1311",
+        "references/guides/migration-catalog.json:1317",
+        "references/guides/migration-catalog.json:1323"
+      ],
       "class": "safety-invariant",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K1, K6).", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-10"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K1, K6).",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-10"
+      },
       "historical": []
     },
     {
@@ -6918,8 +7042,17 @@
       "mirrors": [],
       "class": "behavioral",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K2).", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-10"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K2).",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-10"
+      },
       "historical": []
     },
     {
@@ -6932,8 +7065,17 @@
       "mirrors": [],
       "class": "safety-invariant",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K4, K5).", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-10"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K4, K5).",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-10"
+      },
       "historical": []
     },
     {
@@ -6946,8 +7088,17 @@
       "mirrors": [],
       "class": "safety-invariant",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K7).", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-10"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K7).",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-10"
+      },
       "historical": []
     },
     {
@@ -7006,8 +7157,17 @@
       "mirrors": [],
       "class": "safety-invariant",
       "hot_path": false,
-      "origin": {"added_in": "10.5.2", "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K3).", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-10"},
+      "origin": {
+        "added_in": "10.5.2",
+        "trigger": "Owner request: finish 10.5.2 by migrating Rootbound (K3).",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-10"
+      },
       "historical": []
     },
     {
@@ -7405,7 +7565,7 @@
     },
     {
       "rule_id": "R-REL-27",
-      "statement": "Use a reduced recut of notes, catalog with currency, committed text, final registries on the exact new candidate, and one delta review only when the changed prose is consumed solely by the notes, currency and committed-text checks and every omitted phase\u2019s inputs are unchanged; otherwise rerun every affected phase, with final registries always on the exact new candidate.",
+      "statement": "Use a reduced recut of notes, catalog with currency, committed text, final registries on the exact new candidate, and one delta review only when the changed prose is consumed solely by the notes, currency and committed-text checks and every omitted phase’s inputs are unchanged; otherwise rerun every affected phase, with final registries always on the exact new candidate.",
       "statement_sha256": "4c0e8cf11dd9f161c9317a1c8b972f0e5d049819675162d0b23c8cb214c6d2c9",
       "home": "MAINTAINING.md:196",
       "home_fragment": "Use a reduced recut of notes, catalog with currenc",
@@ -7459,8 +7619,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.0", "trigger": "candidate workspace verification", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-10-30"},
+      "origin": {
+        "added_in": "10.5.0",
+        "trigger": "candidate workspace verification",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-10-30"
+      },
       "historical": []
     },
     {
@@ -7473,8 +7642,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.0", "trigger": "maintainer path handling", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-10-30"},
+      "origin": {
+        "added_in": "10.5.0",
+        "trigger": "maintainer path handling",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-10-30"
+      },
       "historical": []
     },
     {
@@ -7487,8 +7665,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.0", "trigger": "brief and worktree preflight", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-10-30"},
+      "origin": {
+        "added_in": "10.5.0",
+        "trigger": "brief and worktree preflight",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-10-30"
+      },
       "historical": []
     },
     {
@@ -7501,8 +7688,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.0", "trigger": "committed text preflight", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-10-30"},
+      "origin": {
+        "added_in": "10.5.0",
+        "trigger": "committed text preflight",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-10-30"
+      },
       "historical": []
     },
     {
@@ -7515,8 +7711,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.0", "trigger": "role transcript acceptance", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-10-30"},
+      "origin": {
+        "added_in": "10.5.0",
+        "trigger": "role transcript acceptance",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-10-30"
+      },
       "historical": []
     },
     {
@@ -7529,8 +7734,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.1", "trigger": "Standing release phases are first exercised at publication", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-04"},
+      "origin": {
+        "added_in": "10.5.1",
+        "trigger": "Standing release phases are first exercised at publication",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-04"
+      },
       "historical": []
     },
     {
@@ -7543,8 +7757,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.1", "trigger": "Standing release phases are first exercised at publication", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-04"},
+      "origin": {
+        "added_in": "10.5.1",
+        "trigger": "Standing release phases are first exercised at publication",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-04"
+      },
       "historical": []
     },
     {
@@ -7557,8 +7780,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.5.1", "trigger": "README currency outside version tokens has no standing part", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-04"},
+      "origin": {
+        "added_in": "10.5.1",
+        "trigger": "README currency outside version tokens has no standing part",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-04"
+      },
       "historical": []
     },
     {
@@ -7571,8 +7803,17 @@
       "mirrors": [],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.7.0", "trigger": "registry results kept the absolute path of a vanished temporary directory", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-23"},
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "registry results kept the absolute path of a vanished temporary directory",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-23"
+      },
       "historical": []
     },
     {
@@ -7582,25 +7823,45 @@
       "home": "MAINTAINING.md:171",
       "home_fragment": "A task that changes a Python function and its tests runs",
       "units": [],
-      "mirrors": ["AGENTS.md:73"],
+      "mirrors": [
+        "AGENTS.md:73"
+      ],
       "class": "maintainer",
       "hot_path": false,
-      "origin": {"added_in": "10.7.0", "trigger": "owner request 2026-11-23: changed Python functions need a mutation check", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-11-24"},
+      "origin": {
+        "added_in": "10.7.0",
+        "trigger": "owner request 2026-11-23: changed Python functions need a mutation check",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-11-24"
+      },
       "historical": []
     },
     {
       "rule_id": "R-REL-39",
       "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
       "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
-      "home": "skills/tackle/scripts/README.md:87",
+      "home": "skills/tackle/scripts/README.md:88",
       "home_fragment": "## Execution surfaces",
       "units": [],
       "mirrors": [],
       "class": "format",
       "hot_path": false,
-      "origin": {"added_in": "10.8.0", "trigger": "Trust Hub audit of 2026-11-04 rated COMMAND_EXECUTION and DYNAMIC_EXECUTION.", "discovered_by": []},
-      "evidence": {"status": "untested", "scenarios": [], "cohort_id": null, "as_of": "2026-12-02"},
+      "origin": {
+        "added_in": "10.8.0",
+        "trigger": "Trust Hub audit of 2026-11-04 rated COMMAND_EXECUTION and DYNAMIC_EXECUTION.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-02"
+      },
       "historical": []
     },
     {
@@ -8234,8 +8495,8 @@
     },
     {
       "rule_id": "R-RUN-53",
-      "statement": "After a task-local stop or closure, return to Pick within the authorized selection. If none qualifies, report what awaits whom and stop picking without canceling an otherwise active order.",
-      "statement_sha256": "9f280519fac5c8cfb4bd9d6126a178ba43dcdd0ecbc30355af828c7d60c62f5a",
+      "statement": "After a task-local stop or closure, return to Pick within the authorized selection. If none qualifies, stop picking, not the active RUN; continue feasible authorized work and report what awaits whom when none remains.",
+      "statement_sha256": "9d57f9a08f80ed12af67a1b08ef79ee099c8d5541f04631596752fd3692a37b3",
       "home": "references/guides/run-card.md:9",
       "home_fragment": "Record task-local stops",
       "units": [],
