@@ -285,11 +285,53 @@ class CompactMigrationTests(unittest.TestCase):
             shutil.copytree(lab, parent / (self._testMethodName + '-' + uuid.uuid4().hex), symlinks=True)
 
     def template_key(self, helper, setup, arguments):
-        """Identity of a template's inputs: helper, source tree, extra arguments and installed tree."""
+        """Identify the real source fixture and the installation without copying the installation."""
         with tempfile.TemporaryDirectory(prefix='tackle-compact-key-') as scratch:
-            installed, source, _ = setup(Path(scratch).resolve())
+            lab = Path(scratch).resolve()
+            _, source, _ = setup(lab, install=False)
+            installed_identity = self.installed_tree_sha(lab)
             return (helper, tree_sha(source), tuple(sorted((name, repr(value)) for name, value in arguments.items())),
-                    tree_sha(installed))
+                    installed_identity)
+
+    def check_installation(self, directory):
+        self.assertTrue((directory / 'scripts/migrate/compact.py').is_file(), 'unavailable consumer: compact.py')
+        self.assertTrue((directory / 'references/guides/migration-catalog.json').is_file(), 'unavailable catalog')
+        for name, value in ADAPTER_PINS.items():
+            self.assertEqual(digest((directory / 'scripts/migrate' / name).read_bytes()), value)
+
+    def installed_tree_sha(self, lab):
+        original = current_root(ROOT)
+        self.check_installation(original)
+
+        def copied_identity():
+            with tempfile.TemporaryDirectory(dir=lab) as scratch:
+                return tree_sha(self.install(Path(scratch)))
+
+        for name in ('scripts', 'references'):
+            if (original / name).is_symlink():
+                return copied_identity()
+
+        inventories = {}
+        for name in ('scripts', 'references'):
+            entries = inventory(original / name)
+            if any(entry['type'] == 'symlink' for entry in entries.values()):
+                return copied_identity()
+            inventories[name] = entries
+
+        with tempfile.TemporaryDirectory(dir=lab) as scratch:
+            skill_dir = Path(scratch)
+            shutil.copyfile(original / 'SKILL.md', skill_dir / 'SKILL.md')
+            entries = inventory(skill_dir)
+        for name in ('scripts', 'references'):
+            directory = original / name
+            entries[name] = {
+                'type': 'directory',
+                'mode': stat.S_IMODE(directory.stat().st_mode),
+                'sha256': None,
+            }
+            for relative, entry in inventories[name].items():
+                entries[name + '/' + relative] = entry
+        return digest(canonical(entries))
 
     def build_template(self, key, helper, setup, arguments):
         """Build one template through the unchanged helper, never under a patch or environment override."""
@@ -318,13 +360,13 @@ class CompactMigrationTests(unittest.TestCase):
         TEMPLATES[key] = template
         return template
 
-    def standard_inputs(self, lab):
-        installed = self.install(lab)
+    def standard_inputs(self, lab, install=True):
+        installed = self.install(lab) if install else None
         _, source = self.fixture(lab)
         return installed, source, lab / 'job'
 
-    def snapshot_inputs(self, lab):
-        installed = self.install(lab)
+    def snapshot_inputs(self, lab, install=True):
+        installed = self.install(lab) if install else None
         _, source = self.snapshot_fixture(lab, 'source')
         return installed, source, lab / 'job'
 
@@ -406,15 +448,13 @@ class CompactMigrationTests(unittest.TestCase):
 
     def install(self, lab):
         original = current_root(ROOT)
-        self.assertTrue((original / 'scripts/migrate/compact.py').is_file(), 'unavailable consumer: compact.py')
-        self.assertTrue((original / 'references/guides/migration-catalog.json').is_file(), 'unavailable catalog')
+        self.check_installation(original)
         installed = lab / 'install'
         installed.mkdir()
         shutil.copyfile(original / 'SKILL.md', installed / 'SKILL.md')
         for name in ('scripts', 'references'):
             shutil.copytree(original / name, installed / name, symlinks=True)
-        for name, value in ADAPTER_PINS.items():
-            self.assertEqual(digest((installed / 'scripts/migrate' / name).read_bytes()), value)
+        self.check_installation(installed)
         return installed
 
     def acceptance_command(self, text, replacement=None):

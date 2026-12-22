@@ -26,8 +26,8 @@ NANOID_LINK = f'verification-records/{FIXTURE_TASK_6}/baseline/node_modules/.bin
 
 def nanoid_inputs(h):
     """Installed tree, project source and job path of the nanoid fixture, for a template that is built once."""
-    def setup(lab):
-        installed = h.install(lab)
+    def setup(lab, install=True):
+        installed = h.install(lab) if install else None
         (project, source) = h.fixture(lab, 'source')
         nanoid(source)
         return (installed, source, lab / 'job')
