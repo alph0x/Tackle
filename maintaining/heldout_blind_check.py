@@ -10,6 +10,7 @@ import os
 import posixpath
 import subprocess
 import sys
+from pathlib import Path
 
 SCHEMA = 'tackle.heldout-reserved.v1'
 
@@ -18,7 +19,107 @@ class InputError(Exception):
     pass
 
 
+def check_path_components(path, diagnostic):
+    """Reject symlinks in a path, except macOS's three system aliases."""
+    path = Path(path)
+    for component in (*reversed(path.parents), path):
+        try:
+            if component.is_symlink():
+                name = str(component)
+                allowed = (
+                    sys.platform == 'darwin'
+                    and name in ('/var', '/tmp', '/etc')
+                    and os.path.abspath(os.path.join('/', os.readlink(name)))
+                    == '/private' + name
+                )
+                if not allowed:
+                    raise InputError(diagnostic)
+        except OSError:
+            raise InputError(diagnostic)
+
+
+def reject_plan_aliases(segments):
+    """Reject alternate casing of reserved plan directory prefixes."""
+    entry = '/'.join(segments) + '/'
+    for prefix in ('docs/plans/', 'docs/plans/.archive/'):
+        if entry.casefold().startswith(prefix) and not entry.startswith(prefix):
+            raise InputError('archive path is ambiguous')
+
+
+def plan_directory(repo, entry, number):
+    walked = repo
+    parts = entry.split('/')
+    for segment in parts:
+        walked = os.path.join(walked, segment)
+        if os.path.islink(walked):
+            raise InputError('manifest entry %d has a symlink component' % number)
+        if not os.path.lexists(walked):
+            return False
+        if not os.path.isdir(walked):
+            raise InputError('manifest entry %d is not a directory under the repository' % number)
+    return True
+
+
+def resolve_plan(repo, entry, segments, number):
+    physical_spelling = len(segments) >= 4 and segments[2] == '.archive'
+    id_index = 3 if physical_spelling else 2
+    if len(segments) <= id_index:
+        return None
+
+    import workspace_archive
+
+    plan_id = segments[id_index]
+    if not workspace_archive.ID_RE.fullmatch(plan_id) or plan_id in workspace_archive.RESERVED:
+        if physical_spelling:
+            raise InputError('archive path is ambiguous')
+        return None
+
+    original = 'docs/plans/' + plan_id
+    archived = 'docs/plans/.archive/' + plan_id
+    suffix = segments[id_index + 1:]
+
+    # Check every ancestor before the archive helpers inspect metadata.
+    if not plan_directory(repo, 'docs/plans', number):
+        raise InputError('manifest entry %d is not a directory under the repository' % number)
+    archive_parent = plan_directory(repo, 'docs/plans/.archive', number)
+    original_exists = plan_directory(repo, original, number)
+    archive_exists = plan_directory(repo, archived, number) if archive_parent else False
+    if original_exists and archive_exists:
+        raise InputError('archive path is ambiguous')
+
+    try:
+        root = Path(repo)
+        catalog, _, _ = workspace_archive._read_catalog(root)
+        if workspace_archive._pending(root):
+            raise InputError('archive transaction is pending')
+    except (OSError, ValueError) as error:
+        raise InputError('archive metadata error (%s)' % type(error).__name__)
+
+    record = catalog['entries'].get(plan_id)
+    if record is None or record['state'] == 'active':
+        if physical_spelling or archive_exists:
+            raise InputError('archive path is ambiguous')
+        if not plan_directory(repo, entry, number):
+            raise InputError('manifest entry %d is not a directory under the repository' % number)
+        return [entry]
+
+    if original_exists or not archive_exists:
+        raise InputError('archive path is ambiguous')
+    if suffix:
+        row = record['inventory'].get('/'.join(suffix))
+        if row is None or row['kind'] != 'directory':
+            raise InputError('archive inventory does not identify a directory')
+    tail = '/' + '/'.join(suffix) if suffix else ''
+    historical = original + tail
+    physical = archived + tail
+    if not plan_directory(repo, physical, number):
+        raise InputError('manifest entry %d is not a directory under the repository' % number)
+    return [historical, physical]
+
+
 def load_manifest(repo, path):
+    path = os.path.abspath(path)
+    check_path_components(path, 'manifest unreadable (symlink or inaccessible path)')
     try:
         with open(path, encoding='utf-8') as handle:
             data = json.load(handle)
@@ -29,6 +130,7 @@ def load_manifest(repo, path):
     reserved = data.get('reserved')
     if not isinstance(reserved, list) or not reserved:
         raise InputError('manifest reserved list is missing or empty')
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills/tackle/scripts'))
     entries = []
     for number, raw in enumerate(reserved, 1):
         if not isinstance(raw, str) or not raw:
@@ -39,15 +141,17 @@ def load_manifest(repo, path):
         segments = entry.split('/')
         if any(segment in ('', '.', '..') for segment in segments):
             raise InputError('manifest entry %d has an empty, . or .. segment' % number)
-        walked = repo
-        for segment in segments:
-            walked = os.path.join(walked, segment)
-            if os.path.islink(walked):
-                raise InputError('manifest entry %d has a symlink component' % number)
-        if not os.path.isdir(walked):
-            raise InputError('manifest entry %d is not a directory under the repository' % number)
-        if entry not in entries:
-            entries.append(entry)
+        reject_plan_aliases(segments)
+        is_plan = (len(segments) >= 3 and segments[:2] == ['docs', 'plans']
+                   and (segments[2] != '.archive' or len(segments) >= 4))
+        resolved = resolve_plan(repo, entry, segments, number) if is_plan else None
+        if resolved is None:
+            if not plan_directory(repo, entry, number):
+                raise InputError('manifest entry %d is not a directory under the repository' % number)
+            resolved = [entry]
+        for candidate in resolved:
+            if candidate not in entries:
+                entries.append(candidate)
     return entries
 
 
@@ -61,7 +165,11 @@ def inside(path, entry):
 
 
 def load_index_paths(repo):
-    wiring = os.path.join(repo, 'graft', '.graph', 'wiring.json')
+    wiring = repo
+    for component in ('graft', '.graph', 'wiring.json'):
+        wiring = os.path.join(wiring, component)
+        if os.path.islink(wiring):
+            raise InputError('graft index contains a symlink')
     try:
         with open(wiring, encoding='utf-8') as handle:
             data = json.load(handle)
@@ -81,43 +189,71 @@ def load_index_paths(repo):
 
 def count_cards(repo, entry):
     """Count files under graft/<entry>/ without following links; a linked path counts as one."""
-    walked = os.path.join(repo, 'graft')
-    for segment in entry.split('/'):
-        walked = os.path.join(walked, segment)
-        if os.path.islink(walked):
-            return 1
-    if not os.path.isdir(walked):
-        return 0
-    total = 0
-    for top, dirs, files in os.walk(walked, followlinks=False):
-        total += len(files)
-        total += sum(1 for name in dirs if os.path.islink(os.path.join(top, name)))
-    return total
+    import stat
 
-
-def load_tree_paths(repo):
-    env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+    walked = repo
+    exact = os.path.join(repo, 'graft', entry)
     try:
-        done = subprocess.run(
-            ['git', '-C', repo, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-            capture_output=True, env=env)
+        for segment in ['graft'] + entry.split('/'):
+            walked = os.path.join(walked, segment)
+            try:
+                mode = os.lstat(walked).st_mode
+            except (FileNotFoundError, NotADirectoryError):
+                return 0
+            if stat.S_ISLNK(mode):
+                return 1
+            if not stat.S_ISDIR(mode):
+                return int(walked == exact)
+
+        total = 0
+        pending = [walked]
+        while pending:
+            with os.scandir(pending.pop()) as children:
+                for child in children:
+                    if child.is_dir(follow_symlinks=False):
+                        pending.append(child.path)
+                    else:
+                        total += 1
+        return total
     except OSError as error:
-        raise InputError('git could not run (%s)' % type(error).__name__)
-    if done.returncode != 0:
-        raise InputError('git ls-files failed with exit %d' % done.returncode)
-    paths = [normalize(item.decode('utf-8', 'surrogateescape')) for item in done.stdout.split(b'\0') if item]
+        raise InputError('cards unreadable (%s)' % type(error).__name__)
+
+
+def load_tree_paths(repo, entries):
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+
+    def git_ls_files(args):
+        try:
+            done = subprocess.run(
+                ['git', '-C', repo, 'ls-files', '-z'] + args,
+                capture_output=True, env=env)
+        except OSError as error:
+            raise InputError('git could not run (%s)' % type(error).__name__)
+        if done.returncode != 0:
+            raise InputError('git ls-files failed with exit %d' % done.returncode)
+        return done.stdout
+
+    pathspecs = [':(literal)' + entry for entry in entries]
+    candidates = git_ls_files(['--cached', '--others', '--'] + pathspecs)
+    if any(item.rsplit(b'/', 1)[-1].lower() == b'.gitignore'
+           for item in candidates.split(b'\0')):
+        raise InputError('reserved ignore file found')
+
+    output = git_ls_files(['--cached', '--others', '--exclude-standard'])
+    paths = [normalize(item.decode('utf-8', 'surrogateescape')) for item in output.split(b'\0') if item]
     if not paths:
         raise InputError('git listed no visible file')
     return paths
 
 
 def run(repo, manifest):
-    if not os.path.isdir(repo):
-        raise InputError('repository directory does not exist')
     repo = os.path.abspath(repo)
+    check_path_components(repo, 'repository directory does not exist or is a symlink')
+    if not os.path.isdir(repo):
+        raise InputError('repository directory does not exist or is a symlink')
     entries = load_manifest(repo, manifest)
     index_paths = load_index_paths(repo)
-    tree_paths = load_tree_paths(repo)
+    tree_paths = load_tree_paths(repo, entries)
     exposed = []
     for entry in entries:
         found = (
