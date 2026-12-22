@@ -87,6 +87,12 @@ result to the recorded expected and observed result. A PASS string, screenshot, 
 runnable inputs does not make an E2E run repeatable. The artifact's required assertions must propagate
 failure to the native result; changed inputs invalidate the affected result.
 
+## Redundancy review
+
+At each delivery, review affected tests, code and prose within existing acceptance and retro work. For each candidate, record its original consumer and the decision or guarantee that would be lost, a concrete protected fault, a valid alternative, the effects with and without the candidate, evidence, and a reasoned disposition: retain, simplify, consolidate, remove or investigate. Compare the fault and valid alternative before and after any proposed change; compare measured cost only after checking both outcomes. Require evidence of redundancy before removal; retain doubtful cases. There is no quota or automatic deletion.
+
+Examine dynamic calls, commands, templates, recovery and supported versions. Identical test bodies alone do not establish redundancy across historical implementations; preserve distinct faults, consumers and valid alternatives. Retain instructions that contribute reviewer judgment or are the only copy accessible to a role. Require behavioral evidence for security rules, including infrequent ones, and hot paths. The reviewer exercises judgment on the evidence; uncertainty prevents deletion.
+
 ## What this changes in practice
 
 - Serialization checks parse output with the real consumer or assert a round trip over valid

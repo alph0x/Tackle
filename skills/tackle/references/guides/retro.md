@@ -283,6 +283,8 @@ Use one table with the columns Mechanism, Did it run?, Was its output correct?, 
 
 A retro written from an older template has no decision, mechanism or appendix section; treat each as `none`.
 
+Review affected tests, code and prose using the [redundancy review](testing.md#redundancy-review), and carry its candidate dispositions into the existing retro.
+
 ## Where results go
 
 - `docs/plans/<initiative>/retro.md` in the initiative workspace, one per initiative (a partial

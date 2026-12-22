@@ -136,6 +136,8 @@ defect must fail it; merely confirming that a deliberately broken helper produce
 bad output is insufficient. Do not turn this into an exhaustive mutation quota.
 Record what was reviewed statically, what was executed and what remains unproved.
 
+When reviewing affected tests for consolidation or removal, apply the [redundancy review](../skills/tackle/references/guides/testing.md#redundancy-review) and record the evidence and disposition for each candidate.
+
 When consolidating, preserve the input cases, fixtures, failure discrimination,
 positive alternatives and consumers. Identical bodies alone do not establish
 redundancy: historical cohorts exercise different sealed implementations. Their

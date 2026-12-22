@@ -232,7 +232,7 @@ NOT_RESTATED_GROUPS = [
      ("R-COMM-06",)),
     ("stated only in the entry file; the card holds no unit about footers or length targets", ("R-COMM-08",)),
     (_OTHER_GUIDE, (
-        "R-ENTRY-08", "R-PLAN-53", "R-RUN-61",
+        "R-ENTRY-08", "R-PLAN-53", "R-RUN-61", "R-RUN-62",
         "R-PLAN-11", "R-RUN-17", "R-EVID-11", "R-REL-03", "R-RUN-23", "R-INTAKE-08", "R-STATE-12", "R-STATE-14",
         "R-EVID-16", "R-STATUS-11", "R-RUN-24", "R-PLAN-25", "R-INTAKE-11", "R-RUN-28", "R-RUN-33", "R-RUN-34",
         "R-PLAN-36", "R-PLAN-38", "R-EVID-19", "R-RUN-37", "R-EVID-20", "R-STATE-18", "R-STATE-19", "R-MIGRATE-14",
