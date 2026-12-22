@@ -2,6 +2,11 @@
   "schema": "tackle-mutation-relevance/1",
   "entries": [
     {
+      "source": "skills/tackle/scripts/lint.py",
+      "tests": ["eval/tests/product/initiative/test_lint_initiative.py"],
+      "reason": "The shared initiative fixture resolves the installed lint command, not eval/support/lint.py. These rows observe its exit status, diagnostics and link checks without the batch runner’s source pin."
+    },
+    {
       "source": "skills/tackle/scripts/footprint.py",
       "tests": ["eval/tests/product/run/disk-footprint/test_archive_refusals.py"],
       "reason": "The archive refusal tests exercise compress and expand through the shared archived-workspace fixture and check recoverable contents after partial removal."

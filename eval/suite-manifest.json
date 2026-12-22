@@ -9,6 +9,18 @@
   ],
   "suites": [
     {
+      "path": "eval/tests/product/initiative",
+      "files": [
+        "test_initiative.py",
+        "test_lint_initiative.py",
+        "test_lint_runner_initiative.py"
+      ],
+      "tests": 55,
+      "source": "skills/tackle/scripts/initiative.py",
+      "category": "product",
+      "purpose": "Reciprocal parent and child membership, version links, consumer-specific integration evidence, eligibility, writer exclusion and joint closure."
+    },
+    {
       "path": "eval/tests/product/roadmap",
       "files": [
         "test_roadmap.py"

@@ -22243,7 +22243,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -23030,7 +23030,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -23910,7 +23910,7 @@
       "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -23919,7 +23919,7 @@
       "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24258,7 +24258,7 @@
       "unit_sha256": "9cba448d48bc2772779f064a70987a60f03599f16294a63cdd47ee9fcce30293",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "83a8eb83861ab8ddda57ee77e25f5eea030d3440187d489317d5adce3ac12c19",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24432,7 +24432,7 @@
       "unit_sha256": "5ebfda4b67c761f2da56dbf5fb8d8c7cd3c2eeaffbd68020b6856283a3b25082",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24441,7 +24441,7 @@
       "unit_sha256": "9894b617124a22d4cbb3a108aa21b80104e0be41aeffd98b9ab2ec89f2d24606",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -24468,7 +24468,7 @@
       "unit_sha256": "aa79c34d54f5a27405115b9181dde0525c423683d0ff268ebf81b747414b5475",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -24477,7 +24477,7 @@
       "unit_sha256": "404c9ecf41cda01ffce561bee8928a9dadba24d85f74f7812317799e03f0abf5",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24513,7 +24513,7 @@
       "unit_sha256": "b421205c07a5e871412eedd0b977cb4838035db1dd262995e8d25d806986942c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -24522,7 +24522,7 @@
       "unit_sha256": "84bea80dbb4c8624f3b228b28a8a160168baf877fd359e4ec1d8d6184c0ee1ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24549,7 +24549,7 @@
       "unit_sha256": "2a3a29da1cd18590eaf3346af0938ec30a5ca361841fb2bd3bb0e0472f93657a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `bed060bf2f27c5ef72f77fbb785738dd56a12e022cb34c78bb25e2b71facf5fb` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
       "destination_unit_sha256": null
     },
     {
@@ -24558,7 +24558,7 @@
       "unit_sha256": "ca35fb9c96ff1e304c712457d284ec7524fc96f8aa45994f45954745724f34b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `d0342d55b58c34a9fe9d4505fc81dd412c21050214f0294ab4fd2075a68ee4a0` |",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
       "destination_unit_sha256": null
     },
     {
@@ -24824,6 +24824,42 @@
       "disposition": "reworded",
       "destination": "references/guides/communication.md",
       "note": "| Destructive/external action or access beyond authorization | Prepare the concrete result. Request missing authorization at the action boundary; defer blocking prompts until feasible authorized work ends. Implementation or recovery does not imply credentials, global installation or restricted access. Reuse specific existing authorization; respect environment restrictions. |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 29,
+      "unit_sha256": "a26084d32908ce19f7a6b513c93e135bfe299bcdb2b5fd0d84deb1bcf7176879",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 30,
+      "unit_sha256": "85ee8f23bf04a0beaaaf7af99b02b8bbda69a0d1eea90c72f48dd019d187dac3",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 94,
+      "unit_sha256": "d52ea87563347713699c8f06efce679f4c053a5a682a6f3c896f65131d6a8f7e",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [`lint.py`](./lint.py) | `sh -c` with one lint row program per row; `initiative.py --lint` for adopted members | constant template plus validated argument | [Consent](#consent) | none |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 95,
+      "unit_sha256": "57c3d16b6a665235a036edf9771aacfc8a2edaaa1b429b0e9334b96d986167a7",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [`lint_runner.py`](./lint_runner.py) | the capture script once per lint row; `initiative.py --lint` for adopted members; parses `lint.py` with `ast` without running it | pinned file | [Consent](#consent) | isolated interpreter; working directory is the current directory at start; `lint.py` pinned by sha256; the row program it captures gets the configured timeout |",
       "destination_unit_sha256": null
     }
   ]

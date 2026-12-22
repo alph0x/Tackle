@@ -1,6 +1,7 @@
 {
   "version": 1,
   "families": [
+    "eval/tests/product/initiative",
     "eval/tests/product/roadmap",
     "eval/tests/product/validator",
     "eval/tests/product/plan",
@@ -57,6 +58,20 @@
     "eval/tests/product/readiness"
   ],
   "rules": [
+    {
+      "patterns": [
+        "skills/tackle/scripts/initiative.py",
+        "skills/tackle/scripts/roadmap.py",
+        "skills/tackle/scripts/lint.py",
+        "skills/tackle/scripts/lint_runner.py",
+        "eval/tests/product/initiative/**"
+      ],
+      "families": [
+        "eval/tests/product/initiative"
+      ],
+      "exclude": [],
+      "reason": "Reciprocal parent and child membership, version links, consumer-specific integration evidence, eligibility, writer exclusion and joint closure."
+    },
     {
       "patterns": ["skills/tackle/scripts/roadmap.py", "skills/tackle/references/guides/roadmap.md", "skills/tackle/references/guides/invocation.md", "eval/tests/product/roadmap/**"],
       "families": ["eval/tests/product/roadmap"],
