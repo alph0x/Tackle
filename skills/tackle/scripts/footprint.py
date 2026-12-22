@@ -24,9 +24,10 @@ verification-records.tar.xz, and removes the originals only after an extracted c
 inventory; expand restores them and checks the same equality before it removes the archive.
 
 Each command prints one JSON value. Exit 0: done; 1: check found scratch left behind; 2: usage error;
-3: free space below the floor; 4: refused, nothing removed; 5: the path is recorded for another owner.
+3: free space below the floor; 4: refused; 5: the path is recorded for another owner.
 """
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -627,7 +628,7 @@ def pack(workspace, rows, target):
 def unpack(archive_path, rows, destination):
     """Extract only members that are rows of the inventory, by kind; any other member refuses."""
     seen = set()
-    with tarfile.open(archive_path, mode='r:xz') as archive:
+    with open_regular(archive_path) as stream, tarfile.open(fileobj=stream, mode='r:xz') as archive:
         for member in archive:
             row = rows.get(member.name)
             if row is None or member.name in seen or not {'directory': member.isdir(), 'file': member.isfile(),
@@ -658,10 +659,27 @@ def apply_modes(base, rows):
 
 
 def remove_scratch(path):
-    for directory, dirs, _ in os.walk(path):
-        for name in dirs:
-            os.chmod(os.path.join(directory, name), 0o700)
+    stack = [path]
+    while stack:
+        directory = stack.pop()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):
+                    os.chmod(entry.path, 0o700)
+                    stack.append(entry.path)
     shutil.rmtree(path)
+
+
+def check_archive_paths(note_path, archive_path, record_id):
+    for path in (note_path, archive_path):
+        try:
+            mode = os.lstat(path).st_mode
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(mode):
+            raise Refused('archive-link', id=record_id)
+        if not stat.S_ISREG(mode):
+            raise Refused('unsupported-file', name=os.path.basename(path))
 
 
 def extracted(workspace, archive_path, rows):
@@ -677,38 +695,67 @@ def extracted(workspace, archive_path, rows):
 
 def cmd_compress(args):
     workspace, revision, rows = archived(args.repo, args.id)
-    archive_path, note, partial = (os.path.join(workspace, name) for name in (ARCHIVE, NOTE, PARTIAL))
-    if os.path.lexists(archive_path) or os.path.lexists(note):
+    archive_path, note_path, partial = (os.path.join(workspace, name) for name in (ARCHIVE, NOTE, PARTIAL))
+    check_archive_paths(note_path, archive_path, args.id)
+    if os.path.lexists(archive_path) or os.path.lexists(note_path):
         raise Refused('already-compressed', id=args.id)
+    if os.path.lexists(partial):
+        raise Refused('partial-exists', id=args.id)
     if tree_rows(workspace) != rows:
         raise Refused('stale-archive', id=args.id)
-    if os.path.lexists(partial):
-        os.unlink(partial)
+    for name, row in rows.items():
+        if row['kind'] == 'directory':
+            path = os.path.join(workspace, name)
+            mode = os.lstat(path).st_mode
+            if not mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH) \
+                    or not os.access(path, os.W_OK | os.X_OK):
+                raise Refused('records-not-writable', id=args.id)
     try:
         pack(workspace, rows, partial)
         scratch, same = extracted(workspace, partial, rows)
         remove_scratch(scratch)
         if not same:
             raise Refused('round-trip-mismatch', id=args.id)
+        files = [name for name, row in rows.items() if row['kind'] == 'file']
+        record = dict(schema=NOTE_SCHEMA, id=args.id, revision=revision, archive=ARCHIVE,
+                      archive_sha256=sha256_file(partial), rows=len(rows),
+                      original_bytes=sum(os.lstat(os.path.join(workspace, name)).st_size for name in files),
+                      archive_bytes=os.path.getsize(partial), compressed_at=now())
+        container = os.lstat(partial)
         os.rename(partial, archive_path)
+        try:
+            write_json(note_path, record)
+        except OSError:
+            try:
+                current = os.lstat(archive_path)
+                if not stat.S_ISREG(current.st_mode) or not os.path.samestat(current, container):
+                    raise Refused('archive-cleanup-required', id=args.id)
+                os.unlink(archive_path)
+            except OSError:
+                raise Refused('archive-cleanup-required', id=args.id) from None
+            raise
     finally:
         if os.path.lexists(partial):
             os.unlink(partial)
-    files = [name for name, row in rows.items() if row['kind'] == 'file']
-    record = dict(schema=NOTE_SCHEMA, id=args.id, revision=revision, archive=ARCHIVE,
-                  archive_sha256=sha256_file(archive_path), rows=len(rows),
-                  original_bytes=sum(os.lstat(os.path.join(workspace, name)).st_size for name in files),
-                  archive_bytes=os.path.getsize(archive_path), compressed_at=now())
-    write_json(note, record)
-    for name in sorted(rows, key=lambda n: (-n.count('/'), n)):
-        path = os.path.join(workspace, name)
-        if rows[name]['kind'] != 'directory':
-            os.unlink(path)
-        else:
-            try:
-                os.rmdir(path)
-            except OSError:
-                pass
+    retained = set()
+    try:
+        for name in sorted(rows, key=lambda n: (-n.count('/'), n)):
+            path = os.path.join(workspace, name)
+            if rows[name]['kind'] != 'directory':
+                os.unlink(path)
+            else:
+                try:
+                    os.rmdir(path)
+                except OSError as error:
+                    if error.errno != errno.ENOTEMPTY:
+                        raise
+                    if any(not reserved((path + '/' + child).split('/'))
+                           and os.path.join(path, child) not in retained
+                           for child in os.listdir(path)):
+                        raise Refused('restore-conflict', id=args.id) from error
+                    retained.add(path)
+    except OSError as error:
+        raise Refused('restore-required', id=args.id, recovery='expand') from error
     return 0, record
 
 
@@ -716,39 +763,48 @@ def cmd_expand(args):
     workspace, revision, rows = archived(args.repo, args.id)
     archive_path, note_path = os.path.join(workspace, ARCHIVE), os.path.join(workspace, NOTE)
     try:
-        with open(note_path, encoding='utf-8') as stream:
+        check_archive_paths(note_path, archive_path, args.id)
+        with open_regular(note_path) as stream:
             note = json.load(stream)
-    except (OSError, ValueError):
+    except NotRegular:
+        raise Refused('unsupported-file', name=os.path.basename(note_path))
+    except (FileNotFoundError, ValueError):
         raise Refused('not-compressed', id=args.id)
     if not isinstance(note, dict) or note.get('schema') != NOTE_SCHEMA or note.get('id') != args.id \
             or note.get('revision') != revision:
         raise Refused('stale-archive', id=args.id)
     if not os.path.isfile(archive_path) or sha256_file(archive_path) != note.get('archive_sha256'):
         raise Refused('archive-changed', id=args.id)
-    present = tree_rows(workspace)
-    if set(present) - set(rows) or any(present[name]['kind'] != rows[name]['kind'] or
-                                       (rows[name]['kind'] != 'directory' and present[name] != rows[name])
-                                       for name in present):
-        raise Refused('restore-conflict', id=args.id)
-    scratch, same = extracted(workspace, archive_path, rows)
     try:
-        if not same:
-            raise Refused('round-trip-mismatch', id=args.id)
-        for name in sorted(rows, key=lambda n: (n.count('/'), n)):
-            path = os.path.join(workspace, name)
-            if os.path.lexists(path):
-                continue
-            if rows[name]['kind'] == 'directory':
-                os.mkdir(path, 0o700)
-            else:
-                os.rename(os.path.join(scratch, name), path)
-        apply_modes(workspace, rows)
-    finally:
-        remove_scratch(scratch)
-    if tree_rows(workspace) != rows:
-        raise Refused('restore-mismatch', id=args.id)
-    os.unlink(archive_path)
-    os.unlink(note_path)
+        present = tree_rows(workspace)
+        if set(present) - set(rows) or any(present[name]['kind'] != rows[name]['kind'] or
+                                           (rows[name]['kind'] != 'directory' and present[name] != rows[name])
+                                           for name in present):
+            raise Refused('restore-conflict', id=args.id)
+        scratch, same = extracted(workspace, archive_path, rows)
+        try:
+            if not same:
+                raise Refused('round-trip-mismatch', id=args.id)
+            for name in sorted(rows, key=lambda n: (n.count('/'), n)):
+                path = os.path.join(workspace, name)
+                if os.path.lexists(path):
+                    continue
+                if rows[name]['kind'] == 'directory':
+                    os.mkdir(path, 0o700)
+                else:
+                    os.rename(os.path.join(scratch, name), path)
+            apply_modes(workspace, rows)
+        finally:
+            remove_scratch(scratch)
+        if tree_rows(workspace) != rows:
+            raise Refused('restore-mismatch', id=args.id)
+        os.unlink(archive_path)
+    except OSError as error:
+        raise Refused('restore-required', id=args.id, recovery='expand') from error
+    try:
+        os.unlink(note_path)
+    except OSError as error:
+        raise Refused('records-restored', id=args.id, recovery='note-cleanup-required') from error
     return 0, dict(id=args.id, revision=revision, restored=len(rows))
 
 
@@ -789,6 +845,7 @@ COMMANDS = dict(record=cmd_record, capture=cmd_capture, remove=cmd_remove, close
 
 
 def main(argv):
+    args = None
     try:
         args = parser().parse_args(argv)
         if args.command is None:
@@ -801,6 +858,11 @@ def main(argv):
         code, value = 4, refusal.value
     except InvalidRecord as error:
         code, value = 4, dict(refused='invalid-record', file=str(error))
+    except OSError as error:
+        if args is None or args.command not in ('compress', 'expand'):
+            raise
+        reason = 'permission-denied' if isinstance(error, PermissionError) else 'archive-io-error'
+        code, value = 4, dict(refused=reason, id=args.id)
     print(json.dumps(value, sort_keys=True))
     return code
 
