@@ -196,3 +196,72 @@ Migration never rewrites `resource-usage.md`. When the owner has waived ledger r
 3. Everywhere else (lint row 16, `verify`'s capture copies, an exported copy without `.git`) only the sealed record is re-checked against the bytes: the length, the sha256 and the git blob id recomputed from the bytes. Those stages prove that the ledger still begins with the sealed bytes and that the owner approved them; they cannot prove that the commit exists, which only the sealing stage checked.
 
 The record holds seven lines in this order: `Schema: tackle-usage-prefix/1`, `Ledger: resource-usage.md`, `Bytes: <n>`, `SHA-256: <hex>`, `Evidence: <40-hex commit> <path>`, `Git blob: <40-hex>` and `Decision: D-NN`. Row 16 exempts the first `<n>` bytes only while their sha256 and git blob match and the named decision quotes the sha256 and the commit. Every later row is validated in full, whatever date it declares, and a Run ID that began inside the prefix starts a new lifecycle after it. Any mismatch voids the exemption: the row prints `row16: usage prefix: <reason>; exemption void` and fails. `verify` accepts row 16 only as `PASS` and checks the same record itself.
+
+## Optional initiative conversion
+
+Flat migration remains the default. Use `compact.py initiative` only to split existing plans into a parent and children. Run it from the repository root, where `docs/plans` is a real directory.
+
+Save this example as `migration-spec.json`:
+
+```json
+{
+  "operation": "split-release",
+  "parent": "release",
+  "version": "1.0.0",
+  "revision": 1,
+  "children": {"delivery": "delivery-feature"},
+  "sources": ["release"],
+  "mapping": {
+    "release:T-0001": "release:T-0001",
+    "release:T-0002": "delivery:T-0002"
+  },
+  "contracts": [
+    {"from": "delivery:T-0002", "to": "release:T-0001", "receipt": null}
+  ]
+}
+```
+
+It needs a `release` board with exactly `T-0001` and `T-0002`, plus a compatible roadmap and catalog.
+
+```sh
+python3 -I -B skills/tackle/scripts/migrate/compact.py initiative diagnose --spec migration-spec.json
+python3 -I -B skills/tackle/scripts/migrate/compact.py initiative prepare --spec migration-spec.json
+python3 -I -B skills/tackle/scripts/migrate/compact.py initiative verify --spec migration-spec.json
+```
+
+Review `pending_contracts`, `missing_integration`, `accepted_inputs`, `relocated_references`, and the prepared files. Then adopt with the `approval` from `verify`:
+
+```sh
+approval=$(python3 -I -B skills/tackle/scripts/migrate/compact.py initiative verify --spec migration-spec.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["approval"])')
+python3 -I -B skills/tackle/scripts/migrate/compact.py initiative adopt --spec migration-spec.json --approve "$approval"
+```
+
+A new child contains only its board, history, origins, descriptor, and task files. Before RUN:
+
+1. Complete each child's `plan.md`, `reference.md`, and `resource-usage.md`.
+2. Distribute the moved rows in the parent's plan.
+3. Run `lint.py` on every member.
+
+`restore` refuses to overwrite this work, so decide whether to restore before starting it.
+
+```sh
+python3 -I -B skills/tackle/scripts/migrate/compact.py initiative restore --spec migration-spec.json --approve "$approval"
+```
+
+`restore` reverses an adoption or recovers an interrupted one. It cancels if no member moved but a member changed externally, preserving that change. After cancellation, use another operation name.
+
+Keep the specification and approval. Do not alter `docs/plans/.initiative-recovery/split-release`.
+
+### Conversion rules
+
+- Supply exactly the eight keys shown. Use lowercase slugs, an `X.Y.Z` version, a positive revision, and unique feature IDs.
+- Include the parent in `sources`; list only members. Map every source task once, preserve its number, and give every member a task.
+- Task and obligation numbers need at least two digits. Source boards use `tackle-workspace/5`.
+- Declare cross-member dependencies as contracts with `receipt: null`, except parent producers. Only child-to-parent contracts may lack a board dependency.
+- A `Complete` producer staying in the parent needs a report. `accepted_inputs` binds each child consumer to that report's hash. An unfinished parent producer with a child consumer blocks conversion. Nothing rechecks `accepted_inputs` after adoption: if you reopen that producer, review its consumers.
+- Contract consumers cannot be `Complete`, and at least one task must remain unfinished. Dependencies cannot form cycles.
+- Moved tasks need their task files; `Complete` ones also need reports. Task-owned obligations follow their owners.
+- Conversion neither rewrites citations nor blocks on them. `diagnose` lists `relocated_references`, and `initiative-origins.json` stores them. The list covers file paths found in UTF-8 text, not directories or names with spaces. Conversion does not copy files cited by obligations.
+- Conversion rejects existing descriptors, links, unsafe paths, and name or destination collisions.
+
+Adoption rejects changed inputs and requires supported Linux or macOS filesystem operations. Approval does not discharge contracts, so test the initiative and its integration separately. After a `compact:` error, keep the recovery directory and investigate before retrying.

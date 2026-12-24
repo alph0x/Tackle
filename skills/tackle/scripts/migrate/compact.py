@@ -3009,9 +3009,1325 @@ def _cmd_usage_prefix(args):
         stream.write(record); stream.flush(); os.fsync(stream.fileno())
     return 0
 
+def _initiative_spec(data):
+    import re
+
+    def fail(message):
+        raise MigrationError(message)
+
+    def slug(value):
+        return (
+            isinstance(value, str)
+            and len(value) <= 128
+            and re.fullmatch(r"[a-z0-9][a-z0-9.-]*", value) is not None
+            and not value.endswith(".")
+        )
+
+    def identity(value):
+        if not isinstance(value, str):
+            return None
+        match = re.fullmatch(r"([a-z0-9][a-z0-9.-]*):(T-[0-9]{2,})", value)
+        if not match or not slug(match.group(1)):
+            return None
+        return match.groups()
+
+    required = {"operation", "parent", "version", "revision", "children",
+                "sources", "mapping", "contracts"}
+    if not isinstance(data, dict) or set(data) != required:
+        fail("Invalid specification keys")
+    if not slug(data["operation"]) or not slug(data["parent"]):
+        fail("Invalid slug")
+    if (not isinstance(data["version"], str)
+            or re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\."
+                            r"(?:0|[1-9][0-9]*)", data["version"]) is None):
+        fail("Invalid version")
+    if type(data["revision"]) is not int or data["revision"] <= 0:
+        fail("Invalid revision")
+
+    children = data["children"]
+    if not isinstance(children, dict) or not children:
+        fail("Invalid children")
+    if any(not slug(child) for child in children):
+        fail("Invalid child slug")
+    features = list(children.values())
+    if any(not isinstance(feature, str) or not feature for feature in features):
+        fail("Invalid feature ID")
+    if len({feature.casefold() for feature in features}) != len(features):
+        fail("Duplicate feature IDs")
+
+    members = [data["parent"], *children]
+    if len({member.casefold() for member in members}) != len(members):
+        fail("Duplicate members")
+    sources = data["sources"]
+    if not isinstance(sources, list) or not sources:
+        fail("Invalid sources")
+    if any(not slug(source) for source in sources):
+        fail("Invalid source slug")
+    if len({source.casefold() for source in sources}) != len(sources):
+        fail("Duplicate sources")
+    if data["parent"] not in sources or not set(sources) <= set(members):
+        fail("Invalid relation between sources and members")
+
+    mapping = data["mapping"]
+    if not isinstance(mapping, dict):
+        fail("Invalid mapping")
+    for source, destination in mapping.items():
+        src, dst = identity(source), identity(destination)
+        if src is None or dst is None:
+            fail("Invalid task identity")
+        if src[0] not in sources or dst[0] not in members or src[1] != dst[1]:
+            fail("Invalid mapping entry")
+    if len(set(mapping.values())) != len(mapping):
+        fail("Duplicate destinations")
+
+    contracts = data["contracts"]
+    if not isinstance(contracts, list):
+        fail("Invalid contracts")
+    seen = set()
+    for contract in contracts:
+        if not isinstance(contract, dict) or set(contract) != {"from", "to", "receipt"}:
+            fail("Invalid contract")
+        producer, consumer = identity(contract["from"]), identity(contract["to"])
+        if producer is None or consumer is None:
+            fail("Invalid contract identity")
+        if producer[0] not in members or consumer[0] not in members:
+            fail("Unknown contract member")
+        if producer[0] == consumer[0] or producer[0] == data["parent"]:
+            fail("Invalid external edge")
+        if contract["receipt"] is not None:
+            fail("Receipt not allowed")
+        edge = (contract["from"], contract["to"])
+        if edge in seen:
+            fail("Duplicate contract")
+        seen.add(edge)
+    return data
+
+
+def _initiative_mapping(spec, tasks):
+    mapping = spec["mapping"]
+    if set(mapping) != tasks:
+        raise MigrationError("The mapping does not exactly cover the source tasks")
+    destinations = set(mapping.values())
+    members = {spec["parent"], *spec["children"]}
+    if {destination.split(":", 1)[0] for destination in destinations} != members:
+        raise MigrationError("Every member must receive tasks")
+    return dict(mapping)
+
+
+def _initiative_contracts(spec, edges):
+    tasks = set(spec["mapping"].values())
+    adjacency = {task: set() for task in tasks}
+    indegree = {task: 0 for task in tasks}
+    external = set()
+
+    for edge in edges:
+        producer, consumer = edge
+        adjacency[producer].add(consumer)
+        indegree[consumer] += 1
+        producer_member = producer.split(":", 1)[0]
+        consumer_member = consumer.split(":", 1)[0]
+        if producer_member != consumer_member:
+            external.add(edge)
+
+    ready = [task for task, degree in indegree.items() if degree == 0]
+    visited = 0
+    while ready:
+        task = ready.pop()
+        visited += 1
+        for consumer in adjacency[task]:
+            indegree[consumer] -= 1
+            if indegree[consumer] == 0:
+                ready.append(consumer)
+    if visited != len(tasks):
+        raise MigrationError("Task cycle")
+
+    contracts = {(contract["from"], contract["to"]) for contract in spec["contracts"]}
+    if external != contracts:
+        raise MigrationError("External edges do not match the contracts")
+
+
+def _initiative_edges(spec, dependencies, settled):
+    import re
+
+    def plain(value):
+        value = value.strip()
+        match = re.fullmatch(r"(`+)(.*?)\1", value)
+        return match.group(2).strip() if match else value
+
+    mapping = _initiative_mapping(spec, set(dependencies))
+    destinations = set(mapping.values())
+    parent = spec["parent"]
+    edges, local, accepted = set(), {}, []
+
+    for source, value in dependencies.items():
+        consumer = mapping[source]
+        consumer_member = consumer.split(":", 1)[0]
+        source_member = source.split(":", 1)[0]
+        local_tasks, seen = [], set()
+        text = plain(value)
+
+        for item in [] if text == "none" else text.split(","):
+            match = re.fullmatch(
+                r"\s*(T-[0-9]{2,})(?:\s+\[([a-z0-9][a-z0-9.-]*)\])?\s*",
+                plain(item),
+            )
+            if match is None:
+                raise MigrationError("Malformed dependency")
+            task, sibling = match.groups()
+            producer_source = f"{sibling or source_member}:{task}"
+            if producer_source in seen:
+                raise MigrationError("Duplicate dependency")
+            seen.add(producer_source)
+            if producer_source not in mapping:
+                raise MigrationError("Unknown dependency")
+
+            producer = mapping[producer_source]
+            producer_member, producer_task = producer.split(":", 1)
+            if producer_member == parent and consumer_member != parent:
+                if producer_source not in settled:
+                    raise MigrationError(
+                        "Parent producer is not Complete with a report: " + producer
+                    )
+                accepted.append({
+                    "consumer": consumer,
+                    "producer": producer,
+                    "report_sha256": settled[producer_source],
+                })
+                continue
+            edges.add((producer, consumer))
+            if producer_member == consumer_member:
+                local_tasks.append(producer_task)
+
+        local[consumer] = ", ".join(local_tasks) if local_tasks else "none"
+
+    for contract in spec["contracts"]:
+        producer, consumer = contract["from"], contract["to"]
+        if consumer.split(":", 1)[0] == parent:
+            if producer not in destinations or consumer not in destinations:
+                raise MigrationError("Contract names an unknown task")
+            edges.add((producer, consumer))
+
+    _initiative_contracts(spec, edges)
+    accepted.sort(key=lambda entry: (entry["consumer"], entry["producer"]))
+    return local, accepted
+
+
+def _initiative_tables(text):
+    import re
+
+    def fail(message):
+        raise MigrationError(message)
+
+    def cells(line):
+        line = line.strip()
+        if not line.startswith("|"):
+            return None
+        result, cell = [], []
+        i, code_ticks = 1, 0
+        while i < len(line):
+            char = line[i]
+            if char == "\\":
+                if i + 1 >= len(line):
+                    fail("Trailing escape in table")
+                cell.append(line[i:i + 2])
+                i += 2
+            elif char == "`":
+                end = i
+                while end < len(line) and line[end] == "`":
+                    end += 1
+                count = end - i
+                if code_ticks == 0:
+                    code_ticks = count
+                elif code_ticks == count:
+                    code_ticks = 0
+                cell.append(line[i:end])
+                i = end
+            elif char == "|" and code_ticks == 0:
+                result.append("".join(cell).strip())
+                cell = []
+                i += 1
+            else:
+                cell.append(char)
+                i += 1
+        if code_ticks:
+            fail("Unclosed code span in table")
+        if cell:
+            result.append("".join(cell).strip())
+        return result
+
+    def plain(value):
+        value = value.strip()
+        match = re.fullmatch(r"(`+)(.*?)\1", value)
+        return match.group(2).strip() if match else value
+
+    def separator(row, count):
+        return (row is not None and len(row) == count
+                and all(re.fullmatch(r":?-{3,}:?", c) for c in row))
+
+    lines = text.splitlines(keepends=True)
+    task_header = ["Task", "What", "Brief", "Depends on", "Status", "Verification"]
+    obligation_header = [
+        "Obligation", "What", "Owner", "Trigger", "State",
+        "Discharge check", "Reference",
+    ]
+
+    first = None
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("|"):
+            row = cells(line)
+            if row == task_header:
+                first = i
+                break
+            fail("Unsupported table before task table")
+    if first is None:
+        fail("Missing task table")
+
+    header = "".join(lines[:first])
+    if not re.search(r"(?m)^Schema: tackle-workspace/5[ \t]*\r?$", header):
+        fail("Missing workspace schema")
+
+    def read_table(start, expected, prefix):
+        if start + 1 >= len(lines) or not separator(cells(lines[start + 1]), len(expected)):
+            fail("Missing or invalid table separator")
+        entries = {}
+        i = start + 2
+        while i < len(lines) and lines[i].lstrip().startswith("|"):
+            row = cells(lines[i])
+            if len(row) != len(expected):
+                fail("Invalid table row width")
+            key = plain(row[0])
+            if not re.fullmatch(prefix + r"-[0-9]{2,}", key):
+                fail("Invalid table identifier")
+            if key in entries:
+                fail("Duplicate table identifier")
+            entries[key] = row
+            i += 1
+        return entries, i
+
+    tasks, i = read_table(first, task_header, "T")
+    obligations = {}
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and lines[i].strip() == "## Obligations":
+        i += 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+        if i == len(lines):
+            fail("Obligations heading without table")
+    if i < len(lines):
+        if cells(lines[i]) != obligation_header:
+            fail("Unsupported content after task table")
+        obligations, i = read_table(i, obligation_header, "O")
+    if any(line.strip() for line in lines[i:]):
+        fail("Unsupported content after obligation table")
+    return header, tasks, obligations
+
+
+def _initiative_render(header, tasks, obligations):
+    if header and not header.endswith(("\n", "\r")):
+        raise MigrationError("Header must end at a line boundary")
+
+    task_header = ["Task", "What", "Brief", "Depends on", "Status", "Verification"]
+    obligation_header = [
+        "Obligation", "What", "Owner", "Trigger", "State",
+        "Discharge check", "Reference",
+    ]
+
+    def table(columns, entries):
+        lines = [
+            "| " + " | ".join(columns) + " |",
+            "|" + "|".join("---" for _ in columns) + "|",
+        ]
+        lines.extend("| " + " | ".join(row) + " |" for row in entries.values())
+        return "\n".join(lines) + "\n"
+
+    text = (header + table(task_header, tasks) + "\n## Obligations\n\n"
+            + table(obligation_header, obligations))
+    return text.encode("utf-8")
+
+
+def _initiative_inventory(spec, plans: Path):
+    import os
+    import stat
+
+    plans = Path(plans)
+    sources_names = spec["sources"]
+    members = set(sources_names) | set(spec["children"]) | {spec["parent"]}
+    folded = {_fold(name): name for name in members}
+
+    entries = {}
+    for name in os.listdir(plans):
+        if name.startswith("."):
+            continue
+        key = _fold(name)
+        if key in entries and entries[key] != name:
+            raise MigrationError("ambiguous-plan:" + name)
+        entries[key] = name
+        if key in folded and folded[key] != name:
+            raise MigrationError("plan-name-collision:" + name)
+
+    sources, before = {}, {}
+    neighbors = _initiative_neighbors(plans, members)
+    for name in entries.values():
+        if name not in members:
+            continue
+        path = plans / name
+        info = path.lstat()
+        if stat.S_ISLNK(info.st_mode):
+            raise MigrationError("plan-link-refused:" + name)
+        if not stat.S_ISDIR(info.st_mode):
+            raise MigrationError("plan-destination-collision:" + name)
+        if name not in sources_names:
+            raise MigrationError("plan-destination-collision:" + name)
+        files, inventory, digest = _initiative_snapshot(path)
+        tree = _Tree(files, inventory)
+        tree.root_mode = stat.S_IMODE(info.st_mode)
+        sources[name] = tree
+        before[name] = digest
+
+    for name in sources_names:
+        if name not in sources:
+            raise MigrationError("missing-source:" + name)
+    for name in members - set(sources_names):
+        before[name] = None
+    return sources, before, neighbors
+
+
+def _initiative_project(spec, sources):
+    import json
+    import posixpath
+    import re
+
+    token_pattern = re.compile(r"""[^\s`"'()\[\]{}<>|,;:#?!=*~“”‘’«»…—]+""")
+
+    def fail(message):
+        raise MigrationError(message)
+
+    def plain(value):
+        value = value.strip()
+        match = re.fullmatch(r"(`+)(.*?)\1", value)
+        return match.group(2).strip() if match else value
+
+    def put(files, path, content):
+        if path in files:
+            fail("File collision: " + path)
+        files[path] = content
+
+    def encode(value, what):
+        try:
+            return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        except (TypeError, ValueError, UnicodeEncodeError) as exc:
+            raise MigrationError("Invalid initiative " + what) from exc
+
+    def rooted(member, path):
+        return "docs/plans/" + member + "/" + path
+
+    def resolve(token, member, directory, present):
+        if token.startswith("/"):
+            return None
+        base = "docs/plans/" + member
+        for parts in ((base, directory, token), (base, token), (token,)):
+            full = posixpath.normpath(posixpath.join(*parts))
+            if full in present:
+                return full
+        return None
+
+    def cited(content):
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            return ()
+        found = {match[0].rstrip(".") for match in token_pattern.finditer(text)}
+        return [token for token in found
+                if token.rstrip("/").rsplit("/", 1)[-1] in names]
+
+    allowed_statuses = {
+        "Draft", "Ready to run", "Blocked", "Waiting on owner",
+        "Unverifiable", "Complete", "Skipped",
+    }
+    members = set(spec["sources"]) | set(spec["children"]) | {spec["parent"]}
+
+    result, headers, tasks, obligations = {}, {}, {}, {}
+    dependencies, settled, records = {}, {}, {}
+
+    for member in members:
+        files = sources.get(member, {})
+        if "initiative.json" in files:
+            fail("Initiative descriptor already exists")
+        for path in files:
+            if "\\" in path:
+                fail("Invalid source path or content")
+            if path.startswith("tasks/") and not re.fullmatch(
+                    r"tasks/T-[0-9]{2,}\.md", path):
+                fail("Noncanonical task directory")
+            parts = path.split("/")
+            if len(parts) > 2 and parts[0] == "verification-records":
+                records.setdefault((member, parts[1]), []).append(path)
+        result[member] = dict(files)
+
+        if member not in sources:
+            headers[member] = (
+                "# Task board — " + member + "\n\nSchema: tackle-workspace/5\n\n"
+            )
+            tasks[member], obligations[member] = {}, {}
+            continue
+        if "task-board.md" not in files:
+            fail("Missing task board")
+        try:
+            text = files["task-board.md"].decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise MigrationError("Invalid task board encoding") from exc
+        headers[member], tasks[member], obligations[member] = _initiative_tables(text)
+        for task, row in tasks[member].items():
+            status = plain(row[4])
+            if status not in allowed_statuses:
+                fail("Invalid task status")
+            key = member + ":" + task
+            dependencies[key] = row[3]
+            report = files.get("reports/" + task + "-report.md")
+            if status == "Complete" and report is not None:
+                settled[key] = _sha(report)
+
+    origin_files = {
+        rooted(member, path) for member, files in sources.items() for path in files
+    }
+    names = {path.rsplit("/", 1)[1] for path in origin_files}
+
+    local_edges, accepted = _initiative_edges(spec, dependencies, settled)
+    mapping = spec["mapping"]
+    if dependencies and all(
+        plain(row[4]) == "Complete"
+        for member_tasks in tasks.values()
+        for row in member_tasks.values()
+    ):
+        fail("Cannot adopt a complete task set")
+
+    new_tasks = {member: {} for member in members}
+    new_obligations = {member: {} for member in members}
+    moves = []
+    documents = [
+        (source, "task-board.md", source, headers[source].encode("utf-8"))
+        for source in sources
+    ]
+
+    for source_key, destination_key in mapping.items():
+        source, task = source_key.split(":", 1)
+        destination = destination_key.split(":", 1)[0]
+        row = list(tasks[source][task])
+        row[3] = local_edges[destination_key]
+        new_tasks[destination][task] = row
+        documents.append((source, "task-board.md", destination,
+                          " | ".join(row).encode("utf-8")))
+        if source != destination:
+            moves.append((source, destination, task))
+
+    for contract in spec["contracts"]:
+        member, task = contract["to"].split(":", 1)
+        if plain(new_tasks[member][task][4]) == "Complete":
+            fail("Complete contract consumer has no receipt")
+
+    for source, entries in obligations.items():
+        for obligation, row in entries.items():
+            owner = plain(row[2])
+            destination = source
+            if re.fullmatch(r"T-[0-9]{2,}", owner):
+                key = source + ":" + owner
+                if key not in mapping:
+                    fail("Unknown obligation owner")
+                destination = mapping[key].split(":", 1)[0]
+            elif re.search(r"T-[0-9]{2,}", owner):
+                fail("Ambiguous obligation owner")
+            if obligation in new_obligations[destination]:
+                fail("Obligation collision")
+            new_obligations[destination][obligation] = list(row)
+            documents.append((source, "task-board.md", destination,
+                              " | ".join(row).encode("utf-8")))
+
+    moved, incoming = {}, {}
+    for source, destination, task in moves:
+        task_path = "tasks/" + task + ".md"
+        report_path = "reports/" + task + "-report.md"
+        if task_path not in sources[source]:
+            fail("Missing task file: " + task_path)
+        paths = [task_path]
+        if report_path in sources[source]:
+            paths.append(report_path)
+        elif plain(tasks[source][task][4]) == "Complete":
+            fail("Missing task file: " + report_path)
+        for path in paths:
+            moved[(source, path)] = destination
+            incoming[(destination, path)] = source
+        if (destination, task) in records:
+            fail("Verification records collision: " + destination + ":" + task)
+        for path in records.get((source, task), []):
+            incoming[(destination, path)] = source
+
+    boards = {
+        member: _initiative_render(
+            headers[member], new_tasks[member], new_obligations[member]
+        )
+        for member in members
+    }
+
+    for source, path in moved:
+        del result[source][path]
+    for (destination, path), source in incoming.items():
+        put(result[destination], path, sources[source][path])
+
+    documents.extend(
+        (incoming.get((member, path), member), path, member, content)
+        for member, files in result.items()
+        for path, content in files.items()
+        if path != "task-board.md"
+    )
+
+    for member in members:
+        result[member]["task-board.md"] = boards[member]
+        if member not in sources:
+            origins = sorted({source for source, destination, _ in moves
+                              if destination == member})
+            history = "# History\n\nOrigin: " + ", ".join(origins) + "\n"
+            put(result[member], "history.md", history.encode("utf-8"))
+
+    # New repository path -> repository path the same file had before.
+    origin_of = {
+        rooted(member, path): rooted(incoming.get((member, path), member), path)
+        for member, files in result.items()
+        for path in files
+    }
+
+    relocated, cache = set(), {}
+    for source, path, member, content in documents:
+        if id(content) not in cache:
+            cache[id(content)] = cited(content)
+        directory = posixpath.dirname(path)
+        for token in cache[id(content)]:
+            before = resolve(token, source, directory, origin_files)
+            if before is None:
+                continue
+            now = resolve(token, member, directory, origin_of)
+            if now is not None and origin_of[now] == before:
+                continue
+            _, _, owner, owned = before.split("/", 3)
+            relocated.add((rooted(member, path), token, before,
+                           rooted(moved.get((owner, owned), owner), owned)))
+    relocated = [
+        dict(zip(("file", "reference", "from", "to"), entry))
+        for entry in sorted(relocated)
+    ]
+
+    for member in members:
+        if member == spec["parent"]:
+            descriptor = {
+                "schema": "tackle-initiative/1",
+                "version": spec["version"],
+                "revision": spec["revision"],
+                "children": spec["children"],
+                "contracts": spec["contracts"],
+                "integration": None,
+            }
+        else:
+            descriptor = {
+                "schema": "tackle-initiative/1",
+                "parent": spec["parent"],
+                "feature": spec["children"][member],
+            }
+        put(result[member], "initiative.json", encode(descriptor, "descriptor"))
+        put(result[member], "initiative-origins.json", encode({
+            "schema": "tackle-initiative-origins/1",
+            "tasks": mapping,
+            "accepted_inputs": [
+                entry for entry in accepted
+                if entry["consumer"].split(":", 1)[0] == member
+            ],
+            "relocated_references": [
+                entry for entry in relocated
+                if entry["file"].startswith(rooted(member, ""))
+            ],
+        }, "origins"))
+
+    return result
+
+def _initiative_stage(spec, sources, prepared: Path):
+    prepared = Path(prepared)
+    plans = prepared / "docs" / "plans"
+    plans.mkdir(parents=True, exist_ok=False)
+    projected = _initiative_project(
+        spec, {slug: tree.files for slug, tree in sources.items()}
+    )
+    moves = {}
+    for source_key, destination_key in spec["mapping"].items():
+        source, task = source_key.split(":", 1)
+        destination = destination_key.split(":", 1)[0]
+        if source != destination:
+            moves.setdefault(destination, []).append((source, task))
+
+    digests = {}
+    for slug, files in projected.items():
+        inventory, origins = {}, {}
+
+        def add_directory(path, meta):
+            if inventory.setdefault(path, dict(meta)) != meta:
+                raise MigrationError("directory-mode-collision:" + path)
+
+        if slug in sources:
+            for path, meta in sources[slug].inventory.items():
+                if meta["type"] == "directory":
+                    add_directory(path, meta)
+
+        for source, task in moves.get(slug, []):
+            tree = sources[source]
+            own = ("tasks/" + task + ".md", "reports/" + task + "-report.md")
+            record = "verification-records/" + task
+            for path, meta in tree.inventory.items():
+                in_record = path.startswith(record + "/")
+                if meta["type"] == "directory":
+                    if in_record or path in (
+                            "tasks", "reports", "verification-records", record):
+                        add_directory(path, meta)
+                elif in_record or path in own:
+                    origins[path] = tree
+
+        for path, content in files.items():
+            origin = origins.get(path)
+            if origin is None and slug in sources and path in sources[slug].files:
+                origin = sources[slug]
+            mode = origin.inventory[path]["mode"] if origin is not None else 0o644
+            inventory[path] = {"type": "file", "mode": mode, "sha256": _sha(content)}
+
+        folded = {}
+        for path in inventory:
+            key = _fold(path)
+            if key in folded and folded[key] != path:
+                raise MigrationError("ambiguous-path:" + path)
+            folded[key] = path
+        root = plans / slug
+        _materialize(files, root, inventory)
+        if slug in sources:
+            root.chmod(sources[slug].root_mode)
+        _, _, digests[slug] = _initiative_snapshot(root)
+    return digests
+
+
+def _initiative_neighbors(plans, members, *, restore=False):
+    def digest(path):
+        mode = os.lstat(path).st_mode
+        content = b""
+        if stat.S_ISLNK(mode):
+            content = os.readlink(path)
+        elif stat.S_ISDIR(mode):
+            content = b"".join(
+                name + b"\0" + digest(os.path.join(path, name))
+                for name in sorted(os.listdir(path))
+            )
+        elif stat.S_ISREG(mode):
+            with open(path, "rb") as stream:
+                content = stream.read()
+        return hashlib.sha256(b"%d\0" % mode + content).digest()
+
+    root = os.fsencode(plans)
+    excluded = {os.fsencode(member) for member in members}
+    result = {}
+    try:
+        for name in os.listdir(root):
+            if name.startswith(b".") or name in excluded:
+                continue
+            path = os.path.join(root, name)
+            mode = os.lstat(path).st_mode
+            if not (stat.S_ISDIR(mode) or stat.S_ISLNK(mode)):
+                continue
+            try:
+                key = name.decode("utf-8")
+            except UnicodeDecodeError:
+                # "/" cannot occur in a file name, so this key cannot collide.
+                key = "/" + name.hex()
+            result[key] = digest(path).hex()
+    except (OSError, RecursionError) as exc:
+        message = f"could not inventory neighbors: {exc}"
+        if not restore:
+            raise MigrationError(message) from exc
+        print("Warning: " + message, file=sys.stderr)
+    return result
+
+
+def _initiative_snapshot(root: Path):
+    import stat
+
+    root = Path(root)
+    info = root.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise MigrationError("invalid-inventory-root:" + str(root))
+    tree = _tree(root)
+    mode = stat.S_IMODE(root.lstat().st_mode)
+    seen = set()
+    inodes = set()
+    for rel, meta in tree.inventory.items():
+        key = _fold(rel)
+        if key in seen:
+            raise MigrationError("ambiguous-path:" + rel)
+        seen.add(key)
+        if meta["type"] == "symlink":
+            raise MigrationError("link-refused:" + rel)
+        if meta["type"] == "file":
+            current = (root / rel).lstat()
+            if not stat.S_ISREG(current.st_mode) or current.st_nlink != 1:
+                raise MigrationError("hardlink-refused:" + rel)
+            inode = (current.st_dev, current.st_ino)
+            if inode in inodes:
+                raise MigrationError("alias-refused:" + rel)
+            inodes.add(inode)
+    digest = _sha(_canonical({"mode": mode, "inventory": tree.inventory}))
+    return tree.files, tree.inventory, digest
+
+
+def _initiative_validate(spec, plans):
+    import initiative
+    import roadmap
+
+    bundle = initiative.Bundle(plans)
+    parent, descriptor, snapshot = initiative.load_members(bundle, spec["parent"])
+    expected = {
+        "schema": "tackle-initiative/1",
+        "version": spec["version"],
+        "revision": spec["revision"],
+        "children": spec["children"],
+        "contracts": spec["contracts"],
+        "integration": None,
+    }
+    if parent != spec["parent"] or descriptor != expected:
+        raise MigrationError("initiative-descriptor-mismatch")
+    initiative.evaluate(bundle, parent, descriptor, snapshot)
+    bundle.verify_inputs()
+    catalog = _validate_catalog(
+        _read_json(Path(__file__).resolve().parents[2]
+                   / "references" / "guides" / CATALOG_NAME)
+    )
+    return _sha(_canonical({"snapshot": snapshot, "catalog": catalog}))
+
+
+def _initiative_move(source, destination):
+    import ctypes
+
+    source = Path(source)
+    destination = Path(destination)
+    libc = ctypes.CDLL(None, use_errno=True)
+    src = os.fsencode(source)
+    dst = os.fsencode(destination)
+
+    if sys.platform.startswith("linux"):
+        try:
+            rename = libc.renameat2
+        except AttributeError as exc:
+            raise MigrationError("renameat2 is unavailable") from exc
+        rename.argtypes = [
+            ctypes.c_int, ctypes.c_char_p,
+            ctypes.c_int, ctypes.c_char_p, ctypes.c_uint,
+        ]
+        rename.restype = ctypes.c_int
+        result = rename(-100, src, -100, dst, 1)  # RENAME_NOREPLACE
+    elif sys.platform == "darwin":
+        try:
+            rename = libc.renamex_np
+        except AttributeError as exc:
+            raise MigrationError("renamex_np is unavailable") from exc
+        rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        result = rename(src, dst, 0x00000004)  # RENAME_EXCL
+    else:
+        raise MigrationError("atomic no-replace rename is unsupported")
+
+    if result != 0:
+        error = ctypes.get_errno()
+        raise MigrationError(
+            "no-replace rename failed: {} -> {}: {}".format(
+                source, destination, os.strerror(error)
+            )
+        )
+
+    # A completed rename must be made durable in both parent directories.
+    for parent in {source.parent, destination.parent}:
+        fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _initiative_swap(plans, job, before, after, restore, *, check_only=False):
+    plans = Path(plans)
+    job = Path(job)
+    slugs = sorted(before, reverse=restore)
+
+    def locations(slug):
+        return (
+            plans / slug,
+            job / "original" / slug,
+            job / "prepared" / "docs" / "plans" / slug,
+        )
+
+    def observed(slug):
+        result = []
+        for path in locations(slug):
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                result.append(None)
+                continue
+            if not stat.S_ISDIR(info.st_mode):
+                raise MigrationError("expected physical directory: {}".format(path))
+            result.append(_initiative_snapshot(path)[2])
+        return tuple(result)
+
+    def states(slug):
+        old = before[slug]
+        new = after[slug]
+        return (
+            (old, None, new),
+            (None, old, new),
+            (new, old, None),
+        )
+
+    def classify(slug, current):
+        initial, intermediate, adopted = states(slug)
+        if current == initial:
+            return 0
+        if current == intermediate:
+            return 1
+        if current == adopted:
+            return 2
+        raise MigrationError("unrecognized or externally modified state: {}".format(slug))
+
+    # Validate the entire transaction before making any changes.
+    expected = {}
+    for slug in slugs:
+        current = observed(slug)
+        classify(slug, current)
+        expected[slug] = current
+
+    if check_only:
+        return
+
+    for slug in slugs:
+        while True:
+            current = observed(slug)
+            if current != expected[slug]:
+                raise MigrationError("state changed externally: {}".format(slug))
+            state = classify(slug, current)
+            live, backup, stage = locations(slug)
+
+            if restore:
+                if state == 0:
+                    break
+                if state == 2:
+                    source, destination = live, stage
+                else:
+                    source, destination = backup, live
+            else:
+                if state == 2:
+                    break
+                if state == 0 and before[slug] is not None:
+                    source, destination = live, backup
+                else:
+                    source, destination = stage, live
+
+            updated = list(current)
+            source_index = (live, backup, stage).index(source)
+            destination_index = (live, backup, stage).index(destination)
+            updated[destination_index] = updated[source_index]
+            updated[source_index] = None
+
+            _initiative_move(source, destination)
+            expected[slug] = tuple(updated)
+            if observed(slug) != expected[slug]:
+                raise MigrationError("state changed during move: {}".format(slug))
+
+    for slug in slugs:
+        target = states(slug)[0 if restore else 2]
+        if observed(slug) != target:
+            raise MigrationError("final state mismatch: {}".format(slug))
+
+
+def _initiative_frontier():
+    import roadmap
+
+    paths = roadmap.names()
+    snapshot = roadmap.output(roadmap.load(paths, len(paths)))
+    catalog = _validate_catalog(
+        _read_json(Path(__file__).resolve().parents[2]
+                   / "references" / "guides" / CATALOG_NAME)
+    )
+    return _sha(_canonical({"snapshot": snapshot, "catalog": catalog}))
+
+
+def _initiative_transition(spec, plans, job, approve, restore=False):
+    import os
+    import stat
+    import sys
+
+    plans, job = Path(plans), Path(job)
+    state_path = job / "state.json"
+    state = _read_json(state_path)
+    if state["spec"] != spec or _initiative_approval(state) != approve:
+        raise MigrationError("initiative-approval-mismatch")
+
+    phase = state["phase"]
+    allowed = (("adopting", "adopted", "restoring", "restored", "cancelled")
+               if restore else ("verified", "adopting", "adopted"))
+    if phase not in allowed:
+        raise MigrationError("invalid-initiative-phase")
+
+    before, after = state["before"], state["after"]
+    members = {spec["parent"], *spec["children"]}
+    if any(not isinstance(digests, dict) or set(digests) != members
+           for digests in (before, after)):
+        raise MigrationError("initiative-members-mismatch")
+    if None in after.values():
+        raise MigrationError("after digest cannot be None")
+
+    marker_content = _canonical(sorted(after))
+    staged_marker = job / "marker"
+    live_marker = plans / ".initiative-transition"
+    final_phase = "restored" if restore else "adopted"
+    working_phase = "restoring" if restore else "adopting"
+
+    def neighbors():
+        return _initiative_neighbors(plans, members, restore=restore)
+
+    def check_neighbors(expected):
+        if neighbors() != expected:
+            if restore:
+                print("Warning: neighbors have changed", file=sys.stderr)
+            else:
+                raise MigrationError("initiative-neighbors-changed")
+
+    def marker_info(path):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise MigrationError("invalid-initiative-marker")
+        if path.read_bytes() != marker_content:
+            raise MigrationError("initiative-marker-content-mismatch")
+        return {"dev": info.st_dev, "ino": info.st_ino}
+
+    def validate_marker_ownership():
+        identity = state.get("marker")
+        live = marker_info(live_marker)
+        staged = marker_info(staged_marker)
+        if live is not None:
+            if live != identity or staged is not None:
+                raise MigrationError("initiative-marker-ownership-mismatch")
+        elif staged is not None:
+            if staged != identity:
+                raise MigrationError("initiative-marker-ownership-mismatch")
+        return live, staged
+
+    def validate_live():
+        target = before if restore else after
+        for name, digest in target.items():
+            path = plans / name
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                if digest is not None:
+                    raise MigrationError("initiative-live-mismatch:" + name)
+                continue
+            if (digest is None or not stat.S_ISDIR(info.st_mode)
+                    or _initiative_snapshot(path)[2] != digest):
+                raise MigrationError("initiative-live-mismatch:" + name)
+        if not restore:
+            _initiative_validate(spec, plans)
+
+    def remove_own_marker():
+        live, staged = validate_marker_ownership()
+        if live is not None:
+            live_marker.unlink()
+            parent = plans
+        elif staged is not None:
+            staged_marker.unlink()
+            parent = job
+        else:
+            return
+        fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def can_cancel():
+        changed = False
+        for name in members:
+            live = plans / name
+            backup = job / "original" / name
+            staged = job / "prepared" / "docs" / "plans" / name
+
+            try:
+                backup.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                return False
+
+            try:
+                staged_info = staged.lstat()
+            except FileNotFoundError:
+                return False
+            if (not stat.S_ISDIR(staged_info.st_mode)
+                    or _initiative_snapshot(staged)[2] != after[name]):
+                return False
+
+            # The member has not moved: whatever differs at its live path is
+            # someone else's content and stays where it is.
+            try:
+                try:
+                    live_info = live.lstat()
+                except FileNotFoundError:
+                    live_info = None
+                if before[name] is None:
+                    if live_info is not None:
+                        changed = True
+                elif (live_info is None or not stat.S_ISDIR(live_info.st_mode)
+                        or _initiative_snapshot(live)[2] != before[name]):
+                    changed = True
+            except (OSError, ValueError, RecursionError):
+                changed = True
+        return changed
+
+    initial_neighbors = neighbors()
+    if initial_neighbors != state["neighbors"]:
+        if restore:
+            print("Warning: neighbors have changed", file=sys.stderr)
+        else:
+            raise MigrationError("initiative-neighbors-changed")
+
+    if phase == "cancelled":
+        validate_marker_ownership()
+        check_neighbors(initial_neighbors)
+        remove_own_marker()
+        return {"phase": "cancelled"}
+
+    if phase == final_phase:
+        validate_live()
+        check_neighbors(initial_neighbors)
+        remove_own_marker()
+        return {"phase": state["phase"]}
+
+    if restore and phase in ("adopting", "restoring") and can_cancel():
+        validate_marker_ownership()
+        check_neighbors(initial_neighbors)
+        state["phase"] = "cancelled"
+        _atomic(state_path, _canonical(state))
+        remove_own_marker()
+        return {"phase": "cancelled"}
+
+    if not restore and phase in ("verified", "adopting"):
+        if _initiative_frontier() != state["frontier"]:
+            raise MigrationError("initiative-frontier-changed")
+
+    _initiative_swap(plans, job, before, after, restore, check_only=True)
+    if (phase == "adopted" and restore and marker_info(live_marker) is None
+            and marker_info(staged_marker) is None):
+        state.pop("marker", None)
+    state["phase"] = working_phase
+    _atomic(state_path, _canonical(state))
+
+    identity = state.get("marker")
+    live = marker_info(live_marker)
+    staged = marker_info(staged_marker)
+    if live is not None:
+        if live != identity or staged is not None:
+            raise MigrationError("initiative-marker-ownership-mismatch")
+    else:
+        if staged is None:
+            if identity is not None:
+                raise MigrationError("initiative-marker-missing")
+            _atomic(staged_marker, marker_content)
+            staged = marker_info(staged_marker)
+        if identity is None:
+            state["marker"] = staged
+            _atomic(state_path, _canonical(state))
+        elif staged != identity:
+            raise MigrationError("initiative-marker-ownership-mismatch")
+        _initiative_move(staged_marker, live_marker)
+        if marker_info(live_marker) != state["marker"]:
+            raise MigrationError("initiative-marker-ownership-mismatch")
+
+    _initiative_swap(plans, job, before, after, restore)
+    validate_live()
+    check_neighbors(initial_neighbors)
+    state["phase"] = final_phase
+    _atomic(state_path, _canonical(state))
+    remove_own_marker()
+    return {"phase": state["phase"]}
+
+
+def _initiative_diagnose(spec, plans):
+    import json
+
+    sources, before, neighbors = _initiative_inventory(spec, plans)
+    projected = _initiative_project(
+        spec, {slug: tree.files for slug, tree in sources.items()}
+    )
+    origins = [json.loads(files["initiative-origins.json"])
+               for files in projected.values()]
+
+    def total(key, *order):
+        return sorted(
+            (entry for origin in origins for entry in origin[key]),
+            key=lambda entry: [entry[name] for name in order],
+        )
+
+    missing_integration = sorted(
+        child
+        for child in spec["children"]
+        if not any(
+            contract["from"].split(":", 1)[0] == child
+            and contract["to"].split(":", 1)[0] == spec["parent"]
+            for contract in spec["contracts"]
+        )
+    )
+    return {
+        "mapping": spec["mapping"],
+        "pending_contracts": spec["contracts"],
+        "accepted_inputs": total("accepted_inputs", "consumer", "producer"),
+        "relocated_references": total(
+            "relocated_references", "file", "reference", "from", "to"
+        ),
+        "before": before,
+        "neighbors": neighbors,
+        "missing_integration": missing_integration,
+    }
+
+
+def _initiative_prepare(spec, plans, job):
+    import tempfile
+
+    job = Path(job)
+    sources, before, neighbors = _initiative_inventory(spec, plans)
+    job.parent.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix=".initiative-", dir=job.parent
+    ) as temporary:
+        staged_job = Path(temporary) / "job"
+        staged_job.mkdir()
+        staged_job.chmod(0o700)
+        (staged_job / "original").mkdir(mode=0o700)
+        after = _initiative_stage(spec, sources, staged_job / "prepared")
+        frontier = _initiative_validate(
+            spec, staged_job / "prepared" / "docs" / "plans"
+        )
+        state = {
+            "spec": spec,
+            "before": before,
+            "neighbors": neighbors,
+            "after": after,
+            "frontier": frontier,
+            "phase": "prepared",
+        }
+        _atomic(staged_job / "state.json", _canonical(state))
+        _initiative_move(staged_job, job)
+    return state
+
+
+def _initiative_approval(state):
+    return _sha(_canonical({
+        key: state[key]
+        for key in ("spec", "before", "after", "frontier", "neighbors")
+    }))
+
+
+def _initiative_verify(spec, plans, job):
+    job = Path(job)
+    state = _read_json(job / "state.json")
+    if (not isinstance(state, dict)
+            or state.get("spec") != spec
+            or state.get("phase") not in ("prepared", "verified")
+            or not isinstance(state.get("after"), dict)
+            or "before" not in state
+            or "neighbors" not in state
+            or "frontier" not in state):
+        raise MigrationError("invalid-initiative-state")
+
+    _, before, neighbors = _initiative_inventory(spec, plans)
+    if before != state["before"] or neighbors != state["neighbors"]:
+        raise MigrationError("initiative-inventory-mismatch")
+
+    staged_plans = job / "prepared" / "docs" / "plans"
+    for slug, digest in state["after"].items():
+        if slug not in set(spec["sources"]) | set(spec["children"]) | {spec["parent"]}:
+            raise MigrationError("invalid-staged-member")
+        _, _, actual = _initiative_snapshot(staged_plans / slug)
+        if actual != digest:
+            raise MigrationError("initiative-staging-mismatch:" + slug)
+
+    frontier = _initiative_validate(spec, staged_plans)
+    if frontier != state["frontier"]:
+        raise MigrationError("initiative-frontier-mismatch")
+
+    state["phase"] = "verified"
+    _atomic(job / "state.json", _canonical(state))
+    return {"approval": _initiative_approval(state)}
+
+
+def register_initiative(sub):
+    parser = sub.add_parser("initiative")
+    parser.add_argument(
+        "phase", choices=("diagnose", "prepare", "verify", "adopt", "restore")
+    )
+    parser.add_argument("--spec", required=True)
+    parser.add_argument("--approve")
+    parser.set_defaults(run=_cmd_initiative)
+
+
+def _cmd_initiative(args):
+    import contextlib
+    import json
+    from pathlib import Path
+
+    if args.phase in ("adopt", "restore"):
+        if not args.approve:
+            raise MigrationError("--approve is required for adopt and restore")
+    elif args.approve is not None:
+        raise MigrationError("--approve is only allowed for adopt and restore")
+
+    spec = _initiative_spec(_read_json(Path(args.spec)))
+    plans = Path.cwd() / "docs" / "plans"
+    if plans.parent.is_symlink() or plans.is_symlink() or not plans.is_dir():
+        raise MigrationError("docs/plans must be a real directory")
+
+    recovery = plans / ".initiative-recovery"
+    job = recovery / spec["operation"]
+    if recovery.is_symlink() or job.is_symlink():
+        raise MigrationError("The recovery path cannot contain symbolic links")
+
+    if args.phase == "diagnose":
+        result = _initiative_diagnose(spec, plans)
+    else:
+        if args.phase == "prepare":
+            # Reject invalid partitions before creating lock files or recovery storage.
+            _initiative_diagnose(spec, plans)
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(_parent_lock(plans))
+            for slug in sorted({spec["parent"], *spec["children"]}):
+                stack.enter_context(_parent_lock(plans / slug))
+            if args.phase == "prepare":
+                result = _initiative_prepare(spec, plans, job)
+            elif args.phase == "verify":
+                result = _initiative_verify(spec, plans, job)
+            else:
+                result = _initiative_transition(
+                    spec, plans, job, args.approve, restore=args.phase == "restore"
+                )
+
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="compact.py")
     sub = parser.add_subparsers(dest="command", required=True)
+    register_initiative(sub)
     d = sub.add_parser("diagnose"); d.add_argument("--workspace", required=True); d.add_argument("--target", required=True); d.add_argument("--context", required=True); d.add_argument("--output", required=True); d.set_defaults(run=_cmd_diagnose)
     p = sub.add_parser("prepare"); p.add_argument("--manifest", required=True); p.add_argument("--job", required=True); p.set_defaults(run=_cmd_prepare)
     u = sub.add_parser("usage-prefix"); u.add_argument("--workspace", required=True); u.add_argument("--repo", required=True); u.add_argument("--commit", required=True); u.add_argument("--path", required=True); u.add_argument("--decision", required=True); u.add_argument("--write", action="store_true"); u.set_defaults(run=_cmd_usage_prefix)
