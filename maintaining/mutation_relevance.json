@@ -2,6 +2,16 @@
   "schema": "tackle-mutation-relevance/1",
   "entries": [
     {
+      "source": "skills/tackle/scripts/migrate/compact.py",
+      "tests": [
+        "eval/tests/product/migration/test_initiative_migration.py",
+        "eval/tests/product/migration/test_initiative_migration_recovery.py",
+        "eval/tests/product/migration/test_initiative_migration_references.py",
+        "eval/tests/product/migration/test_initiative_migration_validation.py"
+      ],
+      "reason": "The shared fixture runs the initiative subcommand; its importers do not name the script by path."
+    },
+    {
       "source": "skills/tackle/scripts/lint.py",
       "tests": ["eval/tests/product/initiative/test_lint_initiative.py"],
       "reason": "The shared initiative fixture resolves the installed lint command, not eval/support/lint.py. These rows observe its exit status, diagnostics and link checks without the batch runner’s source pin."

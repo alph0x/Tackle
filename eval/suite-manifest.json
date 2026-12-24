@@ -414,12 +414,16 @@
         "test_compact_sibling_units.py",
         "test_compact_usage_prefix.py",
         "test_compact_usage_prefix_units.py",
-        "test_template_identity.py"
+        "test_template_identity.py",
+        "test_initiative_migration.py",
+        "test_initiative_migration_recovery.py",
+        "test_initiative_migration_references.py",
+        "test_initiative_migration_validation.py"
       ],
-      "tests": 306,
+      "tests": 381,
       "source": "eval/migration",
       "category": "product",
-      "purpose": "Workspace schema migration, scripts and census refusal. Migration keeps historical record paths, makes citations follow their moved files, leaves links into other workspaces unchanged, reports what history still cites, and keeps the text after a legacy status glyph as a board note. The 10.1 to 10.2 checklist adopts closed-record hashes without a schema change. Compact current-target catalog with retained historical provenance, isolated copy preparation, native and external admission, physical adoption, contention, interrupted recovery and reversible restore; protected schema adapters remain unchanged. Closed-report receipt additions preserve prior bytes, admit only the specifically required missing Complete-report carrier, and reject conflicting values, unrelated edits and fenced or quoted substitutes; owner truth and semantic admission remain separate. Typed nested evidence links survive the compact lifecycle, adapters and interrupted recovery without target reads or alias writes; root, control and required-regular checker inputs stay refused. The installed catalog runs both lint commands with an isolated interpreter that ignores ambient modules. The maintained catalog checker rejects stale installed-script digest rows and accepts an updated archive digest. It rejects superseded historical-file and unit-test instructions with the matching recipe diagnostic. First-verify history matches each installed catalog preparation template with and without a validated State snapshot."
+      "purpose": "Workspace schema migration, scripts and census refusal. Migration keeps historical record paths, makes citations follow their moved files, leaves links into other workspaces unchanged, reports what history still cites, and keeps the text after a legacy status glyph as a board note. The 10.1 to 10.2 checklist adopts closed-record hashes without a schema change. Compact current-target catalog with retained historical provenance, isolated copy preparation, native and external admission, physical adoption, contention, interrupted recovery and reversible restore; protected schema adapters remain unchanged. Closed-report receipt additions preserve prior bytes, admit only the specifically required missing Complete-report carrier, and reject conflicting values, unrelated edits and fenced or quoted substitutes; owner truth and semantic admission remain separate. Typed nested evidence links survive the compact lifecycle, adapters and interrupted recovery without target reads or alias writes; root, control and required-regular checker inputs stay refused. The installed catalog runs both lint commands with an isolated interpreter that ignores ambient modules. The maintained catalog checker rejects stale installed-script digest rows and accepts an updated archive digest. It rejects superseded historical-file and unit-test instructions with the matching recipe diagnostic. First-verify history matches each installed catalog preparation template with and without a validated State snapshot. Optional initiative migration preserves task identities, obligations and permissions across plan splits, interrupted adoption and restoration."
     },
     {
       "path": "eval/tests/tooling/maintaining/field-report",
