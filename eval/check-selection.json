@@ -3,6 +3,7 @@
   "families": [
     "eval/tests/product/initiative",
     "eval/tests/product/roadmap",
+    "eval/tests/product/roadmap-view",
     "eval/tests/product/validator",
     "eval/tests/product/plan",
     "eval/tests/product/run/card",
@@ -77,6 +78,21 @@
       "families": ["eval/tests/product/roadmap"],
       "exclude": [],
       "reason": "Versioned roadmap entry point, documented operations and their CLI and core regressions."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/roadmap_view.py",
+        "skills/tackle/scripts/roadmap.py",
+        "skills/tackle/scripts/initiative.py",
+        "skills/tackle/scripts/plan_view.py",
+        "skills/tackle/references/roadmap-view.template.md",
+        "skills/tackle/references/plan-view.template.md",
+        "skills/tackle/references/guides/roadmap.md",
+        "eval/tests/product/roadmap-view/**"
+      ],
+      "families": ["eval/tests/product/roadmap-view"],
+      "exclude": [],
+      "reason": "Roadmap View states, evidence, ordering, capacity, freshness, comparison, page structure in both languages and the link back from Plan View."
     },
     {
       "patterns": [

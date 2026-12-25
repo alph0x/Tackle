@@ -119,6 +119,52 @@
       "historical": []
     },
     {
+      "rule_id": "R-PLAN-55",
+      "statement": "Create the roadmap view only on request and ask the owner for its language when none is recorded.",
+      "statement_sha256": "a5141fb4783f71bd37b7b94e57e0e643dda029db89c6dcaa989ffa1237329372",
+      "home": "references/guides/roadmap.md:69",
+      "home_fragment": "ask the owner which one to use",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: a readable roadmap view with accurate delivery states.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-24"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-PLAN-56",
+      "statement": "Show work as delivered only from a verified tag that the owner declared published; verified evidence alone means integrated.",
+      "statement_sha256": "bad8cc815baf65735137ea5000c04e03ce7e7d884fd5c817249273aee7da3f25",
+      "home": "references/guides/roadmap.md:96",
+      "home_fragment": "Only the owner can declare publication",
+      "units": [],
+      "mirrors": [],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.10.0",
+        "trigger": "Owner request: a readable roadmap view with accurate delivery states.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-24"
+      },
+      "historical": []
+    },
+    {
       "rule_id": "R-RUN-61",
       "statement": "Refuse unsafe archive operations with exit 4, keep internal links inert and use the verified archive for recovery after interrupted record removal.",
       "statement_sha256": "a3c8f18d4a7d731c458c3c4580b8b28222df134044e06df729f534381cc095e4",
@@ -3382,8 +3428,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:52",
-        "skills/tackle/scripts/README.md:57",
+        "skills/tackle/scripts/README.md:53",
+        "skills/tackle/scripts/README.md:58",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -7893,7 +7939,7 @@
       "rule_id": "R-REL-39",
       "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
       "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
-      "home": "skills/tackle/scripts/README.md:89",
+      "home": "skills/tackle/scripts/README.md:90",
       "home_fragment": "## Execution surfaces",
       "units": [],
       "mirrors": [],

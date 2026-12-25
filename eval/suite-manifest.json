@@ -31,6 +31,16 @@
       "purpose": "Roadmap revision history, competing writers, Git visibility, dependencies and exact capacity decisions across moves and plan links."
     },
     {
+      "path": "eval/tests/product/roadmap-view",
+      "files": [
+        "test_roadmap_view.py"
+      ],
+      "tests": 38,
+      "source": "skills/tackle/scripts/roadmap_view.py",
+      "category": "product",
+      "purpose": "Roadmap View states, evidence, ordering, capacity, freshness, comparison, page structure in both languages and the link back from Plan View."
+    },
+    {
       "path": "eval/tests/product/plan",
       "files": [
         "test_controlled_writing.py",
