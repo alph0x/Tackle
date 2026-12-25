@@ -61,3 +61,58 @@ Revisions live under `docs/roadmap`. Git ignore visibility must match between `d
 Concurrent writers use optimistic revision checks and atomic publication. roadmap.py requires POSIX directory locking via fcntl: CLI consults hold a shared read lock on existing storage during inventory, while publication holds an exclusive lock until verification; these guarantees apply only to cooperative writers and readers, not readers bypassing the CLI, and do not provide adversarial protection. On a conflict, read the latest revision, reconsider the change and any required consent, then retry with its revision number.
 
 Successful operations exit **0**. Caught validation, Git, filesystem, JSON, and revision errors exit **1** with `{"error": "..."}` on stderr. Argument-parser errors, such as missing commands or invalid arguments, exit **2** with argparse’s usage/error text on stderr.
+
+## Roadmap view
+
+The roadmap view is a local page built from the roadmap, linked plans and `docs/roadmap-view/view.json`. Create it only when the owner asks.
+
+If `view.json` has no `language`, ask the owner which one to use: `en` or `es`. Never infer it.
+
+The agent writes the texts in that language from recorded facts. The owner corrects them. All fields below are required unless marked optional.
+
+- `project`: `name`; `what` the project does; `audience`, a complete sentence about who it serves.
+- `versions.<version>`: `name`, `goal`, `next` decision, and `risks`, each with `title` and `detail`.
+- Optional `scenario`: `low_units`, `high_units`, `method` and `coverage`. Ten units make one point.
+- `items.<id>`: `outcome`, `remaining` work, `evidence` and `plan`. Optional `duplicates` names another item. Optional `title` replaces the roadmap title, for example when that title uses another language.
+- `plan`: `null`, or `plan_id` and `member`. Use a `null` member for a plan without members.
+- `decisions`: `title`, `impact` and `versions`. The version list may be empty.
+- `inventory`: `collection` (`obligation` or `correction`), `title`, `reason` and `entries`.
+- `horizon`: `null`, or `title`, `lead`, `question` and `turns`. Each turn has `title`, `text` and `items`.
+
+Include every roadmap version and every item that is not retired. This minimal example fits a roadmap with version `1.0.0` and item `F-0001`.
+
+```json
+{"schema": "tackle-roadmap-view/1", "language": "en",
+ "project": {"name": "Atlas", "what": "Records observations.", "audience": "It serves volunteers."},
+ "versions": {"1.0.0": {"name": "First cut", "goal": "Volunteers can record.", "risks": [], "next": "Review scope."}},
+ "items": {"F-0001": {"outcome": "A record is saved.", "remaining": "Build the form.", "evidence": [], "plan": null}},
+ "decisions": [], "inventory": [], "horizon": null}
+```
+
+When adopted work finishes, add an entry to the item's `evidence`. Record `kind` (`tag`, `commit` or `merge_request`), `ref` and the full `commit` SHA.
+
+Also record `version`, `repository`, `source` and `checked_at`. `repository` is the exact `origin` URL, or `local` without one.
+
+A checked commit or tag shows that work is integrated, not that anyone received it. Only the owner can declare publication.
+
+Set `published: true` only on a tag, after that declaration. Merge requests are recorded but never verified, because the script uses no network.
+
+Run these from the repository root:
+
+- `python3 <skill>/scripts/roadmap_view.py` generates `docs/roadmap-view/index.html`.
+- `python3 <skill>/scripts/roadmap_view.py --check` compares inputs without writing.
+- `python3 <skill>/scripts/roadmap_view.py --compare A B` generates the view with changes between two revisions.
+
+Exit 0 means written or current. Exit 1 means stale or rejected. Exit 2 means an input or operation error.
+
+Item states are `delivered`, `integrated`, `in_progress`, `planned`, `scheduled`, `proposed`, `unknown` and `retired`. A version can also be `empty`.
+
+`delivered` needs a verified, published tag. `integrated` needs verified evidence. A version is committed only when the roadmap links a plan to it.
+
+The horizon describes a possible future, never a commitment. It may cite only `planned`, `scheduled` or `proposed` items.
+
+Cited items cannot be cancelled or duplicates. The horizon is hidden when no turn cites an item.
+
+The view needs the same Git visibility as `docs/roadmap`. Check `.gitignore` and tracked files before generating it. Local storage does not guarantee confidentiality.
+
+When `--check` reports a stale view, review the texts against the changed sources. Then generate it again. Pass `--compare` again if the comparison is still wanted.

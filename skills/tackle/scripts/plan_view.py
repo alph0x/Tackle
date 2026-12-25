@@ -87,7 +87,7 @@ UI = {
         fit='Fit',
         inspector_empty='Select a task to see what it needs and what it unblocks.',
         stage_list='Tasks by stage',
-        siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete', sibling_no_view='no plan view yet',
+        siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete', sibling_no_view='no plan view yet', roadmap_back='Back to the roadmap',
         sibling_open='Open {ref} in its plan',
         tasks_lede='Every task on the board, with what it needs and what it unblocks. Filter by state or open a task for its details.',
         filter='Filter by state',
@@ -188,7 +188,7 @@ UI = {
         fit='Ajustar',
         inspector_empty='Elige una tarea para ver qué necesita y qué habilita.',
         stage_list='Tareas por etapa',
-        siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas', sibling_no_view='todavía sin vista del plan',
+        siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas', sibling_no_view='todavía sin vista del plan', roadmap_back='Volver al roadmap',
         sibling_open='Abrir {ref} en su plan',
         tasks_lede='Cada tarea del tablero, con lo que necesita y lo que habilita. Filtra por estado o abre una tarea para ver su detalle.',
         filter='Filtrar por estado',
@@ -517,7 +517,8 @@ def sibling_view(folder):
 
 
 def sibling_plans(ws, ui):
-    """The header block that lists each declared sibling with its relation, its progress and a link to its view; empty without siblings."""
+    """The header block that lists each declared sibling with its relation, its progress and a link to its view, then the link back to the
+    roadmap view; empty without either."""
     entries = []
     for slug, (folder, relation) in declared_siblings(ws).items():
         rows = sibling_board(folder)
@@ -532,10 +533,11 @@ def sibling_plans(ws, ui):
         else:
             entries.append('<li><span class="sibling-plan" data-sibling="%s">%s<span class="sibling-note">%s</span></span></li>' % (
                 esc(slug), inner, esc(ui['sibling_no_view'])))
+    back = roadmap_back(ws, ui)
     if not entries:
-        return ''
+        return back
     return '<nav class="sibling-plans" aria-label="%s"><p class="sibling-plans-label">%s</p><ul>%s</ul></nav>' % (
-        esc(ui['siblings']), esc(ui['siblings']), ''.join(entries))
+        esc(ui['siblings']), esc(ui['siblings']), ''.join(entries)) + back
 
 
 def sibling_board(folder):
@@ -1059,7 +1061,36 @@ def input_digests(ws, template_path, map_base, map_scope):
     for slug, folder in siblings.items():
         inputs['%s:task-board.md' % slug] = board_digest(folder)
         inputs['%s:plan-view.html' % slug] = 'present' if sibling_view(folder) else 'absent'
+    link = roadmap_link(ws)
+    if link:
+        inputs['roadmap link'] = link
     return finish_record(inputs, ws, template_path, map_base, map_scope)
+
+
+def roadmap_link(ws):
+    """The href of the version this plan covers in the roadmap view, or None when no view marks the plan or a member's parent."""
+    folder = Path(os.path.abspath(ws))
+    slugs = [folder.name]
+    try:
+        slugs.append(json.loads((folder / 'initiative.json').read_text(encoding='utf-8')).get('parent'))
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        page = (folder.parent.parent / 'roadmap-view' / 'index.html').read_text(encoding='utf-8')
+    except (OSError, ValueError):
+        page = ''
+    panels = re.findall(r'data-release="([^"]*)" data-plans="([^"]*)"', page)
+    return next(('../../roadmap-view/index.html#version-' + html.unescape(version)
+                 for slug in slugs for version, plans in panels if slug in plans.split()), None)
+
+
+def roadmap_back(ws, ui):
+    """The link back to the roadmap view, in the sibling_plans markup; empty without one."""
+    href = roadmap_link(ws)
+    if not href:
+        return ''
+    return '<nav class="sibling-plans" aria-label="Roadmap"><ul><li><a class="sibling-plan" href="%s">%s</a></li></ul></nav>' % (
+        esc(href), esc(ui['roadmap_back']))
 
 
 def finish_record(inputs, ws, template_path, map_base, map_scope):
