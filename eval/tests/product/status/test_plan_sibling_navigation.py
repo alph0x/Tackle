@@ -104,13 +104,11 @@ class SiblingBlockTests(unittest.TestCase):
     def test_print_shows_each_sibling_link_target_as_text(self):
         with tempfile.TemporaryDirectory() as tmp:
             page = built(tmp)
-        rules = next(found.group(1) for found in re.finditer(r'@media print\{(.*?)\n\}', page, re.S)
-                     if 'body>*:not(.print-reports)' in found.group(1))
-        self.assertIn('.sibling-plans a[href]::after,.stage-sibling[href]::after{content:" (" attr(href) ")"', rules)
         reports = re.search(r'<div class="print-reports">(.*?)</div>\s*<script', page, re.S).group(1)
         self.assertEqual(reports.count('<section class="report-section report-siblings">'), 3,
                          'each printed report (plan, progress, both) lists the siblings')
-        self.assertIn('href="../beta/plan-view.html"', reports)
+        self.assertIn('<span class="sibling-target">../beta/plan-view.html</span>', reports)
+        self.assertNotIn('href="../beta/plan-view.html"', reports)
 
     def test_spanish_labels(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -24,6 +24,7 @@ REPO = Path(__file__).resolve().parents[4]
 SCRIPTS = REPO / 'skills/tackle/scripts'
 SCRIPT = SCRIPTS / 'plan_view.py'
 MAP_SCRIPT = SCRIPTS / 'architecture_map.py'
+TIMELINE_SCRIPT = SCRIPTS / 'plan_timeline.py'
 TEMPLATE = REPO / 'skills/tackle/references/plan-view.template.md'
 STATES = ('Draft, Ready to run, In progress, Checking, Complete, Blocked, Interrupted, Skipped, '
           'Unverifiable, Waiting on owner')
@@ -49,10 +50,11 @@ def script_source():
 
 
 def write_script(path, source=None):
-    """Write the plan-view script, or a variant of its source, to path, with the map script it imports beside it."""
+    """Write the plan-view script, or a variant of its source, to path, with the two scripts it imports beside it."""
     path = Path(path)
     path.write_text(script_source() if source is None else source, encoding='utf-8')
-    shutil.copy(MAP_SCRIPT, path.parent / MAP_SCRIPT.name)
+    for script in (MAP_SCRIPT, TIMELINE_SCRIPT):
+        shutil.copy(script, path.parent / script.name)
     return path
 
 
@@ -807,8 +809,9 @@ class PlanViewTruthTests(unittest.TestCase):
                  dict(id=task_id(6), title='Finished', status='Complete', verification='ok')]
         obligations = [dict(obligation=owner, what='Sign off', owner='Owner', trigger='Before release'),
                        dict(obligation=team, what='Prepare notes', owner='Coordinator', trigger='After merge')]
+        absent = 'no recommendation recorded</span><span>no cost recorded'
         self.assertEqual(waiting_items(section(questions, tasks, obligations, ui)), {
-            'Open questions': [('%s · Which route' % question, 'Determines: the release path'), (bare, '')],
+            'Open questions': [('%s · Which route' % question, 'Determines: the release path</span><span>' + absent), (bare, absent)],
             'Tasks waiting or blocked': [('%s · Plain cell' % task_id(2), 'Blocked · needs the sign-off'),
                                          ('%s · Path cell' % task_id(3), 'Waiting on owner · No reason recorded'),
                                          ('%s · Own reason' % task_id(4), 'Blocked · Held for the owner.'),
@@ -1049,9 +1052,11 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result, page = page_of(tmp, files, 'questions')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        absent = 'no recommendation recorded</span><span>no cost recorded'
         self.assertEqual(waiting_items(waiting_part(page))['Open questions'], [
-            ('%s to %s · Owner decisions' % (q(5), q(10)), 'Determines: the release path'), ('%s · Spend cap' % q(11), ''),
-            ('%s a %s · Decisiones' % (q(13), q(14)), ''), ('%s–%s · Dashed range' % (q(15), q(16)), '')])
+            ('%s to %s · Owner decisions' % (q(5), q(10)), 'Determines: the release path</span><span>' + absent),
+            ('%s · Spend cap' % q(11), absent),
+            ('%s a %s · Decisiones' % (q(13), q(14)), absent), ('%s–%s · Dashed range' % (q(15), q(16)), absent)])
         self.assertEqual([line for line in result.stderr.splitlines() if 'questions.md' in line],
                          ['note: questions.md heading %s has no state, so it counts as open' % q(11)])
 
@@ -1082,11 +1087,12 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             found = open_questions(text)
-        self.assertEqual(found, [dict(id=q(1), title='Route · and scope', state='open', determines='the release path and its date'),
-                                 dict(id=q(2), title='Spend cap', state='waiting', determines='the cap'),
-                                 dict(id=q(6), title='Pending', state='open', determines=''),
-                                 dict(id=q(4), title='✅', state='', determines=''),
-                                 dict(id=q(5), title='Last', state='open', determines='first line')])
+        absent = dict(recommendation='', cost='')
+        self.assertEqual(found, [dict(id=q(1), title='Route · and scope', state='open', determines='the release path and its date', **absent),
+                                 dict(id=q(2), title='Spend cap', state='waiting', determines='the cap', **absent),
+                                 dict(id=q(6), title='Pending', state='open', determines='', **absent),
+                                 dict(id=q(4), title='✅', state='', determines='', **absent),
+                                 dict(id=q(5), title='Last', state='open', determines='first line', **absent)])
         self.assertEqual(err.getvalue(), 'note: questions.md heading %s has no state, so it counts as open\n' % q(4))
 
     def test_the_title_block_prints_each_count_and_cell_for_full_and_focused_plans(self):
@@ -1116,7 +1122,7 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         many = [dict(id=task_id(n), title='t', status='Draft') for n in range(1, 31)]
         self.assertIn('style="--cells:24"', title_block(many, {}, {}, [], [], {}, False, stamp, 'Tackle 9.1.0', ui))
         focused = '<aside class="title-block" aria-label="Progress"><p class="tb-label">Progress</p><p class="tb-figure"><b>2</b><span>Requirements</span></p>' \
-                  '<p class="tb-note">This plan has no task board. It lists 2 requirements.</p>%s%s<p class="tb-method">Planned with n/a</p></aside>'
+                  '<p class="tb-note">This plan has no task board. It lists 2 requirements.</p>%s%s<p class="tb-method">n/a</p></aside>'
         focused_grid = grid(('Checks', '1'), ('Decisions', '3'), ('Open sessions', '1'), ('Built', stamp))
         self.assertEqual(title_block([], reqs, {}, decisions, working, {'state': 'Ready'}, True, stamp, 'n/a', ui),
                          focused % ('<p class="tb-state"><span class="tb-k">State</span> Ready</p>', focused_grid))
@@ -1340,7 +1346,7 @@ class PlanViewGraphUnitTests(unittest.TestCase):
         page = status_section(summary, {'progress': progress}, {}, tasks, False, 'snap', '<div>work</div>', 'Title', '', ui, 'then')
         self.assertEqual(page, (
             '<section class="sec status" id="snapshot"><header class="sec-head"><h2>Where we are</h2><p class="status-headline">'
-            '1 of 2 recorded tasks are complete. 1 recorded tasks remain open or unfinished.</p></header><div class="status-grid"><div class="status-lead">'
+            '1 of 2 recorded tasks are complete. 1 recorded task remains open or unfinished.</p></header><div class="status-grid"><div class="status-lead">'
             '<p class="status-stale" role="note">%s</p><p class="status-now"><span class="status-k">Now</span>Now text</p>'
             '<p class="status-critical"><span class="status-k">Critical path</span>Next on the critical path: %s · Two &lt;b&gt;. 1 unfinished tasks lead '
             'to the end: %s.</p><div class="status-you"><h3>You</h3><ul><li>Decide &lt;x&gt;</li></ul></div><div>work</div></div><div class="status-blocks">'
@@ -1355,10 +1361,10 @@ class PlanViewGraphUnitTests(unittest.TestCase):
         self.assertIn('<pre class="snap">Ready</pre>', quiet)
         self.assertIn('<pre class="snap">%s</pre>' % esc_text(ui['snapshot_none']), status_section(None, None, {}, [], True, '', '', 'Title', '', ui))
         done = status_section(None, None, {}, [dict(tasks[0])], False, '', '', 'Title', '', ui)
-        self.assertIn('<p class="status-headline">1 of 1 recorded tasks are complete.</p>', done)
+        self.assertIn('<p class="status-headline">1 of 1 recorded task is complete.</p>', done)
         self.assertNotIn('status-critical', done)
         open_only = status_section({'next': ['Summary step']}, {'progress': {'next': ['Export step']}}, {}, tasks[1:], False, '', '', 'Title', '', ui)
-        self.assertIn('<p class="status-headline">0 of 1 recorded tasks are complete. 1 recorded tasks remain open or unfinished.</p>', open_only)
+        self.assertIn('<p class="status-headline">0 of 1 recorded task is complete. 1 recorded task remains open or unfinished.</p>', open_only)
         self.assertIn('<ol class="status-steps"><li>Export step</li></ol>', open_only)
 
     def test_the_stage_list_prints_each_stage_with_states_needs_marks_and_sibling_links(self):

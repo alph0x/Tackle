@@ -1603,7 +1603,7 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
 
     def plan_page(self, slug, *args, expected=0):
         self.write("back-template.md", "```html\n<!doctype html>\n<html><head></head>"
-                   "<body>{{sibling_plans}}</body></html>\n```\n")
+                   "<body>{{objective}}{{sibling_plans}}</body></html>\n```\n")
         self.write("docs/plans/%s/plan.md" % slug,
                    "# Plan — Demo\n\nGate: Lite\n\n- Purpose / requirements: R0001 — deliver the result.\n")
         target = "docs/plans/%s/plan-view.html" % slug
@@ -1660,7 +1660,8 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
             sys.path.insert(0, str(SCRIPTS))
         import plan_view
         ui = {"sibling_progress": "{done} de {total}", "sibling_no_view": "Sin vista",
-              "siblings": "Planes hermanos", "roadmap_back": "Volver al roadmap"}
+              "siblings": "Planes hermanos", "roadmap_back": "Volver al roadmap",
+              "rel_parent": "Plan padre", "tl_link": "Ver la cronología"}
         self.write("docs/roadmap-view/index.html",
                    '<article data-release="1.0.0" data-plans="alpha parent">')
         self.write("docs/plans/beta/plan-view.html", "page")
@@ -1668,8 +1669,8 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
         ws, beta, gamma = plans / "alpha", plans / "beta", plans / "gamma"
         ws.mkdir()
         gamma.mkdir()
-        back = ('<nav class="sibling-plans" aria-label="Roadmap"><ul><li><a class="sibling-plan" '
-                'href="%s">Volver al roadmap</a></li></ul></nav>' % self.LINK)
+        timeline = '<p class="hero-link"><a href="#timeline">Ver la cronología</a>%s</p>'
+        back = timeline % ('<a class="sibling-plan" href="%s">Volver al roadmap</a>' % self.LINK)
         listed = (
             '<nav class="sibling-plans" aria-label="Planes hermanos">'
             '<p class="sibling-plans-label">Planes hermanos</p><ul>'
@@ -1684,17 +1685,17 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
         with mock.patch.object(plan_view, "sibling_board",
                                side_effect=lambda folder: rows if folder == beta else None):
             with mock.patch.object(plan_view, "declared_siblings", return_value={}):
-                self.assertEqual(plan_view.sibling_plans(ws, ui), back)
+                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (back, ""))
                 for broken in ("not json", "[]"):
                     with self.subTest(initiative=broken):
                         self.write("docs/plans/alpha/initiative.json", broken)
-                        self.assertEqual(plan_view.sibling_plans(ws, ui), back)
+                        self.assertEqual(plan_view.hero_links(ws, ui), back)
                         self.write("docs/plans/child/initiative.json", broken)
-                        self.assertEqual(plan_view.sibling_plans(plans / "child", ui), "")
+                        self.assertEqual(plan_view.hero_links(plans / "child", ui), timeline % "")
             with mock.patch.object(plan_view, "declared_siblings", return_value=siblings):
-                self.assertEqual(plan_view.sibling_plans(ws, ui), listed + back)
+                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (back, listed))
                 (self.repo / "docs/roadmap-view/index.html").unlink()
-                self.assertEqual(plan_view.sibling_plans(ws, ui), listed)
+                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (timeline % "", listed))
 
     def test_the_link_is_recorded_only_when_there_is_one(self):
         import html

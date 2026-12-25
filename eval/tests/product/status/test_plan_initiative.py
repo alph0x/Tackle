@@ -23,7 +23,6 @@ from test_plan_layout_stability import hidden_empty_statuses, reflow_problems
 PAGE = 'initiative-view.html'
 MEMBER_IDS = ('T-0001', 'T-0002', 'T-0007', 'T-0008', 'T-0009')
 EDGE = re.compile(r'<path class="edge (?:met|open)" data-from="([^"]*)" data-to="([^"]*)"')
-KEYED = re.compile(r'[a-z0-9-]+:T-\d{4}')
 HELPERS = r"""
 const ids = (env, selector) => env.all(selector).map((n) => n.getAttribute('data-task')).sort();
 const edges = (env, kind) => env.all('.flow-svg .edge.' + kind).map((e) => e.getAttribute('data-from') + '>' + e.getAttribute('data-to')).sort();
@@ -97,12 +96,8 @@ def refused(result):
 
 
 def assert_edges(page, expected):
-    """The drawn edges must equal the expected (from, to) pairs, and every endpoint must carry its member key."""
+    """The drawn edges must equal the expected (from, to) pairs."""
     found = EDGE.findall(page)
-    for pair in found:
-        for end in pair:
-            if not KEYED.fullmatch(end):
-                raise AssertionError('unkeyed edge endpoint %s' % end)
     if sorted(found) != sorted(expected):
         raise AssertionError('edges %r, expected %r' % (found, expected))
 
@@ -143,17 +138,18 @@ class InitiativeViewTests(unittest.TestCase):
             page = out.read_text(encoding='utf-8')
             tasks = {t['id']: t for t in island(page)['tasks']}
             self.assertEqual({key: t['status'] for key, t in tasks.items()}, {
-                'alpha:T-0001': 'Complete', 'alpha:T-0002': 'Draft', 'api:T-0007': 'In progress',
-                'api:T-0008': 'Complete', 'api:T-0009': 'Draft', 'gamma:T-0001': 'Draft'})
-            self.assertEqual(tasks['alpha:T-0002']['deps'], ['api:T-0007'])
-            self.assertEqual(tasks['gamma:T-0001']['deps'], ['alpha:T-0002'])
-            assert_edges(page, [('api:T-0007', 'alpha:T-0002'), ('alpha:T-0002', 'gamma:T-0001')])
-            progress = re.findall(r'<span class="sibling-plan" data-sibling="([^"]+)"><span class="sibling-slug">([^<]+)</span>'
-                                  r'(?:<span class="sibling-relation">([^<]*)</span>)?<span class="sibling-progress">([^<]+)</span></span>', page)
-            self.assertEqual(progress[:3], [
-                ('alpha', 'alpha', '', self.labels['sibling_progress'].format(done=1, total=2)),
-                ('api', 'api', 'api', self.labels['sibling_progress'].format(done=1, total=3)),
-                ('gamma', 'gamma', 'gamma', self.labels['sibling_progress'].format(done=0, total=1))])
+                'alpha:T-0001': 'Complete', 'T-0002': 'Draft', 'T-0007': 'In progress',
+                'T-0008': 'Complete', 'T-0009': 'Draft', 'gamma:T-0001': 'Draft'})
+            self.assertEqual(tasks['T-0002']['deps'], ['T-0007'])
+            self.assertEqual(tasks['gamma:T-0001']['deps'], ['T-0002'])
+            assert_edges(page, [('T-0007', 'T-0002'), ('T-0002', 'gamma:T-0001')])
+            progress = re.findall(r'<span class="sibling-plan" data-sibling="([^"]+)"><span class="sibling-slug">[^<]+</span>'
+                                  r'(?:<span class="sibling-relation">([^<]*)</span>)?<span class="sibling-progress">([^<]+)</span>'
+                                  r'(?:<span class="sibling-folder">[^<]*</span>)?<span class="sibling-note">[^<]*</span></span>', page)
+            self.assertEqual(progress[:2], [
+                ('api', 'api', self.labels['sibling_progress'].format(done=1, total=3)),
+                ('gamma', 'gamma', self.labels['sibling_progress_one'].format(done=0))])
+            self.assertNotIn('data-sibling="alpha"', page)
             self.assertNotIn('outside the initiative', result.stderr)
 
     def test_initiative_edges_name_both_ends(self):
@@ -161,10 +157,10 @@ class InitiativeViewTests(unittest.TestCase):
             result, out = build(tmp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            expected = [('api:T-0007', 'alpha:T-0002'), ('alpha:T-0002', 'gamma:T-0001')]
+            expected = [('T-0007', 'T-0002'), ('T-0002', 'gamma:T-0001')]
             assert_edges(page, expected)
-            variant = page.replace('data-from="api:T-0007" data-to="alpha:T-0002"',
-                                   'data-from="x:api:T-0007" data-to="alpha:T-0002"', 1)
+            variant = page.replace('data-from="T-0007" data-to="T-0002"',
+                                   'data-from="x:api:T-0007" data-to="T-0002"', 1)
             with self.assertRaises(AssertionError):
                 assert_edges(variant, expected)
 
@@ -173,7 +169,7 @@ class InitiativeViewTests(unittest.TestCase):
             result, out = build(tmp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn(('alpha:T-0002', 'gamma:T-0001'), EDGE.findall(page))
+            self.assertIn(('T-0002', 'gamma:T-0001'), EDGE.findall(page))
             self.assertFalse([task for task in island(page)['tasks'] if task['id'].startswith('core:')])
             self.assertNotIn('data-from="core:', page)
             self.assertNotIn('outside the initiative', result.stderr)
@@ -210,7 +206,7 @@ class InitiativeViewTests(unittest.TestCase):
             result, out = build(tmp, changes)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn('data-from="x:delta:T-0001" data-to="api:T-0008"', page)
+            self.assertIn('data-from="x:delta:T-0001" data-to="T-0008"', page)
             self.assertNotIn('data-task="x:', page)
             node = re.search(r'<g class="xnode [^"]*"[^>]*aria-label="delta · T-0001 · Delta · Complete"[^>]*>', page)
             self.assertIsNotNone(node, 'the outside node is missing its board status')
@@ -396,14 +392,14 @@ class InitiativeViewTests(unittest.TestCase):
         self.assertIn('refused: sibling api has no tackle-workspace/5 task-board.md at docs/plans/beta', result.stdout)
         self.assertFalse(out.exists())
 
-    def test_initiative_rejects_page_and_map(self):
-        for extra in (('--page', 'x.html'), ('--map', 'm.json')):
+    def test_initiative_rejects_page_and_accepts_map(self):
+        for extra, code in ((('--page', 'x.html'), 2), (('--map', 'm.json'), 0)):
             with self.subTest(option=extra[0]), tempfile.TemporaryDirectory() as tmp:
                 make(tmp)
                 result, out = run(tmp, plans_of(tmp) / 'alpha', options=('--initiative', *extra), output=Path(tmp) / PAGE)
-                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-                self.assertIn('usage', result.stderr)
-                self.assertFalse(out.exists())
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                self.assertEqual('usage' in result.stderr, code == 2)
+                self.assertEqual(out.exists(), code == 0)
 
     def test_initiative_selecting_a_member_task_traces_across_members(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -412,10 +408,23 @@ class InitiativeViewTests(unittest.TestCase):
             page = out.read_text(encoding='utf-8')
         result = run_scenario(page, HELPERS + r"""
 const env = load();
-env.window.TacklePlanView.select('api:T-0007', 'both');
+env.window.TacklePlanView.select('T-0007', 'both');
 assert.ok(env.one('.flow-svg').classList.contains('tracing'));
-assert.ok(edges(env, 'down').includes('api:T-0007>alpha:T-0002'), edges(env, 'down').join(' '));
-assert.ok(ids(env, '.flow-svg .node.down').includes('alpha:T-0002'));
+assert.ok(edges(env, 'down').includes('T-0007>T-0002'), edges(env, 'down').join(' '));
+assert.ok(ids(env, '.flow-svg .node.down').includes('T-0002'));
+""")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, 'OK', result.stderr)
+
+    def test_a_link_with_the_member_key_opens_its_task(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, out = build(tmp)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            page = out.read_text(encoding='utf-8')
+        result = run_scenario(page, HELPERS + r"""
+const env = load({ hash: '#task-api:T-0007' });
+assert.strictEqual(env.one('#task-T-0007 .task-head').getAttribute('aria-expanded'), 'true');
+assert.strictEqual(env.one('#task-T-0002 .task-head').getAttribute('aria-expanded'), 'false');
 """)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout, 'OK', result.stderr)
