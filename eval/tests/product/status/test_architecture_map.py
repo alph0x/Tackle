@@ -145,8 +145,8 @@ def run_view(tmp, case, delta, base=None, extra=(), plan_text=None, running=Fals
     ws = workspace(root, delta, plan_text, running)
     script = root / 'plan_view.py'
     shutil.copy(VIEW_SCRIPT, script)
-    shutil.copy(MAP_SCRIPT, root / MAP_SCRIPT.name)
-    shutil.copy(VIEW_SCRIPT.with_name('plan_costs.py'), root / 'plan_costs.py')
+    for name in ('architecture_map.py', 'plan_costs.py', 'plan_diagram.py', 'plan_page.py'):
+        shutil.copy(VIEW_SCRIPT.with_name(name), root / name)
     arguments = []
     if base is not None:
         (root / 'base.json').write_text(json.dumps(base), encoding='utf-8')
@@ -162,6 +162,11 @@ def island_of(page):
     raw = re.search(r'<script type="application/json" id="plan-view-data">(.*?)</script>', page, re.S).group(1)
     assert not re.search(r'[<>&]', raw), 'the island holds a raw <, > or &'
     return json.loads(raw)
+
+
+def components_of(page):
+    """{component id: its mark} of the drawn map."""
+    return dict((ident, mark) for mark, ident in re.findall(r'<g class="component c-([^"]*)" id="component-([^"]*)"', page))
 
 
 def static_part(page):
@@ -218,26 +223,23 @@ class ArchitectureMapTests(unittest.TestCase):
                                            'after': ['intake', 'lint', 'report', 'ship', 'store', 'viewer'],
                                            'changed': ['store', 'viewer'], 'stale': ['report']})
             static = static_part(page)
-            for needle in ('id="architecture"', 'data-pic="today"', 'data-pic="after"', 'role="tab"', 'Showing: the whole project'):
-                self.assertIn(needle, static)
-            added = re.search(r'<article[^>]*data-pic="after"[^>]*data-cid="viewer"[^>]*>|<article[^>]*data-cid="viewer"[^>]*data-pic="after"[^>]*>', static)
-            self.assertIsNotNone(added)
-            self.assertIn('data-change="add"', added.group(0))
-            stale = re.search(r'<article[^>]*data-cid="report"[^>]*>', static)
-            self.assertIn('data-stale="true"', stale.group(0))
-            self.assertIn(task_id(2), static)
+            self.assertEqual(components_of(page), dict(intake='same', store='change', viewer='wait is-added', lint='same', report='same', ship='same'))
+            self.assertIn('These components name files that are gone: Report.', static)
+            self.assertIn('id="architecture"', static)
             result, page, _ = run_view(tmp, 'scoped', delta_of(), base_map(), ['--map-scope', 'changed'])
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(island_of(page)['map'], {'today': ['intake', 'report', 'store'],
                                                       'after': ['intake', 'report', 'store', 'viewer'],
                                                       'changed': ['store', 'viewer'], 'stale': ['report']})
-            self.assertNotIn('data-cid="lint"', static_part(page))
+            self.assertEqual(sorted(components_of(page)), ['intake', 'report', 'store', 'viewer'])
+            self.assertIn('with its neighbors', static_part(page))
             result, page, _ = run_view(tmp, 'nomap', delta_of())
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             data = island_of(page)
             self.assertIn('map', data)
             self.assertIsNone(data['map'])
-            self.assertIn('data-map="none"', static_part(page))
+            self.assertEqual(components_of(page), {})
+            self.assertIn('id="architecture"', static_part(page))
             result, page, _ = run_view(tmp, 'plain', None)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertNotIn('id="architecture"', static_part(page))
@@ -249,8 +251,8 @@ class ArchitectureMapTests(unittest.TestCase):
                 self.assertFalse(out.exists(), name)
             result, page, out = run_view(tmp, 'missing-base', delta_of(), base_map(), ['--map', str(Path(tmp) / 'nowhere.json')])
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('data-map="none"', static_part(page))
-            self.assertIn('No base map yet', static_part(page))
+            self.assertEqual(components_of(page), {})
+            self.assertIn('id="architecture"', static_part(page))
             self.assertIsNone(island_of(page)['map'])
             broken = Path(tmp) / 'broken'
             broken.mkdir()
@@ -281,130 +283,13 @@ class ArchitectureMapTests(unittest.TestCase):
             result, page, _ = run_view(tmp, 'es', None, plan_text=spanish, running=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             static = static_part(page)
-            self.assertIn('<span class="live">Sesión abierta</span>', static)
+            self.assertIn('En curso · Sesión abierta</p>', static)
             self.assertIn('Sesiones abiertas (actividad actual sin confirmar)', static)
-            self.assertNotIn('<span class="live">En marcha</span>', static)
-            self.assertNotIn('<span class="live">En curso</span>', static)
-            self.assertIn('En curso', re.sub(r'<[^>]*>', ' ', static))
             result, page, _ = run_view(tmp, 'en', None, running=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             static = static_part(page)
-            self.assertIn('<span class="live">Open session</span>', static)
+            self.assertIn('In progress · Open session</p>', static)
             self.assertIn('Open sessions (current activity unconfirmed)', static)
-            self.assertNotIn('<span class="live">Live</span>', static)
-            self.assertNotIn('<span class="live">In progress</span>', static)
-            self.assertIn('In progress', re.sub(r'<[^>]*>', ' ', static))
-
-
-def wide_base():
-    """Five groups of four components with relations that skip columns, loop inside a column and fan in."""
-    groups = ['alpha', 'beta', 'gamma', 'delta', 'omega']
-    names = ['%s-%s' % (g, k) for g in groups for k in ('north', 'south', 'east', 'west')]
-    relations, seen = [], set()
-    for i, source in enumerate(names):
-        for target in (names[(i * 3 + 5) % len(names)], names[(i + 7) % len(names)], names[(i * 2 + 1) % len(names)], names[(i + 1) % len(names)]):
-            if target != source and (source, target) not in seen:
-                seen.add((source, target))
-                relations.append([source, target, 'uses %s' % target])
-    return {'schema': 'tackle-map/1', 'project': 'Wide', 'summary': 'Wide.',
-            'verified_at': {'revision': 'v1.0.0', 'commit': 'abc1234', 'date': '2026-10-01'},
-            'groups': [{'id': g, 'title': g.title()} for g in groups],
-            'components': [{'id': n, 'group': n.split('-')[0], 'title': n, 'text': 't', 'sources': ['src/' + n]} for n in names],
-            'relations': relations}
-
-
-def wide_delta():
-    return {'schema': 'tackle-map-delta/1', 'plan': 'Wide two', 'base_revision': 'v1.0.0',
-            'changes': [{'op': 'add', 'id': 'alpha-extra', 'group': 'alpha', 'title': 'Extra', 'text': 'x', 'task': task_id(1), 'state': 'planned',
-                         'relations': [['alpha-extra', 'omega-west', 'feeds'], ['delta-north', 'alpha-extra', 'reads']]},
-                        {'op': 'change', 'id': 'gamma-east', 'text': 'changed', 'task': task_id(2), 'state': 'done'}]}
-
-
-def diagram_of(page, pic):
-    block = re.search(r'<div class="arch-pic" data-pic="%s">(.*?)(?=<div class="arch-pic"|</section>)' % pic, static_part(page), re.S).group(1)
-    svg = re.search(r'<svg.*?</svg>', block, re.S).group(0)
-    nodes = {}
-    for match in re.finditer(r'<g class="anode" [^>]*?data-cid="([^"]*)".*?<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg, re.S):
-        nodes[match.group(1)] = tuple(float(v) for v in match.groups()[1:])
-    edges = []
-    for match in re.finditer(r'<path class="aedge[^"]*" data-from="([^"]*)" data-to="([^"]*)" d="([^"]*)"', svg):
-        numbers = [float(v) for v in re.findall(r'-?\d+(?:\.\d+)?', match.group(3))]
-        edges.append((match.group(1), match.group(2), list(zip(numbers[0::2], numbers[1::2]))))
-    labels = re.findall(r'<text class="aelabel[^"]*" data-from="([^"]*)" data-to="([^"]*)"[^>]*>([^<]*)</text>', svg)
-    return nodes, edges, labels
-
-
-def dense_base():
-    """A wide map where one hub joins a dozen components in both directions."""
-    base = wide_base()
-    hub = 'alpha-north'
-    others = [c['id'] for c in base['components'] if c['id'] != hub]
-    have = {(a, b) for a, b, _ in base['relations']}
-    for n, other in enumerate(others[:14]):
-        pair = (hub, other) if n % 4 else (other, hub)
-        if pair not in have:
-            have.add(pair)
-            base['relations'].append([pair[0], pair[1], 'joins'])
-    return base
-
-
-def shared_lines(edges):
-    """Pairs of arrows that run along one horizontal or vertical line for more than a pixel."""
-    pieces = []
-    for source, target, points in edges:
-        for start, end in zip(points, points[1:]):
-            pieces.append(((source, target), start, end))
-    found = []
-    for n, (one, a1, a2) in enumerate(pieces):
-        for other, b1, b2 in pieces[n + 1:]:
-            if one == other:
-                continue
-            for axis, across in ((1, 0), (0, 1)):
-                if a1[axis] == a2[axis] == b1[axis] == b2[axis]:
-                    low = max(min(a1[across], a2[across]), min(b1[across], b2[across]))
-                    high = min(max(a1[across], a2[across]), max(b1[across], b2[across]))
-                    if high - low > 1:
-                        found.append((one, other))
-    return found
-
-
-def segment_enters(a, b, rect):
-    left, top, width, height = rect
-    low_x, high_x = sorted((a[0], b[0]))
-    low_y, high_y = sorted((a[1], b[1]))
-    return low_x < left + width and high_x > left and low_y < top + height and high_y > top
-
-
-class ArchitectureDiagramTests(unittest.TestCase):
-    def test_diagram_arrows_clear_every_component_and_never_share_an_arrowhead(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            result, page, _ = run_view(tmp, 'wide', wide_delta(), wide_base())
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            for pic, expected in (('today', len(wide_base()['relations'])), ('after', len(wide_base()['relations']) + 2)):
-                nodes, edges, labels = diagram_of(page, pic)
-                self.assertEqual(len(edges), expected, pic)
-                crossings = []
-                for source, target, points in edges:
-                    self.assertIn(source, nodes)
-                    self.assertIn(target, nodes)
-                    for start, end in zip(points, points[1:]):
-                        self.assertTrue(start[0] == end[0] or start[1] == end[1], 'a slanted segment in %s -> %s' % (source, target))
-                        crossings += [(source, target, name) for name, rect in nodes.items() if segment_enters(start, end, rect)]
-                self.assertEqual(crossings, [], pic)
-                ends = [points[-1] for _, _, points in edges]
-                self.assertEqual(len(ends), len(set(ends)), 'two arrowheads share a point in ' + pic)
-                starts = [points[0] for _, _, points in edges]
-                self.assertEqual(len(starts), len(set(starts)), 'two arrows leave one point in ' + pic)
-                self.assertEqual(sorted((a, b) for a, b, _ in edges), sorted((a, b) for a, b, _ in labels), pic)
-                self.assertEqual(shared_lines(edges), [], 'two arrows run along one line in ' + pic)
-            result, page, _ = run_view(tmp, 'dense', None, dense_base())
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            nodes, edges, _ = diagram_of(page, 'today')
-            self.assertGreater(len(edges), len(wide_base()['relations']))
-            self.assertEqual(shared_lines(edges), [], 'dense')
-            self.assertEqual([(s, t, n) for s, t, pts in edges for a, b in zip(pts, pts[1:]) for n, r in nodes.items() if segment_enters(a, b, r)], [])
-            ends = [pts[-1] for _, _, pts in edges]
-            self.assertEqual(len(ends), len(set(ends)))
 
 
 class ArchitectureFindingsTests(unittest.TestCase):
@@ -477,16 +362,11 @@ class ArchitectureFindingsTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             static = static_part(page)
             self.assertIn('This plan changes nothing in the map.', static)
-            self.assertNotIn('class="arch-pic"', static)
+            self.assertIn('id="architecture"', static)
+            self.assertEqual(components_of(page), {})
             self.assertEqual(island_of(page)['map'], {'today': [], 'after': [], 'changed': [], 'stale': []})
             result, page, _ = run_view(tmp, 'empty-all', empty, base_map())
-            self.assertIn('data-pic="today"', static_part(page))
-
-    def test_the_tab_lists_answer_the_arrow_keys(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            result, page, _ = run_view(tmp, 'keys', delta_of(), base_map())
-            for key in ('ArrowRight', 'ArrowLeft', 'Home', 'End'):
-                self.assertIn(key, page)
+            self.assertEqual(set(components_of(page).values()), {'same'})
 
 
 if __name__ == '__main__':

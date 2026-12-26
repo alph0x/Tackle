@@ -16,13 +16,11 @@ TEXT_FLOOR = 4.5
 NON_TEXT_FLOOR = 3.0
 TEXT_PAIRS = [(foreground, backdrop) for foreground in ('ink', 'ink2', 'mut', 'accent-ink') for backdrop in ('bg', 'bg2', 'surface')]
 TEXT_PAIRS += [('on-accent', 'accent'), ('bg', 'ink')]
-NON_TEXT_PAIRS = [(foreground, backdrop) for foreground in ('edge', 'line2', 'mut') for backdrop in ('bg', 'surface')]
-ARCHITECTURE_STROKE = re.compile(r'#architecture \.anode>rect\{[^}]*stroke:color-mix\(in srgb,var\(--ink\) (\d+)%,transparent\)')
+NON_TEXT_PAIRS = [(foreground, backdrop) for foreground in ('edge', 'line2', 'mut', 'accent') for backdrop in ('bg', 'surface')]
 TEXT_VALUES = {'var(--ink)', 'var(--ink2)', 'var(--mut)', 'var(--accent-ink)', 'var(--on-accent)', 'var(--bg)', 'currentColor', 'inherit'}
-TEXT_COMPOUNDS = {'.nt', '.nid', '.band-h', '.band-c', '.agroup-head', '.agroup-count', '.component-kicker', '.ant', '.aelabel', '.aelabel.on'}
 COLOR_DECLARATION = re.compile(r'(?<![-\w])(color|fill)\s*:([^;]*)')
 RING_DECLARATION = re.compile(r'(?<![-\w])(stroke|border|border-color|outline|outline-color)\s*:(?!\s*none)')
-FOCUS_TARGETS = ('.flow-svg .node:focus-visible', '#architecture .anode:focus-visible', '.lens-node:focus-visible')
+FOCUS_TARGETS = ('.node:focus-visible .box', '.component:focus-visible rect')
 CHANGED_PRIMITIVES = ('--ink-edge', '--chalk-edge', '--stone-400', '--night-600')
 REFERENCE_COLORS = {
     '--stone-100': '#eff0ed', '--stone-200': '#e6e8e4', '--stone-300': '#d0d4d1', '--stone-400': '#adb2b0', '--paper': '#fafaf8',
@@ -160,13 +158,6 @@ def pair_ratio(tokens, foreground, backdrop, mode):
     return contrast(over(color_of(tokens['--' + foreground], tokens, mode), under), under)
 
 
-def architecture_stroke_ratio(text, tokens, mode, backdrop):
-    percent = int(ARCHITECTURE_STROKE.search(text).group(1))
-    under = color_of(tokens['--' + backdrop], tokens, mode)
-    ink = color_of(tokens['--ink'], tokens, mode)[:3] + (percent / 100,)
-    return contrast(over(ink, under), under)
-
-
 def contrast_report(text):
     tokens = root_tokens(text)
     report = {}
@@ -175,8 +166,6 @@ def contrast_report(text):
             report[('text', foreground, backdrop, mode)] = pair_ratio(tokens, foreground, backdrop, mode)
         for foreground, backdrop in NON_TEXT_PAIRS:
             report[('non-text', foreground, backdrop, mode)] = pair_ratio(tokens, foreground, backdrop, mode)
-        for backdrop in ('bg', 'surface'):
-            report[('non-text', 'architecture-stroke', backdrop, mode)] = architecture_stroke_ratio(text, tokens, mode, backdrop)
     return report
 
 
@@ -187,7 +176,7 @@ def floor_failures(text):
 
 def is_text_selector(selector):
     compound = re.split(r'[\s>+~]+', selector.strip())[-1]
-    return bool(re.match(r'text([.:#\[]|$)', compound)) or compound in TEXT_COMPOUNDS
+    return bool(re.match(r'text([.:#\[]|$)', compound))
 
 
 def text_color_violations(text):
@@ -202,11 +191,6 @@ def text_color_violations(text):
     return found
 
 
-HELPERS = r"""
-const keyed = (env, selector, attribute, value) => env.one(selector + '[' + attribute + '="' + value + '"]');
-"""
-
-
 class PlanViewAccessibilityTests(unittest.TestCase):
     page = None
 
@@ -218,7 +202,7 @@ class PlanViewAccessibilityTests(unittest.TestCase):
         cls.page = page
 
     def scenario(self, code):
-        result = run_scenario(self.page, HELPERS + code)
+        result = run_scenario(self.page, code)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout, 'OK', result.stderr)
 
@@ -228,12 +212,7 @@ class PlanViewAccessibilityTests(unittest.TestCase):
 
     def test_non_text_marks_meet_the_non_text_floor_in_both_themes(self):
         below = {key: ratio for key, ratio in contrast_report(read_template()).items()
-                 if key[0] == 'non-text' and key[1] != 'architecture-stroke' and ratio < NON_TEXT_FLOOR}
-        self.assertEqual(below, {})
-
-    def test_architecture_node_stroke_meets_the_non_text_floor_in_both_themes(self):
-        below = {key: ratio for key, ratio in contrast_report(read_template()).items()
-                 if key[1] == 'architecture-stroke' and ratio < NON_TEXT_FLOOR}
+                 if key[0] == 'non-text' and ratio < NON_TEXT_FLOOR}
         self.assertEqual(below, {})
 
     def test_lightened_mut_is_reported_below_the_text_floor(self):
@@ -286,41 +265,19 @@ class PlanViewAccessibilityTests(unittest.TestCase):
                 declarations = [body for selectors, body in rules if any(target in selector for selector in selectors)]
                 self.assertTrue(any(RING_DECLARATION.search(body) for body in declarations))
 
-    def test_enter_on_a_task_node_selects_that_task(self):
+    def test_everything_that_answers_a_press_has_a_name_a_role_and_a_tab_stop(self):
+        """The behavior of Enter, Space and Escape on the same boxes is in test_plan_page_behavior.py."""
         self.scenario(r"""
 const env = load();
-const node = env.one('.flow-svg .node');
-assert.ok(node, 'the keyboard page has a task node');
-const task = node.getAttribute('data-task');
-node.key('Enter');
-assert.strictEqual(env.root.getAttribute('data-selected-task'), task);
-""")
-
-    def test_space_on_an_architecture_card_selects_it(self):
-        self.scenario(r"""
-const env = load();
-const card = env.one('.acard');
-assert.ok(card, 'the keyboard page has an architecture card');
-const cid = card.getAttribute('data-cid');
-card.key(' ');
-assert.ok(keyed(env, '.acard', 'data-cid', cid).classList.contains('sel'));
-""")
-
-    def test_escape_clears_the_task_and_component_selection(self):
-        self.scenario(r"""
-const env = load();
-const node = env.one('.flow-svg .node');
-assert.ok(node, 'the keyboard page has a task node');
-node.key('Enter');
-assert.ok(env.root.getAttribute('data-selected-task'));
-const card = env.one('.acard');
-assert.ok(card, 'the keyboard page has an architecture card');
-const cid = card.getAttribute('data-cid');
-card.key(' ');
-assert.ok(keyed(env, '.acard', 'data-cid', cid).classList.contains('sel'));
-env.root.key('Escape');
-assert.strictEqual(env.root.getAttribute('data-selected-task'), null);
-assert.strictEqual(env.all('.acard.sel').length, 0);
+const boxes = env.all('[data-go]').concat(env.all('.component'));
+assert.ok(env.all('[data-go]').length > 0 && env.all('.component').length > 0);
+boxes.forEach((box) => {
+  assert.strictEqual(box.getAttribute('role'), 'button');
+  assert.strictEqual(box.getAttribute('tabindex'), '0');
+  assert.ok(box.getAttribute('aria-label').trim());
+});
+env.all('button').concat(env.all('input')).forEach((control) => assert.ok((control.getAttribute('aria-label') || control.textContent).trim()));
+assert.strictEqual(env.all('h1').filter((title) => !title.closest('.print-reports')).length, 1);
 """)
 
 

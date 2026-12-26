@@ -7,12 +7,31 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from plan_view_dom import cards
+
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPT = ROOT / 'skills' / 'tackle' / 'scripts' / 'plan_view.py'
 TEMPLATE = ROOT / 'skills' / 'tackle' / 'references' / 'plan-view.template.md'
 # Joined here, so that no home folder is written in the suite.
 HOMES = '/' + 'Users'
 REPORT = 'reports/T-0001-report.md'
+
+
+def index(page):
+    """The index of the page: [(link or None, name, is this page)]."""
+    rail = re.search(r'<nav class="rail".*?</nav>', page, re.S).group(0)
+    return [((re.search(r' href="([^"]*)"', body) or [None, None])[1], re.search(r'<b>(.*?)</b>', body).group(1), bool(current))
+            for current, body in re.findall(r'<li( class="current")?>(.*?)</li>', rail, re.S)]
+
+
+def section(page, ident):
+    return re.search(r'<section class="sec[^"]*" id="%s">.*?(?=<section class="sec|<nav class="pager|<footer)' % ident, page, re.S).group(0)
+
+
+def part_box(page):
+    """(link, name and state, share done) of each part of the process, from its box and its bar."""
+    return [(link or None, name, round(float(done) / float(whole) * 100)) for link, name, whole, done in re.findall(
+        r'<(?:a|g) class="node [^"]*"(?: href="([^"]*)")?(?: role="img")? aria-label="([^"]*)"><rect class="box"[^>]*/><rect class="bar-all"[^>]*width="([^"]*)"[^>]*/><rect class="bar-done"[^>]*width="([^"]*)"', page)]
 
 
 class Reports(unittest.TestCase):
@@ -58,21 +77,28 @@ class Reports(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return (ws / 'plan-view.html').read_text(encoding='utf-8')
 
-    def test_parent_and_child_navigate_both_ways(self):
+    def test_every_page_of_a_plan_has_the_same_index_and_both_ways_are_open(self):
         child = self.link_child()
-        parent_page = self.build(self.ws)
-        self.assertIn('data-sibling="child-one"', parent_page)
-        self.assertIn('Synthetic child', parent_page)
+        first = self.build(self.ws)
+        self.assertEqual(index(first), [('#top', 'Overview', True), (None, 'Synthetic child', False)])
         child_page = self.build(child)
-        self.assertIn('data-sibling="demo"', child_page)
-        self.assertIn('href="../demo/plan-view.html"', child_page)
-        block = re.search(r'<nav class="sibling-plans" aria-label="Parent plan">.*?</nav>', child_page, re.S).group(0)
-        self.assertIn('1 of 3 tasks complete', block)
-        self.assertNotIn('>Sibling plans<', child_page)
-        self.write(child, 'task-board.md', (child / 'task-board.md').read_text(encoding='utf-8').replace('Ready to run |', 'Draft |'))
-        parent_page = self.build(self.ws)
-        self.assertRegex(parent_page, r'<a class="sibling-plan" data-sibling="child-one" href="../child-one/plan-view.html">')
-        self.assertNotIn('requirements', re.search(r'<aside class="title-block".*?</aside>', child_page, re.S).group(0).lower())
+        self.assertEqual(index(child_page), [('../demo/plan-view.html', 'Overview', False), ('#top', 'Synthetic child', True)])
+        self.assertIn('<div class="path"><a href="../demo/plan-view.html">BroadcastKit SDK</a><span class="slash" aria-hidden="true">/</span><b aria-current="page">Synthetic child</b></div>', child_page)
+        self.assertIn('<a class="minimap" href="../demo/plan-view.html#graph">', child_page)
+        self.assertEqual(index(self.build(self.ws)), [('#top', 'Overview', True), ('../child-one/plan-view.html', 'Synthetic child', False)])
+        self.assertRegex(child_page, r'<p class="rail-plan">.*?<span>1 of 3 tasks done</span></p>')
+        for page in (first, child_page):
+            self.assertNotRegex(re.sub(r'<script.*?</script>|<style.*?</style>', '', page, flags=re.S), r'(?i)\b(parent|child|sibling) plans?\b')
+
+    def test_a_link_from_a_part_reaches_the_task_whose_number_the_part_repeats(self):
+        child = self.link_child()
+        self.contract('child-one:T-0001', 'demo:T-0002')
+        self.write(child, 'accepted-inputs.json', json.dumps([dict(task='demo:T-0001')]))
+        self.build(self.ws)
+        self.assertIn('href="../demo/plan-view.html#task-T-0001"', self.build(child))
+        page = self.build(self.ws)
+        self.assertEqual(re.findall(r'<article [^>]*id="task-([^"]*)"(?: data-alias="([^"]*)")?', page), [
+            ('demo:T-0001', 'T-0001'), ('child-one:T-0001', ''), ('T-0002', 'demo:T-0002')])
 
     def test_invalid_initiative_file(self):
         for text in ('{', '[]', '{"children": ["child-one"]}', '{"parent": "../demo"}', '{"parent": 3}'):
@@ -150,21 +176,19 @@ class Reports(unittest.TestCase):
         self.write(self.ws, 'initiative.json', json.dumps(dict(
             children={'child-one': 'F-0001'}, contracts=[{'from': source, 'to': target, 'receipt': 'r'}])))
 
-    def test_a_parent_shows_one_box_for_a_child_and_joins_it_only_on_request(self):
+    def test_a_plan_shows_one_box_for_a_part_and_joins_its_tasks_only_on_request(self):
         self.link_child()
         self.contract('child-one:T-0001', 'demo:T-0002')
         own = self.build(self.ws)
-        for text in ('id="task-demo:T-0001"', 'id="task-T-0002"', 'data-from="x:child-one:" data-to="T-0002"',
-                     'Plan · 0 of 1', 'Plans in this delivery', '0 of 1 task complete', '<b>1</b><span class="tb-of">/3</span>'):
-            with self.subTest(text=text):
-                self.assertIn(text, own)
-        self.assertNotIn('id="task-child-one:', own)
-        self.assertNotIn('data-sibling="demo"', own)
+        self.assertEqual(part_box(own), [(None, 'Synthetic child · Ready to run', 0)])
+        self.assertEqual(sorted(re.findall(r'data-go="task-([^"]*)"', own)), ['T-0002', 'demo:T-0001'])
+        self.assertIn('  x_child_one_ --&gt; t_T_0002'.replace('&gt;', '>'), own)
+        self.assertIn('<p class="cover-figure"><b>1</b><small> of 3 tasks</small></p>', own)
         self.assertEqual(self.run_view(self.ws, '--check').returncode, 0)
         joint = self.build(self.ws, '--initiative')
-        for text in ('id="task-child-one:T-0001"', 'data-alias="demo:T-0002"', 'data-upstream="child-one:T-0001"', '<dt>Plan</dt><dd>Synthetic child</dd>'):
-            with self.subTest(text=text):
-                self.assertIn(text, joint)
+        self.assertEqual(part_box(joint), [])
+        self.assertEqual(sorted(re.findall(r'data-go="task-([^"]*)"', joint)), ['T-0002', 'child-one:T-0001', 'demo:T-0001'])
+        self.assertIn(('Synthetic T-0001', '#task-child-one:T-0001'), cards(joint)['T-0002']['needed'])
         self.contract('child-one:T-0001', 'demo:T-0001')
         self.assertNotEqual(self.run_view(self.ws, '--check').returncode, 0)
 
@@ -172,34 +196,31 @@ class Reports(unittest.TestCase):
         child = self.link_child()
         self.write(self.ws, 'initiative.json', json.dumps(dict(children={'child-one': 'F-0001'}, contracts=[
             {'from': 'demo:T-0001', 'to': 'child-one:T-0001'}, {'from': 'child-one:T-0001', 'to': 'demo:T-0002'}])))
-        self.assertIn('id="task-child-one:T-0001"', self.build(self.ws, '--initiative'))
+        self.assertIn('data-go="task-child-one:T-0001"', self.build(self.ws, '--initiative'))
         grouped = self.build(self.ws)
-        self.assertNotIn('id="task-child-one:', grouped)
+        self.assertNotIn('data-go="task-child-one:', grouped)
         self.write(child, 'task-board.md', (child / 'task-board.md').read_text(encoding='utf-8')
                    + '| T-0003 | Synthetic | briefs/T-0001.md | - | Draft | n/a |\n')
         self.write(self.ws, 'initiative.json', json.dumps(dict(children={'child-one': 'F-0001'}, contracts=[
             {'from': 'demo:T-0002', 'to': 'child-one:T-0001'}, {'from': 'child-one:T-0003', 'to': 'demo:T-0002'}])))
-        self.assertIn('id="task-child-one:T-0001"', self.build(self.ws))
+        self.assertIn('data-go="task-child-one:T-0001"', self.build(self.ws))
 
-    def test_a_child_shows_what_it_receives_and_delivers(self):
+    def test_a_part_shows_what_it_receives_and_delivers(self):
         child = self.link_child()
         self.contract('child-one:T-0001', 'demo:T-0002')
         self.write(child, 'accepted-inputs.json', json.dumps([dict(task='demo:T-0001')]))
         self.write(self.ws, 'plan-view.html', '')
         page = self.build(child)
-        strip = re.search(r'<div class="handoff">.*?</section>', page, re.S).group(0)
-        self.assertEqual(' '.join(re.sub(r'<[^>]*>', ' ', strip).split()),
-                         'Receives Synthetic T-0001 BroadcastKit SDK · Complete This part Synthetic child '
-                         'Delivers Synthetic T-0002 BroadcastKit SDK · Ready to run')
-        self.assertIn('<a href="../demo/plan-view.html#task-T-0001">', strip)
-        self.assertNotIn('<svg class="flow-svg"', page)
-        self.assertNotIn('id="journey"', page)
+        sides = [(name, re.findall(r'<li><a href="([^"]*)">(.*?)</a><p>(.*?)</p></li>', body)) for name, body in
+                 re.findall(r'<section><h3>(.*?)</h3>(.*?)</section>', section(page, 'links'), re.S)]
+        self.assertEqual(sides, [('Receives', [('../demo/plan-view.html#task-T-0001', 'Synthetic T-0001', 'BroadcastKit SDK · Complete')]),
+                                 ('Delivers', [('../demo/plan-view.html#task-T-0002', 'Synthetic T-0002', 'BroadcastKit SDK · Ready to run')])])
+        self.assertNotIn('id="graph"', page, 'one task has no process to draw')
         self.write(child, 'task-board.md', (child / 'task-board.md').read_text(encoding='utf-8')
                    + '| T-0002 | Second | briefs/T-0001.md | T-0001 | Draft | n/a |\n')
         page = self.build(child)
-        self.assertIn('<div class="handoff">', page)
-        self.assertIn('<svg class="flow-svg"', page)
-        self.assertIn('id="journey"', page)
+        self.assertIn('id="links"', page)
+        self.assertIn('<svg class="process"', section(page, 'graph'))
 
     def test_contract_with_an_unknown_end_is_refused(self):
         self.link_child()
@@ -214,8 +235,9 @@ class Reports(unittest.TestCase):
     def test_questions_of_every_plan_are_listed_by_title(self):
         child = self.link_child()
         self.write(child, 'questions.md', '## Q-0001 · Same number · open\n\n## Q-0002 · Only here · open\n')
-        waiting = re.search(r'<section class="sec waiting".*?</section>', self.build(self.ws), re.S).group(0)
-        self.assertEqual(re.findall(r'<li><b>(.*?)</b>', waiting), ['Choose a path', 'Same number', 'Only here'])
+        page = self.build(self.ws)
+        self.assertEqual(re.findall(r'<li><b>(.*?)</b>', section(page, 'waiting')), ['Choose a path', 'Same number', 'Only here'])
+        self.assertIn('<div class="cover-you"><p>You</p><b>Choose a path</b></div>', page)
 
     def test_costs_show_only_when_recorded(self):
         self.write(self.ws, 'resource-usage.md',
@@ -236,17 +258,17 @@ class Reports(unittest.TestCase):
         self.write(self.ws, 'view/summary.json', json.dumps(dict(now='A </b> mark.')))
         self.assertIn('A &lt;/b&gt; mark.', self.build(self.ws))
 
-    def test_open_sessions_of_a_child(self):
+    def test_open_sessions_of_a_part(self):
         child = self.link_child()
         self.write(child, 'resource-usage.md', '| Run ID | Event | Task | Role | Time |\n|---|---|---|---|---|\n'
                    '| run-0001 | start | T-0001 | executor | 2026-01-01T10:00:00Z |\n'
                    '| run-0002 | start | PLAN | coordinator | 2026-01-01T11:00:00Z |\n')
         page = self.build(self.ws)
-        self.assertIn('data-working-scope="child-one:T-0001"', page)
-        self.assertIn('<li data-working-scope="PLAN">', page)
-        self.assertNotIn('data-working-scope="T-0001"', page)
+        live = re.findall(r'<article [^>]*id="task-([^"]*)"[^>]*><h3>[^<]*</h3><p class="task-state"><i [^>]*></i>[^<]*Open session</p>', page)
+        self.assertEqual(live, ['child-one:T-0001'])
+        self.assertIn('<li>Synthetic T-0001 · Doing the work</li><li>The plan · Coordinating the work</li>', page)
 
-    def test_members_without_a_board_are_boxes(self):
+    def test_parts_without_a_board_are_boxes(self):
         child = self.link_child()
         self.write(child, 'plan.md', '# Plan — Synthetic child\n\nGate: Lite\n')
         (child / 'task-board.md').unlink()
@@ -263,11 +285,11 @@ class Reports(unittest.TestCase):
             with self.subTest(note=note):
                 self.assertIn(note, done.stderr)
         page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-        for text in ('no board to show', 'folder not found', 'partial progress'):
-            with self.subTest(text=text):
-                self.assertIn(text, page)
+        self.assertEqual([name for _, name, _ in index(page)][1:], ['Synthetic child', 'Synthetic old child', 'child-two'])
+        notes = re.findall(r'<li><span class="plain"><span><b>.*?</b><small>(.*?)</small>', page)
+        self.assertEqual(len(notes), 3, 'each part without a board says why it has no progress')
         self.assertNotIn('id="task-child-old:', page)
-        self.assertIn('data-from="x:child-one:" data-to="T-0002"', page)
+        self.assertIn('x_child_one_ --> t_T_0002', page)
         self.assertEqual(self.run_view(self.ws, '--check').returncode, 0)
         (self.root / 'docs' / 'plans' / 'child-two').mkdir()
         self.assertNotEqual(self.run_view(self.ws, '--check').returncode, 0)
@@ -309,14 +331,14 @@ class Reports(unittest.TestCase):
         self.assertNotIn('<h2>Recommendation</h2><p>Synthetic T-0001</p>', page)
 
     def test_a_report_with_references_leaves_no_line_on_its_card(self):
-        card = lambda: re.search(r'<article class="task[^"]*" id="task-T-0001".*?</button>', self.build(self.ws), re.S).group(0)
-        self.assertNotIn('class="task-purpose"', card())
+        card = lambda: re.search(r'<article class="task[^"]*" id="task-T-0001".*?</article>', self.build(self.ws), re.S).group(0)
+        self.assertNotIn('class="task-line"', card())
         self.write(self.ws, REPORT, '## Result\n\nThe tool works.\n')
-        self.assertIn('<span class="task-purpose">The tool works.</span>', card())
+        self.assertIn('<p class="task-line">The tool works.</p>', card())
         self.write(self.ws, REPORT, '## Result\n\nThe tool works after 3 h.\n')
-        self.assertNotIn('class="task-purpose"', card())
+        self.assertNotIn('class="task-line"', card())
         self.write(self.ws, 'view/summary.json', json.dumps(dict(tasks={'T-0001': 'It adds the export.'})))
-        self.assertIn('<span class="task-purpose">It adds the export.</span>', card())
+        self.assertIn('<p class="task-line">It adds the export.</p>', card())
 
     def test_no_absolute_path_reaches_the_page_or_its_digests(self):
         board = (self.ws / 'task-board.md').read_text(encoding='utf-8')
@@ -328,36 +350,6 @@ class Reports(unittest.TestCase):
         self.assertNotIn(str(self.root), page)
         self.assertNotIn(HOMES + '/someone', page)
         self.assertEqual(self.run_view(self.ws, '--check').returncode, 0)
-
-    def test_page_memory(self):
-        page = self.build(self.ws)
-        source = re.search(r'^([ \t]*)function pageMemory\(view\) \{.*?^\1\}', page, re.M | re.S).group(0)
-        scenario = r'''
-const assert = require('assert');
-function visit(hash, stored, hidden) {
-  const key = 'tackle-plan-view:/view';
-  const store = new Map(stored ? [[key, JSON.stringify(stored)]] : []);
-  const clicked = [], selected = [], leave = [];
-  const chips = ['all', 'draft'].map((v) => ({getAttribute: () => v, click: () => clicked.push(v)}));
-  const card = {hidden, getAttribute: (n) => n === 'data-alias' ? 'demo:T-0001' : null};
-  global.location = {pathname: '/view', hash};
-  global.window = {sessionStorage: {getItem: (k) => store.get(k) || null, setItem: (k, v) => store.set(k, v)},
-    addEventListener: (name, listener) => leave.push(listener), scrollTo: () => {}, pageYOffset: 7,
-    TacklePlanView: {select: (id) => selected.push(id)}};
-  pageMemory({doc: {getElementById: (id) => id === 'task-T-0002' ? {hidden: false} : null},
-    root: {getAttribute: () => 'T-0002'}, all: (s) => s === '[data-filter]' ? chips : [card], one: () => chips[1]});
-  leave.forEach((listener) => listener());
-  return {clicked, selected, saved: JSON.parse(store.get(key))};
-}
-const first = visit('', null, false);
-assert.deepStrictEqual(first.saved, {filter: 'draft', task: 'T-0002', y: 7});
-const back = visit('', first.saved, false);
-assert.deepStrictEqual([back.clicked, back.selected], [['draft'], ['T-0002']]);
-const linked = visit('#task-demo:T-0001', first.saved, true);
-assert.deepStrictEqual([linked.clicked, linked.selected], [['draft', 'all'], []]);
-'''
-        done = subprocess.run(['node', '-e', source + '\n' + scenario], capture_output=True, text=True, timeout=60)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 if __name__ == '__main__':

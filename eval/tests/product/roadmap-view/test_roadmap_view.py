@@ -1603,7 +1603,7 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
 
     def plan_page(self, slug, *args, expected=0):
         self.write("back-template.md", "```html\n<!doctype html>\n<html><head></head>"
-                   "<body>{{objective}}{{sibling_plans}}</body></html>\n```\n")
+                   "<body>{{path}}{{rail}}</body></html>\n```\n")
         self.write("docs/plans/%s/plan.md" % slug,
                    "# Plan — Demo\n\nGate: Lite\n\n- Purpose / requirements: R0001 — deliver the result.\n")
         target = "docs/plans/%s/plan-view.html" % slug
@@ -1626,7 +1626,7 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
         self.plan_page("plan-0001", "--check", expected=1)
         page = self.plan_page("plan-0001")
         self.assertIn(self.LINK, page)
-        self.assertIn("Back to the roadmap", page)
+        self.assertIn('<a href="%s">Roadmap</a>' % self.LINK, page)
         self.roadmap("estimate", id="F-0001", estimate={"units": 20})
         self.model()
         self.plan_page("plan-0001", "--check")
@@ -1653,48 +1653,24 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
             {"schema": "tackle-initiative/1", "parent": "parent"}))
         self.assertIn(self.LINK, self.plan_page("child"))
 
-    def test_back_link_beside_siblings_and_without_them(self):
-        from unittest import mock
+    def test_a_broken_initiative_file_leaves_the_link_of_the_plan_itself(self):
         sys.dont_write_bytecode = True
         if str(SCRIPTS) not in sys.path:
             sys.path.insert(0, str(SCRIPTS))
         import plan_view
-        ui = {"sibling_progress": "{done} de {total}", "sibling_no_view": "Sin vista",
-              "siblings": "Planes hermanos", "roadmap_back": "Volver al roadmap",
-              "rel_parent": "Plan padre"}
         self.write("docs/roadmap-view/index.html",
                    '<article data-release="1.0.0" data-plans="alpha parent">')
-        self.write("docs/plans/beta/plan-view.html", "page")
         plans = self.repo / "docs/plans"
-        ws, beta, gamma = plans / "alpha", plans / "beta", plans / "gamma"
-        ws.mkdir()
-        gamma.mkdir()
-        back = '<p class="hero-link"><a class="sibling-plan" href="%s">Volver al roadmap</a></p>' % self.LINK
-        listed = (
-            '<nav class="sibling-plans" aria-label="Planes hermanos">'
-            '<p class="sibling-plans-label">Planes hermanos</p><ul>'
-            '<li><a class="sibling-plan" data-sibling="beta" href="../beta/plan-view.html">'
-            '<span class="sibling-slug">beta</span><span class="sibling-relation">Alimenta</span>'
-            '<span class="sibling-progress">1 de 2</span></a></li>'
-            '<li><span class="sibling-plan" data-sibling="gamma">'
-            '<span class="sibling-slug">gamma</span><span class="sibling-relation">Usa</span>'
-            '<span class="sibling-note">Sin vista</span></span></li></ul></nav>')
-        siblings = {"beta": (beta, "Alimenta"), "gamma": (gamma, "Usa")}
-        rows = [{"status": "Complete"}, {"status": "Draft"}]
-        with mock.patch.object(plan_view, "sibling_board",
-                               side_effect=lambda folder: rows if folder == beta else None):
-            with mock.patch.object(plan_view, "declared_siblings", return_value={}):
-                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (back, ""))
-                for broken in ("not json", "[]"):
-                    with self.subTest(initiative=broken):
-                        self.write("docs/plans/alpha/initiative.json", broken)
-                        self.assertEqual(plan_view.hero_links(ws, ui), back)
-                        self.write("docs/plans/child/initiative.json", broken)
-                        self.assertEqual(plan_view.hero_links(plans / "child", ui), "")
-            with mock.patch.object(plan_view, "declared_siblings", return_value=siblings):
-                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (back, listed))
-                (self.repo / "docs/roadmap-view/index.html").unlink()
-                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), ("", listed))
+        for broken in ("not json", "[]", "{}"):
+            with self.subTest(initiative=broken):
+                self.write("docs/plans/alpha/initiative.json", broken)
+                self.write("docs/plans/child/initiative.json", broken)
+                self.assertEqual(plan_view.roadmap_link(plans / "alpha"), self.LINK)
+                self.assertIsNone(plan_view.roadmap_link(plans / "child"))
+        self.write("docs/plans/child/initiative.json", '{"parent": "parent"}')
+        self.assertEqual(plan_view.roadmap_link(plans / "child"), self.LINK)
+        (self.repo / "docs/roadmap-view/index.html").unlink()
+        self.assertIsNone(plan_view.roadmap_link(plans / "alpha"))
 
     def test_the_link_is_recorded_only_when_there_is_one(self):
         import html

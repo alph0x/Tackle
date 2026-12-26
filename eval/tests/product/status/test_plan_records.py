@@ -21,6 +21,7 @@ import plan_view
 TEMPLATE = SCRIPTS.parent / 'references' / 'plan-view.template.md'
 
 UI, EXPORT = plan_view.UI['en'], plan_view.EXPORT_UI['en']
+PAGE = dict(UI, **plan_view.plan_page.UI['en'])
 BOARD = ('# Board\n\nSchema: tackle-workspace/5\n\n| Task | What | Brief | Depends on | Status | Verification |\n'
          '|---|---|---|---|---|---|\n')
 
@@ -31,6 +32,17 @@ def task(ident, status='Ready to run', deps=()):
 
 def plain(fragment):
     return ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', fragment)).split())
+
+
+def open_part(page):
+    """The words of the part that says what stays open."""
+    return plain(page[page.index('<section class="sec" id="waiting">'):page.index('id="technical"')].rsplit('<section', 1)[0])
+
+
+def road(page):
+    """(state, title, text, count) of each step of the journey."""
+    return [(state, title, text, int(count)) for state, title, text, count in re.findall(
+        r'<details class="step k-(\w+)"[^>]*><summary>.*?<h3>(.*?)</h3><p>(.*?)</p><span class="step-count">(\d+) task', page)]
 
 
 SIBLINGS = '## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
@@ -109,9 +121,8 @@ class Reading(Workspaces):
     def test_waiting_questions_show_advice_and_cost(self):
         questions = [dict(id='Q-0001', title='One', determines='the path', recommendation='go left', cost='two days'),
                      dict(id='Q-0002', title='', determines='', recommendation='', cost='')]
-        page = plan_view.waiting_section(plan_view.waiting_rows(questions, [], [], UI), [], UI)
-        self.assertIn('<li><b>One</b><span>Determines: the path</span><span>Recommendation: go left</span><span>Cost: two days</span></li>'
-                      '<li><b>Untitled</b></li>', page)
+        self.assertEqual(plan_view.open_items(plan_view.waiting_rows(questions, [], [], UI), [], UI),
+                         [('One', ['Determines: the path', 'Recommendation: go left', 'Cost: two days']), ('Untitled', [])])
 
     def test_codes_of_known_tasks_read_as_titles(self):
         titles = {'demo:T-0001': 'Pay', 'one:T-0001': 'Refund', 'T-0001': 'No plan'}
@@ -139,7 +150,7 @@ class Reading(Workspaces):
                 self.assertEqual(self.main()[0], 0)
                 page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
                 self.assertIn('<h2>Recommendation</h2><p>End “%s” first</p>' % shown, page)
-        waiting = plain(re.search(r'<section class="sec waiting".*?</section>', page, re.S).group(0))
+        waiting = open_part(page)
         for plan in ('Own work', 'Child work'):
             self.assertIn('Why “{0}”? Determines: End “{0}” first Recommendation: End “{0}” first Cost: End “{0}” first'.format(plan), waiting)
         self.assertIn('Do T-0003 Blocked · Needs “Child work”', waiting)
@@ -150,7 +161,7 @@ class Reading(Workspaces):
         owed = [dict(obligation='O-0001', owner='owner'), dict(obligation='O-0002', owner='owner', what='Sign', trigger='')]
         rows = plan_view.waiting_rows([], [], owed, UI)
         self.assertEqual(rows, [('Open obligations', [('O-0001', '', []), ('O-0002', 'Sign', [])])])
-        self.assertIn('<ul class="status-list"><li><b>Untitled</b></li><li><b>Sign</b></li></ul>', plan_view.waiting_section(rows, [], UI))
+        self.assertEqual(plan_view.open_items(rows, [], UI), [('Untitled', []), ('Sign', [])])
 
     def test_a_text_with_codes_points_to_the_technical_part(self):
         """The reader sees where the text is; the technical part of the parent holds it whole, a child's too."""
@@ -160,11 +171,11 @@ class Reading(Workspaces):
         self.initiative(self.ws, children={'one': 1})
         self.assertEqual(self.main()[0], 0)
         page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-        waiting = plain(re.search(r'<section class="sec waiting".*?</section>', page, re.S).group(0))
-        self.assertTrue(waiting.endswith('Open questions See Technical detail Determines: See Technical detail Recommendation: See Technical detail '
-                                         'Tasks waiting or blocked Do T-0003 Blocked · See Technical detail Do T-0004 Blocked · Needs the bank Do T-0005 Blocked · See Technical detail'), waiting)
+        waiting = open_part(page)
+        self.assertTrue(waiting.endswith('Waits on you See Technical detail Determines: See Technical detail Recommendation: See Technical detail '
+                                         'Do T-0003 Blocked · See Technical detail Do T-0004 Blocked · Needs the bank Do T-0005 Blocked · See Technical detail'), waiting)
         technical = plain(page[page.index('id="technical"'):page.index('class="print-reports"')])
-        for text in ('Waiting on you 4 records', 'Q-0001 · Keep one-more? Determines: `D-0007` Recommendation: Read docs/a.md', 'T-0003 · Do T-0003 Blocked · Needs `T-0099`',
+        for text in ('Waiting on you 4 ', 'Q-0001 · Keep one-more? Determines: `D-0007` Recommendation: Read docs/a.md', 'T-0003 · Do T-0003 Blocked · Needs `T-0099`',
                      'T-0005 · Do T-0005 Blocked · Since session 5, after 3 hours'):
             self.assertIn(text, technical)
         self.assertIn('<h2>Recommendation</h2><p>Do T-0002</p>', page)
@@ -174,11 +185,16 @@ class Reading(Workspaces):
 
     def test_curated_summary(self):
         pairs = [dict(title=' A ', text=' b '), dict(title='A'), dict(text='b'), 'loose']
-        data = dict(title=' T ', outcomes=pairs, tasks={'T-0001': ' one ', 'demo:T-0002': 'two', 'x T-0003': 'no', 'T-0004': ''},
+        data = dict(title=' T ', outcomes=pairs, tasks={'T-0001': ' one ', 'demo:T-0002': 'two', 'x T-0003': 'no', 'T-0004': '', 'T-0005': dict(text='five', changed=' it grew ', limit=4)},
                     milestones={'M': ' first ', 'N': 3, 'O': dict(text='no title'), 'P': dict(title='second', text=' why ')}, now='now', next=[' step ', '', 4], you=['ask', ' ', 5],
-                    decisions=[dict(text='chosen', date=' today '), dict(date='never')], as_of='then', board_states={'T-0001': 'Draft', 'T-0002': 3})
-        expected = dict(title='T', kicker='', objective='', outcomes=[dict(title='A', text='b')], tasks={'T-0001': 'one', 'demo:T-0002': 'two'},
-                        milestones={'M': dict(title='first', text=''), 'P': dict(title='second', text='why')}, now='now', next=['step'], owner=['ask'], decisions=[dict(text='chosen', date='today')],
+                    decisions=[dict(text='chosen', date=' today ', why=' because ', group='Safety'), dict(date='never')],
+                    findings=[dict(title='It broke', text='Early.', changed=' A check. '), dict(title='No text'), 'loose'], limits=pairs,
+                    map=dict(areas={'core': ' Core ', 'other': 3}, relations=['loose'], components={'api': dict(title=' API ', before=2), 'loose': 'x'}), as_of='then', board_states={'T-0001': 'Draft', 'T-0002': 3})
+        expected = dict(title='T', objective='', outcomes=[dict(title='A', text='b')], tasks={'T-0001': 'one', 'demo:T-0002': 'two', 'T-0005': 'five'},
+                        notes={**{name: dict(changed='', limit='') for name in ('T-0001', 'demo:T-0002', 'T-0004')}, 'T-0005': dict(changed='it grew', limit='')},
+                        findings=[dict(title='It broke', text='Early.', changed='A check.')], limits=[dict(title='A', text='b')],
+                        map=dict(areas={'core': 'Core'}, relations={}, components={'api': dict(title='API')}),
+                        milestones={'M': dict(title='first', text=''), 'P': dict(title='second', text='why')}, now='now', next=['step'], owner=['ask'], decisions=[dict(text='chosen', date='today', why='because', group='Safety')],
                         as_of='then', board_states={'T-0001': 'Draft'})
         for name in ('view/summary.json', 'summary.json'):
             with self.subTest(name=name):
@@ -232,10 +248,13 @@ class Reading(Workspaces):
         self.assertEqual({slug: (folder.name, relation) for slug, (folder, relation) in plan_view.declared_siblings(self.ws).items()},
                          {'first': ('one', 'api'), 'two': ('other', 'web')})
         self.initiative(two, parent='demo')
-        self.assertIn('aria-label="Parent plan"', plan_view.sibling_plans(two, UI))
-        self.write(two, 'AGENTS.md', SIBLINGS + '| base | docs/plans/demo | core |\n')
-        self.assertNotIn('Parent plan', plan_view.sibling_plans(two, UI))
-        self.assertIn('data-sibling="base"', plan_view.sibling_plans(two, UI))
+        def frame():
+            plan, parts, related = plan_view.plan_frame(two, False, PAGE)
+            return plan['title'], [(part['title'], part['current']) for part in parts], [(entry['title'], entry['relation']) for entry in related]
+        whole = ('Demo', [('One', False), ('Two', True)])
+        self.assertEqual(frame(), whole + ([],))
+        self.write(two, 'AGENTS.md', SIBLINGS + '| base | docs/plans/demo | core |\n| web | docs/plans/other | web |\n')
+        self.assertEqual(frame(), whole + ([('other', 'web')],))
 
     def test_waiting_records_of_every_member(self):
         obligations = '\n## Obligations\n\n| Obligation | What | Owner | Trigger | State |\n|---|---|---|---|---|\n'
@@ -277,51 +296,56 @@ class Costs(Workspaces):
     def test_loading_the_module_writes_no_bytecode(self):
         folder = self.root / 'bin'
         folder.mkdir()
-        for name in ('plan_view.py', 'plan_costs.py'):
+        for name in ('plan_view.py', 'plan_costs.py', 'plan_page.py', 'plan_diagram.py'):
             shutil.copy(SCRIPTS / name, folder / name)
         environment = {name: value for name, value in os.environ.items() if name not in ('PYTHONDONTWRITEBYTECODE', 'PYTHONPYCACHEPREFIX')}
         code = ('import sys; sys.dont_write_bytecode = True; import plan_view; sys.dont_write_bytecode = False; '
-                'assert plan_view.load_costs() is plan_view.load_costs(); assert sys.dont_write_bytecode is False')
+                'assert plan_view.beside("plan_costs") is plan_view.beside("plan_costs"); assert sys.dont_write_bytecode is False')
         done = subprocess.run([sys.executable, '-c', code], cwd=folder, env=environment, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(sorted(path.name for path in folder.iterdir()), ['plan_costs.py', 'plan_view.py'])
+        self.assertEqual(sorted(path.name for path in folder.iterdir()), ['plan_costs.py', 'plan_diagram.py', 'plan_page.py', 'plan_view.py'])
 
 
-class Navigation(Workspaces):
-    def test_the_box_of_a_related_plan(self):
-        progress = '<span class="sibling-progress">1 of 2 tasks complete</span>'
-        slug = '<span class="sibling-slug">%s</span>'
-        box = '<li><span class="sibling-plan" data-sibling="key">%s</span></li>'
-        self.assertEqual(plan_view.plan_box('key', self.ws, 'core', 1, 2, UI),
-                         box % (slug % 'Demo' + '<span class="sibling-relation">core</span>' + progress
-                                + '<span class="sibling-note">no plan view yet</span>'))
-        self.write(self.ws, 'plan.md', 'Text\n')
-        self.assertEqual(plan_view.plan_box('key', self.ws, '', 0, 0, UI, 'sibling_no_board'),
-                         box % (slug % 'key' + '<span class="sibling-note">no board to show</span>'))
-        self.write(self.ws, 'plan-view.html', '')
-        self.assertEqual(plan_view.plan_box('key', self.ws, '', 1, 2, UI), '<li><a class="sibling-plan" data-sibling="key" '
-                         'href="../demo/plan-view.html">' + slug % 'key' + progress + '</a></li>')
+class Index(Workspaces):
+    """The entries of the plan index and what each one says when something is missing."""
 
-    def test_progress_of_a_delivery_with_a_missing_board(self):
-        one = self.plan('one', ('T-0001', 'Complete', 'n/a'))
+    def entry(self, *folders, **facts):
+        found = plan_view.plan_entry(list(folders), PAGE, **facts)
+        return found['title'], found['href'], found['done'], found['total'], found['note']
+
+    def test_an_entry_counts_every_folder_and_says_what_is_missing(self):
+        one = self.plan('one', ('T-0001', 'Complete', 'n/a'), title='First part')
         gone = self.plans / 'gone'
-        for name, folders, partial, total in (('whole', [self.ws, one], False, 3), ('part', [self.ws, gone], True, 2), ('alone', [gone], False, 0)):
-            with self.subTest(case=name):
-                shown = plan_view.sibling_entry('key', folders, '', UI)
-                self.assertEqual(('partial progress' in shown, 'of %d tasks' % total in shown), (partial, total > 0))
-
-    def test_plans_of_a_joint_page(self):
-        one = self.plan('one')
-        members = [('demo', self.ws), ('one', one)]
-        progress = [('demo', '', 1, 2, ''), ('one', '', 0, 0, '')]
-        slugs = lambda output: re.findall(r'data-sibling="([^"]*)"', plan_view.initiative_progress(progress, UI, members, output))
-        self.write(one, 'plan-view.html', '')
-        self.assertEqual(slugs(self.root / 'joint.html'), ['one'])
+        self.assertEqual(self.entry(self.ws), ('Demo', None, 1, 2, 'No view yet'))
+        self.assertEqual(self.entry(self.ws, current=True), ('Demo', None, 1, 2, ''))
         self.write(self.ws, 'plan-view.html', '')
-        self.assertEqual((slugs(self.root / 'joint.html'), slugs(self.ws / 'plan-view.html'), slugs(None)), (['demo', 'one'], ['one'], ['one']))
-        label = lambda *note: re.search(r'aria-label="([^"]*)"', plan_view.initiative_progress(
-            [progress[0], ('one', '', 0, 0, *note)], UI, members, None)).group(1)
-        self.assertEqual((label(''), label('sibling_no_board')), ('Plans in this delivery', 'Plans in this delivery · partial progress'))
+        self.assertEqual(self.entry(self.ws, one), ('Demo', '../demo/plan-view.html', 2, 3, ''))
+        self.assertEqual(self.entry(self.ws, gone), ('Demo', '../demo/plan-view.html', 1, 2, 'partial progress'))
+        self.assertEqual(self.entry(gone), ('gone', None, 0, 0, 'folder not found'))
+        (one / 'task-board.md').unlink()
+        self.assertEqual(self.entry(one), ('First part', None, 0, 0, 'no board to show'))
+
+    def test_a_plan_and_its_parts_have_the_same_index(self):
+        one, two = self.plan('one', ('T-0003', 'Draft', 'n/a'), title='First part'), self.plan('two', ('T-0004', 'Draft', 'n/a'), title='Second part')
+        self.initiative(self.ws, children={'one': 1, 'two': 1})
+        for folder in (one, two):
+            self.initiative(folder, parent='demo')
+        for folder in (self.ws, one, two):
+            self.write(folder, 'plan-view.html', '')
+        entries = set()
+        for folder in (self.ws, one, two):
+            self.assertEqual(self.main(ws=folder)[0], 0)
+            page = (folder / 'plan-view.html').read_text(encoding='utf-8')
+            rail = re.search(r'<nav class="rail".*?</nav>', page, re.S).group(0)
+            entries.add(tuple(re.findall(r'<li[^>]*><a[^>]*><span><b>([^<]*)</b></span>', rail)))
+            self.assertEqual(rail.count('aria-current="page"'), 1)
+        self.assertEqual(entries, {('Overview', 'First part', 'Second part')})
+
+    def test_a_joint_page_links_the_view_of_its_root_only_from_another_file(self):
+        self.write(self.ws, 'plan-view.html', '')
+        related = lambda output: [entry['title'] for entry in plan_view.plan_frame(self.ws, True, PAGE, output)[2]]
+        self.assertEqual((related(self.root / 'joint.html'), related(self.ws / 'plan-view.html'), related(None)), (['Demo'], [], []))
+
 
 class Stories(Workspaces):
     def story(self, tasks, export=None, summary=None, fields=None):
@@ -414,7 +438,7 @@ class Freshness(Workspaces):
 
     def scripts(self):
         found = {'%s script' % name.replace('_', '-'): digest((SCRIPTS / ('%s.py' % name)).read_text(encoding='utf-8'))
-                 for name in ('plan_view', 'plan_costs', 'architecture_map')}
+                 for name in ('plan_view', 'plan_costs', 'plan_page', 'plan_diagram', 'architecture_map')}
         return dict(found, template=digest(TEMPLATE.read_text(encoding='utf-8')), **{'map base': 'absent'})
 
     def telemetry(self, prefix=''):
@@ -436,6 +460,8 @@ class Freshness(Workspaces):
             for part in ('task-board.md', 'plan.md'):
                 expected['%s:%s' % (name, part)] = self.file(self.plans / name, part)
             expected['%s:plan-view.html' % name] = 'present' if name == 'two' else 'absent'
+        shown = lambda folder, name: self.file(folder, name) if (folder / name).is_file() else 'absent'
+        expected.update({'%s:%s' % (plan, name): shown(self.plans / plan, name) for plan in ('demo', 'two') for name in ('decisions.md', 'map-delta.json', 'view/summary.json', 'summary.json')})
         self.assertEqual(found['inputs'], expected)
 
     def test_the_record_and_its_overall_digest(self):
@@ -479,7 +505,7 @@ class Freshness(Workspaces):
         found = plan_view.initiative_digests(members, TEMPLATE, None, 'all')['inputs']
         expected = dict(self.fixed('demo:', self.ws), **self.scripts(), **self.reports('one:'))
         for key, folder in members:
-            names = ('task-board.md', 'plan.md', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json', 'view/summary.json', 'summary.json')
+            names = ('task-board.md', 'plan.md', 'decisions.md', 'map-delta.json', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json', 'view/summary.json', 'summary.json')
             expected.update({'%s:%s' % (key, name): self.file(folder, name) if (folder / name).is_file() else 'absent' for name in names},
                             **self.telemetry(key + ':'))
             expected['%s:folder' % key] = 'absent' if key == 'gone' else 'present'
@@ -519,9 +545,9 @@ class Freshness(Workspaces):
 
     def test_summaries_take_the_ids_of_the_page(self):
         tasks = [dict(id='T-0002', ref='T-0002', alias='demo:T-0002', member=0)]
-        summary, export = dict(board_states={'demo:T-0002': 'Draft'}, tasks={'demo:T-0002': 'line'}), dict(board_states=None)
+        summary, export = dict(board_states={'demo:T-0002': 'Draft'}, tasks={'demo:T-0002': 'line'}, notes={'demo:T-0002': 1}), dict(board_states=None)
         plan_view.qualify_summaries(tasks, 'demo', summary, None, export)
-        self.assertEqual((summary, export), (dict(board_states={'T-0002': 'Draft'}, tasks={'T-0002': 'line'}), dict(board_states=None)))
+        self.assertEqual((summary, export), (dict(board_states={'T-0002': 'Draft'}, tasks={'T-0002': 'line'}, notes={'T-0002': 1}), dict(board_states=None)))
 
 
 class Gathering(Workspaces):
@@ -698,14 +724,14 @@ class Command(Workspaces):
         found = self.refusals('--map', base)
         self.assertEqual((found[0], found[1][:5]), ('missing brief tasks/none.md for task T-0003', 'map: '))
         self.write(self.ws, 'task-board.md', BOARD + '| T-0001 | Do it | tasks/T-0001.md | - | Draft | n/a |\n')
-        with mock.patch.object(plan_view, 'load_map_recipe', side_effect=ImportError('no module')):
+        with mock.patch.object(plan_view, 'beside', side_effect=ImportError('no module')):
             self.assertEqual(self.main('--map', base), (2, '', 'cannot load the architecture map script: no module\n'))
         delta.unlink()
         for options, shown in ((('--map', self.root / 'none.json'), True), ((), False)):
             with self.subTest(options=options):
                 self.assertEqual(self.main(*options)[0], 0)
                 page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-                self.assertEqual('<section class="sec" id="architecture" data-map="none">' in page, shown)
+                self.assertEqual('There is no base map yet' in page, shown)
 
 
 class Assembly(Workspaces):
@@ -720,21 +746,21 @@ class Assembly(Workspaces):
         self.write(self.ws, 'plan.md', heading + '\n\n## Objective\n\nThe goal of the plan is to show recorded work.\n')
         self.write(self.ws, 'view/summary.json', json.dumps(summary))
         page = self.page()
-        hero = re.search(r'<section class="hero" data-title-size="(\w+)"><div class="hero-copy"><p class="kicker">(.*?)</p><h1>(.*?)</h1>(.*?)</div><aside', page, re.S)
+        hero = re.search(r'<section class="hero" data-long="(\w+)"><div class="hero-copy"><h1>(.*?)</h1>(.*?)</div><aside', page, re.S)
         return page, hero.groups()
 
     def test_titles_and_objective(self):
         goal = '<p class="objective">%s</p>'
         plan_goal = goal % 'The goal of the plan is to show recorded work.'
-        self.assertEqual(self.titled('# Big plan — One — two')[1], ('short', 'Big plan', 'One — two', plan_goal))
-        self.assertEqual(self.titled('# Only a title')[1], ('short', UI['kicker'], 'Only a title', plan_goal))
-        self.assertEqual(self.titled('# Big plan — One', title='Written', kicker='Mine', objective='My goal.')[1], ('short', 'Mine', 'Written', goal % 'My goal.'))
+        self.assertEqual(self.titled('# Big plan — One — two')[1], ('false', 'One — two', plan_goal))
+        self.assertEqual(self.titled('# Only a title')[1], ('false', 'Only a title', plan_goal))
+        self.assertEqual(self.titled('# Big plan — One', title='Written', objective='My goal.')[1], ('false', 'Written', goal % 'My goal.'))
         self.write(self.ws, 'plan.md', '# Plan — One\n\nThe plan has no goal.\n')
         self.write(self.ws, 'view/summary.json', '{}')
         self.assertNotIn('<p class="objective">', self.page())
 
     def test_long_titles(self):
-        for count, size, brand in ((28, 'short', 28), (29, 'long', 29), (40, 'long', 40), (41, 'long', 39)):
+        for count, size, brand in ((24, 'false', 24), (25, 'true', 25), (40, 'true', 40), (41, 'true', 39)):
             with self.subTest(count=count):
                 page, hero = self.titled('# ' + 'x' * count)
                 self.assertEqual(hero[0], size)
@@ -744,15 +770,17 @@ class Assembly(Workspaces):
         self.assertIn('--title-word:50}', self.page())
 
     def test_the_menu_lists_the_sections_shown(self):
-        menu = lambda page: re.findall(r'<a href="#([\w-]+)">', re.search(r'<nav\b[^>]*class="[^"]*nav[^"]*".*?</nav>', page, re.S).group(0))
-        start, end = ['snapshot', 'journey', 'waiting'], ['export', 'technical']
-        self.assertEqual(menu(self.page()), start + ['graph', 'tasks'] + end)
+        def menu(page):
+            found = re.findall(r'<a href="#([\w-]+)">', re.search(r'<div class="rail-here">.*?</div>', page, re.S).group(0))
+            self.assertEqual(found, re.findall(r'<section class="sec[^"]*" id="([\w-]+)">', page))
+            return found
+        self.assertEqual(menu(self.page()), ['journey', 'graph', 'waiting', 'technical'])
         self.write(self.ws, 'view/summary.json', json.dumps(dict(outcomes=[dict(title='A', text='b')])))
-        self.assertEqual(menu(self.page('--map', self.root / 'none.json')), start + ['overview', 'graph', 'tasks'] + end)
+        self.assertEqual(menu(self.page('--map', self.root / 'none.json')), ['journey', 'graph', 'architecture', 'overview', 'waiting', 'technical'])
         self.write(self.ws, 'view/summary.json', '{}')
         self.write(self.ws, 'plan.md', 'Gate: Lite\n# Fix it\n\n- Purpose / requirements: R0001 the parser works.\n- State: Ready at last\n')
         page = self.page()
-        self.assertEqual(menu(page), ['snapshot', 'waiting'] + end)
+        self.assertEqual(menu(page), ['journey', 'waiting', 'technical'])
         island = json.loads(re.search(r'<script[^>]*id="plan-view-data"[^>]*>(.*?)</script>', page, re.S).group(1))
         self.assertEqual((island['snapshot'], island['focused']), ('Ready at last', True))
 
@@ -769,13 +797,11 @@ class Assembly(Workspaces):
         found = json.loads(raw)
         self.assertEqual([(t['id'], t['deps']) for t in found['tasks']], [('T-0001', []), ('T-0002', []), ('T-0003', ['T-0001', 'T-0002'])])
         self.assertEqual(list(found['requirements'].items()), [('R0010', ['T-0001', 'T-0003']), ('R0031', []), ('R2000', ['T-0001', 'T-0003'])])
-        chips = {name: plain(chip) for name, chip in re.findall(r'<button[^>]*data-filter="([^"]*)"[^>]*>(.*?)</button>', page, re.S)}
-        self.assertTrue(any(text.endswith('2') for text in chips.values()), chips)
-        self.assertEqual(sum(int(re.search(r'\d+$', text).group(0)) for text in chips.values()), 6)
         meta = re.search(r'<meta name="tackle-input-digest" content="([^"]*)">', page).group(1)
         self.assertIn(r'briefs/\u00e9.md', meta)
         self.assertTrue(page.endswith('</html>\n'), page[-40:])
         self.assertRegex(page, r'<meta name="tackle-file-revision" content="[0-9a-f]{16}"')
+
 
 def steps(*states):
     return [dict(title='Step %d' % n, text='', state=state) for n, state in enumerate(states, 1)]
@@ -783,21 +809,6 @@ def steps(*states):
 
 class FirstReading(Workspaces):
     """The parts a reader sees first: the journey, the costs, the handoffs and the child plans."""
-
-    def test_the_journey_on_the_page(self):
-        item = ('<li class="step is-%s"><span class="step-mark" aria-hidden="true">%s</span><div><h3>%s <span class="step-state">%s</span></h3>%s</div></li>')
-        found = [dict(title='First <b>', text='Left <i>', state='done'), dict(title='Second', text='', state='now'),
-                 dict(title='Third', text='', state='blocked'), dict(title='Fourth', text='', state='later')]
-        shell = ('<section class="sec journey" id="journey"><header class="sec-head"><h2>Journey</h2><p class="sec-lede">%s</p></header>'
-                 '<ol class="journey-steps">%s</ol>%s</section>')
-        items = (item % ('done', '✓', 'First &lt;b&gt;', 'Complete', '<p>Left &lt;i&gt;</p>') + item % ('now', '', 'Second', 'Now', '')
-                 + item % ('blocked', '', 'Third', 'Blocked', '') + item % ('later', '', 'Fourth', 'Later', ''))
-        self.assertEqual(plan_view.journey_section(found, True, [], UI), shell % ('1 of 4 milestones complete. Now: Second. Blocked: Third.', items, ''))
-        self.assertEqual(plan_view.journey_section(found[:1], False, [('Role cost', '3 USD', 'total')], UI),
-                         shell % ('1 of 1 step complete.', items.split('</li>')[0] + '</li>',
-                                  '<dl class="cost-figures"><div><dt>Role cost</dt><dd><b>3 USD</b><span>total</span></dd></div></dl>'))
-        self.assertEqual(plan_view.journey_section([], True, [('Role cost', '3 USD', '')], UI), '')
-        self.assertIn('0 of 3 steps complete. Now: Step 1, Step 3. Waiting on you: Step 2.</p>', plan_view.journey_section(steps('now', 'waiting', 'now'), False, [], UI))
 
     def test_the_journey_in_print(self):
         lines = '<ol class="report-journey"><li class="is-done"><b>Step 1</b><span>Complete</span></li><li class="is-waiting"><b>Step 2</b><span>Waiting on you</span></li></ol>'
@@ -809,27 +820,6 @@ class FirstReading(Workspaces):
         self.assertEqual(plan_view.journey_report([], 0, [('Role cost', '3 USD', 'total'), ('Note', 'x', '')], UI),
                          section('Cost', '<ul><li>Role cost · 3 USD · total</li><li>Note · x</li></ul>'))
         self.assertEqual(plan_view.journey_report([], 0, [], UI), '')
-
-    def test_a_long_journey_folds_its_first_complete_steps(self):
-        """The page keeps every step, in order."""
-        cases = [(['done'] * 12, 0), (['done'] * 13, 13), (['done'] * 2 + ['now'] + ['later'] * 5 + ['done'] * 5, 2), (['done'] + ['now'] * 12, 0), (['later'] * 13, 0)]
-        for states, folded in cases:
-            with self.subTest(states=states):
-                page = plan_view.journey_section(steps(*states), False, [], UI)
-                fold = re.search(r'<li class="step is-done"><span class="step-mark" aria-hidden="true">✓</span><details><summary>(\d+) steps complete</summary>'
-                                 r'<ol class="journey-steps">(.*?)</ol></details></li>', page)
-                self.assertEqual((fold.group(1), fold.group(2).count('<h3>')) if fold else None, (str(folded), folded) if folded else None)
-                self.assertEqual(re.findall(r'<h3>Step (\d+) ', page), [str(n) for n in range(1, len(states) + 1)])
-
-    def test_the_heading_counts_milestones_only_when_every_step_is_one(self):
-        self.write(self.ws, 'plan.md', '# Plan — Demo\n\n| Milestone | Requirement owners |\n|---|---|\n| First | T-0001 |\n| Second | T-0002 |\n')
-        board = (self.ws / 'task-board.md').read_text(encoding='utf-8')
-        for extra, heading in (('', '1 of 2 milestones complete.'), ('| T-0003 | More | tasks/T-0002.md | - | Skipped | n/a |\n', '1 of 2 milestones complete.'),
-                               ('| T-0003 | More | tasks/T-0002.md | - | Draft | n/a |\n', '1 of 3 steps complete.')):
-            with self.subTest(extra=extra):
-                self.write(self.ws, 'task-board.md', board + extra)
-                self.assertEqual(self.main()[0], 0)
-                self.assertIn('<p class="sec-lede">%s' % heading, (self.ws / 'plan-view.html').read_text(encoding='utf-8'))
 
     def test_a_report_lists_every_milestone_and_counts_other_steps(self):
         states = {(16, 14): 'Waiting on owner', (16, 15): 'Blocked'}
@@ -859,7 +849,7 @@ class FirstReading(Workspaces):
         self.write(self.ws, 'AGENTS.md', SIBLINGS + '| one-more | docs/plans/one-more | base |\n')
         self.write(self.ws, 'plan.md', '# Plan — Demo\n\n| Milestone | Observable result | Requirement owners |\n|---|---|---|\n| First | one-more ends | T-0001 |\n')
         self.assertEqual(self.main()[0], 0)
-        self.assertIn('<h3>First <', (self.ws / 'plan-view.html').read_text(encoding='utf-8'))
+        self.assertIn('<h3>First</h3>', (self.ws / 'plan-view.html').read_text(encoding='utf-8'))
 
     def test_recorded_costs(self):
         group = dict(scope='session', currency='EUR', basis='', estimate=True, amount='1.5', n=1, m=3, total=False)
@@ -879,17 +869,6 @@ class FirstReading(Workspaces):
         found = lambda members: [(g['amount'], g['m'], g['currency'], g['basis']) for g in plan_view.read_costs(self.ws, members)['groups']]
         self.assertEqual(found([]), [('1', 1, '[local]', '[local]')])
         self.assertEqual(found([('demo', self.ws), ('one', other)]), [('2', 2, '[local]', '[local]')])
-
-    def test_the_handoffs_of_a_child(self):
-        near, far = dict(plan='Base', title='In <b>', status='Complete', href='../v.html#t'), dict(plan='Next', title='Out', status='Draft', href=None)
-        side = '<div class="handoff-side"><h3>%s</h3>%s</div>'
-        self.assertEqual(plan_view.handoff_strip('Mine', [near], [far, far], UI),
-                         '<div class="handoff">' + side % ('Receives', '<ul><li><a href="../v.html#t">In &lt;b&gt;</a><span>Base · Complete</span></li></ul>')
-                         + '<div class="handoff-self"><h3>This part</h3><p>Mine</p></div>'
-                         + side % ('Delivers', '<ul>%s</ul>' % ('<li><b>Out</b><span>Next · Draft</span></li>' * 2)) + '</div>')
-        self.assertIn(side % ('Delivers', '<p>Nothing to another plan.</p>'), plan_view.handoff_strip('Mine', [near], [], UI))
-        self.assertIn(side % ('Receives', '<p>Nothing from another plan.</p>'), plan_view.handoff_strip('Mine', [], [far], UI))
-        self.assertEqual(plan_view.handoff_strip('Mine', [], [], UI), '')
 
     def test_the_run_records_of_the_technical_part(self):
         label = lambda scope: 'The plan' if scope == 'PLAN' else scope
@@ -952,41 +931,13 @@ class FirstReading(Workspaces):
         self.assertEqual([plan_view.sentence(text) for text in ('done', 'Done.')], ['Done.', 'Done.'])
         self.assertEqual(plan_view.member_story([], [], UI), '')
 
-    def test_a_child_box_in_the_graph(self):
-        child = dict(id='x:one:', slug='one', task_id='', title='Child', status='Complete', done=2, total=2, deps=[], external=True, href='../one/v.html')
-        outside = dict(id='x:api:T-0009', slug='api', task_id='T-0009', title='Outside', status='Draft', deps=[], external=True, href=None)
-        own = dict(id='T-0001', title='Mine', status='Draft', deps=[], sib_deps=[('one', ''), ('api', 'T-0009')])
-        nodes, deps = plan_view.graph_nodes([own], [child, outside])
-        ids = [n['id'] for n in nodes]
-        stage = plan_view.stages_of(ids, deps)
-        page = plan_view.graph_svg(nodes, plan_view.choose_layout(ids, stage, plan_view.reduce_edges(ids, deps))[:3], set(), UI)
-        self.assertIn('<a class="xnode-link" href="../one/v.html" data-sibling="one"><g class="xnode is-plan s-done" role="img" aria-label="Plan · 2 of 2 · Child · Complete">', page)
-        self.assertIn('<g class="xnode s-draft" role="img" aria-label="api · Outside · Draft">', page)
-        self.assertEqual(re.findall(r'<text class="nid"[^>]*>([^<]*)', page), ['Plan · 2 of 2', 'api', 'Draft'])
-        self.assertEqual(re.findall(r'<text class="band-c"[^>]*>([^<]*)', page), ['1 of 1 complete', '0 of 1 complete'])
-        self.assertEqual(page.count('<g class="glyph">'), 2)
-        child_box = re.search(r'<g class="xnode is-plan.*?</a>', page).group(0)
-        self.assertEqual(re.sub(r'<title>.*?</title>', '', child_box.split('">', 1)[1]), '<rect class="node-box" x="24.0" y="88.0" width="192" height="57"/><g class="glyph"><rect class="glyph-frame" x="192.0" y="102.0" width="10" height="10"/><rect class="glyph-fill" x="192.0" y="102.0" width="10" height="10"/></g><text class="nid" x="38.0" y="112.0">Plan · 2 of 2</text><text class="nt" x="38.0" y="133.0"><tspan x="38.0" dy="0">Child</tspan></text></g></a>')
-        self.assertIn('["one · Child"]:::external', plan_view.mermaid_tasks([own], [child, outside]))
-        self.assertIn('["api · T-0009 Outside"]:::external', plan_view.mermaid_tasks([own], [child, outside]))
-        near = dict(own, sib_deps=[('one', ''), ('api', 'T-0009')], deps=[])
-        text = plan_view.mermaid_tasks([near], [child, outside])
-        ends = re.findall(r'^  (\w+)\["', text, re.M)
-        self.assertEqual([end[:2] for end in ends], ['x_', 'x_', 't_'])
-        self.assertEqual(re.findall(r'^  (\w+) --> (\w+)$', text, re.M), [(ends[0], ends[2]), (ends[1], ends[2])])
-
-    def test_a_task_of_another_plan_has_no_link(self):
-        self.assertEqual(plan_view.task_mark('T-0001', ['T-0001'], ' class="ref"'), '<a class="ref" href="#task-T-0001">T-0001</a>')
-        self.assertEqual(plan_view.task_mark('T-0002', ['T-0001']), '<span>T-0002</span>')
-
     def test_milestones_reach_the_page_and_the_reports(self):
         self.write(self.ws, 'plan.md', '# Plan — Demo\n\n| Milestone | Observable result | Requirement owners |\n|---|---|---|\n'
                    '| First | Base ready | T-0001 |\n| Second | All ready | T-0002 |\n')
         self.write(self.ws, 'view/summary.json', json.dumps(dict(milestones={'First': dict(title='The base', text='It holds.')})))
         self.assertEqual(self.main()[0], 0)
         page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-        journey = re.search(r'<section class="sec journey".*?</section>', page, re.S).group(0)
-        self.assertEqual(plain(journey), 'Journey 1 of 2 milestones complete. Now: All ready. ✓ The base Complete It holds. All ready Now')
+        self.assertEqual(road(page), [('done', 'The base', 'It holds.', 1), ('now', 'All ready', '', 1)])
         plan_report = page.split('id="print-report-plan"')[1].split('id="print-report-progress"')[0]
         self.assertIn('<h2>Road map</h2><div class="executive-grid"><article class="executive-item"><h3>The base</h3><p>It holds.</p></article>'
                       '<article class="executive-item"><h3>All ready</h3></article></div>', plan_report)
@@ -1006,23 +957,19 @@ class Options(Workspaces):
     def test_open_sessions_are_named_in_words(self):
         self.write(self.ws, 'resource-usage.md', HEADER + ''.join(row('run-%s' % scope, 'start', scope, at('10:00:00')) for scope in ('PLAN', 'RUN', 'T-0002', 'T-0009')))
         page = self.page()
-        working = re.search(r'<div id="working-now".*?</div>', page, re.S).group(0)
-        self.assertEqual(re.findall(r'<li data-working-scope="([^"]*)"><span class="pulse" aria-hidden="true"></span>([^<]*)</li>', working),
-                         [('PLAN', 'The plan'), ('RUN', 'The run'), ('T-0002', 'Do T-0002'), ('T-0009', 'T-0009')])
+        self.assertEqual([scope.partition(' · ')[0] for scope in re.findall(r'<li>([^<]*)</li>', re.search(r'<h3>Open sessions.*?</section>', page, re.S).group(0))],
+                         ['The plan', 'The run', 'Do T-0002', 'T-0009'])
+        self.assertEqual(re.findall(r'</i>([^<]*Open session)</p>', page), ['Ready to run · Open session'])
         self.write(self.ws, 'resource-usage.md', HEADER)
-        self.assertNotIn('id="working-now"', self.page())
-
-    def test_the_menu_names_the_first_reading_section(self):
-        self.write(self.ws, 'view/summary.json', json.dumps(dict(decisions=[dict(text='Picked')])))
-        self.assertIn('<a href="#choices">Outcomes</a>', self.page())
+        self.assertNotIn('Open session', self.page().split('class="print-reports"')[0])
 
     def test_a_changed_map_scope_and_a_delta_without_a_map(self):
         base = self.root / 'base.json'
         base.write_text(json.dumps(dict(schema='tackle-map/1', project='Demo', summary='A demo.', components=[], relations=[])), encoding='utf-8')
         self.assertEqual(self.main('--map-scope', 'some')[0], 2)
-        self.assertNotIn('data-map="none"', self.page())
+        self.assertNotIn('There is no base map yet', self.page())
         self.write(self.ws, 'map-delta.json', '{}')
-        self.assertIn('data-map="none"', self.page())
+        self.assertIn('There is no base map yet', self.page())
         self.assertIn('&quot;map_scope&quot;:&quot;all&quot;', self.page())
         self.assertIn('&quot;map_scope&quot;:&quot;changed&quot;', self.page('--map-scope', 'changed'))
 
@@ -1035,19 +982,12 @@ class Options(Workspaces):
         self.write(self.root, 'part.html', '<h1>Part</h1>')
         self.assertEqual(self.main('--page', self.root / 'part.html')[0], 2)
 
-    def test_the_boxes_of_children_use_their_names(self):
-        self.plan('one', ('T-0003', 'Draft', 'n/a'), title='First part')
-        bare = self.plan('two', ('T-0004', 'Draft', 'n/a'))
-        self.write(bare, 'plan.md', 'No title.\n')
-        self.initiative(self.ws, children={'one': 1, 'two': 1})
-        self.assertEqual(re.findall(r'aria-label="(Plan · [^"]*)"', self.page()), ['Plan · 0 of 1 · First part · Draft', 'Plan · 0 of 1 · two · Draft'])
-
     def test_journey_names_reach_across_members(self):
         self.plan('one', ('T-0001', 'Draft', 'n/a'), ('T-0003', 'Draft', 'n/a'), title='First part')
         self.write(self.ws, 'plan.md', '# Plan — Demo\n\n| Milestone | Observable result | Requirement owners |\n|---|---|---|\n'
                    '| First | Ours | demo:T-0002 |\n| Second | Theirs | one:T-0001, demo:T-0003 |\n')
         self.initiative(self.ws, children={'one': 1})
-        self.assertEqual(re.findall(r'<li class="step is-(\w+)">.*?<h3>(.*?) <', self.page()), [('now', 'Ours'), ('later', 'Theirs'), ('done', 'Do T-0001')])
+        self.assertEqual([step[:2] for step in road(self.page())], [('now', 'Ours'), ('later', 'Theirs'), ('done', 'Do T-0001')])
 
 
 class ChildAdvice(Workspaces):
@@ -1069,7 +1009,7 @@ class ChildSteps(Workspaces):
         code, out, err = self.main(*options)
         self.assertEqual(code, 0, out + err)
         page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-        return [(state, title, plain(rest)) for state, title, rest in re.findall(r'<li class="step is-(\w+)">.*?<h3>(.*?) <span class="step-state">[^<]*</span></h3>(.*?)</div></li>', page)]
+        return [step[:3] for step in road(page)]
 
     def test_one_step_with_the_title_of_the_plan(self):
         self.plan('one', ('T-0003', 'Complete', 'n/a'), ('T-0004', 'Draft', 'n/a', 'T-0003'), ('T-0005', 'Draft', 'n/a', 'T-0004'), title='First part')
@@ -1080,215 +1020,6 @@ class ChildSteps(Workspaces):
         self.assertEqual(self.steps(), [('now', 'Shared', ''), ('later', 'Do T-0002', 'Own words.'), ('now', 'First part', ''), ('done', 'Second part', '')])
         self.assertEqual([title for _, title, _ in self.steps('--initiative')],
                          ['Shared', 'Do T-0002', 'Do T-0003', 'Do T-0006', 'Do T-0007', 'Do T-0005'])
-
-
-class Drawing(unittest.TestCase):
-    """Where the boxes and arrows of the task graph go."""
-
-    def draw(self, tasks, live=()):
-        ids, deps = [t['id'] for t in tasks], {t['id']: t['deps'] for t in tasks}
-        layout = plan_view.choose_layout(ids, plan_view.stages_of(ids, deps), plan_view.reduce_edges(ids, deps))
-        return plan_view.graph_svg(tasks, layout[:3], set(live), UI)
-
-    def test_a_small_graph(self):
-        """An outside node, a fan-out, an arrow that skips two stages, a long title and one live task."""
-        needs = {1: [], 2: [1], 3: ['x:api:T-0009', 1], 4: [2], 5: [3, 1], 6: [4, 5, 8], 7: [1, 8], 8: []}
-        words = {1: 'One', 2: 'Two words that need several lines here', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight'}
-        ident = lambda n: n if isinstance(n, str) else 'T-%04d' % n
-        tasks = [dict(id='x:api:T-0009', slug='api', task_id='T-0009', title='Outside', status='Complete', deps=[], external=True, href=None)]
-        tasks += [dict(id=ident(n), title=words[n], status='Complete' if n < 3 else 'Draft', deps=[ident(d) for d in needs[n]]) for n in needs]
-        page = self.draw(tasks, ['T-0003'])
-        self.assertEqual(re.search(r'<svg class="flow-svg" viewBox="([^"]*)" width="(\d+)" height="(\d+)"', page).groups(), ('0 0 1006 409', '1006', '409'))
-        self.assertEqual(re.findall(r'<g class="stage" data-stage="(\d)"><rect class="band" x="([\d.]+)" y="0" width="(\d+)" height="(\d+)"/>'
-                                    r'<text class="band-h" x="([\d.]+)" y="27">([^<]*)</text><text class="band-c" x="([\d.]+)" y="45">([^<]*)<', page),
-                         [('1', '12.0', '216', '409', '24.0', 'Stage 1', '24.0', '1 of 2 complete'),
-             ('2', '270.0', '216', '409', '282.0', 'Stage 2', '282.0', '1 of 3 complete'),
-             ('3', '524.0', '216', '409', '536.0', 'Stage 3', '536.0', '0 of 2 complete'),
-             ('4', '778.0', '216', '409', '790.0', 'Stage 4', '790.0', '0 of 1 complete')])
-        self.assertEqual(re.findall(r'<rect class="node-box" x="([\d.]+)" y="([\d.]+)" width="(\d+)" height="(\d+)"/>', page), [('24.0', '98.1', '192', '74'),
-             ('24.0', '190.1', '192', '74'),
-             ('282.0', '180.0', '192', '74'),
-             ('282.0', '88.0', '192', '74'),
-             ('536.0', '213.3', '192', '74'),
-             ('536.0', '121.3', '192', '74'),
-             ('790.0', '213.3', '192', '74'),
-             ('282.0', '272.0', '192', '74'),
-             ('24.0', '311.6', '192', '74')])
-        self.assertEqual(re.findall(r'<(?:tspan|text class="n[it]d?") x="([\d.]+)" (?:dy|y)="([\d.]+)">([^<]*)', page), [('38.0', '122.1', 'api'),
-             ('38.0', '143.1', ''),
-             ('38.0', '0', 'Outside'),
-             ('38.0', '214.1', 'Complete'),
-             ('38.0', '235.1', ''),
-             ('38.0', '0', 'One'),
-             ('296.0', '204.0', 'Complete'),
-             ('296.0', '225.0', ''),
-             ('296.0', '0', 'Two words that need'),
-             ('296.0', '17', 'several lines here'),
-             ('296.0', '112.0', 'Draft'),
-             ('296.0', '133.0', ''),
-             ('296.0', '0', 'Three'),
-             ('550.0', '237.3', 'Draft'),
-             ('550.0', '258.3', ''),
-             ('550.0', '0', 'Four'),
-             ('550.0', '145.3', 'Draft'),
-             ('550.0', '166.3', ''),
-             ('550.0', '0', 'Five'),
-             ('804.0', '237.3', 'Draft'),
-             ('804.0', '258.3', ''),
-             ('804.0', '0', 'Six'),
-             ('296.0', '296.0', 'Draft'),
-             ('296.0', '317.0', ''),
-             ('296.0', '0', 'Seven'),
-             ('38.0', '335.6', 'Draft'),
-             ('38.0', '356.6', ''),
-             ('38.0', '0', 'Eight')])
-        self.assertEqual(re.findall(r'<circle class="live-dot" cx="([\d.]+)" cy="([\d.]+)" r="4"/>', page), [('434.0', '107.0')])
-        self.assertEqual(re.findall(r'<g class="glyph"><\w+ ([^>]*?)/?>', page), ['class="glyph-frame" x="192.0" y="204.1" width="10" height="10"',
-             'class="glyph-frame" x="450.0" y="194.0" width="10" height="10"',
-             'class="glyph-frame" x="450.0" y="102.0" width="10" height="10"',
-             'class="glyph-frame" x="704.0" y="227.3" width="10" height="10"',
-             'class="glyph-frame" x="704.0" y="135.3" width="10" height="10"',
-             'class="glyph-frame" x="958.0" y="227.3" width="10" height="10"',
-             'class="glyph-frame" x="450.0" y="286.0" width="10" height="10"',
-             'class="glyph-frame" x="192.0" y="325.6" width="10" height="10"'])
-        spaced = re.sub(r'([MLQ])(?=\d)', r'\1 ', page)
-        self.assertEqual(re.findall(r'<path class="edge (\w+)" data-from="([^"]*)" data-to="([^"]*)" d="([^"]*)" marker-end="url\(#arrow\)"/>', spaced),
-                         [('met', 'T-0001', 'T-0002', 'M 216.0 227.1 L 232.9 227.1 Q 238.0 227.1 238.0 222.1 L 238.0 222.1 Q 238.0 217.0 243.1 217.0 L 282.0 217.0'),
-             ('met', 'T-0001', 'T-0003', 'M 216.0 227.1 L 231.0 227.1 Q 238.0 227.1 238.0 220.1 L 238.0 132.0 Q 238.0 125.0 245.0 125.0 L 282.0 125.0'),
-             ('met',
-              'x:api:T-0009',
-              'T-0003',
-              'M 216.0 135.1 L 221.9 135.1 Q 227.0 135.1 227.0 130.1 L 227.0 130.1 Q 227.0 125.0 232.1 125.0 L 282.0 125.0'),
-             ('met', 'T-0002', 'T-0004', 'M 474.0 217.0 L 487.7 217.0 Q 494.7 217.0 494.7 224.0 L 494.7 243.3 Q 494.7 250.3 501.7 250.3 L 536.0 250.3'),
-             ('open', 'T-0003', 'T-0005', 'M 474.0 125.0 L 508.3 125.0 Q 515.3 125.0 515.3 132.0 L 515.3 151.3 Q 515.3 158.3 522.3 158.3 L 536.0 158.3'),
-             ('open', 'T-0004', 'T-0006', 'M 728.0 250.3 L 790.0 250.3'),
-             ('open', 'T-0005', 'T-0006', 'M 728.0 158.3 L 762.3 158.3 Q 769.3 158.3 769.3 165.3 L 769.3 243.3 Q 769.3 250.3 776.3 250.3 L 790.0 250.3'),
-             ('open',
-              'T-0008',
-              'T-0006',
-              'M 216.0 348.6 L 253.0 348.6 Q 260.0 348.6 260.0 355.6 L 260.0 361.0 Q 260.0 368.0 267.0 368.0 L 741.7 368.0 Q 748.7 368.0 748.7 361.0 L 748.7 '
-              '257.3 Q 748.7 250.3 755.7 250.3 L 790.0 250.3'),
-             ('met', 'T-0001', 'T-0007', 'M 216.0 227.1 L 264.0 227.1 Q 271.0 227.1 271.0 234.1 L 271.0 303.5 Q 271.0 309.0 276.5 309.0 L 282.0 309.0'),
-             ('open', 'T-0008', 'T-0007', 'M 216.0 348.6 L 242.0 348.6 Q 249.0 348.6 249.0 341.6 L 249.0 316.0 Q 249.0 309.0 256.0 309.0 L 282.0 309.0')])
-
-    def test_eight_graphs_keep_their_drawing(self):
-        """Each graph lists its tasks as <title><state>[* when live][-<dependency>...]; the digest is of the whole drawing.
-        A drawing that changes on purpose needs a look at the page before a new digest."""
-        titles = ['A', 'Two words', 'A title that needs two lines', 'A much longer title that cannot fit in fewer than three lines at all']
-        for code, digested in (
-            ('30* 02*-1 12-1', '659b82227fe9b0e7'),
-            ('01* 31 30*-1-2 31-1-2-3 20-1', '9ff0095bad2f87d3'),
-            ('10* 12-1 32-1-2 11* 32-1-2-4 32-1-2-4', 'db71e7d591867771'),
-            ('12 02-1 02 11-1 22-2-3-4 10*-3-4 11', '8fa4a54eab33fe00'),
-            ('10 31*-1 22-1-2 30* 31-2 11-1-3 32 32-4-5-6', '2a0ed4a0d73a22cf'),
-            ('20 02-1 02-1 22*-1 10 31 10-1-2-3 31-4-5-7', '5fa29f74f6b73e63'),
-            ('21 01 22-1-2 20-1-2 10-3-4 21-2-3-5 00 01*-1-2', '2295bf97d9a3cd60'),
-            ('30 20-1 02-2 02 00-1 32-1-4 32-2 02*-5', '857dd7fb20bbacd8'),
-        ):
-            with self.subTest(graph=code):
-                tasks, live = [], []
-                for number, item in enumerate(code.split(), 1):
-                    head, *deps = item.split('-')
-                    tasks.append(dict(id='T-%04d' % number, title=titles[int(head[0])], status=('Complete', 'Draft', 'In progress')[int(head[1])],
-                                      deps=['T-%04d' % int(d) for d in deps]))
-                    live += ['T-%04d' % number] if head.endswith('*') else []
-                self.assertEqual(digest(self.draw(tasks, live))[:16], digested)
-
-    def test_the_room_between_stages_follows_the_turning_arrows(self):
-        widths = {}
-        for count in (1, 5, 6, 24, 25, 87, 89):
-            left, right = ['T-%04d' % n for n in range(1, count + 1)], ['T-%04d' % (1000 + n) for n in range(1, count + 1)]
-            tasks = [dict(id=i, title='S', status='Draft', deps=[]) for i in left + right]
-            chains = {(a, b): [a, b] for a, b in zip(left, reversed(right))}
-            page = plan_view.graph_svg(tasks, ({}, [left, right], chains), set(), UI)
-            widths[count] = re.search(r'viewBox="0 0 (\d+)', page).group(1)
-        self.assertEqual(widths, {1: '494', 5: '494', 6: '509', 24: '707', 25: '707', 87: '699', 89: '699'})
-
-
-class SourceRecords(unittest.TestCase):
-    """The exact text of the folded technical part."""
-
-    def test_requirements(self):
-        rows = [dict(id='R0001', behavior='Do `it`', output='Out', boundary='Edge', alternative='Alt'), dict(id='R0002')]
-        head = ('<article class="requirement-card%s" id="requirement-{0}" data-requirement="{0}" data-tasks="%s"><button type="button" class="requirement-id req-toggle" '
-                'aria-pressed="false" aria-label="Show the tasks that cover {0}">{0}</button><p class="req-purpose">%s</p>'
-                '<p class="req-owner"><span class="req-k">Tasks</span>%s</p><details class="req-evidence"><summary>Exact source details</summary><dl>%s</dl></details></article>')
-        fields = lambda *values: ''.join('<div class="req-field req-%s"><dt>%s</dt><dd>%s</dd></div>' % (name, UI[name], value)
-                                         for name, value in zip(('behavior', 'output', 'boundary', 'alternative'), values))
-        section = '<section class="sec" id="requirements"><header class="sec-head"><h2>Requirements</h2><p class="sec-lede">%s</p></header><div class="requirement-list">%%s</div></section>' % UI['requirements_intro']
-        first = head.format('R0001') % ('', 'T-0001 T-0002', 'Do <code>it</code>', '<a class="ref" href="#task-T-0001">T-0001</a><span class="ref">T-0002</span>',
-                                        fields('Do <code>it</code>', 'Out', 'Edge', 'Alt'))
-        second = lambda klass: head.format('R0002') % (klass, '', '', '<span class="none">No task yet</span>', fields(*'––––'))
-        cover = {'R0001': ['T-0001', 'T-0002']}
-        self.assertEqual(plan_view.requirements_section(rows, cover, ['T-0001'], False, UI), section % (first + second(' is-uncovered')))
-        self.assertEqual(plan_view.requirements_section(rows[1:], {}, [], True, UI), section % second(''))
-        self.assertEqual(plan_view.requirements_section([], {}, [], False, UI), section % '<p class="empty">No canonical requirement rows were recorded.</p>')
-
-    def test_collections(self):
-        fold = ('<details class="technical-collection"><summary><span>%s</span><span class="technical-count">%d records</span></summary>'
-                '<div class="technical-collection-body"><p class="technical-collection-note">%s</p>%s</div></details>')
-        fact = lambda name, value: '<div><dt>%s</dt><dd>%s</dd></div>' % (name, value)
-        record = lambda ident, *facts: '<article class="technical-record"><h4 class="mono">%s</h4><dl>%s</dl></article>' % (ident, ''.join(facts))
-        grid = '<div class="technical-record-grid">%s</div>'
-        table = ('<div class="tw" tabindex="0" role="region" aria-label="Decision log"><table><thead><tr><th scope="col">Decision</th><th scope="col">Title</th>'
-                 '<th scope="col">State</th><th scope="col">Date</th></tr></thead><tbody>%s</tbody></table></div>')
-        line = '<tr><th scope="row"><a href="#decision-record-{0}">{0}</a></th><td>%s</td><td>%s</td><td>%s</td></tr>'
-        page = '<div class="technical-content"><h2>Source records</h2><p>Open one collection to inspect its complete recorded values.</p>%s</div>'
-        reqs = {'R0001': ('Do it', 'Look'), 'R0002': ('Other', '')}
-        tasks = [dict(id='T-0001', title='One', status='Draft', brief='b.md', verification=''), dict(id='T-0002', title='Two', status='Complete', brief='c.md', verification='ok')]
-        decisions = [dict(id='D-0001', title='Pick', state='open', date='today'), dict(id='D-0002', title='Keep', state='', date='')]
-        row = lambda ident, title, *facts: ('<article class="technical-record" data-record-task="{0}"><h4><a href="#task-{0}"><span class="mono">{0}</span> · {1}</a></h4>'
-                                            '<dl>{2}</dl></article>').format(ident, title, ''.join(facts))
-        self.assertEqual(plan_view.technical_details(reqs, {'R0001': ['T-0001', 'T-0003']}, {'validation': 'make'}, tasks, decisions, ['T-0001', 'T-0002'], False, UI,
-                                                     [('More', 'note', 3, '<b>x</b>')]), page % (
-            fold % ('Requirement coverage', 2, UI['technical_coverage_note'], grid % (
-                record('R0001', fact('Required behavior', 'Do it'), fact('What you can observe', 'Look'), fact('Tasks', '<a href="#task-T-0001">T-0001</a>, <span>T-0003</span>'))
-                + record('R0002', fact('Required behavior', 'Other'), fact('What you can observe', '—'), fact('Tasks', 'No task yet'))))
-            + fold % ('Tasks', 2, UI['technical_tasks_note'], grid % (
-                row('T-0001', 'One', fact('Status', 'Draft'), fact('Brief', '<code>b.md</code>'), fact('Verification', '—'))
-                + row('T-0002', 'Two', fact('Status', 'Complete'), fact('Brief', '<code>c.md</code>'), fact('Verification', 'ok'))))
-            + fold % ('Decision log', 2, UI['technical_decisions_note'], table % (
-                line.format('D-0001') % ('Pick', 'open', 'today') + line.format('D-0002') % ('Keep', 'Unknown', 'Unknown')))
-            + fold % ('More', 3, 'note', '<b>x</b>')))
-        focused = fold % ('Requirement coverage', 1, UI['technical_coverage_note'], grid % record(
-            'R0001', fact('Required behavior', 'Do it'), fact('How it is checked', 'Look')) + '%s') + fold % ('Decision log', 0, UI['technical_decisions_note'], table % '')
-        one = {'R0001': reqs['R0001']}
-        self.assertEqual(plan_view.technical_details(one, {}, {'validation': 'make'}, [], [], [], True, UI),
-                         page % (focused % '<p class="technical-validation"><b>Validation</b>: make</p>'))
-        self.assertEqual(plan_view.technical_details(one, {}, {}, [], [], [], True, UI), page % (focused % ''))
-
-    def test_decision_records(self):
-        full, bare = dict(id='D-0001', title='Pick', state='open', date='today', body='Because.'), dict(id='D-0002')
-        record = ('<article class="decision-record" id="decision-record-{0}" data-decision-id="{0}" data-search="%s"><div class="decision-record-head">'
-                  '<span class="requirement-id">{0}</span><time class="decision-date">%s</time><span class="decision-state">%s</span></div><h4 class="decision-title">%s</h4>'
-                  '<details class="decision-raw"><summary>Decision record</summary><div><div class="decision-text"><p>%s</p></div>%s</div></details></article>')
-        page = plan_view.decisions_section([full, bare], UI)
-        self.assertEqual(re.findall(r'<article.*?</article>', page), [
-            record.format('D-0001') % ('D-0001 Pick open today Because.', 'today', 'open', 'Pick', 'Because.',
-                                       '<details class="decision-source"><summary>Original record</summary><pre>Because.</pre></details>'),
-            record.format('D-0002') % ('D-0002    ', 'Unknown', 'Unknown', 'Unknown', '–', '')])
-        self.assertIn('<summary>Canonical decision archive · 2 records</summary>', page)
-
-    def test_curated_choices(self):
-        choices = lambda count: plan_view.choices_section(dict(decisions=[dict(text='Pick <%d>' % n) for n in range(count)]), UI)
-        page = '<section class="sec" id="choices"><header class="sec-head"><h2>Why the choices matter</h2></header><div class="decision-story-wrap"><ol class="decision-story">%s</ol>%s</div></section>'
-        cards = lambda count: ''.join('<li class="decision-card"><p class="decision-text">Pick &lt;%d&gt;</p></li>' % n for n in range(count))
-        self.assertEqual(choices(6), page % (cards(6), ''))
-        self.assertEqual(choices(7), page % (cards(7), '<button type="button" class="tool story-more" data-more="Show all 7" data-less="Show fewer" aria-expanded="false" hidden>Show all 7</button>'))
-        self.assertEqual((choices(0), plan_view.choices_section(None, UI)), ('', ''))
-
-    def test_outcomes_and_plan_story(self):
-        outcomes = [dict(title='A', text='b'), dict(title='C', text='d')]
-        self.assertEqual(re.findall(r'<span class="outcome-index">(\d+)</span><h3 class="outcome-title">(.*?)</h3><p class="outcome-text">(.*?)</p>',
-                                    plan_view.presentation_overview(dict(outcomes=outcomes), UI)), [('01', 'A', 'b'), ('02', 'C', 'd')])
-        section, pairs, bullets = plan_view.executive_section, plan_view.executive_pairs, plan_view.executive_bullets
-        step, choice = dict(title='Step', text='x'), dict(title='Pick', text='y')
-        story = lambda plan, summary=None, steps=(): plan_view.executive_plan_story(dict(plan=plan), summary, list(steps), EXPORT)
-        self.assertEqual(story(dict(themes=outcomes, included=['in'], deferred=['out'], roadmap=[choice], key_choices=[choice]), steps=[step]),
-                         section('Expected outcomes', pairs(outcomes)) + section('Included in this release', bullets(['in']))
-                         + section('Deferred or separate', bullets(['out'])) + section('Road map', pairs([choice])) + section('Key choices', pairs([choice])))
-        self.assertEqual(story({}, dict(outcomes=outcomes), [step]), section('Expected outcomes', pairs(outcomes)) + section('Road map', pairs([step])))
-        self.assertEqual((story({}), pairs([])), ('', ''))
 
 
 if __name__ == '__main__':

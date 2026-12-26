@@ -25,32 +25,29 @@ SEMANTIC = ('--bg', '--bg2', '--surface', '--ink', '--ink2', '--mut', '--line', 
 TOKEN_SELECTORS = {':root', ':root[data-theme="dark"]', ':root:not([data-theme="light"])'}
 LITERAL_COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(')
 MODULES = (
-    ('headerLayout', ['view']),
-    ('sectionSpy', ['view']),
-    ('diagramCanvases', ['view']),
-    ('flowSelection', ['view', 'canvases']),
-    ('stateFilters', ['view']),
-    ('narrowFlow', ['view', 'canvases']),
-    ('architecture', ['view', 'canvases']),
-    ('decisionLog', ['view']),
-    ('exportScope', ['view']),
+    ('escapeText', ['text']),
+    ('foldText', ['text']),
+    ('recordTabs', ['view']),
+    ('arrival', ['view', 'tabs']),
+    ('planIndex', ['view']),
+    ('planSearch', ['view', 'arrive']),
+    ('wholeProcess', ['view']),
+    ('architectureMap', ['view']),
     ('mermaidExport', ['view']),
     ('fileView', ['view']),
-    ('escapeClearsSelection', ['view', 'selection', 'architecture']),
+    ('pageMemory', ['view']),
 )
 ROOT_CALLS = (
-    'headerLayout(view);',
-    'sectionSpy(view);',
-    'var canvases = diagramCanvases(view);',
-    'var selection = flowSelection(view, canvases);',
-    'stateFilters(view);',
-    'narrowFlow(view, canvases);',
-    'var architectureState = architecture(view, canvases);',
-    'decisionLog(view);',
-    'exportScope(view);',
+    'var tabs = recordTabs(view);',
+    'pageMemory(view);',
+    'var arrive = arrival(view, tabs);',
+    "window.TacklePlanView = { select: function (id) { return arrive.go('task-' + id, true); }, clear: arrive.clear };",
+    'planIndex(view);',
+    'planSearch(view, arrive);',
+    'wholeProcess(view);',
+    'architectureMap(view);',
     'mermaidExport(view);',
     'fileView(view);',
-    'escapeClearsSelection(view, selection, architectureState);',
 )
 
 
@@ -282,7 +279,7 @@ class PlanViewStructure(unittest.TestCase):
     def test_last_feature_blocks_are_the_responsive_and_reduced_motion_rules(self):
         features = next(node for node in self.layer_nodes() if node.prelude == '@layer features')
         self.assertEqual([node.prelude.replace(' ', '') for node in features.children[-2:]],
-                         ['@media(max-width:420px)', '@media(prefers-reduced-motion:reduce)'])
+                         ['@media(max-width:640px)', '@media(prefers-reduced-motion:reduce)'])
 
     def test_print_link_rule_competes_inside_a_second_base_layer(self):
         raw_rule = 'a{color:inherit;text-decoration:none}'
@@ -300,14 +297,25 @@ class PlanViewStructure(unittest.TestCase):
         print_layer = next(n for n in self.layer_nodes() if n.prelude == '@layer print')
         self.assertNotIn('a', [child.selector() for child in print_layer.children if child.body is not None])
 
+    def test_print_uses_the_light_screen_palette(self):
+        colors = {}
+        for node, _ in walk(next(node for node in self.layer_nodes() if node.prelude == '@layer tokens').children):
+            colors.update(node.declarations() if node.body is not None else [])
+        light = {name: re.match(r'light-dark\(var\((--[a-z0-9-]+)\)', colors['--' + name]).group(1) for name in ('ink', 'ink2', 'mut', 'accent', 'accent-ink', 'accent-soft')}
+        used = set()
+        for node, _ in walk(next(node for node in self.layer_nodes() if node.prelude == '@layer print').children):
+            used |= {name for _, value in (node.declarations() if node.body is not None else []) for name in re.findall(r'var\((--[a-z0-9-]+)\)', value) if colors.get(name, '').startswith('#')}
+        self.assertLessEqual({light['ink'], light['accent'], light['accent-ink']}, used)
+        self.assertEqual(used - set(light.values()) - {'--white', '--rule-print'}, set(), 'print colors outside the screen palette')
+
     def test_controller_is_named_modules_over_one_context(self):
         self.assertEqual(self.script.count('var view = {'), 1)
         self.assertRegex(self.script, r'\n  var view = \{ doc: doc, root: root, data: data, all: all, one: one, '
-                                      r'stored: stored, setHash: setHash \};\n')
+                                      r'setHash: setHash \};\n')
         found = re.findall(r'^  function (\w+)\(([^)]*)\) \{$', self.script, flags=re.M)
         expected = [(name, ', '.join(params)) for name, params in MODULES]
         self.assertEqual([item for item in found if item[0] in {name for name, _ in MODULES}], expected)
-        root_start = self.script.rindex('\n  headerLayout(view);')
+        root_start = self.script.rindex('\n  var tabs = recordTabs(view);')
         calls = [line.strip() for line in self.script[root_start:].split('\n') if line.strip()]
         self.assertEqual(calls[:len(ROOT_CALLS)], list(ROOT_CALLS))
 

@@ -380,7 +380,7 @@ def waiting_files(questions=QUESTIONS, obligations=OBLIGATIONS, plan=None):
 
 def waiting_section(page):
     main = re.search(r'<main\b.*?</main>', page, re.S).group(0)
-    found = re.search(r'<section class="sec waiting" id="waiting">.*?</section>', main, re.S)
+    found = re.search(r'<section class="sec" id="waiting">.*?(?=<section class="sec)', main, re.S)
     return found.group(0) if found else None
 
 
@@ -390,7 +390,7 @@ class WaitingSectionTests(unittest.TestCase):
             page = Fixture(tmp, waiting_files()).build()
             section = waiting_section(page)
             self.assertIsNotNone(section, 'no waiting section inside <main>')
-            self.assertIn('Waiting on you', section)
+            self.assertIn('Waits on you', section)
             for needle in ('Pick the route', 'the release route for “', 'Cache · or not', 'cache policy',
                            'Unknown state', 'No field', 'needs the route answer', 'blocked by vendor'):
                 self.assertIn(html.escape(needle, quote=False), section, needle)
@@ -420,9 +420,9 @@ class WaitingSectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             page = Fixture(tmp, waiting_files(plan=base.SPANISH_PLAN + '\n| Criterion | Behavior |\n|---|---|\n| `%s` | one |\n' % R(1))).build()
             section = waiting_section(page)
-            self.assertIn('Esperando por ti', section)
+            self.assertIn('Te toca', section)
             self.assertIn('Determina', section)
-            self.assertNotIn('Waiting on you', section)
+            self.assertNotIn('Waits on you', section)
             files = waiting_files(questions='# Preguntas\n', obligations='', plan=base.SPANISH_PLAN)
             files['task-board.md'] = base.workspace_files()['task-board.md']
             self.assertIn('Nada espera por ti.', waiting_section(Fixture(Path(tmp) / 'b', files).build()))

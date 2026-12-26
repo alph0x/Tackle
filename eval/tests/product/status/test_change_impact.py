@@ -112,6 +112,9 @@ def base_tasks():
     }
 
 
+READERS = ('change_impact.py', 'plan_view.py', 'plan_page.py', 'plan_diagram.py', 'decompose_check.py')
+
+
 class Fixture:
     def __init__(self, tmp, tasks=None, files=None, rows=None, agents=None, board=None):
         self.tmp = Path(tmp).resolve()
@@ -585,7 +588,7 @@ class ReadOnly(ImpactCase):
         allowed |= {'docs/plans/demo/tasks/%s-%s.md' % (i, s['title']) for i, s in fx.specs.items()}
         names = {Path(p).name for p in allowed} | {'demo'}
         prefixes = tuple(p for p in process.audit['prefixes'] if p)
-        scripts = {str(SCRIPTS / n) for n in ('change_impact.py', 'plan_view.py', 'decompose_check.py')}
+        scripts = {str(SCRIPTS / n) for n in READERS}
         for opened in process.audit['opened']:
             if not os.path.isabs(opened):
                 self.assertIn(opened, names | {'docs', 'plans', 'tasks'}, opened)
@@ -1057,8 +1060,7 @@ class FieldReaders(ImpactCase):
         fx = self.fixture()
         copy = Path(self.temp.name) / 'scripts'
         copy.mkdir()
-        names = ('change_impact.py', 'plan_view.py', 'decompose_check.py')
-        for name in names:
+        for name in READERS:
             (copy / name).write_bytes((SCRIPTS / name).read_bytes())
         env = fx.env()
         del env['PYTHONDONTWRITEBYTECODE']
@@ -1066,7 +1068,7 @@ class FieldReaders(ImpactCase):
                                '--path', 'src/iface.py'], cwd=str(fx.repo), env=env, capture_output=True, text=True,
                               stdin=subprocess.DEVNULL, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(sorted(path.name for path in copy.iterdir()), sorted(names))
+        self.assertEqual(sorted(path.name for path in copy.iterdir()), sorted(READERS))
 
 
 class Determinism(ImpactCase):

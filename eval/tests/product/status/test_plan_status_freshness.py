@@ -93,10 +93,10 @@ class StatusFreshnessTests(unittest.TestCase):
                             'view/export-summary.json': json.dumps(export_summary(earlier))}, 'earlier')
         for text in CURATED + ('Curated next step',):
             self.assertNotIn(text, page)
-        status = page.split('id="snapshot"', 1)[1].split('</section>', 1)[0]
+        status = page.split('<section class="sec" id="waiting">', 1)[1].split('<section class="sec', 1)[0]
         self.assertIn(STALE_EN, status)
         self.assertIn('2026-10-01 09:00 -03', status)
-        self.assertIn('1 of 3 recorded tasks are complete.', status)
+        self.assertIn('<b>1</b><small> of 3 tasks</small>', page)
         reports = page.split('id="print-report-progress"', 1)[1]
         self.assertRegex(reports, re.compile(r'report-count"><b>1</b><span>/3</span>'))
 
@@ -151,7 +151,7 @@ class StatusFreshnessTests(unittest.TestCase):
         for name in ('plan', 'progress', 'both'):
             self.assertNotIn(STALE_EN, parts[name])
         self.assertNotIn('Curated next step', parts['progress'])
-        self.assertIn(STALE_EN, page.split('id="snapshot"', 1)[1].split('</section>', 1)[0])
+        self.assertIn(STALE_EN, page.split('<section class="sec" id="waiting">', 1)[1].split('<section class="sec', 1)[0])
 
     def test_a_stale_summary_with_only_now_and_owner_gives_no_report_note(self):
         curated = dict(now='Curated status sentence', you=['Curated owner note'], as_of='2026-10-01 09:00 -03',

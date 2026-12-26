@@ -329,7 +329,7 @@ class PlanViewExportTests(unittest.TestCase):
         self.assertIn(BUTTON_ID, parsed.ids)
         self.assertTrue(parsed.scope_attrs.get('aria-label') or parsed.scope_labelled,
                         'the scope choices need a programmatic label')
-        self.assertIn('Save as PDF', HELPERS.visible_text(page))
+        self.assertIn('Save as PDF', page.split('id="export"', 1)[1].split('</details>', 1)[0])
 
         lite_plan = ('Gate: Lite\n' + HELPERS.SPANISH_PLAN + HELPERS.lite_plan().split('Gate: Lite\n', 1)[1])
         lite_files = {'plan.md': lite_plan, 'history.md': '# History\n'}
@@ -345,7 +345,7 @@ class PlanViewExportTests(unittest.TestCase):
         self.assertNotIn('This export presents', progress_text)
         self.assertNotRegex(progress_text, r'\bT-\d+\b|\b\d+%')
         self.assertNotIn('Gate: Lite', lite_page)
-        self.assertIn('Guardar como PDF', HELPERS.visible_text(lite_page))
+        self.assertIn('Guardar como PDF', lite_page.split('id="export"', 1)[1].split('</details>', 1)[0])
 
     def test_executive_progress_uses_canonical_aggregates_with_or_without_curation(self):
         for curated in (False, True, 'invalid-shape', 'unsupported-schema', 'planned-only-zero'):

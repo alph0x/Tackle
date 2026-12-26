@@ -59,8 +59,6 @@ AFTER_LINES = [
     '  classDef changed fill:#fafaf8,stroke:#f24a00,stroke-width:2px,color:#111315']
 AFTER_EDGES = {'  c_intake -->|"calls"| c_store', '  c_store -->|"feeds"| c_report', '  c_lint -->|"gates"| c_ship',
                '  c_intake -->|"calls"| c_viewer'}
-ENGLISH_BUTTONS = ('<button type="button" class="tool" data-mermaid-copy="plan-view-mermaid-tasks">Copy Mermaid</button>',
-                   '<button type="button" class="tool" data-mermaid-download="plan-view-mermaid-tasks" data-file="tasks.mmd">Download .mmd</button>')
 SMALL_BASE = {'schema': 'tackle-map/1', 'project': 'Small', 'summary': 'Small.',
               'verified_at': {'revision': 'v1.0.0', 'commit': 'abc1234', 'date': '2026-10-01'},
               'groups': [{'id': 'core', 'title': 'Core'}, {'id': 'tools', 'title': 'Tools'}],
@@ -103,10 +101,10 @@ def map_page(case, delta, base, extra=()):
         return page
 
 
-def mermaid_text(page, element):
-    """The text of one Mermaid element, or None when the page has none."""
-    found = re.search(r'<script type="text/plain" id="%s">(.*?)</script>' % element, page, re.S)
-    return found.group(1) if found else None
+def mermaid_text(page, name):
+    """The Mermaid text the page offers as the named file, or None when it offers no such file."""
+    found = re.search(r'data-mermaid-download="([^"]*)" data-file="%s\.mmd"' % name, page)
+    return re.search(r'<script type="text/plain" id="%s">(.*?)</script>' % found.group(1), page, re.S).group(1) if found else None
 
 
 def scenario(page, code, expected=TASK_GRAPH):
@@ -118,7 +116,7 @@ def scenario(page, code, expected=TASK_GRAPH):
 class TaskGraphTextTests(unittest.TestCase):
     def test_the_task_graph_text_is_exact_mermaid_in_task_order(self):
         page = page_for(board_files(), 'graph')
-        self.assertEqual(mermaid_text(page, 'plan-view-mermaid-tasks'), TASK_GRAPH)
+        self.assertEqual(mermaid_text(page, 'tasks'), TASK_GRAPH)
 
     def test_labels_escape_the_grammar_and_collapse_whitespace(self):
         label = view_namespace()['mermaid_label']
@@ -132,28 +130,28 @@ class TaskGraphTextTests(unittest.TestCase):
 
     def test_a_title_reaches_the_page_escaped_with_no_angle_bracket(self):
         rows = (('T-0001', ESCAPED_TITLE, [], 'Complete'),) + ROWS[1:]
-        text = mermaid_text(page_for(board_files(rows), 'escaped'), 'plan-view-mermaid-tasks')
-        self.assertIn('  t_T_0001["T-0001 · Say #quot;hi#quot; #35;1 [a] & c ñ #96;x#96;"]:::done', text.split('\n'))
+        text = mermaid_text(page_for(board_files(rows), 'escaped'), 'tasks')
+        self.assertIn('  t_T_0001["T-0001 · Say #quot;hi#quot; #35;1 [a] & c ñ x"]:::done', text.split('\n'))
         self.assertNotIn('<', text)
         self.assertNotIn('&amp;', text)
 
     def test_an_empty_title_gives_the_id_alone(self):
         rows = (('T-0001', '', [], 'Complete'),) + ROWS[1:]
-        text = mermaid_text(page_for(board_files(rows), 'empty'), 'plan-view-mermaid-tasks')
+        text = mermaid_text(page_for(board_files(rows), 'empty'), 'tasks')
         self.assertIn('  t_T_0001["T-0001"]:::done', text.split('\n'))
 
 
 class ArchitectureTextTests(unittest.TestCase):
     def test_the_today_picture_lists_groups_components_and_arrows(self):
         page = map_page('today', NO_CHANGES, SMALL_BASE)
-        self.assertEqual(mermaid_text(page, 'plan-view-mermaid-today'), TODAY_TEXT)
-        self.assertIsNone(mermaid_text(page, 'plan-view-mermaid-after'))
+        self.assertEqual(mermaid_text(page, 'architecture-today'), TODAY_TEXT)
+        self.assertIsNone(mermaid_text(page, 'architecture-after'))
 
     def test_the_after_picture_marks_added_and_changed_components(self):
         page = map_page('after', delta_of(), base_map())
-        today = mermaid_text(page, 'plan-view-mermaid-today').split('\n')
+        today = mermaid_text(page, 'architecture-today').split('\n')
         self.assertFalse(any(':::' in line for line in today))
-        after = mermaid_text(page, 'plan-view-mermaid-after').split('\n')
+        after = mermaid_text(page, 'architecture-after').split('\n')
         self.assertEqual([line for line in after if '-->' not in line], AFTER_LINES)
         self.assertEqual({line for line in after if '-->' in line}, AFTER_EDGES)
 
@@ -162,38 +160,35 @@ class ArchitectureTextTests(unittest.TestCase):
         base['components'] = SMALL_BASE['components'] + [
             {'id': 'a-b', 'group': 'core', 'title': 'Dash', 'text': 'x.', 'sources': ['src/intake.py']},
             {'id': 'a_b', 'group': 'core', 'title': 'Under', 'text': 'x.', 'sources': ['src/intake.py']}]
-        lines = mermaid_text(map_page('collide', NO_CHANGES, base), 'plan-view-mermaid-today').split('\n')
+        lines = mermaid_text(map_page('collide', NO_CHANGES, base), 'architecture-today').split('\n')
         self.assertLess(lines.index('    c_a_b["Dash"]'), lines.index('    c_a_b_2["Under"]'))
 
     def test_a_plan_without_a_map_has_only_the_task_graph_text(self):
         page = page_for(board_files(), 'nomap')
-        self.assertIsNotNone(mermaid_text(page, 'plan-view-mermaid-tasks'))
-        self.assertTrue('plan-view-mermaid-today' not in page, 'plan-view-mermaid-today')
-        self.assertTrue('plan-view-mermaid-after' not in page, 'plan-view-mermaid-after')
+        self.assertIsNotNone(mermaid_text(page, 'tasks'))
+        self.assertIsNone(mermaid_text(page, 'architecture-today'))
+        self.assertIsNone(mermaid_text(page, 'architecture-after'))
 
     def test_a_picture_that_is_not_drawn_has_no_architecture_text(self):
         page = map_page('quiet', NO_CHANGES, SMALL_BASE, ['--map-scope', 'changed'])
-        self.assertTrue('plan-view-mermaid-today' not in page, 'plan-view-mermaid-today')
-        self.assertTrue('plan-view-mermaid-after' not in page, 'plan-view-mermaid-after')
+        self.assertIsNone(mermaid_text(page, 'architecture-today'))
+        self.assertIsNone(mermaid_text(page, 'architecture-after'))
 
     def test_a_focused_plan_has_no_mermaid_element_or_control(self):
         page = page_for({'plan.md': lite_plan(), 'history.md': '# History\n'}, 'lite')
-        self.assertTrue('plan-view-mermaid-' not in page, 'plan-view-mermaid-')
-        self.assertTrue('class="mermaid-tools"' not in page, 'class="mermaid-tools"')
+        for absent in ('data-mermaid-copy="', 'class="mermaid"', 'data-records="mermaid"'):
+            self.assertTrue(absent not in page, absent)
 
 
 class ControlsTests(unittest.TestCase):
-    def test_each_diagram_has_a_mermaid_group_after_its_zoom_tools(self):
-        page = page_for(board_files(), 'controls')
-        self.assertTrue('<div class="mermaid-tools" role="group" aria-label="Mermaid"' in page, '<div class="mermaid-tools" role="group" aria-label="Mermaid"')
-        for button in ENGLISH_BUTTONS:
-            self.assertTrue(button in page, button)
-        self.assertTrue('<p class="mermaid-status" role="status"></p>' in page, '<p class="mermaid-status" role="status"></p>')
-        self.assertTrue('data-copied="Copied to the clipboard."' in page, 'data-copied="Copied to the clipboard."')
-        self.assertTrue('data-select="Select the text and copy it."' in page, 'data-select="Select the text and copy it."')
-        self.assertTrue('data-downloaded="Downloaded {file}."' in page, 'data-downloaded="Downloaded {file}."')
-        graph = page[page.index('id="graph"'):page.index('</section>', page.index('id="graph"'))]
-        self.assertLess(graph.index('class="zoom"'), graph.index('class="mermaid-tools"'))
+    def test_each_diagram_is_a_named_group_of_the_technical_part_with_both_controls(self):
+        page = map_page('controls', delta_of(), base_map())
+        groups = re.findall(r'<div class="mermaid" role="group" aria-label="([^"]*)" data-copied="Copied to the clipboard." data-select="Select the text and copy it." '
+                            r'data-downloaded="Downloaded {file}."><b>([^<]*)</b><button type="button" class="action" data-mermaid-copy="([^"]*)">Copy Mermaid</button>'
+                            r'<button type="button" class="action" data-mermaid-download="([^"]*)" data-file="([^"]*)">Download .mmd</button><p class="mermaid-status" role="status"></p>', page)
+        names = ['tasks.mmd', 'architecture-today.mmd', 'architecture-after.mmd']
+        self.assertEqual(groups, [(name, name, 'mermaid-%d' % at, 'mermaid-%d' % at, name) for at, name in enumerate(names)])
+        self.assertGreater(page.index('class="mermaid"'), page.index('id="records-mermaid"'))
 
     def test_the_controls_speak_the_plan_language(self):
         page = page_for(board_files(plan_text=SPANISH_PLAN), 'spanish')
@@ -204,19 +199,17 @@ class ControlsTests(unittest.TestCase):
         self.assertTrue('data-select="Selecciona el texto y cópialo."' in page, 'data-select="Selecciona el texto y cópialo."')
         self.assertTrue('data-downloaded="Descargado {file}."' in page, 'data-downloaded="Descargado {file}."')
 
-    def test_the_controls_are_hidden_in_print(self):
+    def test_the_controls_never_print(self):
+        """Print shows the reports and nothing else of the page; no report holds a control."""
         template = TEMPLATE.read_text(encoding='utf-8')
-        rule = '.mermaid-tools,.mermaid-text{display:none!important}'
-        self.assertIn(rule, template)
-        layer = template.index('@layer print{')
-        self.assertGreater(template.index('@media print{', layer), layer)
-        self.assertGreater(template.index(rule), template.index('@media print{', layer))
-        self.assertLess(template.index(rule), template.index('.print-report{', layer))
+        self.assertIn('body>*:not(.print-reports){display:none!important}', template[template.index('@media print{', template.index('@layer print{')):])
+        page = page_for(board_files(), 'print')
+        self.assertNotIn('mermaid', re.search(r'<div class="print-reports">(.*?)</div>\s*<script', page, re.S).group(1))
 
-    def test_a_built_page_links_only_its_four_urls_and_loads_no_script(self):
+    def test_a_built_page_links_only_its_three_urls_and_loads_no_script(self):
         page = map_page('offline', delta_of(), base_map())
         urls = {url.rstrip('.,;') for url in re.findall(r'https?://[^\s"\'<>)]+', page)}
-        self.assertEqual(urls, {'http://www.w3.org/2000/svg', 'https://github.com/Outfitio/Outfit-Fonts',
+        self.assertEqual(urls, {'https://github.com/Outfitio/Outfit-Fonts',
                                 'https://github.com/alph0x/Tackle', 'https://scripts.sil.org/OFL'})
         self.assertTrue('<script src=' not in page, '<script src=')
 
@@ -227,7 +220,7 @@ class ControlBehaviorTests(unittest.TestCase):
 const env = load();
 let copied = null;
 env.window.navigator = { clipboard: { writeText: (t) => { copied = t; return Promise.resolve(); } } };
-const button = env.one('[data-mermaid-copy="plan-view-mermaid-tasks"]');
+const button = env.one('[data-mermaid-copy="mermaid-0"]');
 button.click();
 await settle();
 assert.strictEqual(copied, expected);
@@ -238,7 +231,7 @@ assert.strictEqual(env.one('textarea.mermaid-text'), null);
     def test_copy_without_a_clipboard_offers_the_selectable_text(self):
         scenario(page_for(board_files(), 'copy-fallback'), r"""
 const env = load();
-const button = env.one('[data-mermaid-copy="plan-view-mermaid-tasks"]');
+const button = env.one('[data-mermaid-copy="mermaid-0"]');
 button.click();
 await settle();
 const area = env.one('textarea.mermaid-text');
@@ -258,7 +251,7 @@ const make = env.document.createElement;
 env.document.createElement = (tag) => { const el = make(tag); if (tag === 'a') { anchors.push(el); } return el; };
 env.window.Blob = function (parts, options) { blobs.push(parts.join('')); this.type = options.type; };
 env.window.URL = { createObjectURL: () => 'blob:x', revokeObjectURL() {} };
-const button = env.one('[data-mermaid-download="plan-view-mermaid-after"]');
+const button = env.one('[data-file="architecture-after.mmd"]');
 button.click();
 await settle();
 assert.strictEqual(blobs.length, 1);
@@ -267,7 +260,7 @@ assert.strictEqual(anchors.length, 1);
 assert.strictEqual(anchors[0].getAttribute('download'), 'architecture-after.mmd');
 assert.strictEqual(anchors[0].getAttribute('href'), 'blob:x');
 assert.strictEqual(button.parentNode.querySelector('.mermaid-status').textContent, 'Downloaded architecture-after.mmd.');
-""", expected=mermaid_text(page, 'plan-view-mermaid-after'))
+""", expected=mermaid_text(page, 'architecture-after'))
 
     def test_download_of_the_task_graph_names_tasks_mmd(self):
         scenario(page_for(board_files(), 'download-tasks'), r"""
@@ -277,7 +270,7 @@ const make = env.document.createElement;
 env.document.createElement = (tag) => { const el = make(tag); if (tag === 'a') { anchors.push(el); } return el; };
 env.window.Blob = function (parts) { this.parts = parts; };
 env.window.URL = { createObjectURL: () => 'blob:x', revokeObjectURL() {} };
-env.one('[data-mermaid-download="plan-view-mermaid-tasks"]').click();
+env.one('[data-mermaid-download="mermaid-0"]').click();
 await settle();
 assert.strictEqual(anchors[0].getAttribute('download'), 'tasks.mmd');
 """)

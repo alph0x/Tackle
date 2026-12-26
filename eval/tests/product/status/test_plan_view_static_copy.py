@@ -12,8 +12,7 @@ import tempfile
 import unittest
 
 from plan_view_dom import run_scenario
-from test_plan_selection import fixture
-from test_plan_view import run_recipe
+from test_plan_view import run_recipe, scale_files
 
 NOTICE_ID = 'plan-static-copy'
 
@@ -62,7 +61,7 @@ assert.ok(!notice(env).hidden);
 
 def render(lang=None):
     with tempfile.TemporaryDirectory() as tmp:
-        result, out = run_recipe(tmp, fixture(), 'static-copy')
+        result, out = run_recipe(tmp, scale_files([(1, 'First step', [], 'Complete'), (2, 'Second step', [1], 'Draft')]), 'static-copy')
         assert result.returncode == 0, result.stdout + result.stderr
         page = out.read_text(encoding='utf-8')
     if lang:

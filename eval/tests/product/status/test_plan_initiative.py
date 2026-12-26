@@ -14,20 +14,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import test_plan_layout_stability as layout
-from plan_view_dom import run_scenario
-from test_plan_siblings import AGENTS_HEAD, HEAD, PLAN, BRIEF, island, run, stage_labels, write_files
+from plan_view_dom import cards, outside, run_scenario
+from test_plan_siblings import AGENTS_HEAD, HEAD, PLAN, BRIEF, island, run, write_files
 from test_plan_view import TEMPLATE, file_identity, script_source, write_script
-from test_plan_layout_stability import hidden_empty_statuses, reflow_problems
 
 PAGE = 'initiative-view.html'
 MEMBER_IDS = ('T-0001', 'T-0002', 'T-0007', 'T-0008', 'T-0009')
-EDGE = re.compile(r'<path class="edge (?:met|open)" data-from="([^"]*)" data-to="([^"]*)"')
-HELPERS = r"""
-const ids = (env, selector) => env.all(selector).map((n) => n.getAttribute('data-task')).sort();
-const edges = (env, kind) => env.all('.flow-svg .edge.' + kind).map((e) => e.getAttribute('data-from') + '>' + e.getAttribute('data-to')).sort();
-"""
-
 
 def row(ident, title, deps, status):
     return '| %s | %s | `tasks/%s.md` | %s | %s | v |\n' % (ident, title, ident, deps, status)
@@ -95,11 +87,14 @@ def refused(result):
     return [line for line in result.stdout.splitlines() if line.startswith('refused: ')]
 
 
-def assert_edges(page, expected):
-    """The drawn edges must equal the expected (from, to) pairs."""
-    found = EDGE.findall(page)
-    if sorted(found) != sorted(expected):
-        raise AssertionError('edges %r, expected %r' % (found, expected))
+def edges(page):
+    """Every (needed, needing) pair that the cards of the page tell, by title."""
+    return sorted((need, card['title']) for card in told(page) for need in card['needed'])
+
+
+def told(page):
+    names = {task['id']: task['title'] for task in island(page)['tasks']}
+    return [dict(title=names[ident], needed=[title for title, _ in card['needed']]) for ident, card in cards(page).items()]
 
 
 def tree_state(folder):
@@ -128,9 +123,6 @@ def stale_after_edit(script, tmp, rel, suffix):
 
 
 class InitiativeViewTests(unittest.TestCase):
-    def setUp(self):
-        self.labels = stage_labels()
-
     def test_initiative_builds_members_and_edges(self):
         with tempfile.TemporaryDirectory() as tmp:
             result, out = build(tmp)
@@ -142,36 +134,19 @@ class InitiativeViewTests(unittest.TestCase):
                 'T-0008': 'Complete', 'T-0009': 'Draft', 'gamma:T-0001': 'Draft'})
             self.assertEqual(tasks['T-0002']['deps'], ['T-0007'])
             self.assertEqual(tasks['gamma:T-0001']['deps'], ['T-0002'])
-            assert_edges(page, [('T-0007', 'T-0002'), ('T-0002', 'gamma:T-0001')])
-            progress = re.findall(r'<span class="sibling-plan" data-sibling="([^"]+)"><span class="sibling-slug">[^<]+</span>'
-                                  r'(?:<span class="sibling-relation">([^<]*)</span>)?<span class="sibling-progress">([^<]+)</span>'
-                                  r'(?:<span class="sibling-folder">[^<]*</span>)?<span class="sibling-note">[^<]*</span></span>', page)
-            self.assertEqual(progress[:2], [
-                ('api', 'api', self.labels['sibling_progress'].format(done=1, total=3)),
-                ('gamma', 'gamma', self.labels['sibling_progress_one'].format(done=0))])
-            self.assertNotIn('data-sibling="alpha"', page)
+            self.assertEqual(edges(page), [('Second step', 'Gamma step'), ('Ship the client', 'Second step')])
+            rail = re.search(r'<nav class="rail".*?</nav>', page, re.S).group(0)
+            self.assertEqual(re.findall(r'<li><span class="plain"><span><b>[^<]*</b><small>([^<]*)</small></span>.*?hidden">([^<]*)<', rail),
+                             [('No view yet', '1 of 3 tasks done'), ('No view yet', '0 of 1 task done')])
             self.assertNotIn('outside the initiative', result.stderr)
-
-    def test_initiative_edges_name_both_ends(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            result, out = build(tmp)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            page = out.read_text(encoding='utf-8')
-            expected = [('T-0007', 'T-0002'), ('T-0002', 'gamma:T-0001')]
-            assert_edges(page, expected)
-            variant = page.replace('data-from="T-0007" data-to="T-0002"',
-                                   'data-from="x:api:T-0007" data-to="T-0002"', 1)
-            with self.assertRaises(AssertionError):
-                assert_edges(variant, expected)
 
     def test_initiative_slug_differs_from_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             result, out = build(tmp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn(('T-0002', 'gamma:T-0001'), EDGE.findall(page))
+            self.assertIn(('Second step', 'Gamma step'), edges(page))
             self.assertFalse([task for task in island(page)['tasks'] if task['id'].startswith('core:')])
-            self.assertNotIn('data-from="core:', page)
             self.assertNotIn('outside the initiative', result.stderr)
 
     def test_initiative_keys_by_slug(self):
@@ -206,11 +181,8 @@ class InitiativeViewTests(unittest.TestCase):
             result, out = build(tmp, changes)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn('data-from="x:delta:T-0001" data-to="T-0008"', page)
-            self.assertNotIn('data-task="x:', page)
-            node = re.search(r'<g class="xnode [^"]*"[^>]*aria-label="delta · Delta · Complete"[^>]*>', page)
-            self.assertIsNotNone(node, 'the outside node is missing its board status')
-            self.assertNotIn('tabindex', node.group(0))
+            self.assertIn(('Delta', 'Ship the server'), edges(page))
+            self.assertEqual(outside(page), ['Delta · delta · Complete'])
             self.assertEqual(result.stderr.count('outside the initiative: delta'), 1, result.stderr)
 
     def test_initiative_member_undeclared_slug(self):
@@ -401,53 +373,17 @@ class InitiativeViewTests(unittest.TestCase):
                 self.assertEqual('usage' in result.stderr, code == 2)
                 self.assertEqual(out.exists(), code == 0)
 
-    def test_initiative_selecting_a_member_task_traces_across_members(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            result, out = build(tmp)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            page = out.read_text(encoding='utf-8')
-        result = run_scenario(page, HELPERS + r"""
-const env = load();
-env.window.TacklePlanView.select('T-0007', 'both');
-assert.ok(env.one('.flow-svg').classList.contains('tracing'));
-assert.ok(edges(env, 'down').includes('T-0007>T-0002'), edges(env, 'down').join(' '));
-assert.ok(ids(env, '.flow-svg .node.down').includes('T-0002'));
-""")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(result.stdout, 'OK', result.stderr)
-
     def test_a_link_with_the_member_key_opens_its_task(self):
         with tempfile.TemporaryDirectory() as tmp:
             result, out = build(tmp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-        result = run_scenario(page, HELPERS + r"""
+        result = run_scenario(page, r"""
 const env = load({ hash: '#task-api:T-0007' });
-assert.strictEqual(env.one('#task-T-0007 .task-head').getAttribute('aria-expanded'), 'true');
-assert.strictEqual(env.one('#task-T-0002 .task-head').getAttribute('aria-expanded'), 'false');
+assert.deepStrictEqual(env.all('.found').map((n) => n.id), ['task-T-0007']);
 """)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout, 'OK', result.stderr)
-
-    def test_initiative_layout_stable(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            result, out = build(tmp)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            page = out.read_text(encoding='utf-8')
-        self.assertEqual(reflow_problems(page), [])
-        self.assertEqual(hidden_empty_statuses(page), [])
-
-        class InitiativeLayout(layout.LayoutStabilityBehaviorTests):
-            @classmethod
-            def setUpClass(cls):
-                cls.page = page
-
-        suite = unittest.TestSuite([InitiativeLayout(name) for name in (
-            'test_a_zoom_keeps_the_canvas_box', 'test_a_filter_keeps_the_task_list_height_until_all')])
-        outcome = unittest.TestResult()
-        suite.run(outcome)
-        self.assertEqual(outcome.failures + outcome.errors, [])
-        self.assertEqual(outcome.testsRun, 2)
 
 
 if __name__ == '__main__':

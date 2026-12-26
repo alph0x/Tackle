@@ -29,7 +29,7 @@ class SectionVisibility(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get('id') in ('requirements', 'decisions'):
+        if attrs.get('id') in ('records-requirements', 'records-decisions'):
             self.sections[attrs['id']] = not any(name == 'details' and 'open' not in values
                                                 for name, values in self.stack)
         if tag not in ('meta', 'link', 'input', 'img', 'br', 'hr', 'area', 'base', 'col', 'embed', 'param', 'source', 'track', 'wbr'):
@@ -67,8 +67,9 @@ class PlanPresentationTests(unittest.TestCase):
         summary = narrative()
         files['view/summary.json'] = json.dumps(summary)
         page = self.render(files, 'curated')
-        self.assertEqual(len(re.findall(r'class="outcome-card"', page)), 8)
-        for text in [summary['title'], summary['kicker'], summary['objective'], summary['now'], *summary['next'],
+        overview = page.split('<section class="sec" id="overview">', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(overview.count('<li>'), 8)
+        for text in [summary['title'], summary['objective'], summary['now'], *summary['next'],
                      *summary['you'], *summary['tasks'].values(), 
                      summary['decisions'][0]['text']]:
             self.assertIn(text, html.unescape(page))
@@ -76,7 +77,6 @@ class PlanPresentationTests(unittest.TestCase):
         self.assertEqual({t['id']: t['status'] for t in data['tasks']},
                          {task_id(1): 'Complete', task_id(2): 'In progress', task_id(3): 'Draft'})
         self.assertEqual(next(t for t in data['tasks'] if t['id'] == task_id(3))['deps'], [task_id(1), task_id(2)])
-        overview = page.split('id="overview"', 1)[1].split('</section>', 1)[0]
         self.assertIn('Explanation 7', overview)
         self.assertNotIn('<details', overview)
         reports = page.split('id="print-report-plan"', 1)[1]
@@ -93,14 +93,14 @@ class PlanPresentationTests(unittest.TestCase):
                      'Unique numeric body', 'Nested rationale retained'):
             self.assertIn(text, html.unescape(page))
         self.assertEqual(island(page)['decisions'], [decision_id(1), decision_id(2), numeric])
-        record = page.split('id="decision-record-%s"' % numeric, 1)[1].split('</article>', 1)[0]
+        record = page.split('id="decision-record-%s"' % numeric, 1)[1].split('<details class="record"', 1)[0]
         self.assertIn('Unknown', record)
         self.assertIn('Nested rationale retained', record)
         self.assertNotIn('Outside decision body', record)
-        self.assertIn('id="requirements"', page)
-        self.assertIn('id="decisions"', page)
+        self.assertIn('id="records-requirements"', page)
+        self.assertIn('id="records-decisions"', page)
         # Both live in the folded technical part, reachable without script.
-        self.assertEqual(SectionVisibility(page).sections, {'requirements': False, 'decisions': False})
+        self.assertEqual(SectionVisibility(page).sections, {'records-requirements': False, 'records-decisions': False})
 
     def test_missing_summary_refuses_full_and_preserves_truthful_lite_view(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -117,7 +117,7 @@ class PlanPresentationTests(unittest.TestCase):
         self.assertEqual(island(lite)['tasks'], [])
         self.assertIn('id="requirement-%s"' % req_id(1), lite)
         self.assertIn('id="requirement-%s"' % req_id(2), lite)
-        self.assertNotIn('class="outcome-card"', lite)
+        self.assertNotIn('id="overview"', lite)
         self.assertNotIn('id="task-T-', lite)
 
     def test_untrusted_summary_is_escaped_and_invalid_optional_shape_has_a_valid_fallback(self):
@@ -136,8 +136,8 @@ class PlanPresentationTests(unittest.TestCase):
         files['view/summary.json'] = json.dumps({'outcomes': 'wrong type', 'tasks': [], 'next': None, 'you': 1, 'decisions': [None]})
         fallback = self.render(files, 'invalid-optional')
         self.assertEqual(len(island(fallback)['tasks']), 3)
-        self.assertIn('id="requirements"', fallback)
-        self.assertNotIn('class="outcome-card"', fallback)
+        self.assertIn('id="records-requirements"', fallback)
+        self.assertNotIn('id="overview"', fallback)
 
 
 if __name__ == '__main__':

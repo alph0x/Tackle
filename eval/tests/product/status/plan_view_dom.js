@@ -78,7 +78,21 @@ class Element {
   set value(v) { this._value = String(v); }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
   set textContent(value) { this.childNodes = []; if (value !== '') { this.appendChild(new Text(String(value))); } }
-  set innerHTML(value) { assert.strictEqual(value, '', 'the DOM stub only clears innerHTML'); this.childNodes = []; }
+  set innerHTML(value) {
+    this.childNodes = [];
+    let at = this;
+    const plain = (text) => text.replace(/&#(\d+);/g, (mark, code) => String.fromCharCode(code));
+    for (const [, close, tag, attrs, text] of String(value).matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*)>|([^<]+)/g)) {
+      if (text !== undefined) { at.appendChild(new Text(plain(text))); continue; }
+      if (close) { assert.strictEqual(at.tagName, tag, 'the markup closes what it opened'); at = at.parentNode; continue; }
+      const node = new Element(this.ownerDocument, tag, {});
+      for (const [, name, quoted] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) { node.setAttribute(name, plain(quoted)); }
+      at = at.appendChild(node);
+    }
+    assert.strictEqual(at, this, 'the markup closes every element');
+  }
+  get open() { return this.hasAttribute('open'); }
+  set open(value) { if (value) { this.setAttribute('open', ''); } else { this.removeAttribute('open'); } }
   getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; }
   hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
@@ -189,7 +203,7 @@ function load(options) {
   options = options || {};
   const doc = buildDocument(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')));
   const scripts = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
-  const store = {};
+  const store = Object.assign({}, options.store || {});
   const listeners = {};
   const media = Object.assign({ '(prefers-color-scheme: dark)': false, '(max-width: 760px)': false }, options.media || {});
   const window = {
@@ -202,6 +216,8 @@ function load(options) {
       ? { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } }
       : { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
   };
+  window.sessionStorage = window.localStorage;
+  window.scrollTo = (x, y) => { window.scrolled = y; };
   window.window = window;
   const location = { hash: options.hash || '', pathname: '/plan-view.html', search: '', protocol: 'file:', hostname: '', href: 'file:///plan-view.html' + (options.hash || '') };
   window.location = location;

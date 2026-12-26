@@ -16,7 +16,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_plan_view import REPO, TEMPLATE, file_identity, load_script, write_script
+from plan_view_dom import cards, outside
+from test_plan_view import REPO, TEMPLATE, file_identity, write_script
 
 HEAD = ('# Task board\n\nSchema: tackle-workspace/5\n\nStates: Draft, Ready to run, In progress, Checking, Complete, '
         'Blocked, Interrupted, Skipped, Unverifiable, Waiting on owner.\n\n'
@@ -34,11 +35,6 @@ ALPHA_ROWS = ('| T-0001 | First step | `tasks/T-0001-first.md` | none | Complete
               '| T-0002 | Second step | `tasks/T-0002-second.md` | %s | Draft | v |\n')
 ESCAPE_TEXT = 'brief ../beta/tasks/../../gamma/x.md for task T-0003 is outside the workspace'
 NO_BOARD = 'sibling api has no tackle-workspace/5 task-board.md at docs/plans/beta'
-
-
-def stage_labels():
-    """The English stage-count and state labels, read from the shipped script's own table."""
-    return load_script('plan_view_siblings')['UI']['en']
 
 
 def write_files(root, files):
@@ -79,53 +75,18 @@ def island(page):
     return json.loads(text)
 
 
-def node_rect(page, klass, task):
-    """The box of a local node, found by its data-task attribute."""
-    group = re.search(r'<g class="node %s" data-task="%s"[^>]*>(.*?)</g>' % (klass, task), page, re.S).group(1)
-    box = re.search(r'<rect class="node-box" x="([\d.]+)" y="([\d.]+)" width="(\d+)" height="(\d+)"/>', group)
-    return tuple(float(v) for v in box.groups())
-
-
 class SiblingWorkspaceTests(unittest.TestCase):
-    def setUp(self):
-        self.labels = stage_labels()
-
     def test_resolved_dependency_draws_an_external_node_and_the_island_keeps_local_deps(self):
         with tempfile.TemporaryDirectory() as tmp:
             alpha, _ = build(tmp)
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertEqual(len(re.findall(r'<g class="xnode s-prog"', page)), 1)
-            self.assertIn('<g class="xnode s-prog" role="img" aria-label="api · Ship the client · In progress">'
-                          '<title>api · Ship the client · In progress</title>', page)
-            xnode = re.search(r'<g class="xnode s-prog"[^>]*>(.*?)</g>', page, re.S).group(0)
-            self.assertNotIn('tabindex', xnode)
-            self.assertNotIn('data-task', xnode)
-            self.assertIn('data-from="x:api:T-0007" data-to="T-0002"', page)
+            self.assertEqual(outside(page), ['Ship the client · api · In progress'])
+            self.assertIn('<g class="node k-outside" role="img" aria-label', page, 'without a view to open, the box is no control')
+            self.assertEqual(cards(page)['T-0002']['needed'], [('First step', '#task-T-0001'), ('Ship the client', None)])
             tasks = {t['id']: t for t in island(page)['tasks']}
             self.assertEqual(tasks['T-0002']['deps'], ['T-0001'])
-
-    def test_stage_placement_counts_and_needs_use_local_tasks_and_the_sibling_reference(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            alpha, _ = build(tmp)
-            result, out = run(tmp, alpha)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            page = out.read_text(encoding='utf-8')
-            xnode = re.search(r'<g class="xnode s-prog"[^>]*>(.*?)</g>', page, re.S).group(1)
-            external = tuple(float(v) for v in re.search(r'<rect class="node-box" x="([\d.]+)" y="([\d.]+)" width="(\d+)" height="(\d+)"/>',
-                                                        xnode).groups())
-            second = node_rect(page, 's-draft', 'T-0002')
-            self.assertLess(external[0], second[0])
-            self.assertEqual(external[2:], second[2:])
-            self.assertIn('<text class="nid" x="', xnode)
-            self.assertIn('>api</text>', xnode)
-            self.assertIn(self.labels['stage_count'].format(done=1, total=1), page)
-            self.assertIn('<span class="nb">First step</span>, <span class="nb">Ship the client</span>', page)
-            self.assertNotIn('data-task="x:', page)
-            article = re.search(r'<article class="task[^"]*" id="task-T-0002".*?</article>', page, re.S).group(0)
-            self.assertIn('href="#task-T-0001"', article)
-            self.assertIn('<span class="ref">Ship the client</span>', article)
 
     def test_two_external_references_and_a_duplicate_give_two_nodes_in_first_reference_order(self):
         beta = HEAD + ('| T-0007 | Ship the client | `tasks/T-0007-client.md` | none | Complete | v |\n'
@@ -135,11 +96,9 @@ class SiblingWorkspaceTests(unittest.TestCase):
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertEqual(len(re.findall(r'<g class="xnode ', page)), 2)
-            self.assertLess(page.index('aria-label="api · Ship the server'), page.index('aria-label="api · Ship the client'))
-            self.assertIn('data-from="x:api:T-0008" data-to="T-0002"', page)
-            self.assertRegex(page, r'class="edge met" data-from="x:api:T-0007" data-to="T-0002"')
-            self.assertRegex(page, r'class="edge open" data-from="x:api:T-0008" data-to="T-0002"')
+            self.assertEqual(outside(page), ['Ship the server · api · In progress', 'Ship the client · api · Complete'])
+            self.assertEqual([title for title, _ in cards(page)['T-0002']['needed']], ['Ship the server', 'Ship the client'])
+            self.assertEqual(sorted(re.findall(r'<path class="(met|open)"', page)), ['met', 'open'], 'only a finished task of another plan clears its arrow')
 
     def test_mermaid_text_draws_external_nodes_first_and_edges_in_dependency_order(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,7 +106,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            text = re.search(r'<script type="text/plain" id="plan-view-mermaid-tasks">(.*?)</script>', page, re.S).group(1)
+            text = re.search(r'<script type="text/plain" id="mermaid-0">(.*?)</script>', page, re.S).group(1)
             lines = text.split('\n')
             self.assertEqual(lines[0], 'flowchart LR')
             self.assertEqual(lines[1], '  x_api_T_0007["api · T-0007 Ship the client"]:::external')
@@ -244,7 +203,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             alpha, _ = build(tmp, agents=agents)
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('xnode s-prog', out.read_text(encoding='utf-8'))
+            self.assertEqual(outside(out.read_text(encoding='utf-8')), ['Ship the client · api · In progress'])
 
     def test_a_backticked_path_cell_declares_the_sibling(self):
         agents = AGENTS_HEAD + DECLARED.replace('| docs/plans/beta |', '| `docs/plans/beta` |')
@@ -252,7 +211,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             alpha, _ = build(tmp, agents=agents)
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('xnode s-prog', out.read_text(encoding='utf-8'))
+            self.assertEqual(outside(out.read_text(encoding='utf-8')), ['Ship the client · api · In progress'])
 
     def test_an_invalid_row_reserves_no_slug_so_a_later_valid_row_declares_it(self):
         agents = AGENTS_HEAD + ('## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
@@ -261,7 +220,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             alpha, _ = build(tmp, agents=agents)
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('xnode s-prog', out.read_text(encoding='utf-8'))
+            self.assertEqual(outside(out.read_text(encoding='utf-8')), ['Ship the client · api · In progress'])
 
     def test_a_valid_row_with_a_repeated_slug_is_ignored_so_the_first_row_declares(self):
         agents = AGENTS_HEAD + ('## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
@@ -272,7 +231,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn('aria-label="api · Ship the client · In progress"', page)
+            self.assertEqual(outside(page), ['Ship the client · api · In progress'])
             self.assertNotIn('Other title', page)
 
     def test_a_blank_line_between_two_rows_keeps_both_declarations(self):
@@ -319,7 +278,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             write_files(Path(tmp) / 'repo/docs/plans/gamma', {'task-board.md': HEAD + '| T-0010 | Gamma | `tasks/T-0010.md` | none | Complete | v |\n'})
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(len(re.findall(r'<g class="xnode ', out.read_text(encoding='utf-8'))), 2)
+            self.assertEqual(len(outside(out.read_text(encoding='utf-8'))), 2)
 
     def test_a_commented_example_declares_nothing(self):
         agents = AGENTS_HEAD + '<!--\n## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n| api | docs/plans/beta | api split |\n-->\n'
@@ -327,7 +286,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             alpha, _ = build(tmp, second_deps='T-0001', agents=agents)
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertNotIn('class="xnode', out.read_text(encoding='utf-8'))
+            self.assertEqual(outside(out.read_text(encoding='utf-8')), [])
 
     def test_a_missing_id_on_the_sibling_board_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -383,7 +342,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertNotIn('class="xnode', page)
+            self.assertEqual(outside(page), [])
             self.assertNotIn('x_api', page)
             record = json.loads(html.unescape(re.search(r'<meta name="tackle-input-digest" content="([^"]*)">', page).group(1)))
             self.assertFalse([name for name in record['inputs'] if name.startswith('api:')])

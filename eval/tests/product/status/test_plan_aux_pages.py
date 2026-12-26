@@ -367,14 +367,14 @@ class AuxPageTests(unittest.TestCase):
     def test_only_marked_ranges_reach_the_page(self):
         with tempfile.TemporaryDirectory() as tmp:
             text = TEMPLATE.read_text(encoding='utf-8')
-            self.assertEqual(text.count('.hero{padding-top:28px}'), 1)
-            template = template_copy(tmp, 'unmarked', text.replace('.hero{padding-top:28px}', '.hero{padding-top:99px}'))
+            self.assertEqual(text.count('.hero{padding:48px 0}'), 1)
+            template = template_copy(tmp, 'unmarked', text.replace('.hero{padding:48px 0}', '.hero{padding:99px 0}'))
             workspace = workspace_with_view(tmp, 'unmarked', template=template)
             result, out, _ = run_page(tmp, 'unmarked', workspace, FRAGMENT, template=template)
             self.assertEqual(result.returncode, 0, result.stderr)
             page = out.read_text(encoding='utf-8')
             self.assertNotIn('99px', page)
-            self.assertNotIn('28px}', page)
+            self.assertNotIn('48px 0}', page)
             self.assertNotIn('@media print', page)
             self.assertNotIn('print-report', page)
             self.assertLess(page.index('@font-face'), page.index('main{display:block}'))

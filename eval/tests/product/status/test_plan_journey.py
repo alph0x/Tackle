@@ -6,6 +6,7 @@ import json
 import re
 import unittest
 
+from plan_view_dom import cards
 from test_plan_records import Workspaces, SIBLINGS
 import plan_view
 
@@ -73,18 +74,18 @@ class JourneySteps(unittest.TestCase):
             lines={'T-0001': 'One.', 'T-0002': 'Two.', 'T-0004': 'Four.'}, names=names,
             stage={'T-0001': 1, 'T-0002': 1, 'T-0003': 1, 'T-0004': 3, 'T-0005': 2, 'T-0006': 2})
         self.assertEqual(found, [
-            dict(title='Result one', text='Two. One.', state='now'),
-            dict(title='Third', text='', state='later'),
-            dict(title='Chosen', text='Chosen text', state='later'),
-            dict(title='Title T-0005', text='', state='later'),
-            dict(title='Title T-0006', text='', state='later'),
-            dict(title='Title T-0004', text='Four.', state='later')])
+            dict(title='Result one', text='Two. One.', state='now', tasks=['T-0002', 'T-0001']),
+            dict(title='Third', text='', state='later', tasks=['T-0003']),
+            dict(title='Chosen', text='Chosen text', state='later', tasks=['T-0003']),
+            dict(title='Title T-0005', text='', state='later', tasks=['T-0005']),
+            dict(title='Title T-0006', text='', state='later', tasks=['T-0006']),
+            dict(title='Title T-0004', text='Four.', state='later', tasks=['T-0004'])])
         self.assertEqual(errors, 'note: the milestone Second names no task on the board\n')
 
     def test_unknown_name_and_missing_line(self):
         tasks = [step_task('T-0001'), step_task('T-0002')]
         found, errors = self.steps(tasks, [('First', '', ['T-0001', 'T-0008', 'T-0002'])], lines={'T-0002': 'Two.'})
-        self.assertEqual((found, errors), ([dict(title='First', text='Two.', state='now')], ''))
+        self.assertEqual((found, errors), ([dict(title='First', text='Two.', state='now', tasks=['T-0001', 'T-0002'])], ''))
 
     def test_state_of_a_step(self):
         cases = [('done', 'Complete', 'Complete', 'done'), ('owner', 'Complete', 'Waiting on owner', 'waiting'),
@@ -202,23 +203,22 @@ class Handoffs(Workspaces):
         self.assertEqual(self.found(), ((receives, delivers), ''))
 
     def links(self):
+        """The titles each card needs and leads to, and those of the part that lists the handoffs."""
         self.assertEqual(self.main()[0], 0)
         page = (self.ws / 'plan-view.html').read_text(encoding='utf-8')
-        cards = re.findall(r'<article class="task .*?</article>', page, re.S)
-        return ([re.search(r'<span class="task-links">(.*?)</span>', card).group(1) for card in cards],
-                [re.findall(r'<(?:a|span) class="(?:ref|none)"[^>]*>(.*?)</', card) for card in cards], page.count('data-trace="up"'))
+        side = lambda name: re.findall(r'<li><(?:a[^>]*|span)>(.*?)</', re.search(r'<h3>%s</h3>(.*?)</section>' % name, page, re.S).group(1))
+        return {ident: tuple([title for title, _ in card[key]] for key in ('needed', 'led')) for ident, card in cards(page).items()}, side('Receives'), side('Delivers')
 
     def test_cards_count_the_handoffs_of_their_task(self):
         self.plan('base', ('T-0001', 'Complete', 'n/a'), ('T-0002', 'Complete', 'n/a'))
         self.family(('base:T-0001', 'demo:T-0002'), ('demo:T-0002', 'root:T-0001'))
         self.write(self.ws, 'accepted-inputs.json', json.dumps([dict(task='base:T-0002')]))
-        self.assertEqual(self.links(), (['Needs 0 · Unblocks 0', 'Needs 1 · Unblocks 1'],
-                                        [['nothing', 'nothing'], ['Do T-0001', 'Do T-0001']], 2))
+        self.assertEqual(self.links(), ({'T-0001': ([], []), 'T-0002': (['Do T-0001'], ['Do T-0001'])}, ['Do T-0001', 'Do T-0002'], ['Do T-0001']))
         self.write(self.ws, 'AGENTS.md', '## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n| first | docs/plans/base | first |\n')
         self.plan('demo', ('T-0001', 'Draft', 'n/a', 'T-0002'), ('T-0002', 'Draft', 'n/a', 'T-0001 [first]'))
-        self.assertEqual(self.links()[0], ['Needs 1 · Unblocks 0', 'Needs 1 · Unblocks 2'])
+        self.assertEqual(self.links()[0], {'T-0001': (['Do T-0002'], []), 'T-0002': (['Do T-0001'], ['Do T-0001', 'Do T-0001'])})
         self.plan('demo', ('T-0002', 'Draft', 'n/a'))
-        self.assertEqual(self.links(), (['Needs 2 · Unblocks 1'], [['Do T-0001', 'Do T-0002', 'Do T-0001']], 0))
+        self.assertEqual(self.links(), ({'T-0002': ([], [])}, ['Do T-0001', 'Do T-0002'], ['Do T-0001']), 'one task leaves its handoffs to their own part')
 
     def test_a_change_in_any_handed_plan_makes_the_page_stale(self):
         far = self.plan('far', ('T-0001', 'Complete', 'n/a'))
@@ -245,7 +245,7 @@ class SkippedTasks(unittest.TestCase):
     def test_skipped_tasks_count_for_nothing(self):
         tasks = [step_task('T-0001', 'Complete'), step_task('T-0002', 'Skipped'), step_task('T-0003', 'Skipped')]
         found, _ = plan_view.journey_steps(tasks, [('First', 'Base', ['T-0001', 'T-0002'])], {}, {}, {t['id']: t['id'] for t in tasks}, {t['id']: 0 for t in tasks})
-        self.assertEqual(found, [dict(title='Base', text='', state='done')])
+        self.assertEqual(found, [dict(title='Base', text='', state='done', tasks=['T-0001'])])
         self.assertEqual([plan_view.plan_state(tasks), plan_view.plan_state(tasks[1:])], ['Complete', 'Unverifiable'])
 
 

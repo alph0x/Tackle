@@ -47,6 +47,23 @@ class TreeBuilder(HTMLParser):
             self.stack[-1][2].append(data)
 
 
+def cards(page):
+    """What each task card says it needs and leads to: {task id: {'needed': [(title, href)], 'led': [(title, href)]}}."""
+    found = {}
+    for ident, body in re.findall(r'<article class="task [^"]*" id="task-([^"]+)"[^>]*>(.*?)</article>', page, re.S):
+        found[ident] = {}
+        for key, name in (('needed', 'Needs'), ('led', 'Leads to')):
+            part = re.search(r'<dt>%s</dt><dd><ul>(.*?)</ul></dd>' % name, body, re.S)
+            items = re.findall(r'<li><(?:a href="([^"]*)"|span)>(.*?)</(?:a|span)></li>', part.group(1)) if part else []
+            found[ident][key] = [(title, href or None) for href, title in items]
+    return found
+
+
+def outside(page):
+    """The names of the boxes that stand for tasks of other plans, in drawing order."""
+    return [name for tag, name in re.findall(r'<(a|g) class="node k-outside"[^>]*aria-label="([^"]*)"', page)]
+
+
 def page_tree(page):
     builder = TreeBuilder()
     builder.feed(page)
