@@ -92,7 +92,7 @@ STAGE2_TIMEOUT = 1800  # the sealed full-registry run took 1564 s in all familie
 COMPARE = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE,
            ast.GtE: ast.Gt, ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.In: ast.NotIn, ast.NotIn: ast.In}
 ARITH = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.FloorDiv, ast.FloorDiv: ast.Mult}
-FAILURE = re.compile(r'^(FAIL|ERROR): (\S+) \((.+)\)$', re.M)
+FAILURE = re.compile(r'^(FAIL|ERROR): (\S+) \(([^)\s]+)\)(?: |$)', re.M)
 CHECK_EVERY = 25
 JOURNAL_SCHEMA = 'tackle-mutation-journal/1'
 GUARD = (

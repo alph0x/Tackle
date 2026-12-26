@@ -7,6 +7,7 @@ The expected values come from the construction of each input, never from the too
 import collections
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -359,6 +360,18 @@ class ChildOutputCases(Direct):
         self.assertEqual(self.judged(0, 'FAIL: test_a (m.Cases)'), Child('pass', None))
         self.assertEqual(self.judged(1, 'ERROR: test_b (m.Cases)\nFAIL: test_a (m.Cases)\n'),
                          Child('fail', 'test_b'))
+
+    def test_a_failed_subtest_names_its_test_whatever_describes_it(self):
+        class Cases(unittest.TestCase):
+            def test_a(self):
+                with self.subTest(*self.label[0], **self.label[1]):
+                    self.fail('no')
+
+        for label in ((('loose (text)',), {}), (('two\nlines',), {}), (('loose',), {'n': 1}), ((), {'n': 'a) b'}), ((), {})):
+            with self.subTest(label=label):
+                Cases.label, stream = label, io.StringIO()
+                unittest.TextTestRunner(stream=stream).run(Cases('test_a'))
+                self.assertEqual(self.judged(1, stream.getvalue()), self.tool.Child('fail', 'test_a'))
 
     def test_a_failure_that_names_no_test_is_still_a_failure(self):
         Child = self.tool.Child
