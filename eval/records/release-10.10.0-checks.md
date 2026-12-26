@@ -86,7 +86,7 @@ Paths: `README.md`
 
 The README counts 106 installable files, and its check passes against the tracked tree. The full registry runs under both release interpreters; this record claims no result for those runs.
 
-A journey from a clean copy of the installable files covers two invented projects, one with an English roadmap and a Spanish plan and one the other way round. It creates and schedules, links, splits, restores, splits again, integrates, consults, exports and rebuilds. It runs with an empty home folder and no network.
+A journey from a clean copy of the installable files covers two invented projects, one with an English roadmap and a Spanish plan and one the other way round. It creates and schedules, links, splits, restores, splits again, merges, accepts a handoff, closes both together, consults and rebuilds. It runs with an empty home folder and with the network denied. The pages of that journey were read, and exported to PDF, in Chromium.
 
 Hosted CI runs only on Ubuntu, so hosted macOS CI still has no evidence. The distribution listing check needs the network and runs after publication.
 
