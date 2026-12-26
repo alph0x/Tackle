@@ -391,11 +391,10 @@ class WaitingSectionTests(unittest.TestCase):
             section = waiting_section(page)
             self.assertIsNotNone(section, 'no waiting section inside <main>')
             self.assertIn('Waiting on you', section)
-            for needle in (Q(1), 'Pick the route', 'the release route for %s' % T(3), Q(2), 'Cache · or not', 'cache policy',
-                           Q(3), 'Unknown state', Q(6), 'No field', T(3), 'needs the route answer', T(2),
-                           'blocked by vendor', 'O-01', 'Rotate the key', 'ops-team', 'before release'):
+            for needle in ('Pick the route', 'the release route for “', 'Cache · or not', 'cache policy',
+                           'Unknown state', 'No field', 'needs the route answer', 'blocked by vendor'):
                 self.assertIn(html.escape(needle, quote=False), section, needle)
-            for absent in (Q(4), Q(5), 'closed-marker', 'O-02', 'Old duty', 'Decides', T(1)):
+            for absent in (Q(1), Q(4), Q(5), 'closed-marker', 'O-01', 'Rotate the key', 'O-02', 'Old duty', 'Decides', T(1)):
                 self.assertNotIn(absent, section, absent)
             self.assertIn('href="#waiting"', re.search(r'<nav\b.*?</nav>', page, re.S).group(0))
             reports = re.search(r'<div class="print-reports">.*', page, re.S).group(0)

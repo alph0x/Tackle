@@ -1661,7 +1661,7 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
         import plan_view
         ui = {"sibling_progress": "{done} de {total}", "sibling_no_view": "Sin vista",
               "siblings": "Planes hermanos", "roadmap_back": "Volver al roadmap",
-              "rel_parent": "Plan padre", "tl_link": "Ver la cronología"}
+              "rel_parent": "Plan padre"}
         self.write("docs/roadmap-view/index.html",
                    '<article data-release="1.0.0" data-plans="alpha parent">')
         self.write("docs/plans/beta/plan-view.html", "page")
@@ -1669,8 +1669,7 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
         ws, beta, gamma = plans / "alpha", plans / "beta", plans / "gamma"
         ws.mkdir()
         gamma.mkdir()
-        timeline = '<p class="hero-link"><a href="#timeline">Ver la cronología</a>%s</p>'
-        back = timeline % ('<a class="sibling-plan" href="%s">Volver al roadmap</a>' % self.LINK)
+        back = '<p class="hero-link"><a class="sibling-plan" href="%s">Volver al roadmap</a></p>' % self.LINK
         listed = (
             '<nav class="sibling-plans" aria-label="Planes hermanos">'
             '<p class="sibling-plans-label">Planes hermanos</p><ul>'
@@ -1691,11 +1690,11 @@ class RoadmapBackLinkTest(RoadmapViewFixture):
                         self.write("docs/plans/alpha/initiative.json", broken)
                         self.assertEqual(plan_view.hero_links(ws, ui), back)
                         self.write("docs/plans/child/initiative.json", broken)
-                        self.assertEqual(plan_view.hero_links(plans / "child", ui), timeline % "")
+                        self.assertEqual(plan_view.hero_links(plans / "child", ui), "")
             with mock.patch.object(plan_view, "declared_siblings", return_value=siblings):
                 self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (back, listed))
                 (self.repo / "docs/roadmap-view/index.html").unlink()
-                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), (timeline % "", listed))
+                self.assertEqual((plan_view.hero_links(ws, ui), plan_view.sibling_plans(ws, ui)), ("", listed))
 
     def test_the_link_is_recorded_only_when_there_is_one(self):
         import html

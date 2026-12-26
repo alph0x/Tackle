@@ -97,8 +97,8 @@ class SiblingWorkspaceTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
             self.assertEqual(len(re.findall(r'<g class="xnode s-prog"', page)), 1)
-            self.assertIn('<g class="xnode s-prog" role="img" aria-label="api · T-0007 · Ship the client · In progress">'
-                          '<title>api · T-0007 · Ship the client · In progress</title>', page)
+            self.assertIn('<g class="xnode s-prog" role="img" aria-label="api · Ship the client · In progress">'
+                          '<title>api · Ship the client · In progress</title>', page)
             xnode = re.search(r'<g class="xnode s-prog"[^>]*>(.*?)</g>', page, re.S).group(0)
             self.assertNotIn('tabindex', xnode)
             self.assertNotIn('data-task', xnode)
@@ -119,15 +119,13 @@ class SiblingWorkspaceTests(unittest.TestCase):
             self.assertLess(external[0], second[0])
             self.assertEqual(external[2:], second[2:])
             self.assertIn('<text class="nid" x="', xnode)
-            self.assertIn('>api · T-0007</text>', xnode)
+            self.assertIn('>api</text>', xnode)
             self.assertIn(self.labels['stage_count'].format(done=1, total=1), page)
-            self.assertIn('<span class="nb">T-0001</span>, <span class="nb">api · T-0007</span>', page)
-            self.assertNotIn('stage-task-id">x:', page)
+            self.assertIn('<span class="nb">First step</span>, <span class="nb">Ship the client</span>', page)
             self.assertNotIn('data-task="x:', page)
             article = re.search(r'<article class="task[^"]*" id="task-T-0002".*?</article>', page, re.S).group(0)
             self.assertIn('href="#task-T-0001"', article)
-            self.assertNotIn('api', article)
-            self.assertNotIn('T-0007', article)
+            self.assertIn('<span class="ref">Ship the client</span>', article)
 
     def test_two_external_references_and_a_duplicate_give_two_nodes_in_first_reference_order(self):
         beta = HEAD + ('| T-0007 | Ship the client | `tasks/T-0007-client.md` | none | Complete | v |\n'
@@ -138,7 +136,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
             self.assertEqual(len(re.findall(r'<g class="xnode ', page)), 2)
-            self.assertLess(page.index('aria-label="api · T-0008'), page.index('aria-label="api · T-0007'))
+            self.assertLess(page.index('aria-label="api · Ship the server'), page.index('aria-label="api · Ship the client'))
             self.assertIn('data-from="x:api:T-0008" data-to="T-0002"', page)
             self.assertRegex(page, r'class="edge met" data-from="x:api:T-0007" data-to="T-0002"')
             self.assertRegex(page, r'class="edge open" data-from="x:api:T-0008" data-to="T-0002"')
@@ -274,7 +272,7 @@ class SiblingWorkspaceTests(unittest.TestCase):
             result, out = run(tmp, alpha)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             page = out.read_text(encoding='utf-8')
-            self.assertIn('aria-label="api · T-0007 · Ship the client · In progress"', page)
+            self.assertIn('aria-label="api · Ship the client · In progress"', page)
             self.assertNotIn('Other title', page)
 
     def test_a_blank_line_between_two_rows_keeps_both_declarations(self):

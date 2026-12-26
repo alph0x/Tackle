@@ -208,7 +208,7 @@ class InitiativeViewTests(unittest.TestCase):
             page = out.read_text(encoding='utf-8')
             self.assertIn('data-from="x:delta:T-0001" data-to="T-0008"', page)
             self.assertNotIn('data-task="x:', page)
-            node = re.search(r'<g class="xnode [^"]*"[^>]*aria-label="delta · T-0001 · Delta · Complete"[^>]*>', page)
+            node = re.search(r'<g class="xnode [^"]*"[^>]*aria-label="delta · Delta · Complete"[^>]*>', page)
             self.assertIsNotNone(node, 'the outside node is missing its board status')
             self.assertNotIn('tabindex', node.group(0))
             self.assertEqual(result.stderr.count('outside the initiative: delta'), 1, result.stderr)

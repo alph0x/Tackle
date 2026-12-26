@@ -72,7 +72,8 @@ assert.deepStrictEqual(env.all('.task.related').map((c) => c.id).sort(), ['task-
 const body = env.one('#flow-inspector .inspector-body');
 assert.ok(!body.hidden && env.one('#flow-inspector .inspector-empty').hidden);
 assert.ok(body.textContent.includes('Third step'));
-assert.ok(body.textContent.includes(T(2)), 'the inspector lists what the task needs');
+assert.ok(body.textContent.includes('Second step'), 'the inspector lists what the task needs');
+assert.ok(!body.textContent.includes(T(3)), 'the inspector shows no task code');
 assert.ok(body.querySelector('a[href="#task-' + T(3) + '"]') || body.querySelectorAll('a').length, 'the inspector links back to the task list');
 assert.ok(!env.one('#clear-trace').hidden);
 node.click();
@@ -289,18 +290,15 @@ assert.ok(card.classList.contains('selected'), 'the card body selects too');
 env.one('.flow-svg .node[data-task="' + T(2) + '"]').click();
 assert.ok(!card.classList.contains('selected'), 'a task selection replaces the requirement selection');
 assert.strictEqual(env.root.getAttribute('data-selected-task'), T(2));
-const chip = env.one('#task-' + T(2) + ' a[href="#requirement-' + R(1) + '"]');
-chip.click();
-assert.ok(card.classList.contains('selected'), 'a requirement link selects the requirement');
-assert.strictEqual(env.root.getAttribute('data-selected-task'), null);
-assert.strictEqual(env.location.hash, '#requirement-' + R(1));
-chip.click();
-assert.ok(card.classList.contains('selected'), 'following the link again keeps the selection');
-card.key('Escape');
-assert.ok(!card.classList.contains('selected'));
-assert.strictEqual(env.location.hash, '', 'clearing the requirement clears its anchor');
 const anchored = load({ hash: '#requirement-' + R(1) });
-assert.ok(anchored.one('#requirement-' + R(1)).classList.contains('selected'), 'an anchor selects the requirement on load');
+const linked = anchored.one('#requirement-' + R(1));
+assert.ok(linked.classList.contains('selected'), 'an anchor selects the requirement on load');
+assert.ok(anchored.one('.technical-fold').hasAttribute('open'), 'the anchor opens the folded part that holds it');
+linked.key('Escape');
+assert.ok(!linked.classList.contains('selected'));
+assert.strictEqual(anchored.location.hash, '', 'clearing the requirement clears its anchor');
+assert.ok(!env.one('.technical-fold').hasAttribute('open'), 'the technical part starts folded');
+assert.ok(load({ hash: '#technical' }).one('.technical-fold').hasAttribute('open'), 'its own anchor opens it');
 """)
 
     def test_pinch_and_ctrl_wheel_zoom_around_the_pointer_and_the_header_stacks_instead_of_clipping(self):

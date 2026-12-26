@@ -91,24 +91,22 @@ class SiblingBlockTests(unittest.TestCase):
         self.assertNotIn('class="xnode-link"', page)
         self.assertNotIn('class="stage-sibling"', page)
 
+    def test_a_printed_report_names_no_sibling_and_no_link_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = built(tmp)
+        reports = re.search(r'<div class="print-reports">(.*?)</div>\s*<script', page, re.S).group(1)
+        self.assertNotIn('beta', reports)
+        self.assertNotIn('href=', reports)
+
     def test_the_external_node_and_its_stage_list_entry_link_to_the_task_in_the_sibling_view(self):
         with tempfile.TemporaryDirectory() as tmp:
             page = built(tmp)
         target = '../beta/plan-view.html#task-T-0007'
         self.assertIn('<a class="xnode-link" href="%s" data-sibling="api"><g class="xnode s-prog" role="img"' % target, page)
         entry = re.search(r'<li><a class="stage-task s-draft" href="#task-T-0002".*?</li>', page, re.S).group(0)
-        self.assertIn('<a class="stage-sibling" href="%s" data-sibling="api">Open api · T-0007 in its plan</a></li>' % target, entry)
+        self.assertIn('<a class="stage-sibling" href="%s" data-sibling="api">Open Ship the client in its plan</a></li>' % target, entry)
         self.assertEqual(entry.count('<a '), 2, 'the sibling link sits beside the entry link, never inside it')
         self.assertLess(entry.index('</a>'), entry.index('class="stage-sibling"'))
-
-    def test_print_shows_each_sibling_link_target_as_text(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            page = built(tmp)
-        reports = re.search(r'<div class="print-reports">(.*?)</div>\s*<script', page, re.S).group(1)
-        self.assertEqual(reports.count('<section class="report-section report-siblings">'), 3,
-                         'each printed report (plan, progress, both) lists the siblings')
-        self.assertIn('<span class="sibling-target">../beta/plan-view.html</span>', reports)
-        self.assertNotIn('href="../beta/plan-view.html"', reports)
 
     def test_spanish_labels(self):
         with tempfile.TemporaryDirectory() as tmp:

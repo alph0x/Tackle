@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parents[4]
 SCRIPTS = REPO / 'skills/tackle/scripts'
 SCRIPT = SCRIPTS / 'plan_view.py'
 MAP_SCRIPT = SCRIPTS / 'architecture_map.py'
-TIMELINE_SCRIPT = SCRIPTS / 'plan_timeline.py'
+TIMELINE_SCRIPT = SCRIPTS / 'plan_costs.py'
 TEMPLATE = REPO / 'skills/tackle/references/plan-view.template.md'
 STATES = ('Draft, Ready to run, In progress, Checking, Complete, Blocked, Interrupted, Skipped, '
           'Unverifiable, Waiting on owner')
@@ -727,14 +727,10 @@ class PlanViewTruthTests(unittest.TestCase):
         files['task-board.md'] += obligation_rows(*rows)
         with tempfile.TemporaryDirectory() as tmp:
             result, page = page_of(tmp, files, 'obligations')
-        blocks = re.findall(r'<div class="status-block is-open"><h3>(.*?)</h3>(.*?)</ul></div>', waiting_part(page), re.S)
-        holders = {heading: body for heading, body in blocks}
-        for ident in ('O-01', 'O-04', 'O-05', 'O-06', 'O-07'):
-            self.assertIn(ident, holders['Open obligations'])
-            self.assertNotIn(ident, holders['Waiting on the team'])
-        for ident in ('O-02', 'O-03'):
-            self.assertIn(ident, holders['Waiting on the team'])
-            self.assertNotIn(ident, holders['Open obligations'])
+        self.assertEqual(waiting_items(waiting_part(page)), {'Open obligations': [('Item %d' % n, 'Trigger: Before release') for n in (1, 4, 5, 6, 7)]})
+        team = re.search(r'<details class="technical-collection"><summary><span>Waiting on the team</span>.*?</details>', page, re.S).group(0)
+        self.assertEqual(re.findall(r'<li><b>(.*?)</b><span>(.*?)</span></li>', team), [
+            ('O-02 · Item 2', 'Owner: Coordinator / %s · Trigger: Before release' % task_id(3)), ('O-03 · Item 3', "Owner: Owners&#x27; council · Trigger: Before release")])
 
     def test_the_export_prints_equal_evidence_once_and_counts_states_in_state_order(self):
         files = workspace_files()
@@ -799,41 +795,38 @@ class PlanViewTruthTests(unittest.TestCase):
 
     def test_the_waiting_section_prints_every_field_of_its_questions_tasks_and_obligations(self):
         script = load_script('plan_view_waiting')
-        section, ui = script['waiting_section'], script['UI']['en']
+        ui = script['UI']['en']
+        section = lambda *found: script['waiting_section'](script['waiting_rows'](*found), [], found[-1])
         question, bare, owner, team = 'Q-%02d' % 1, 'Q-%02d' % 2, 'O-%02d' % 1, 'O-%02d' % 2
         questions = [dict(id=question, title='Which route', determines='the release path'), dict(id=bare, title='', determines='')]
-        tasks = [dict(id=task_id(2), title='Plain cell', status='Blocked', verification='  needs the sign-off  '),
-                 dict(id=task_id(3), title='Path cell', status='Waiting on owner', verification='see reports/x-report.md'),
-                 dict(id=task_id(4), title='Own reason', status='Blocked', verification='reports/y.md', reason='Held for the owner.'),
-                 dict(id=task_id(5), title='Empty reason', status='Blocked', verification='plain', reason=''),
+        tasks = [dict(id=task_id(2), title='Plain cell', status='Blocked', reason='needs the sign-off'),
+                 dict(id=task_id(3), title='Path cell', status='Waiting on owner', reason=''),
+                 dict(id=task_id(4), title='Own reason', status='Blocked', reason='Held for the owner.'),
+                 dict(id=task_id(5), title='Empty reason', status='Blocked', reason=''),
                  dict(id=task_id(6), title='Finished', status='Complete', verification='ok')]
         obligations = [dict(obligation=owner, what='Sign off', owner='Owner', trigger='Before release'),
                        dict(obligation=team, what='Prepare notes', owner='Coordinator', trigger='After merge')]
-        absent = 'no recommendation recorded</span><span>no cost recorded'
         self.assertEqual(waiting_items(section(questions, tasks, obligations, ui)), {
-            'Open questions': [('%s · Which route' % question, 'Determines: the release path</span><span>' + absent), (bare, absent)],
-            'Tasks waiting or blocked': [('%s · Plain cell' % task_id(2), 'Blocked · needs the sign-off'),
-                                         ('%s · Path cell' % task_id(3), 'Waiting on owner · No reason recorded'),
-                                         ('%s · Own reason' % task_id(4), 'Blocked · Held for the owner.'),
-                                         ('%s · Empty reason' % task_id(5), 'Blocked · No reason recorded')],
-            'Open obligations': [('%s · Sign off' % owner, 'Owner: Owner · Trigger: Before release')],
-            'Waiting on the team': [('%s · Prepare notes' % team, 'Owner: Coordinator · Trigger: After merge')]})
+            'Open questions': [('Which route', 'Determines: the release path'), ('Untitled', '')],
+            'Tasks waiting or blocked': [('Plain cell', 'Blocked · needs the sign-off'), ('Path cell', 'Waiting on owner · No reason recorded'),
+                                         ('Own reason', 'Blocked · Held for the owner.'), ('Empty reason', 'Blocked · No reason recorded')],
+            'Open obligations': [('Sign off', 'Trigger: Before release')]})
 
     def test_the_waiting_section_says_nothing_waits_when_only_the_team_has_work_and_reads_in_spanish(self):
         script = load_script('plan_view_waiting_none')
-        section, ui = script['waiting_section'], script['UI']
+        ui = script['UI']
+        section = lambda *found: script['waiting_section'](script['waiting_rows'](*found), [], found[-1])
         team = [dict(obligation='O-%02d' % 2, what='Prepare notes', owner='Coordinator', trigger='After merge')]
         self.assertEqual(waiting_items(section([], [], [], ui['en'])), {})
         self.assertIn('Nothing waits on you.', section([], [], [], ui['en']))
         only_team = section([], [], team, ui['en'])
         self.assertIn('Nothing waits on you.', only_team)
-        self.assertEqual(waiting_items(only_team), {'Waiting on the team': [('O-%02d · Prepare notes' % 2, 'Owner: Coordinator · Trigger: After merge')]})
-        tasks = [dict(id=task_id(3), title='Path cell', status='Waiting on owner', verification='see reports/x-report.md')]
+        self.assertEqual(waiting_items(only_team), {})
+        tasks = [dict(id=task_id(3), title='Path cell', status='Waiting on owner', reason='')]
         spanish = waiting_items(section([], tasks, team + [dict(obligation='O-%02d' % 3, what='Firmar', owner='la responsable', trigger='Ya')], ui['es']))
         self.assertEqual(spanish, {
-            'Tareas en espera o bloqueadas': [('%s · Path cell' % task_id(3), '%s · Sin motivo registrado' % ui['es']['states']['Waiting on owner'])],
-            'Obligaciones abiertas': [('O-%02d · Firmar' % 3, 'Responsable: la responsable · Disparador: Ya')],
-            'Esperando al equipo': [('O-%02d · Prepare notes' % 2, 'Responsable: Coordinator · Disparador: After merge')]})
+            'Tareas en espera o bloqueadas': [('Path cell', '%s · Sin motivo registrado' % ui['es']['states']['Waiting on owner'])],
+            'Obligaciones abiertas': [('Firmar', 'Disparador: Ya')]})
 
     def test_requirement_rows_and_lite_fields_read_with_every_column(self):
         parse_requirements = load_script('plan_view_requirements')['parse_requirements']
@@ -1052,11 +1045,8 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result, page = page_of(tmp, files, 'questions')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        absent = 'no recommendation recorded</span><span>no cost recorded'
         self.assertEqual(waiting_items(waiting_part(page))['Open questions'], [
-            ('%s to %s · Owner decisions' % (q(5), q(10)), 'Determines: the release path</span><span>' + absent),
-            ('%s · Spend cap' % q(11), absent),
-            ('%s a %s · Decisiones' % (q(13), q(14)), absent), ('%s–%s · Dashed range' % (q(15), q(16)), absent)])
+            ('Owner decisions', 'Determines: the release path'), ('Spend cap', ''), ('Decisiones', ''), ('Dashed range', '')])
         self.assertEqual([line for line in result.stderr.splitlines() if 'questions.md' in line],
                          ['note: questions.md heading %s has no state, so it counts as open' % q(11)])
 
@@ -1072,7 +1062,7 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
             cards = re.findall(r'<article class="task .*?</article>', page, re.S)
             self.assertEqual(len(cards), 2)
             self.assertEqual([card for card in cards if 'tasks/' in card], [])
-            self.assertIn('<code>tasks/%s.md</code>' % task_id(1), re.search(r'<details class="technical-details">.*</details>', page, re.S).group(0))
+            self.assertIn('<code>tasks/%s.md</code>' % task_id(1), re.search(r'<details class="technical-fold">.*</details>', page, re.S).group(0))
 
     def test_open_questions_read_every_heading_form_and_their_determines_field(self):
         open_questions = load_script('plan_view_questions')['open_questions']
@@ -1103,12 +1093,13 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
         tasks = [dict(id=i, title=t, status=s) for i, t, s, _ in rows]
         reqs = {req_id(1): ('one', 'check one'), req_id(2): ('two', '')}
         cover = {req_id(1): [task_id(1)], req_id(2): []}
-        decisions, working, stamp = [{}, {}, {}], [{}], '2026-12-17 10:00'
-        cells = ''.join('<a role="listitem" class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s · %s · %s" tabindex="-1">'
-                        '<span class="visually-hidden">%s %s</span></a>' % (k, i, i, i, t.replace('<', '&lt;').replace('>', '&gt;'), s, i, s)
-                        for i, t, s, k in rows)
+        decisions, stamp = [{}, {}, {}], '2026-12-17 10:00'
+        cells = ''.join('<a role="listitem" class="tb-cell s-%s" href="#task-%s" data-task="%s" title="{0}" tabindex="-1">'
+                        '<span class="visually-hidden">{0}</span></a>'.format('%s · %s' % (t.replace('<', '&lt;').replace('>', '&gt;'), s)) % (k, i, i)
+                        for i, t, s, k in rows[:-1]) + (
+            '<span role="listitem" class="tb-cell s-draft" title="Fifth · Draft"><span class="visually-hidden">Fifth · Draft</span></span>')
         grid = lambda *pairs: '<dl class="tb-grid">%s</dl>' % ''.join('<div class="tb-cell-k"><dt>%s</dt><dd>%s</dd></div>' % pair for pair in pairs)
-        self.assertEqual(title_block(tasks, reqs, cover, decisions, working, {}, False, stamp, 'Tackle 9.1.0', ui),
+        self.assertEqual(title_block(tasks, [i for i, _, _, _ in rows[:-1]], reqs, cover, decisions, {}, False, stamp, 'Tackle 9.1.0', ui),
                          '<aside class="title-block" aria-label="Progress"><p class="tb-label">Progress</p>'
                          '<p class="tb-figure"><b>2</b><span class="tb-of">/5</span><span>tasks complete</span></p>'
                          '<div class="tb-strip" role="list" aria-label="One cell per task, in task order" style="--cells:5">%s</div>'
@@ -1117,47 +1108,47 @@ class PlanViewMapAndLabelTests(unittest.TestCase):
                          '<li><span class="glyph g-done" aria-hidden="true"></span>Complete <b>2</b></li>'
                          '<li><span class="glyph g-draft" aria-hidden="true"></span>Parked <b>1</b></li></ul>%s'
                          '<p class="tb-method">Planned with Tackle 9.1.0</p></aside>' % (
-                             cells, grid(('Requirements with a task', '1 / 2'), ('Decisions', '3'), ('Open sessions', '1'), ('Built', stamp))))
-        self.assertIn('style="--cells:1"', title_block([], {}, {}, [], [], {}, False, stamp, 'Tackle 9.1.0', ui))
+                             cells, grid(('Requirements with a task', '1 / 2'), ('Decisions', '3'), ('Built', stamp))))
+        self.assertIn('style="--cells:1"', title_block([], [], {}, {}, [], {}, False, stamp, 'Tackle 9.1.0', ui))
         many = [dict(id=task_id(n), title='t', status='Draft') for n in range(1, 31)]
-        self.assertIn('style="--cells:24"', title_block(many, {}, {}, [], [], {}, False, stamp, 'Tackle 9.1.0', ui))
+        self.assertIn('style="--cells:24"', title_block(many, [], {}, {}, [], {}, False, stamp, 'Tackle 9.1.0', ui))
         focused = '<aside class="title-block" aria-label="Progress"><p class="tb-label">Progress</p><p class="tb-figure"><b>2</b><span>Requirements</span></p>' \
-                  '<p class="tb-note">This plan has no task board. It lists 2 requirements.</p>%s%s<p class="tb-method">n/a</p></aside>'
-        focused_grid = grid(('Checks', '1'), ('Decisions', '3'), ('Open sessions', '1'), ('Built', stamp))
-        self.assertEqual(title_block([], reqs, {}, decisions, working, {'state': 'Ready'}, True, stamp, 'n/a', ui),
+                  '<p class="tb-note">This plan has no task board. It lists 2 requirements.</p>%s%s</aside>'
+        focused_grid = grid(('Checks', '1'), ('Decisions', '3'), ('Built', stamp))
+        self.assertEqual(title_block([], [], reqs, {}, decisions, {'state': 'Ready'}, True, stamp, '', ui),
                          focused % ('<p class="tb-state"><span class="tb-k">State</span> Ready</p>', focused_grid))
-        self.assertEqual(title_block([], reqs, {}, decisions, working, {}, True, stamp, 'n/a', ui), focused % ('', focused_grid))
+        self.assertEqual(title_block([], [], reqs, {}, decisions, {}, True, stamp, '', ui), focused % ('', focused_grid))
 
-    def test_task_cards_print_their_state_links_purpose_and_traced_requirements(self):
+    def test_task_cards_print_their_state_links_and_line_without_codes(self):
         script = load_script('plan_view_task_list')
         task_list, ui = script['task_list'], script['UI']['en']
         first, second = task_id(1), task_id(2)
         tasks = [dict(id=first, status='Parked', deps=[], title='First', brief='tasks/%s.md' % first),
                  dict(id=second, status='Complete', deps=[first], title='Second <i>', brief='tasks/%s.md' % second)]
-        cover = {req_id(1): [first], req_id(2): [first, second]}
-        out = task_list(tasks, cover, {first: [second], second: []}, {second}, {'tasks': {first: 'Purpose one'}}, ui,
+        tasks[1]['sib_deps'] = [('api', task_id(7))]
+        externals = [dict(id='x:api:' + task_id(7), title='Outside', href='../api/v.html', deps=[]), dict(id='x:web:', title='Child', href=None, deps=[first])]
+        out = task_list(tasks, externals, {first: [second], second: []}, {second}, {first: 'Purpose one', second: ''}, ui,
                         {'Parked': 1, 'Complete': 1}, ['Complete', 'Parked'])
         self.assertIn('<button type="button" class="chip" data-filter="all" aria-pressed="true">All <b>2</b></button>'
                       '<button type="button" class="chip" data-filter="Complete" aria-pressed="false"><span class="glyph g-done" aria-hidden="true"></span>Complete <b>1</b></button>'
                       '<button type="button" class="chip" data-filter="Parked" aria-pressed="false"><span class="glyph g-draft" aria-hidden="true"></span>Parked <b>1</b></button>', out)
         actions = ('<p class="task-actions"><button type="button" class="tool" data-trace="up">Trace what it needs</button>'
                    '<button type="button" class="tool" data-trace="down">Trace what it unblocks</button></p></div></article>')
-        ref = lambda prefix, ident: '<a class="ref" href="#%s%s">%s</a>' % (prefix, ident, ident)
+        ref = lambda href, title: '<a class="ref" href="%s">%s</a>' % (href, title)
         self.assertIn(
             '<div class="tasks"><article class="task s-draft" id="task-{a}" data-status="Parked" data-upstream="" data-downstream="{b}">'
-            '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-{a}"><span class="task-id">{a}</span>'
+            '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-{a}">'
             '<span class="pill"><span class="glyph g-draft" aria-hidden="true"></span>Parked</span><span class="task-title">First</span>'
-            '<span class="task-purpose">Purpose one</span><span class="task-links">Needs 0 · Unblocks 1</span></button>'
+            '<span class="task-purpose">Purpose one</span><span class="task-links">Needs 0 · Unblocks 2</span></button>'
             '<div class="detail" id="detail-{a}"><dl class="task-facts"><div><dt>Needs</dt><dd><span class="none">nothing</span></dd></div>'
-            '<div><dt>Unblocks</dt><dd>{rb}</dd></div><div><dt>Requirements</dt><dd>{need_a}{need_b}</dd></div></dl>{act}'
+            '<div><dt>Unblocks</dt><dd>{rb}<span class="ref">Child</span></dd></div></dl>{act}'
             '<article class="task s-done" id="task-{b}" data-status="Complete" data-upstream="{a}" data-downstream="" data-live="true">'
-            '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-{b}"><span class="task-id">{b}</span>'
+            '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-{b}">'
             '<span class="pill"><span class="glyph g-done" aria-hidden="true"></span>Complete</span> <span class="live">Open session</span>'
-            '<span class="task-title">Second &lt;i&gt;</span><span class="task-links">Needs 1 · Unblocks 0</span></button>'
-            '<div class="detail" id="detail-{b}"><dl class="task-facts"><div><dt>Needs</dt><dd>{ra}</dd></div>'
-            '<div><dt>Unblocks</dt><dd><span class="none">nothing</span></dd></div><div><dt>Requirements</dt><dd>{need_b}</dd></div></dl>{act}</div>'.format(
-                a=first, b=second, ra=ref('task-', first), rb=ref('task-', second), need_a=ref('requirement-', req_id(1)),
-                need_b=ref('requirement-', req_id(2)), act=actions), out)
+            '<span class="task-title">Second &lt;i&gt;</span><span class="task-links">Needs 2 · Unblocks 0</span></button>'
+            '<div class="detail" id="detail-{b}"><dl class="task-facts"><div><dt>Needs</dt><dd>{ra}{outside}</dd></div>'
+            '<div><dt>Unblocks</dt><dd><span class="none">nothing</span></dd></div></dl>{act}</div>'.format(
+                a=first, b=second, ra=ref('#task-' + first, 'First'), rb=ref('#task-' + second, 'Second &lt;i&gt;'), outside=ref('../api/v.html', 'Outside'), act=actions), out)
 
     def test_the_before_and_after_section_prints_both_pictures_with_their_notes_counts_and_relations(self):
         script = load_script('plan_view_arch_section')
@@ -1263,8 +1254,7 @@ class PlanViewGraphScaleTests(unittest.TestCase):
         self.assertIn('<div class="gscroll canvas" tabindex="-1" data-readable="0.91" data-critical="%s" ' % ' '.join(chain), page)
         self.assertEqual(re.findall(r'<a class="stage-task [^"]*" href="#task-(T-\d+)" data-task="T-\d+" data-critical="true">', page), chain)
         self.assertEqual(page.count('<span class="stage-task-crit">On the critical path</span>'), 4)
-        self.assertIn('<p class="status-critical"><span class="status-k">Critical path</span>Next on the critical path: %s · Step 5. '
-                      '4 unfinished tasks lead to the end: %s.</p>' % (task_id(5), ' → '.join(chain)), page)
+        self.assertIn('<p class="status-critical"><span class="status-k">Next</span>Step 5</p>', page)
 
     def test_a_fan_in_from_most_of_a_column_is_one_connector_and_a_small_one_keeps_its_arrows(self):
         deps = {6: [1, 2, 3, 4, 5], 10: [7, 8, 9]}
@@ -1285,7 +1275,7 @@ class PlanViewGraphScaleTests(unittest.TestCase):
         sources = [task_id(n) for n in range(1, 6)]
         self.assertEqual(len(re.findall(r'<path class="edge [^"]*" data-from="[^"]*" data-to="%s"' % task_id(6), page)), 1)
         stage = re.search(r'<a class="stage-task [^"]*" href="#task-%s".*?</a>' % task_id(6), page, re.S).group(0)
-        self.assertEqual(re.findall(r'<span class="nb">(T-\d+)</span>', stage), sources)
+        self.assertEqual(re.findall(r'<span class="nb">(.*?)</span>', stage), ['Step %d' % n for n in range(1, 6)])
         card = re.search(r'<article class="task [^"]*" id="task-%s".*?</article>' % task_id(6), page, re.S).group(0)
         needs = re.search(r'<dt>Needs</dt><dd>(.*?)</dd>', card).group(1)
         self.assertEqual(re.findall(r'<a class="ref" href="#task-(T-\d+)">', needs), sources)
@@ -1337,33 +1327,30 @@ class PlanViewGraphUnitTests(unittest.TestCase):
         wide = [dict(id=task_id(n), status='Draft', deps=[]) for n in (9, 10)] + [dict(id=task_id(11), status='Draft', deps=[task_id(10), task_id(9)])]
         self.assertEqual(critical_path(wide), [task_id(9), task_id(11)], 'a tie goes to the earlier task by number, not by text')
 
-    def test_the_status_section_prints_its_lead_blocks_critical_line_and_snapshot(self):
+    def test_the_status_section_prints_its_lead_blocks_and_next_task(self):
         script = load_script('plan_view_status_section')
         status_section, ui = script['status_section'], script['UI']['en']
         tasks = [dict(id=task_id(1), title='One', status='Complete', deps=[]), dict(id=task_id(2), title='Two <b>', status='Draft', deps=[task_id(1)])]
         summary = {'now': 'Now text', 'owner': ['Decide <x>'], 'next': ['Summary next'], 'objective': 'Objective'}
         progress = {'achievements': [dict(title='Won', text='Yes')], 'open_work': [dict(title='Left', text='No')], 'next': []}
-        page = status_section(summary, {'progress': progress}, {}, tasks, False, 'snap', '<div>work</div>', 'Title', '', ui, 'then')
+        page = status_section(summary, {'progress': progress}, tasks, '<div>work</div>', ui, 'then')
         self.assertEqual(page, (
             '<section class="sec status" id="snapshot"><header class="sec-head"><h2>Where we are</h2><p class="status-headline">'
             '1 of 2 recorded tasks are complete. 1 recorded task remains open or unfinished.</p></header><div class="status-grid"><div class="status-lead">'
             '<p class="status-stale" role="note">%s</p><p class="status-now"><span class="status-k">Now</span>Now text</p>'
-            '<p class="status-critical"><span class="status-k">Critical path</span>Next on the critical path: %s · Two &lt;b&gt;. 1 unfinished tasks lead '
-            'to the end: %s.</p><div class="status-you"><h3>You</h3><ul><li>Decide &lt;x&gt;</li></ul></div><div>work</div></div><div class="status-blocks">'
+            '<p class="status-critical"><span class="status-k">Next</span>Two &lt;b&gt;</p>'
+            '<div class="status-you"><h3>You</h3><ul><li>Decide &lt;x&gt;</li></ul></div><div>work</div></div><div class="status-blocks">'
             '<div class="status-block"><h3>Recorded achievements</h3><ul class="status-list"><li><b>Won</b><span>Yes</span></li></ul></div>'
             '<div class="status-block is-open"><h3>Open work</h3><ul class="status-list"><li><b>Left</b><span>No</span></li></ul></div>'
             '<div class="status-block"><h3>Next recorded steps</h3><ol class="status-steps"><li>Summary next</li></ol></div></div></div>'
-            '<details class="snapshot-source"><summary>%s</summary><p class="mission-purpose"><b>Purpose</b>: Objective</p><pre class="snap">snap</pre>'
-            '</details></section>') % (esc_text(ui['stale_prose'].format(as_of='then')), task_id(2), task_id(2), esc_text(ui['mission_raw_snapshot'])))
-        quiet = status_section(None, None, {'state': 'Ready'}, [], True, '', '', 'Title', '# Plan\n\nThe objective line.\n', ui)
+            '</section>') % esc_text(ui['stale_prose'].format(as_of='then')))
+        quiet = status_section(None, None, [], '', ui)
         self.assertIn('<p class="status-headline">%s</p>' % esc_text(ui['mission_no_board']), quiet)
         self.assertIn('<div class="status-lead"></div><div class="status-blocks"></div>', quiet)
-        self.assertIn('<pre class="snap">Ready</pre>', quiet)
-        self.assertIn('<pre class="snap">%s</pre>' % esc_text(ui['snapshot_none']), status_section(None, None, {}, [], True, '', '', 'Title', '', ui))
-        done = status_section(None, None, {}, [dict(tasks[0])], False, '', '', 'Title', '', ui)
+        done = status_section(None, None, [dict(tasks[0])], '', ui)
         self.assertIn('<p class="status-headline">1 of 1 recorded task is complete.</p>', done)
         self.assertNotIn('status-critical', done)
-        open_only = status_section({'next': ['Summary step']}, {'progress': {'next': ['Export step']}}, {}, tasks[1:], False, '', '', 'Title', '', ui)
+        open_only = status_section({'next': ['Summary step']}, {'progress': {'next': ['Export step']}}, tasks[1:], '', ui)
         self.assertIn('<p class="status-headline">0 of 1 recorded task is complete. 1 recorded task remains open or unfinished.</p>', open_only)
         self.assertIn('<ol class="status-steps"><li>Export step</li></ol>', open_only)
 
@@ -1372,10 +1359,10 @@ class PlanViewGraphUnitTests(unittest.TestCase):
         stage_list, ui = script['stage_list'], script['UI']['en']
         tasks = [dict(id=task_id(1), title='One', status='Complete', deps=[]),
                  dict(id=task_id(2), title='Two', status='Draft', deps=[task_id(1)], sib_deps=[('core', task_id(4)), ('lib', task_id(5))]),
-                 dict(id=task_id(3), title='Three <i>', status='In progress', deps=[task_id(11), task_id(1), task_id(1), 'my-app:' + task_id(2)])]
-        externals = [dict(id='x:core:' + task_id(4), href='../core/plan-view.html#task-' + task_id(4))]
+                 dict(id=task_id(3), title='Three <i>', status='In progress', deps=[task_id(2), task_id(1)])]
+        externals = [dict(id='x:core:' + task_id(4), title='Core <b>', href='../core/plan-view.html#task-' + task_id(4)), dict(id='x:lib:' + task_id(5), title='Lib', href=None)]
         row = ('<li><a class="stage-task s-{k}" href="#task-{i}" data-task="{i}"{c}><span class="glyph g-{k}" aria-hidden="true"></span>'
-               '<span class="stage-task-id">{i}</span><span class="stage-task-title">{t}</span><span class="stage-task-state">{s}</span>{m}'
+               '<span class="stage-task-title">{t}</span><span class="stage-task-state">{s}</span>{m}'
                '<span class="stage-task-needs">Needs: {n}</span></a>{x}</li>')
         crit = ' data-critical="true"', '<span class="stage-task-crit">On the critical path</span>'
         self.assertEqual(stage_list(tasks, {task_id(1): 0, task_id(2): 1, task_id(3): 1}, [], ui, externals, [task_id(2)]), (
@@ -1383,10 +1370,10 @@ class PlanViewGraphUnitTests(unittest.TestCase):
             + row.format(k='done', i=task_id(1), c='', t='One', s='Complete', m='', n='nothing', x='')
             + '</ol></li><li class="stage-group"><p class="stage-head"><span>Stage 2</span><span>0 of 2 complete</span></p><ol>'
             + row.format(k='draft', i=task_id(2), c=crit[0], t='Two', s='Draft', m=crit[1],
-                         n='<span class="nb">%s</span>, <span class="nb">core · %s</span>, <span class="nb">lib · %s</span>' % (task_id(1), task_id(4), task_id(5)),
-                         x='<a class="stage-sibling" href="../core/plan-view.html#task-%s" data-sibling="core">Open core · %s in its plan</a>' % (task_id(4), task_id(4)))
+                         n='<span class="nb">One</span>, <span class="nb">Core &lt;b&gt;</span>, <span class="nb">Lib</span>',
+                         x='<a class="stage-sibling" href="../core/plan-view.html#task-%s" data-sibling="core">Open Core &lt;b&gt; in its plan</a>' % task_id(4))
             + row.format(k='prog', i=task_id(3), c='', t='Three &lt;i&gt;', s='In progress', m='',
-                         n='<span class="nb">%s</span>, <span class="nb">my-app:%s</span>, <span class="nb">%s</span>' % (task_id(1), task_id(2), task_id(11)), x='')
+                         n='<span class="nb">One</span>, <span class="nb">Two</span>', x='')
             + '</ol></li></ol>'))
 
     def test_the_graph_section_marks_large_plans_and_carries_the_path_and_bundles(self):

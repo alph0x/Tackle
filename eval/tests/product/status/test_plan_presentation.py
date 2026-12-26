@@ -69,7 +69,7 @@ class PlanPresentationTests(unittest.TestCase):
         page = self.render(files, 'curated')
         self.assertEqual(len(re.findall(r'class="outcome-card"', page)), 8)
         for text in [summary['title'], summary['kicker'], summary['objective'], summary['now'], *summary['next'],
-                     *summary['you'], *summary['tasks'].values(), *summary['milestones'].values(),
+                     *summary['you'], *summary['tasks'].values(), 
                      summary['decisions'][0]['text']]:
             self.assertIn(text, html.unescape(page))
         data = island(page)
@@ -99,7 +99,8 @@ class PlanPresentationTests(unittest.TestCase):
         self.assertNotIn('Outside decision body', record)
         self.assertIn('id="requirements"', page)
         self.assertIn('id="decisions"', page)
-        self.assertEqual(SectionVisibility(page).sections, {'requirements': True, 'decisions': True})
+        # Both live in the folded technical part, reachable without script.
+        self.assertEqual(SectionVisibility(page).sections, {'requirements': False, 'decisions': False})
 
     def test_missing_summary_refuses_full_and_preserves_truthful_lite_view(self):
         with tempfile.TemporaryDirectory() as tmp:

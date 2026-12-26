@@ -96,7 +96,7 @@ class ReadingLayoutTests(unittest.TestCase):
                 self.assertEqual(row['href'], '#task-' + row['task'])
                 self.assertEqual(row['title'], 'Work item %d with a longer descriptive title' % n)
                 self.assertEqual(row['state'], STATES[n])
-                self.assertEqual(row['needs'], 'Needs: ' + (', '.join(task_id(d) for d in DEPENDS[n]) or 'nothing'))
+                self.assertEqual(row['needs'], 'Needs: ' + (', '.join('Work item %d with a longer descriptive title' % d for d in DEPENDS[n]) or 'nothing'))
         self.assertIn('A stage is a column of the graph, not an order of work.', page)
 
     def test_the_title_strip_follows_the_board_in_task_order(self):
@@ -105,7 +105,7 @@ class ReadingLayoutTests(unittest.TestCase):
         self.assertEqual([c[1] for c in cells], [task_id(n) for n in sorted(DEPENDS)])
         expected = {'Complete': 'done', 'In progress': 'prog', 'Draft': 'draft', 'Blocked': 'block'}
         self.assertEqual([c[0] for c in cells], [expected[STATES[n]] for n in sorted(DEPENDS)])
-        self.assertTrue(all(c[1] == c[2] and html.unescape(c[3]).startswith(c[1] + ' · ') for c in cells))
+        self.assertTrue(all(c[1] == c[2] and html.unescape(c[3]) == 'Work item %d with a longer descriptive title · %s' % (int(c[1][2:]), STATES[int(c[1][2:])]) for c in cells))
         figure = re.search(r'<p class="tb-figure"><b>(\d+)</b><span class="tb-of">/(\d+)</span>', page)
         self.assertEqual(figure.groups(), ('2', '6'))
         counts = dict((label, int(count)) for label, count in re.findall(r'<li><span class="glyph g-\w+" aria-hidden="true"></span>([^<]+) <b>(\d+)</b></li>',

@@ -7,7 +7,7 @@
       "unit_sha256": "b218e6f31a63a74ecf749da73f5b369b71cd5b026f947c9dfa6e45a7b0681b04",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -25,7 +25,7 @@
       "unit_sha256": "4ae1c1528d91dbdec8bff2a9e54b0e6db369c40554569cefc5e493e934a390bb",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -7710,7 +7710,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -7719,7 +7719,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -8313,7 +8313,7 @@
       "unit_sha256": "bd7f82ae26ce4e28dede9619e771b7223aee8dcda797d8d0724083b9669e0eb9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -17187,7 +17187,7 @@
       "unit_sha256": "c9ca7c8a34027a2927ce1eeaf1afb23380c815ab82bf8b14737cdc4e8c3dfd00",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The page marks tasks associated with an open run and lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
+      "note": "The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
       "destination_unit_sha256": null
     },
     {
@@ -17196,7 +17196,7 @@
       "unit_sha256": "dca0cb610812f33915f9b1fe7f848635e2beecb4d05a95d53b1f1aa461507fd2",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The page marks tasks associated with an open run and lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
+      "note": "The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
       "destination_unit_sha256": null
     },
     {
@@ -17595,7 +17595,7 @@
       "unit_sha256": "95d363aac83458119dcf8eb90ddc50280ec71cf33794259f79822261dd541331",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -21501,7 +21501,7 @@
       "unit_sha256": "a0c3f5fc60fc04b678ee321e0828169e65e34ddf3dfdb8857a66522ff520ba5a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -21705,7 +21705,7 @@
       "unit_sha256": "7e552aef1f8817a65edd4f1ed579cfab3ec22e910a8fb7783396eccd42b215f0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -21723,7 +21723,7 @@
       "unit_sha256": "489d99e7fef9932d985b25a188a8e49c172922927e9b05ab09749de9bfd22f98",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The page marks tasks associated with an open run and lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
+      "note": "The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
       "destination_unit_sha256": null
     },
     {
@@ -22099,7 +22099,7 @@
       "unit_sha256": "1a1d6c2f6cc48919eb38ca5653cdd5078e848d573ae98c6b3eb8afa9f20b8f37",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "11bef19192d7f5f9af4dd9c2ef417aeb14e179eff0828d6d9946359f97eeda36",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24294,7 +24294,7 @@
       "unit_sha256": "e0a4f2912f87eec8ceba7419ab82b47d1392e84bd531cdbe7653bf4265efa915",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24312,7 +24312,7 @@
       "unit_sha256": "8c73f12253640fe34b88f91760bfc140cce144465c5fbe95a2b958dc84733bde",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24321,7 +24321,7 @@
       "unit_sha256": "0a7e33503b18d39ff3bd0040129d8f759198c635b6cb1924a42f25bd8ac622ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24468,7 +24468,7 @@
       "unit_sha256": "3e503386e9622426730532f0dfdbc7db068ed2da0fe37a7036cb9cdef71b84bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |",
+      "note": "| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |",
       "destination_unit_sha256": null
     },
     {
@@ -24904,7 +24904,7 @@
       "unit_sha256": "6d79eb55aafebe3d5ec8767f963f48d025ad3327c4501723ea90a21a8eb6d057",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "declared siblings follow under \"Sibling plans\", in declaration order. A joint view lists its members under \"Plans in this delivery\" and leaves out the root unless the root's own view is another file. Each entry shows its plan title, relation, progress and folder name.",
+      "note": "declared siblings follow under \"Sibling plans\", in declaration order. A joint view lists its members under \"Plans in this delivery\" and leaves out the root unless the root's own view is another file. Each entry shows its plan title, relation and progress.",
       "destination_unit_sha256": null
     },
     {
@@ -24922,7 +24922,7 @@
       "unit_sha256": "76508e4ffe6751cfdb5dd09dda8fe1c142454cf084e4dfe71b6835e73c851308",
       "disposition": "reworded",
       "destination": "references/guides/plan-view.md",
-      "note": "The printed reports show each link target as text, without a link.",
+      "note": "Each report is free of links, and none lists a sibling.",
       "destination_unit_sha256": null
     },
     {
@@ -24993,6 +24993,15 @@
           "reason": "The page now opens the task a member link names, so the old limit is gone."
         }
       ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 104,
+      "unit_sha256": "961cb286cec9eef5d322fe646ba1fb1d2385fbf1ad4c42fe71ccdf1d166d59f7",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
+      "destination_unit_sha256": null
     }
   ]
 }

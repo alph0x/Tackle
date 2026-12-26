@@ -146,7 +146,7 @@ def run_view(tmp, case, delta, base=None, extra=(), plan_text=None, running=Fals
     script = root / 'plan_view.py'
     shutil.copy(VIEW_SCRIPT, script)
     shutil.copy(MAP_SCRIPT, root / MAP_SCRIPT.name)
-    shutil.copy(VIEW_SCRIPT.with_name('plan_timeline.py'), root / 'plan_timeline.py')
+    shutil.copy(VIEW_SCRIPT.with_name('plan_costs.py'), root / 'plan_costs.py')
     arguments = []
     if base is not None:
         (root / 'base.json').write_text(json.dumps(base), encoding='utf-8')
