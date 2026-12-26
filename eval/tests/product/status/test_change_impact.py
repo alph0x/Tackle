@@ -587,7 +587,7 @@ class ReadOnly(ImpactCase):
                    'docs/plans/demo/plan.md'}
         allowed |= {'docs/plans/demo/tasks/%s-%s.md' % (i, s['title']) for i, s in fx.specs.items()}
         names = {Path(p).name for p in allowed} | {'demo'}
-        prefixes = tuple(p for p in process.audit['prefixes'] if p)
+        prefixes = tuple({way for p in process.audit['prefixes'] if p for way in (p, os.path.realpath(p))})
         scripts = {str(SCRIPTS / n) for n in READERS}
         for opened in process.audit['opened']:
             if not os.path.isabs(opened):
