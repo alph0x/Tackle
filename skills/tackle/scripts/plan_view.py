@@ -4,6 +4,7 @@ import datetime
 import functools
 import hashlib
 import html
+import importlib
 import io
 import itertools
 import json
@@ -13,6 +14,22 @@ import stat
 import sys
 from pathlib import Path
 
+
+def beside(name):
+    """Import a module that sits beside this script, also when Python runs isolated, and write no bytecode there."""
+    folder = str(Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.append(folder)
+    before = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.dont_write_bytecode = before
+
+
+plan_page = beside('plan_page')
+
 REPO_URL = 'https://github.com/alph0x/Tackle'
 DEFAULT_STATES = ['Draft', 'Ready to run', 'In progress', 'Checking', 'Complete', 'Blocked', 'Interrupted',
                   'Skipped', 'Unverifiable', 'Waiting on owner']
@@ -21,115 +38,53 @@ STATE_CLASS = {'Complete': 'done', 'In progress': 'prog', 'Checking': 'prog', 'R
 UI = {
     'en': dict(
         journey='Journey',
-        journey_milestones='{done} of {total} milestones complete.', journey_milestones_one='{done} of 1 milestone complete.',
-        journey_steps='{done} of {total} steps complete.', journey_steps_one='{done} of 1 step complete.',
         journey_states={'done': 'Complete', 'now': 'Now', 'waiting': 'Waiting on you', 'blocked': 'Blocked', 'later': 'Later'},
-        journey_finished='{count} steps complete', journey_more='Steps not listed here: {count}.',
-        node_plan='Plan · {done} of {total}', handoff_in='Receives', handoff_self='This part', handoff_out='Delivers', handoff_in_nothing='Nothing from another plan.', handoff_out_nothing='Nothing to another plan.',
+        journey_more='Steps not listed here: {count}.',
         cost='Cost', cost_role='Role cost', cost_session='Session cost', cost_estimate='API-equivalent estimate', cost_total='total',
         cost_partial='observed sum, {n} of {count} runs; not a total', cost_partial_one='observed sum, {n} of 1 run; not a total',
         cost_basis='basis', cost_no_basis='basis not declared', cost_note='Incomplete record',
         cost_unreadable='{count} unreadable lines were skipped', cost_unreadable_one='1 unreadable line was skipped',
-        technical='Technical detail', technical_lede='For whoever runs the plan: architecture, requirements, decisions, task records and sessions.',
-        technical_title='Source records', technical_note='Open one collection to inspect its complete recorded values.',
+        technical='Technical detail',
         technical_tasks_note='Original task states, brief paths and verification records from the board.',
-        technical_decisions_note='The complete decision index. The archive above holds each original body.',
         technical_sessions_note='A session with a start and no finish; its current activity is unconfirmed.',
         technical_team_note='Open obligations of anyone but the owner.', technical_waiting_note='Questions, reasons and obligations, as written.', technical_snapshot_note='The newest recorded snapshot, as written.',
-        waiting_lede='What needs your answer or your action.',
         decisions_intro='Every decision record with its original text; a later decision can supersede an earlier one.',
         lang_fallback='This page is in English because the declared language ({code}) has no page text yet.',
         skip='Skip to content', theme='Switch between light and dark', progress='Progress', kicker='Plan',
-        mission_complete_one='{done} of 1 recorded task is complete.', mission_remaining_one='1 recorded task remains open or unfinished.',
         q_recommendation='Recommendation', q_cost='Cost',
-        rel_parent='Parent plan',
         rep_recommendation='Recommendation',
         decimal='.',
-        n_overview='Outcomes', n_export='Export',
-        n_graph='Flow', n_tasks='Tasks', n_now='Status', n_tech='Details',
         working='Open sessions (current activity unconfirmed)', plan_scope='The plan',
         run_scope='The run', live='Open session', graph='How the work flows',
-        graph_note='Each arrow points from a task to the work that needs it. Select a task to trace it.', mission_complete='{done} of {total} recorded tasks are complete.', mission_remaining='{count} recorded tasks remain open or unfinished.', mission_achievements='Recorded achievements', mission_open_work='Open work', mission_next='Next recorded steps', mission_raw_snapshot='Raw recorded snapshot', mission_no_board='No task board is available; this view remains a focused snapshot.', stale_prose='The written status summary describes an earlier board ({as_of}); the task states have changed since, so the recorded facts below replace it until it is updated.',
-        graph_reduced='An arrow that a longer path already implies is left out. Each task lists everything it needs.',
-        graph_none='This plan has no task board, so the view shows no graph.', clear='Clear the trace',
-        stage='Stage {n}', stage_count='{done} of {total} complete', stage_note='A stage is a column of the graph, not an order of work.',
-        a_title='Before and after', a_note='How the project is put together today, and what this plan adds or changes. Select a component to see what it connects to.',
-        a_views='Which view to show', a_cards='Components', a_diagram='Diagram', a_pics='Which picture to show', a_today='Today',
-        a_after='After this plan', a_whole='Showing: the whole project', a_changed_only='Showing: only what changes, with its neighbors',
-        a_new='New', a_change='Changed', a_stale='Source missing', a_planned='Planned', a_done='Done', a_uses='Uses', a_used='Used by',
-        a_sources='Sources', a_count='Components', a_changes='Affected components', a_group_count='{count} components', a_nochange='This plan changes nothing in the map.',
-        a_change_lines='Changes by task',
-        critical='Next', critical_mark='On the critical path', bundle='{count} tasks',
-        graph_large='This plan has {count} tasks, so the stage list shows first. Open the diagram to see the arrows.',
-        a_none='No base map yet. Ask for one and this section shows the project before and after the plan.',
-        a_mismatch='The map was verified at {have}, and the delta expects {want}.',
+        mission_raw_snapshot='Raw recorded snapshot', stale_prose='The written status summary describes an earlier board ({as_of}); the task states have changed since, so the recorded facts below replace it until it is updated.',
+        bundle='{count} tasks',
         states={},
-        tasks='Tasks', all='All', needs='Needs', unblocks='Unblocks', nothing='nothing', requirements='Requirements',
-        brief='Brief', trace_up='Trace what it needs', trace_down='Trace what it unblocks',
-        coverage='Requirement coverage', check='What you can observe', check_lite='How it is checked',
-        covered_by='Tasks', no_task='No task yet', validation='Validation', snapshot='Where we are',
+        tasks='Tasks', all='All', needs='Needs', nothing='nothing', requirements='Requirements',
+        brief='Brief',
+        check='What you can observe', check_lite='How it is checked',
+        no_task='No task yet', validation='Validation',
         task='Task',
-        technical_coverage_note='Each requirement, its recorded check and its task ownership.',
-        record_title='Title', technical_count='{count} records',
-        a_role='Role in the project', mermaid='Mermaid', mermaid_copy='Copy Mermaid', mermaid_download='Download .mmd',
+        mermaid='Mermaid', mermaid_note='The text of each diagram, to paste in another tool.', mermaid_copy='Copy Mermaid', mermaid_download='Download .mmd',
         mermaid_copied='Copied to the clipboard.', mermaid_select='Select the text and copy it.', mermaid_downloaded='Downloaded {file}.',
-        a_diagram_help='Columns are the project groups. Each arrow runs from a component to the one it connects to; its words sit where it starts.',
-        a_in='Incoming', a_out='Outgoing', a_detail='Connections and source files', a_types={'guide': 'Guide', 'template': 'Templates', 'document': 'Markdown documents', 'tool': 'Python tools',
-                 'data': 'Records and configuration', 'mixed': 'Files and records', 'workflow': 'Automation workflow',
-                 'package': 'Installable files', 'page': 'Page', 'capability': 'Capability', 'component': 'Component'},
-        status='Status', verification='Verification', decisions='Decision log', decision='Decision', state='State',
+        status='Status', verification='Verification', decisions='Decision log', state='State',
         date='Date', made_with='Made with Tackle', built='Built',
-        st_cov='Requirements with a task', st_dec='Decisions',
-        st_reqs='Requirements', st_checks='Checks',
         unknown='Unknown',
         outcomes='What this plan makes possible', now='Now', next='Next', owner='You',
-        n_waiting='Waiting', waiting='Waiting on you',
-        waiting_none='Nothing waits on you.', waiting_questions='Open questions', waiting_tasks='Tasks waiting or blocked',
+        waiting='Waiting on you',
+        waiting_questions='Open questions', waiting_tasks='Tasks waiting or blocked',
         waiting_obligations='Open obligations', determines='Determines', obligation_owner='Owner', obligation_trigger='Trigger',
         waiting_team='Waiting on the team', waiting_reason_missing='No reason recorded', see_technical='See Technical detail', untitled='Untitled',
         requirements_intro='Each requirement keeps its exact behavior, observable output, boundary cases and valid alternatives from the plan, with the tasks that cover it.',
-        behavior='Required behavior', output='Observable output/effect', boundary='Boundary cases', alternative='Valid alternatives', source_details='Exact source details',
+        behavior='Required behavior', output='Observable output/effect', boundary='Boundary cases', alternative='Valid alternatives',
         no_requirements='No canonical requirement rows were recorded.',
-        decision_story='Why the choices matter', canonical_archive='Canonical decision archive', decision_count='{count} records', search_decisions='Search decisions', clear_search='Clear search',
-        search_results='Decision search results', decision_record='Decision record', raw_record='Original record',
-        architecture_legend='Map legend',
-        a_rel_heading='Connections in this map', a_rel_hint='Read each row as source → recorded relation → destination. Select a component to show its connections; select it again to show all.',
-        a_rel_all='Recorded connections: {count}.', a_rel_focus='Connections involving {title}: {count}.',
-        a_rel_list='Recorded component connections', a_rel_empty='No connections are recorded between the components shown in this map.',
-        summary_focused='This plan has no task board. It lists {reqs} requirements.',
-        tb_tasks='tasks complete', tb_method='Planned with',
-        tb_strip='One cell per task, in task order',
         legend='Legend',
-        legend_met='Prerequisite complete',
-        legend_open='Waits on unfinished work',
-        zoom='Zoom',
-        zoom_in='Zoom in',
-        zoom_out='Zoom out',
-        fit='Fit',
-        inspector_empty='Select a task to see what it needs and what it unblocks.',
-        stage_list='Tasks by stage',
-        siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete', sibling_no_view='no plan view yet', roadmap_back='Back to the roadmap',
+        siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete',
         sibling_no_board='no board to show', sibling_missing='folder not found', delivery_partial='partial progress',
-        sibling_progress_one='{done} of 1 task complete', delivery='Plans in this delivery', task_plan='Plan',
-        sibling_open='Open {ref} in its plan',
+        sibling_progress_one='{done} of 1 task complete', delivery='Plans in this delivery',
         tasks_lede='Every task on the board, with what it needs and what it unblocks. Filter by state or open a task for its details.',
-        filter='Filter by state',
-        filter_empty='No task has this state.',
         outcomes_lede='The outcomes the plan is built to deliver, in plain words.',
-        search_placeholder='Search by id, word or date',
-        nav='Sections',
         freshness='Snapshot generated: {built}',
-        a_changes_title='What this plan changes',
         show_all='Show all {count}',
-        show_less='Show fewer',
-        show_diagram='Show the diagram',
-        hide_diagram='Hide the diagram',
-        inspector_open='Open in the task list',
-        req_toggle='Show the tasks that cover {id}',
-        a_lens='Connections',
-        close='Close',
-        a_lens_none='None recorded.',
-        a_lens_hint='Select a connected component to walk the map. Escape closes.',
         roles={'executor': 'Doing the work', 'adversary': 'Independent review', 'adversary reviewer': 'Independent review',
                'semantic reviewer': 'Independent review', 'readiness reviewer': 'Checking the plan is ready',
                'brief compiler': 'Preparing the task briefs', 'auditor': 'Independent audit', 'variant reader': 'Reviewing test traps',
@@ -137,117 +92,55 @@ UI = {
                'designer': 'Designing the page'}),
     'es': dict(
         journey='Recorrido',
-        journey_milestones='{done} de {total} hitos completos.', journey_milestones_one='{done} de 1 hito completo.',
-        journey_steps='{done} de {total} pasos completos.', journey_steps_one='{done} de 1 paso completo.',
         journey_states={'done': 'Completo', 'now': 'Ahora', 'waiting': 'Espera por ti', 'blocked': 'Bloqueado', 'later': 'Después'},
-        journey_finished='{count} pasos completos', journey_more='Pasos no listados aquí: {count}.',
-        node_plan='Plan · {done} de {total}', handoff_in='Recibe', handoff_self='Esta parte', handoff_out='Entrega', handoff_in_nothing='Nada de otro plan.', handoff_out_nothing='Nada a otro plan.',
+        journey_more='Pasos no listados aquí: {count}.',
         cost='Coste', cost_role='Coste por rol', cost_session='Coste por sesión', cost_estimate='estimación equivalente a API', cost_total='total',
         cost_partial='suma observada, {n} de {count} ejecuciones; no es un total', cost_partial_one='suma observada, {n} de 1 ejecución; no es un total',
         cost_basis='base', cost_no_basis='base no declarada', cost_note='Registro incompleto',
         cost_unreadable='se omitieron {count} líneas ilegibles', cost_unreadable_one='se omitió 1 línea ilegible',
-        technical='Detalle técnico', technical_lede='Para quien ejecuta el plan: arquitectura, requisitos, decisiones, registros de tareas y sesiones.',
-        technical_title='Registros fuente', technical_note='Abre una colección para consultar sus valores registrados completos.',
+        technical='Detalle técnico',
         technical_tasks_note='Estados originales, rutas de briefs y verificaciones del tablero.',
-        technical_decisions_note='El índice completo de decisiones. El archivo de arriba conserva cada cuerpo original.',
         technical_sessions_note='Una sesión con inicio y sin fin; su actividad actual no está confirmada.',
         technical_team_note='Obligaciones abiertas de cualquiera que no sea el dueño.', technical_waiting_note='Preguntas, motivos y obligaciones, tal como se escribieron.', technical_snapshot_note='La última instantánea registrada, tal como se escribió.',
-        waiting_lede='Lo que necesita tu respuesta o tu acción.',
         decisions_intro='Cada decisión con su texto original; una decisión posterior puede reemplazar a una anterior.',
         lang_fallback='Esta página está en inglés porque el idioma declarado ({code}) aún no tiene texto de página.',
         skip='Ir al contenido', theme='Cambiar entre claro y oscuro', progress='Avance', kicker='Plan',
-        mission_complete_one='{done} de 1 tarea registrada está completa.', mission_remaining_one='1 tarea registrada sigue abierta o incompleta.',
         q_recommendation='Recomendación', q_cost='Coste',
-        rel_parent='Plan padre',
         rep_recommendation='Recomendación',
         decimal=',',
-        n_overview='Resultados', n_export='Exportar',
-        n_graph='Flujo', n_tasks='Tareas', n_now='Estado', n_tech='Detalle',
         working='Sesiones abiertas (actividad actual sin confirmar)', plan_scope='El plan',
         run_scope='La ejecución', live='Sesión abierta', graph='Cómo fluye el trabajo',
-        graph_note='Cada flecha va de una tarea al trabajo que la necesita. Elige una tarea para seguir su traza.', mission_complete='{done} de {total} tareas registradas están completas.', mission_remaining='{count} tareas registradas siguen abiertas o incompletas.', mission_achievements='Logros registrados', mission_open_work='Trabajo abierto', mission_next='Siguientes pasos registrados', mission_raw_snapshot='Instantánea registrada en bruto', mission_no_board='No hay un tablero de tareas; esta vista conserva una instantánea enfocada.', stale_prose='El resumen escrito del estado describe un tablero anterior ({as_of}); los estados de las tareas cambiaron desde entonces, así que los hechos registrados de abajo lo reemplazan hasta que se actualice.',
-        graph_reduced='Se omite la flecha que un camino más largo ya implica. Cada tarea lista todo lo que necesita.',
-        graph_none='Este plan no tiene tablero de tareas, así que la vista no muestra grafo.', clear='Quitar la traza',
-        stage='Etapa {n}', stage_count='{done} de {total} completas', stage_note='Una etapa es una columna del grafo, no un orden de trabajo.',
-        a_title='Antes y después', a_note='Cómo está armado el proyecto hoy y qué agrega o cambia este plan. Elige un componente para ver con qué se conecta.',
-        a_views='Qué vista mostrar', a_cards='Componentes', a_diagram='Diagrama', a_pics='Qué imagen mostrar', a_today='Hoy',
-        a_after='Después de este plan', a_whole='Se muestra: todo el proyecto', a_changed_only='Se muestra: solo lo que cambia, con sus vecinos',
-        a_new='Nuevo', a_change='Cambiado', a_stale='Falta la fuente', a_planned='Planificado', a_done='Hecho', a_uses='Usa', a_used='Lo usa',
-        a_sources='Fuentes', a_count='Componentes', a_changes='Componentes afectados', a_group_count='{count} componentes', a_nochange='Este plan no cambia nada del mapa.',
-        a_change_lines='Cambios por tarea',
-        critical='Lo siguiente', critical_mark='En la ruta crítica', bundle='{count} tareas',
-        graph_large='Este plan tiene {count} tareas, así que primero se muestra la lista por etapas. Abre el diagrama para ver las flechas.',
-        a_none='Todavía no hay un mapa base. Pídelo y esta sección muestra el proyecto antes y después del plan.',
-        a_mismatch='El mapa se verificó en {have}, y el delta espera {want}.',
+        mission_raw_snapshot='Instantánea registrada en bruto', stale_prose='El resumen escrito del estado describe un tablero anterior ({as_of}); los estados de las tareas cambiaron desde entonces, así que los hechos registrados de abajo lo reemplazan hasta que se actualice.',
+        bundle='{count} tareas',
         states={'Draft': 'Borrador', 'Ready to run': 'Lista para ejecutar', 'In progress': 'En curso', 'Checking': 'En verificación',
                 'Complete': 'Completa', 'Blocked': 'Bloqueada', 'Interrupted': 'Interrumpida', 'Skipped': 'Omitida',
                 'Unverifiable': 'No verificable', 'Waiting on owner': 'Esperando al responsable'},
-        tasks='Tareas', all='Todas', needs='Necesita', unblocks='Habilita', nothing='nada', requirements='Requisitos',
-        brief='Brief', trace_up='Seguir lo que necesita', trace_down='Seguir lo que habilita',
-        coverage='Cobertura de requisitos', check='Qué se puede observar', check_lite='Cómo se comprueba',
-        covered_by='Tareas', no_task='Sin tarea todavía', validation='Validación', snapshot='Dónde estamos',
+        tasks='Tareas', all='Todas', needs='Necesita', nothing='nada', requirements='Requisitos',
+        brief='Brief',
+        check='Qué se puede observar', check_lite='Cómo se comprueba',
+        no_task='Sin tarea todavía', validation='Validación',
         task='Tarea',
-        technical_coverage_note='Cada requisito, su comprobación registrada y las tareas que lo cubren.',
-        record_title='Título', technical_count='{count} registros',
-        a_role='Función en el proyecto', mermaid='Mermaid', mermaid_copy='Copiar Mermaid', mermaid_download='Descargar .mmd',
+        mermaid='Mermaid', mermaid_note='El texto de cada diagrama, para pegarlo en otra herramienta.', mermaid_copy='Copiar Mermaid', mermaid_download='Descargar .mmd',
         mermaid_copied='Copiado al portapapeles.', mermaid_select='Selecciona el texto y cópialo.', mermaid_downloaded='Descargado {file}.',
-        a_diagram_help='Las columnas son los grupos del proyecto. Cada flecha va de un componente al que conecta; sus palabras están donde empieza.',
-        a_in='Entrantes', a_out='Salientes', a_detail='Conexiones y archivos fuente', a_types={'guide': 'Guía', 'template': 'Plantillas', 'document': 'Documentos Markdown', 'tool': 'Herramientas Python',
-                 'data': 'Registros y configuración', 'mixed': 'Archivos y registros', 'workflow': 'Flujo automatizado',
-                 'package': 'Archivos instalables', 'page': 'Página', 'capability': 'Capacidad', 'component': 'Componente'},
-        status='Estado', verification='Verificación', decisions='Registro de decisiones', decision='Decisión', state='Estado',
+        status='Estado', verification='Verificación', decisions='Registro de decisiones', state='Estado',
         date='Fecha', made_with='Hecho con Tackle', built='Generado',
-        st_cov='Requisitos con tarea', st_dec='Decisiones',
-        st_reqs='Requisitos', st_checks='Comprobaciones',
         unknown='Desconocido',
         outcomes='Lo que este plan hace posible', now='Ahora', next='Siguiente', owner='Tú',
-        n_waiting='Pendiente', waiting='Esperando por ti',
-        waiting_none='Nada espera por ti.', waiting_questions='Preguntas abiertas', waiting_tasks='Tareas en espera o bloqueadas',
+        waiting='Esperando por ti',
+        waiting_questions='Preguntas abiertas', waiting_tasks='Tareas en espera o bloqueadas',
         waiting_obligations='Obligaciones abiertas', determines='Determina', obligation_owner='Responsable', obligation_trigger='Disparador',
         waiting_team='Esperando al equipo', waiting_reason_missing='Sin motivo registrado', see_technical='Consulta el Detalle técnico', untitled='Sin título',
         requirements_intro='Cada requisito conserva el comportamiento exacto, el resultado observable, los límites y las alternativas válidas del plan, con las tareas que lo cubren.',
-        behavior='Comportamiento requerido', output='Resultado/efecto observable', boundary='Casos límite', alternative='Alternativas válidas', source_details='Detalles exactos de la fuente',
+        behavior='Comportamiento requerido', output='Resultado/efecto observable', boundary='Casos límite', alternative='Alternativas válidas',
         no_requirements='No hay filas canónicas de requisitos registradas.',
-        decision_story='Por qué importan las decisiones', canonical_archive='Archivo canónico de decisiones', decision_count='{count} registros', search_decisions='Buscar decisiones', clear_search='Limpiar búsqueda',
-        search_results='Resultados de búsqueda de decisiones', decision_record='Registro de decisión', raw_record='Registro original',
-        architecture_legend='Leyenda del mapa',
-        a_rel_heading='Conexiones de este mapa', a_rel_hint='Lee cada fila como origen → relación registrada → destino. Elige un componente para ver sus conexiones; elígelo otra vez para verlas todas.',
-        a_rel_all='Conexiones registradas: {count}.', a_rel_focus='Conexiones que incluyen {title}: {count}.',
-        a_rel_list='Conexiones registradas entre componentes', a_rel_empty='No hay conexiones registradas entre los componentes que muestra este mapa.',
-        summary_focused='Este plan no tiene tablero de tareas. Lista {reqs} requisitos.',
-        tb_tasks='tareas completas', tb_method='Planificado con',
-        tb_strip='Una celda por tarea, en orden',
         legend='Leyenda',
-        legend_met='Requisito previo completo',
-        legend_open='Espera trabajo sin terminar',
-        zoom='Zoom',
-        zoom_in='Acercar',
-        zoom_out='Alejar',
-        fit='Ajustar',
-        inspector_empty='Elige una tarea para ver qué necesita y qué habilita.',
-        stage_list='Tareas por etapa',
-        siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas', sibling_no_view='todavía sin vista del plan', roadmap_back='Volver al roadmap',
+        siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas',
         sibling_no_board='sin tablero que mostrar', sibling_missing='carpeta no encontrada', delivery_partial='avance parcial',
-        sibling_progress_one='{done} de 1 tarea completa', delivery='Planes de esta entrega', task_plan='Plan',
-        sibling_open='Abrir {ref} en su plan',
+        sibling_progress_one='{done} de 1 tarea completa', delivery='Planes de esta entrega',
         tasks_lede='Cada tarea del tablero, con lo que necesita y lo que habilita. Filtra por estado o abre una tarea para ver su detalle.',
-        filter='Filtrar por estado',
-        filter_empty='Ninguna tarea tiene este estado.',
         outcomes_lede='Los resultados que el plan busca entregar, en palabras claras.',
-        search_placeholder='Busca por id, palabra o fecha',
-        nav='Secciones',
         freshness='Instantánea generada: {built}',
-        a_changes_title='Qué cambia este plan',
         show_all='Mostrar las {count}',
-        show_less='Mostrar menos',
-        show_diagram='Mostrar el diagrama',
-        hide_diagram='Ocultar el diagrama',
-        inspector_open='Abrir en la lista de tareas',
-        req_toggle='Mostrar las tareas que cubren {id}',
-        a_lens='Conexiones',
-        close='Cerrar',
-        a_lens_none='Ninguna registrada.',
-        a_lens_hint='Elige un componente conectado para recorrer el mapa. Escape cierra.',
         roles={'executor': 'Haciendo el trabajo', 'adversary': 'Revisión independiente', 'adversary reviewer': 'Revisión independiente',
                'semantic reviewer': 'Revisión independiente', 'readiness reviewer': 'Revisando que el plan esté listo',
                'brief compiler': 'Preparando los briefs', 'auditor': 'Auditoría independiente', 'variant reader': 'Revisando trampas de prueba',
@@ -256,7 +149,7 @@ UI = {
 }
 EXPORT_UI = {
     'en': dict(report_completed_summary_one='{done} of 1 recorded task is complete.', report_remaining_summary_one='1 recorded task remains open or unfinished.',
-               report_pending_status_one='1 recorded task is {status}.', export_lede='A self-contained document for readers who do not know the project: why the plan matters, where the work stands and what comes next.', plan_desc='Purpose, outcomes, scope, road map and key choices.', progress_desc='Where the work stands: what is done, what is open and the next steps.', both_desc='The plan and its progress in one document.', export_title='Share the plan', export='Export PDF', scope='Printable report', plan='Plan', progress='Progress', both='Plan and progress',
+               report_pending_status_one='1 recorded task is {status}.', export='Export PDF', scope='Printable report', plan='Plan', progress='Progress', both='Plan and progress',
                print='Export PDF', save_pdf='In the print dialog, choose Save as PDF. Turn off “Headers and footers”: the page does not control that text.', print_error='Unable to open the print dialog.',
                report_plan='Plan report', report_progress='Progress report', report_scope='Scope', report_built='Built',
                report_method='Planned with',
@@ -269,7 +162,7 @@ EXPORT_UI = {
                report_open_work='Open work', report_next_steps='Next steps', report_evidence='Evidence and limits',
                report_dependency='Current dependency', ),
     'es': dict(report_completed_summary_one='{done} de 1 tarea registrada está completa.', report_remaining_summary_one='1 tarea registrada sigue abierta o incompleta.',
-               report_pending_status_one='1 tarea registrada está en estado {status}.', export_lede='Un documento autónomo para quien no conoce el proyecto: por qué importa el plan, dónde está el trabajo y qué sigue.', plan_desc='Propósito, resultados, alcance, hoja de ruta y decisiones clave.', progress_desc='Dónde está el trabajo: lo hecho, lo abierto y los siguientes pasos.', both_desc='El plan y su avance en un solo documento.', export_title='Comparte el plan', export='Exportar PDF', scope='Informe imprimible', plan='Plan', progress='Avance', both='Plan y avance',
+               report_pending_status_one='1 tarea registrada está en estado {status}.', export='Exportar PDF', scope='Informe imprimible', plan='Plan', progress='Avance', both='Plan y avance',
                print='Exportar PDF', save_pdf='En el diálogo de impresión, elige Guardar como PDF. Desactiva «Encabezados y pies de página»: la página no controla ese texto.', print_error='No se pudo abrir el diálogo de impresión.',
                report_plan='Informe del plan', report_progress='Informe de avance', report_scope='Alcance', report_built='Generado',
                report_method='Planificado con',
@@ -426,7 +319,6 @@ def read_board(ws, problems, lenient=False):
 
 
 SIBLING_SLUG = r'[a-z0-9][a-z0-9.-]*'
-JOURNEY_STEPS = 12
 LOCAL_ROOTS = frozenset('Users home private var tmp etc opt usr root Volumes mnt media srv Applications'.split())
 IGNORED_INITIATIVES = set()
 
@@ -548,15 +440,6 @@ def language_note(ui, unsupported):
 def sibling_view(folder):
     """The relative link from a workspace's view to a sibling's plan-view.html, or None when the sibling has no view."""
     return '../%s/plan-view.html' % folder.name if (folder / 'plan-view.html').is_file() else None
-
-
-def sibling_plans(ws, ui):
-    """The header blocks that list the parent and the declared siblings."""
-    parent, declared = parent_folder(ws), declared_siblings(ws)
-    if parent and any(os.path.realpath(str(folder)) == os.path.realpath(str(parent)) for folder, _ in declared.values()):
-        parent = None
-    return (plan_boxes(ui['rel_parent'], [sibling_entry(parent.name, delivery_folders(parent), '', ui)] if parent else [])
-            + plan_boxes(ui['siblings'], [sibling_entry(slug, [folder], relation, ui) for slug, (folder, relation) in declared.items()]))
 
 
 def sibling_board(folder):
@@ -725,7 +608,7 @@ def parse_decisions(text):
         date = ''
         state = ''
         title_parts = list(parts)
-        iso = re.compile(r'^\d{4}-\d{2}-\d{2}(?:T[^ ]+)?$')
+        iso = re.compile(r'\d{4}-\d{2}-\d{2}(?:T\S+|, session \d+)?')
         date_was_last = bool(title_parts and iso.fullmatch(title_parts[-1]))
         if title_parts and iso.fullmatch(title_parts[-1]):
             date = title_parts.pop()
@@ -1040,26 +923,6 @@ def waiting_rows(questions, tasks, obligations, ui):
     return [(ui[name], rows) for name, rows in (('waiting_questions', asked), ('waiting_tasks', stopped), ('waiting_obligations', owed)) if rows]
 
 
-def waiting_section(rows, names, ui):
-    """The waiting_rows for a reader: a text that still names a code or a path points to the technical part, which holds it whole."""
-    def block(heading, items):
-        """A reason comes from a work record, so it passes work_text; the title of a task is its name on the whole page."""
-        stopped = heading == ui['waiting_tasks']
-        shown = lambda text: (work_text if stopped else clean_text)(text.replace('`', ''), names) or ui['see_technical']
-        return status_block(heading, [(title if stopped else shown(title) if title else ui['untitled'], [label + shown(text) for label, text in found])
-                                      for _, title, found in items])
-    blocks = [block(*row) for row in rows]
-    body = '<div class="status-blocks">%s</div>' % ''.join(blocks) if blocks else '<p class="status-now">%s</p>' % esc(ui['waiting_none'])
-    return ('<section class="sec waiting" id="waiting"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s</section>') % (
-        esc(ui['waiting']), esc(ui['waiting_lede']), body)
-
-
-def status_block(heading, items):
-    """A titled list of (head, lines)."""
-    return '<div class="status-block is-open"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (esc(heading), ''.join(
-        '<li><b>%s</b>%s</li>' % (esc(head), ''.join('<span>%s</span>' % esc(line) for line in lines)) for head, lines in items))
-
-
 WORKSPACE_INPUTS = ('task-board.md', 'plan.md', 'decisions.md', 'questions.md', 'history.md', 'resource-usage.md',
                     'AGENTS.md', 'readiness.md', 'map-delta.json', 'view/summary.json', 'summary.json',
                     'view/export-summary.json', 'export-summary.json')
@@ -1077,6 +940,17 @@ def external_id(slug, ref):
     return 'x:%s:%s' % (slug, ref)
 
 
+def report_digests(folder, rows, prefix=''):
+    """One digest for each own report that gives a task its line or its reason."""
+    found = {}
+    for row in rows:
+        if row['status'] in WAITING_STATES or row['status'] == 'Complete':
+            report, data = own_report(folder, row['id'], row['verification'])
+            if report:
+                found[prefix + report] = hashlib.sha256(data).hexdigest()
+    return found
+
+
 def input_digests(ws, template_path, map_base, map_scope):
     """One sha256 per page input, as stored, named by workspace-relative path or by role, plus an overall digest."""
     siblings = read_siblings(ws)
@@ -1086,11 +960,8 @@ def input_digests(ws, template_path, map_base, map_scope):
     for name in ('initiative.json', 'accepted-inputs.json'):
         inputs[name] = file_digest(ws / name)
     rows = read_board(ws, [], lenient=True)[2]
+    inputs.update(report_digests(ws, rows))
     for row in rows:
-        wanted = row['status'] in WAITING_STATES or row['status'] == 'Complete'
-        report, data = own_report(ws, row['id'], row['verification']) if wanted else ('', None)
-        if report:
-            inputs[report] = hashlib.sha256(data).hexdigest()
         if not row['brief']:
             continue
         path, key, outside = resolve_brief(ws, row['brief'], siblings)
@@ -1103,6 +974,11 @@ def input_digests(ws, template_path, map_base, map_scope):
             name = reference.split(':')[0]
             related.setdefault(name, parent.parent / name)
         inputs['%s:initiative.json' % parent.name] = file_digest(parent / 'initiative.json')
+        for folder in delivery_folders(parent):
+            if folder != Path(os.path.abspath(ws)):
+                for name in ('decisions.md', 'map-delta.json', 'view/summary.json', 'summary.json'):
+                    inputs['%s:%s' % (folder.name, name)] = file_digest(folder / name)
+                inputs.update(report_digests(folder, read_board(folder, [], lenient=True)[2], folder.name + ':'))
     for slug, folder in related.items():
         inputs['%s:task-board.md' % slug] = board_digest(folder)
         inputs['%s:plan-view.html' % slug] = 'present' if sibling_view(folder) else 'absent'
@@ -1141,6 +1017,8 @@ def finish_record(inputs, ws, template_path, map_base, map_scope):
     inputs['template'] = file_digest(template_path)
     inputs['plan-view script'] = file_digest(Path(__file__).resolve())
     inputs['plan-costs script'] = file_digest(Path(__file__).resolve().parent / 'plan_costs.py')
+    for name in ('plan_page', 'plan_diagram'):
+        inputs['%s script' % name.replace('_', '-')] = file_digest(Path(__file__).resolve().parent / (name + '.py'))
     inputs['architecture-map script'] = file_digest(Path(__file__).resolve().parent / 'architecture_map.py')
     if map_base:
         inputs['map base'] = file_digest(map_base)
@@ -1162,6 +1040,7 @@ def qualify_summaries(tasks, root_key, *summaries):
         data['board_states'] = qualify(data['board_states'], aliases)
         if 'tasks' in data:
             data['tasks'] = qualify(data['tasks'], aliases)
+            data['notes'] = qualify(data['notes'], aliases)
 
 
 def check_divergence_notes(ws, members=()):
@@ -1277,85 +1156,6 @@ def report_section(ident, heading, title, scope, stamp, method, content, attrs='
         ident, attrs, esc(heading), esc(title), metadata, content)
 
 
-def presentation_overview(summary, ui):
-    """The curated outcomes; a reading aid that never becomes a source of facts or progress."""
-    if not summary or not summary['outcomes']:
-        return ''
-    cards = ''.join('<article class="outcome-card"><span class="outcome-index">%02d</span><h3 class="outcome-title">%s</h3>'
-                    '<p class="outcome-text">%s</p></article>' % (index, esc(item['title']), esc(item['text']))
-                    for index, item in enumerate(summary['outcomes'], 1))
-    return ('<section class="sec" id="overview"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
-            '<div class="outcome-grid">%s</div></section>' % (esc(ui['outcomes']), esc(ui['outcomes_lede']), cards))
-
-
-def task_mark(ident, own, klass=''):
-    """A task id of the technical part: a link when the page details that task."""
-    return '<a%s href="#task-%s">%s</a>' % (klass, esc(ident), esc(ident)) if ident in own else '<span%s>%s</span>' % (klass, esc(ident))
-
-
-def requirements_section(rows, cover, own, focused, ui):
-    cards = []
-    for row in rows:
-        ident = row['id']
-        ownership = cover.get(ident, [])
-        owners = ''.join(task_mark(task, own, ' class="ref"') for task in ownership) or \
-            '<span class="none">%s</span>' % esc(ui['no_task'])
-        fields = (
-            ('behavior', ui['behavior'], row.get('behavior', '')),
-            ('output', ui['output'], row.get('output', '')),
-            ('boundary', ui['boundary'], row.get('boundary', '')),
-            ('alternative', ui['alternative'], row.get('alternative', '')))
-        details = ''.join('<div class="req-field req-%s"><dt>%s</dt><dd>%s</dd></div>' %
-                          (name, esc(label), render_inline(value) if value else '–') for name, label, value in fields)
-        cards.append('<article class="requirement-card%s" id="requirement-%s" data-requirement="%s" data-tasks="%s">'
-                     '<button type="button" class="requirement-id req-toggle" aria-pressed="false" aria-label="%s">%s</button>'
-                     '<p class="req-purpose">%s</p><p class="req-owner"><span class="req-k">%s</span>%s</p>'
-                     '<details class="req-evidence"><summary>%s</summary><dl>%s</dl></details></article>' %
-                     ('' if ownership or focused else ' is-uncovered', esc(ident), esc(ident), esc(' '.join(ownership)),
-                      esc(ui['req_toggle'].format(id=ident)), esc(ident), render_inline(row.get('behavior', '')),
-                      esc(ui['covered_by']), owners, esc(ui['source_details']), details))
-    body = ''.join(cards) if cards else '<p class="empty">%s</p>' % esc(ui['no_requirements'])
-    return ('<section class="sec" id="requirements"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
-            '<div class="requirement-list">%s</div></section>' % (esc(ui['requirements']), esc(ui['requirements_intro']), body))
-
-
-def technical_details(reqs, cover, fields, tasks, decisions, own, focused, ui, extra=()):
-    """Complete source collections in native disclosures, independent of view filters."""
-    coverage = []
-    for ident, (behavior, check) in reqs.items():
-        owners = ', '.join(task_mark(task, own) for task in cover.get(ident, []))
-        ownership = '' if focused else '<div><dt>%s</dt><dd>%s</dd></div>' % (esc(ui['covered_by']), owners or esc(ui['no_task']))
-        coverage.append('<article class="technical-record"><h4 class="mono">%s</h4><dl>'
-                        '<div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd>%s</dd></div>%s</dl></article>' % (
-                            esc(ident), esc(ui['behavior']), render_inline(behavior),
-                            esc(ui['check_lite'] if focused else ui['check']), render_inline(check) if check else '—', ownership))
-    validation = '<p class="technical-validation"><b>%s</b>: %s</p>' % (esc(ui['validation']), esc(fields['validation'])) if focused and fields.get('validation') else ''
-    collections = [(ui['coverage'], ui['technical_coverage_note'], len(reqs),
-                    '<div class="technical-record-grid">%s</div>%s' % (''.join(coverage), validation))]
-    if tasks:
-        records = []
-        for task in tasks:
-            records.append('<article class="technical-record" data-record-task="%s"><h4><a href="#task-%s"><span class="mono">%s</span> · %s</a></h4><dl>'
-                           '<div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd><code>%s</code></dd></div>'
-                           '<div><dt>%s</dt><dd>%s</dd></div></dl></article>' % (
-                               esc(task['id']), esc(task['id']), esc(task['id']), esc(task['title']),
-                               esc(ui['status']), esc(task['status']), esc(ui['brief']), esc(task['brief']),
-                               esc(ui['verification']), render_inline(task['verification']) if task['verification'] else '—'))
-        collections.append((ui['tasks'], ui['technical_tasks_note'], len(tasks), '<div class="technical-record-grid">%s</div>' % ''.join(records)))
-    decision_rows = ''.join('<tr><th scope="row"><a href="#decision-record-%s">%s</a></th><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-        esc(item['id']), esc(item['id']), esc(item['title']), esc(item['state'] or ui['unknown']), esc(item['date'] or ui['unknown'])) for item in decisions)
-    decision_table = ('<div class="tw" tabindex="0" role="region" aria-label="%s"><table><thead><tr><th scope="col">%s</th>'
-                      '<th scope="col">%s</th><th scope="col">%s</th><th scope="col">%s</th></tr></thead><tbody>%s</tbody></table></div>') % (
-                          esc(ui['decisions']), esc(ui['decision']), esc(ui['record_title']), esc(ui['state']), esc(ui['date']), decision_rows)
-    collections.append((ui['decisions'], ui['technical_decisions_note'], len(decisions), decision_table))
-    collections += extra
-    body = ''.join('<details class="technical-collection"><summary><span>%s</span><span class="technical-count">%s</span></summary>'
-                   '<div class="technical-collection-body"><p class="technical-collection-note">%s</p>%s</div></details>' % (
-                       esc(title), esc(ui['technical_count'].format(count=count)), esc(note), content)
-                   for title, note, count, content in collections)
-    return '<div class="technical-content"><h2>%s</h2><p>%s</p>%s</div>' % (esc(ui['technical_title']), esc(ui['technical_note']), body)
-
-
 def run_collections(working, waiting, team, snapshot, scope_label, ui):
     """The run records of the technical part: open sessions, what waits on the owner, the team's obligations and the newest snapshot."""
     listed = lambda rows: '<ul class="status-list">%s</ul>' % ''.join('<li>%s</li>' % row for row in rows)
@@ -1374,44 +1174,6 @@ def run_collections(working, waiting, team, snapshot, scope_label, ui):
     if snapshot:
         found.append((ui['mission_raw_snapshot'], ui['technical_snapshot_note'], 1, '<pre class="snap">%s</pre>' % esc(snapshot)))
     return found
-
-def choices_section(summary, ui):
-    """The curated decisions; empty without them."""
-    story = ['<li class="decision-card"><p class="decision-text">%s</p></li>' % esc(item['text']) for item in summary['decisions']] if summary else []
-    if not story:
-        return ''
-    more = ('<button type="button" class="tool story-more" data-more="%s" data-less="%s" aria-expanded="false" hidden>%s</button>' % (
-        esc(ui['show_all'].format(count=len(story))), esc(ui['show_less']), esc(ui['show_all'].format(count=len(story))))) if len(story) > 6 else ''
-    return ('<section class="sec" id="choices"><header class="sec-head"><h2>%s</h2></header>'
-            '<div class="decision-story-wrap"><ol class="decision-story">%s</ol>%s</div></section>' % (esc(ui['decision_story']), ''.join(story), more))
-
-
-def decisions_section(decisions, ui):
-    records = []
-    for item in decisions:
-        state = item.get('state') or ui['unknown']
-        date = item.get('date') or ui['unknown']
-        body_text = item.get('body', '')
-        raw = render_markdown(body_text) if body_text.strip() else '<p>–</p>'
-        source = ('<details class="decision-source"><summary>%s</summary><pre>%s</pre></details>' %
-                  (esc(ui['raw_record']), esc(body_text))) if body_text.strip() else ''
-        search = esc(' '.join((item.get('id', ''), item.get('title', ''), item.get('state', ''), item.get('date', ''), item.get('body', ''))))
-        records.append('<article class="decision-record" id="decision-record-%s" data-decision-id="%s" data-search="%s">'
-                       '<div class="decision-record-head"><span class="requirement-id">%s</span><time class="decision-date">%s</time>'
-                       '<span class="decision-state">%s</span></div><h4 class="decision-title">%s</h4>'
-                       '<details class="decision-raw"><summary>%s</summary><div>%s</div></details></article>' %
-                       (esc(item['id']), esc(item['id']), search, esc(item['id']), esc(date), esc(state), esc(item.get('title', '') or ui['unknown']),
-                        esc(ui['decision_record']), '<div class="decision-text">%s</div>%s' % (raw, source)))
-    controls = ('<div class="decision-search" hidden><label for="plan-decision-search">%s</label><input type="search" id="plan-decision-search" '
-                'placeholder="%s" autocomplete="off"><button type="button" class="tool" id="plan-decision-clear">%s</button>'
-                '<p id="plan-decision-results" role="status" aria-live="polite">%s</p></div>') % (
-                    esc(ui['search_decisions']), esc(ui['search_placeholder']), esc(ui['clear_search']), esc(ui['search_results']))
-    archive_label = '%s · %s' % (ui['canonical_archive'], ui['decision_count'].format(count=len(decisions)))
-    archive = '<details class="decision-archive"><summary>%s</summary>%s<div class="decision-records" data-empty="%s">%s</div></details>' % (
-        esc(archive_label), controls, esc(ui['unknown']), ''.join(records))
-    return ('<section class="sec" id="decisions"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s</section>' %
-            (esc(ui['decisions']), esc(ui['decisions_intro']), archive))
-
 
 def executive_section(label, content):
     return '<section class="report-section"><h2>%s</h2>%s</section>' % (esc(label), content)
@@ -1666,7 +1428,7 @@ def ruling_state(statuses):
 
 
 def journey_step(title, text, tasks):
-    return dict(title=title, text=text, state=JOURNEY_STATES[ruling_state({t['status'] for t in tasks})])
+    return dict(title=title, text=text, state=JOURNEY_STATES[ruling_state({t['status'] for t in tasks})], tasks=[t['id'] for t in tasks])
 
 
 def journey_steps(tasks, rows, curated, lines, names, stage, children=None, plans=()):
@@ -1792,22 +1554,9 @@ def handoffs(ws):
     return tuple(items(references) for references in handoff_references(ws))
 
 
-@functools.lru_cache()
-def load_costs():
-    """Import the cost module that sits beside this script, writing no bytecode there."""
-    sys.path.append(str(Path(__file__).resolve().parent))
-    before = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True
-    try:
-        import plan_costs
-    finally:
-        sys.dont_write_bytecode = before
-    return plan_costs
-
-
 def read_costs(ws, members):
     """The recorded costs of a plan, or of every member once."""
-    found = load_costs().costs([dict(key=key, usage=read_record(folder, 'resource-usage.md'),
+    found = beside('plan_costs').costs([dict(key=key, usage=read_record(folder, 'resource-usage.md'),
                                      telemetry=read_record(folder, telemetry_name(folder))) for key, folder in members or [('', ws)]])
     return publish(found, repo_root(ws))
 
@@ -1836,28 +1585,6 @@ def cost_list(figures):
 
 def journey_state(step, ui):
     return ui['journey_states'][step['state']]
-
-
-def journey_section(steps, by_milestone, figures, ui):
-    """The road of the plan: what each step left, where the work is and what comes after. Empty without steps."""
-    if not steps:
-        return ''
-    done = sum(1 for step in steps if step['state'] == 'done')
-    lede = counted(ui, 'journey_milestones' if by_milestone else 'journey_steps', len(steps), done=done, total=len(steps))
-    for state in ('now', 'waiting', 'blocked'):
-        titles = [step['title'] for step in steps if step['state'] == state]
-        if titles:
-            lede += ' %s: %s.' % (ui['journey_states'][state], ', '.join(titles))
-    items = [
-        '<li class="step is-%s"><span class="step-mark" aria-hidden="true">%s</span><div><h3>%s <span class="step-state">%s</span></h3>%s</div></li>' % (
-            step['state'], '✓' if step['state'] == 'done' else '', esc(step['title']), esc(journey_state(step, ui)),
-            '<p>%s</p>' % esc(step['text']) if step['text'] else '') for step in steps]
-    first = next((at for at, step in enumerate(steps) if step['state'] != 'done'), len(steps))
-    if len(steps) > JOURNEY_STEPS and first > 1:
-        items[:first] = ['<li class="step is-done"><span class="step-mark" aria-hidden="true">✓</span><details><summary>%s</summary><ol class="journey-steps">%s</ol></details></li>' % (
-            esc(ui['journey_finished'].format(count=first)), ''.join(items[:first]))]
-    return ('<section class="sec journey" id="journey"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
-            '<ol class="journey-steps">%s</ol>%s</section>') % (esc(ui['journey']), esc(lede), ''.join(items), cost_list(figures))
 
 
 def journey_report(steps, more, figures, ui):
@@ -1961,37 +1688,9 @@ def plan_name(folder):
     return public_text(heading.group(1).split('—', 1)[-1].strip(), repo_root(folder))
 
 
-def plan_box(key, folder, relation, done, total, ui, note=''):
-    """The box of one related plan: a link to its view, or a plain box. `note` names a UI text to show in it."""
-    name, href = plan_name(folder), sibling_view(folder)
-    inner = '<span class="sibling-slug">%s</span>%s%s%s' % (
-        esc(name or key), '<span class="sibling-relation">%s</span>' % esc(relation) if relation else '',
-        '<span class="sibling-progress">%s</span>' % esc(counted(ui, 'sibling_progress', total, done=done, total=total)) if total else '',
-        '<span class="sibling-note">%s</span>' % esc(ui[note]) if note else '')
-    if href:
-        return '<li><a class="sibling-plan" data-sibling="%s" href="%s">%s</a></li>' % (esc(key), esc(href), inner)
-    if not note:
-        inner += '<span class="sibling-note">%s</span>' % esc(ui['sibling_no_view'])
-    return '<li><span class="sibling-plan" data-sibling="%s">%s</span></li>' % (esc(key), inner)
-
-
-def plan_boxes(label, boxes):
-    if not boxes:
-        return ''
-    return '<nav class="sibling-plans" aria-label="%s"><p class="sibling-plans-label">%s</p><ul>%s</ul></nav>' % (
-        esc(label), esc(label), ''.join(boxes))
-
-
 def delivery_folders(parent):
     """A parent and its children, whose boards make up the delivery's progress."""
     return [parent] + json_children(parent)
-
-
-def sibling_entry(slug, folders, relation, ui):
-    boards = [sibling_board(folder) for folder in folders]
-    rows = [row for board in boards for row in board or []]
-    note = 'delivery_partial' if len(folders) > 1 and None in boards else ''
-    return plan_box(slug, folders[0], relation, sum(1 for row in rows if row['status'] == 'Complete'), len(rows), ui, note)
 
 
 def publish(value, root):
@@ -2038,12 +1737,6 @@ def recommendation_html(questions, summary, export_summary, tasks, externals, na
         text = next((t['title'] for t in tasks if t['id'] in opened and not blocking.intersection(
             list(t['deps']) + [external_id(*dep) for dep in t.get('sib_deps', [])])), '')
     return executive_section(ui['rep_recommendation'], '<p>%s</p>' % esc(text)) if text else ''
-
-
-def hero_links(ws, ui):
-    href = roadmap_link(ws)
-    back = '<a class="sibling-plan" href="%s">%s</a>' % (esc(href), esc(ui['roadmap_back'])) if href else ''
-    return '<p class="hero-link">%s</p>' % back if back else ''
 
 
 def longest_word(text):
@@ -2117,389 +1810,8 @@ def stages_of(ids, deps):
     return stage
 
 
-def reduce_edges(ids, deps):
-    above = {}
-
-    def ancestors(i):
-        if i not in above:
-            found = set()
-            for d in deps[i]:
-                found |= {d} | ancestors(d)
-            above[i] = found
-        return above[i]
-
-    return [(d, i) for i in ids for d in sorted(deps[i]) if not any(d in ancestors(o) for o in deps[i] if o != d)]
 
 
-WORK_LIMIT = 600000
-
-
-def crossings(order, by_column, spent=None):
-    total = 0
-    for column in range(len(order) - 1):
-        pos = {n: k for k, n in enumerate(order[column + 1])}
-        left = {n: k for k, n in enumerate(order[column])}
-        pairs = [(left[a], pos[b]) for a, b in by_column[column]]
-        if spent is not None:
-            spent[0] += len(pairs) * len(pairs) // 2 + len(pairs)
-        for i in range(len(pairs)):
-            for j in range(i + 1, len(pairs)):
-                if (pairs[i][0] - pairs[j][0]) * (pairs[i][1] - pairs[j][1]) < 0:
-                    total += 1
-    return total
-
-
-def layered(ids, stage, edges):
-    """Split long edges with waypoints so every link joins adjacent stages, then order each stage to cut crossings."""
-    last = max(stage.values())
-    order = [[] for _ in range(last + 1)]
-    for i in ids:
-        order[stage[i]].append(i)
-    links, chains = [], {}
-    for a, b in edges:
-        chain = [a] + ['%s>%s@%d' % (a, b, s) for s in range(stage[a] + 1, stage[b])] + [b]
-        chains[(a, b)] = chain
-        for s in range(stage[a] + 1, stage[b]):
-            order[s].append(chain[s - stage[a]])
-        links += list(zip(chain, chain[1:]))
-    column_of = {n: c for c, col in enumerate(order) for n in col}
-    by_column = [[] for _ in order]
-    for a, b in links:
-        by_column[column_of[a]].append((a, b))
-    up, down = {}, {}
-    for a, b in links:
-        down.setdefault(a, []).append(b)
-        up.setdefault(b, []).append(a)
-    spent = [0]
-
-    def improve(start):
-        order = [list(c) for c in start]
-        best, best_score = [list(c) for c in order], crossings(order, by_column, spent)
-        for sweep in range(24):
-            if spent[0] > WORK_LIMIT:
-                break
-            columns = range(1, len(order)) if sweep % 2 == 0 else range(len(order) - 2, -1, -1)
-            for c in columns:
-                ref = order[c - 1 if sweep % 2 == 0 else c + 1]
-                where = {n: k for k, n in enumerate(ref)}
-                near = up if sweep % 2 == 0 else down
-                keep = {n: k for k, n in enumerate(order[c])}
-                order[c].sort(key=lambda n: (sum(where[m] for m in near.get(n, []) if m in where) / len(near[n])
-                                            if any(m in where for m in near.get(n, [])) else keep[n], keep[n]))
-            score = crossings(order, by_column, spent)
-            if score < best_score:
-                best, best_score = [list(c) for c in order], score
-        order, better = best, True
-        while better and best_score and spent[0] <= WORK_LIMIT:
-            better = False
-            for c in range(len(order)):
-                for k in range(len(order[c]) - 1):
-                    if spent[0] > WORK_LIMIT:
-                        break
-                    order[c][k], order[c][k + 1] = order[c][k + 1], order[c][k]
-                    score = crossings(order, by_column, spent)
-                    if score < best_score:
-                        best_score, better = score, True
-                    else:
-                        order[c][k], order[c][k + 1] = order[c][k + 1], order[c][k]
-        return order, best_score
-
-    results = [improve(order), improve([list(reversed(c)) for c in order])]
-    best, score = min(results, key=lambda r: r[1])
-    return best, chains, score
-
-
-def wrap(text, width=27, lines=2):
-    words, out, line = text.split(), [], ''
-    for word in words:
-        while len(word) > width:
-            if line:
-                out.append(line)
-                line = ''
-            out.append(word[:width])
-            word = word[width:]
-        if len(line) + len(word) + (1 if line else 0) <= width:
-            line = (line + ' ' + word).strip()
-        else:
-            out.append(line)
-            line = word
-    if line:
-        out.append(line)
-    if len(out) > lines:
-        out = out[:lines]
-        out[-1] = out[-1][:width - 1].rstrip() + '…'
-    return out or ['']
-
-
-def isotonic(values):
-    """The non-decreasing sequence closest to values in squared distance (pool adjacent violators)."""
-    blocks = []
-    for value in values:
-        blocks.append([value, 1])
-        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
-            total, count = blocks.pop()
-            blocks[-1][0] += total
-            blocks[-1][1] += count
-    out = []
-    for total, count in blocks:
-        out += [total / count] * count
-    return out
-
-
-def rounded_path(points, radius=7):
-    """An orthogonal polyline as a path whose corners turn on short quadratic curves."""
-    pts = [points[0]]
-    for p in points[1:]:
-        if abs(p[0] - pts[-1][0]) > 0.01 or abs(p[1] - pts[-1][1]) > 0.01:
-            pts.append(p)
-    clean = [pts[0]]
-    for k in range(1, len(pts) - 1):
-        a, b, c = clean[-1], pts[k], pts[k + 1]
-        if (abs(a[0] - b[0]) < 0.01 and abs(b[0] - c[0]) < 0.01) or (abs(a[1] - b[1]) < 0.01 and abs(b[1] - c[1]) < 0.01):
-            continue
-        clean.append(b)
-    if len(pts) > 1:
-        clean.append(pts[-1])
-
-    def toward(p, q, dist):
-        length = abs(q[0] - p[0]) + abs(q[1] - p[1])
-        return (p[0] + (q[0] - p[0]) * dist / length, p[1] + (q[1] - p[1]) * dist / length) if length else p
-
-    d = 'M%.1f %.1f' % clean[0]
-    for k in range(1, len(clean) - 1):
-        a, b, c = clean[k - 1], clean[k], clean[k + 1]
-        r = min(radius, (abs(b[0] - a[0]) + abs(b[1] - a[1])) / 2, (abs(c[0] - b[0]) + abs(c[1] - b[1])) / 2)
-        enter, leave = toward(b, a, r), toward(b, c, r)
-        d += ' L%.1f %.1f Q%.1f %.1f %.1f %.1f' % (enter[0], enter[1], b[0], b[1], leave[0], leave[1])
-    if len(clean) > 1:
-        d += ' L%.1f %.1f' % clean[-1]
-    return d
-
-
-def status_glyph(klass, x, y, size=10):
-    """The state mark used across the page: filled when complete, half filled when active, open otherwise."""
-    frame = '<rect class="glyph-frame" x="%.1f" y="%.1f" width="%d" height="%d"/>' % (x, y, size, size)
-    if klass == 'done':
-        return frame + '<rect class="glyph-fill" x="%.1f" y="%.1f" width="%d" height="%d"/>' % (x, y, size, size)
-    if klass == 'prog':
-        return frame + '<rect class="glyph-fill" x="%.1f" y="%.1f" width="%.1f" height="%d"/>' % (x, y, size / 2, size)
-    if klass in ('block', 'wait'):
-        return frame + '<rect class="glyph-fill" x="%.1f" y="%.1f" width="%.1f" height="%.1f"/>' % (x + size * .3, y + size * .3, size * .4, size * .4)
-    return frame
-
-
-def choose_layout(ids, stage, edges):
-    """Keep the earliest stages, or pull sources toward the work that needs them, whichever crosses fewer arrows."""
-    kids = {i: [b for a, b in edges if a == i] for i in ids}
-    late = {}
-
-    def latest(i):
-        if i not in late:
-            late[i] = min(latest(k) for k in kids[i]) - 1 if kids[i] else (max(stage.values()) if stage[i] else 0)
-        return late[i]
-
-    options = []
-    for columns in (stage, {i: latest(i) for i in ids}):
-        kept, bundles = fan_in(ids, columns, edges)
-        options.append((columns, layered(ids, columns, kept), bundles))
-    chosen, (order, chains, _), bundles = min(options, key=lambda o: o[1][2])
-    return chosen, order, chains, bundles
-
-
-BUNDLE_MIN = 4
-
-
-def fan_in(ids, columns, edges):
-    """Bundle the arrows into one task from one column when there are at least BUNDLE_MIN of them and they come from at
-    least half of that column's boxes: one representative arrow, the middle source in task order, stays for the layout.
-    Returns the kept edges and the bundles, each with its target, its sources in task order and that representative."""
-    rank = {i: k for k, i in enumerate(ids)}
-    size = {}
-    for i in ids:
-        size[columns[i]] = size.get(columns[i], 0) + 1
-    groups = {}
-    for a, b in edges:
-        groups.setdefault((b, columns[a]), []).append(a)
-    bundles, dropped = [], set()
-    for (b, column), sources in groups.items():
-        if len(sources) >= BUNDLE_MIN and 2 * len(sources) >= size[column]:
-            sources = sorted(sources, key=rank.get)
-            rep = sources[len(sources) // 2]
-            bundles.append(dict(to=b, sources=sources, rep=rep))
-            dropped |= {(a, b) for a in sources if a != rep}
-    return [e for e in edges if e not in dropped], bundles
-
-
-def graph_svg(tasks, layout, live, ui):
-    """Stage columns read left to right. Boxes settle beside the work they connect to, an arrow that skips a stage
-    passes through the stages between its ends, and each arrow turns in the gutter after its source on a rail
-    shared only by arrows of that source, so the picture keeps few bends and few crossings."""
-    title = {t['id']: t['title'] for t in tasks}
-    state = {t['id']: t['status'] for t in tasks}
-    # The box of a child plan counts as work of this plan; another plan's task does not.
-    local = {t['id'] for t in tasks if not t.get('external') or 'total' in t}
-    _, order, chains = layout
-    node_w, dummy_h, gap_node, gap_dummy, head, pad = 192, 8, 18, 8, 64, 24
-    lines_of = {t['id']: wrap(t['title'], 23, 3) for t in tasks}
-    node_h = 40 + 17 * max(len(lines) for lines in lines_of.values())
-    size = lambda n: node_h if n in title else dummy_h
-    gap = lambda a, b: gap_node if (a in title or b in title) else gap_dummy
-    left, right = {}, {}
-    for chain in chains.values():
-        for u, v in zip(chain, chain[1:]):
-            right.setdefault(u, []).append(v)
-            left.setdefault(v, []).append(u)
-
-    def offsets(col):
-        found = [0]
-        for above, below in zip(col, col[1:]):
-            found.append(found[-1] + size(above) + gap(above, below))
-        return found
-
-    top = {n: y for col in order for n, y in zip(col, offsets(col))}
-    center = lambda n: top[n] + size(n) / 2
-
-    def settle(col, wants):
-        places = offsets(col)
-        fitted = isotonic([wants.get(n, center(n)) - size(n) / 2 - place for n, place in zip(col, places)])
-        for n, moved, place in zip(col, fitted, places):
-            top[n] = moved + place
-
-    def wants_from(col, sides):
-        found = {}
-        for n in col:
-            near = sorted(center(m) for side in sides for m in side.get(n, []))
-            if near:
-                mid = len(near) // 2
-                found[n] = near[mid] if len(near) % 2 else (near[mid - 1] + near[mid]) / 2
-        return found
-
-    for _ in range(6):
-        for col in order[1:]:
-            settle(col, wants_from(col, (left,)))
-        for col in reversed(order[:-1]):
-            settle(col, wants_from(col, (right,)))
-    for col in order:
-        settle(col, wants_from(col, (left, right)))
-    position = {n: (c, k) for c, col in enumerate(order) for k, n in enumerate(col)}
-
-    def fits(n, y):
-        c, k = position[n]
-        col = order[c]
-        if k > 0 and y < top[col[k - 1]] + size(col[k - 1]) + gap(col[k - 1], n):
-            return False
-        return not (k + 1 < len(col) and y + size(n) + gap(n, col[k + 1]) > top[col[k + 1]])
-
-    for chain in sorted(chains.values(), key=len, reverse=True):
-        inner = chain[1:-1]
-        for anchor in ((center(chain[0]), center(chain[-1]), center(inner[0])) if inner else ()):
-            if all(fits(n, anchor - dummy_h / 2) for n in inner):
-                for n in inner:
-                    top[n] = anchor - dummy_h / 2
-                break
-    low = min(top.values())
-    for n in top:
-        top[n] += head + pad - low
-    height = max(top[n] + size(n) for n in top) + pad
-    column_of = {n: c for c, col in enumerate(order) for n in col}
-    outgoing, incoming = {}, {}
-    for chain in chains.values():
-        for u, v in zip(chain, chain[1:]):
-            outgoing.setdefault(u, []).append(v)
-            incoming.setdefault(v, []).append(u)
-
-    def port(n, other, leaving):
-        """A single-link side meets the other end level when the box allows it; shared sides use the middle."""
-        own = outgoing.get(n, []) if leaving else incoming.get(n, [])
-        if n in title and len(own) == 1 and len((incoming if leaving else outgoing).get(other, [])) <= 1:
-            wanted = center(other) if other not in title else top[other] + node_h / 2
-            if top[n] + 14 <= wanted <= top[n] + node_h - 14:
-                return wanted
-        return center(n)
-
-    turn = lambda y1, y2: 'down' if round(y2 - y1) > 0 else 'up' if round(y2 - y1) < 0 else ''
-    ends = {}
-    for chain in chains.values():
-        for u, v in zip(chain, chain[1:]):
-            y1 = port(u, v, True)
-            y2 = port(v, u, False)
-            if u in title and v in title and not turn(y1, center(v)):
-                y2 = y1
-            ends[(u, v)] = (y1, y2)
-    gutters = {}
-    for (u, v), (y1, y2) in ends.items():
-        if turn(y1, y2):
-            gutters.setdefault(column_of[u], {}).setdefault((u, y1, turn(y1, y2)), []).append(y2)
-    widths, xs = [], [pad]
-    for c in range(len(order) - 1):
-        rails = len(gutters.get(c, {}))
-        widths.append(max(62, (rails + 1) * max(3, 264 / max(rails, 24))))
-        xs.append(xs[-1] + node_w + widths[-1])
-    width = xs[-1] + node_w + pad
-    rail_x = {}
-    for c, groups in gutters.items():
-        ups = sorted((key for key in groups if key[2] == 'up'), key=lambda key: (key[1], min(groups[key])))
-        downs = sorted((key for key in groups if key[2] == 'down'), key=lambda key: (-key[1], -max(groups[key])))
-        ordered = ups + downs
-        for k, key in enumerate(ordered):
-            rail_x[(c, key)] = xs[c] + node_w + (k + 1) * widths[c] / (len(ordered) + 1)
-    out = ['<svg class="flow-svg" viewBox="0 0 %d %d" width="%d" height="%d" role="group" aria-label="%s">'
-           '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
-           '<path class="arrowhead" d="M 0 0.6 L 8 4 L 0 7.4 z"/></marker><marker id="arrow-up" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
-           '<path class="arrowhead-up" d="M 0 0.6 L 8 4 L 0 7.4 z"/></marker><marker id="arrow-down" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
-           '<path class="arrowhead-down" d="M 0 0.6 L 8 4 L 0 7.4 z"/></marker></defs>' % (width, height, width, height, esc(ui['graph']))]
-    for c, col in enumerate(order):
-        done = sum(1 for n in col if n in local and state[n] == 'Complete')
-        count = sum(1 for n in col if n in local)
-        out.append('<g class="stage" data-stage="%d"><rect class="band" x="%.1f" y="0" width="%d" height="%d"/>'
-                   '<text class="band-h" x="%.1f" y="27">%s</text><text class="band-c" x="%.1f" y="45">%s</text></g>' % (
-                       c + 1, xs[c] - 12, node_w + 24, height, xs[c], esc(ui['stage'].format(n=c + 1)), xs[c],
-                       esc(ui['stage_count'].format(done=done, total=count))))
-    for (a, b), chain in chains.items():
-        y_start = ends[(chain[0], chain[1])][0]
-        points = [(xs[column_of[a]] + node_w, y_start)]
-        for u, v in zip(chain, chain[1:]):
-            y1, y2 = ends[(u, v)]
-            c = column_of[u]
-            if turn(y1, y2):
-                rx = rail_x[(c, (u, y1, turn(y1, y2)))]
-                points += [(rx, y1), (rx, y2)]
-            if v in title:
-                points.append((xs[column_of[v]], y2))
-            else:
-                points += [(xs[column_of[v]], y2), (xs[column_of[v]] + node_w, y2)]
-        out.append('<path class="edge %s" data-from="%s" data-to="%s" d="%s" marker-end="url(#arrow)"/>' % (
-            'met' if state[a] == 'Complete' else 'open', a, b, rounded_path(points)))
-    for t in tasks:
-        n = t['id']
-        x, y = xs[column_of[n]], top[n]
-        klass = STATE_CLASS.get(t['status'], 'draft')
-        lines = lines_of[n]
-        text = ''.join('<tspan x="%.1f" dy="%d">%s</tspan>' % (x + 14, 0 if k == 0 else 17, esc(line)) for k, line in enumerate(lines))
-        if t.get('external'):
-            child = 'total' in t
-            kicker = ui['node_plan'].format(done=t['done'], total=t['total']) if child else t['slug']
-            label = '%s · %s · %s' % (kicker, t['title'], ui['states'].get(t['status'], t['status']))
-            node = ('<g class="xnode%s s-%s" role="img" aria-label="%s"><title>%s</title><rect class="node-box" x="%.1f" y="%.1f" width="%d" height="%d"/>%s'
-                    '<text class="nid" x="%.1f" y="%.1f">%s</text><text class="nt" x="%.1f" y="%.1f">%s</text></g>' % (
-                        ' is-plan' if child else '', klass, esc(label), esc(label), x, y, node_w, node_h,
-                        '<g class="glyph">%s</g>' % status_glyph(klass, x + node_w - 24, y + 14) if child else '', x + 14, y + 24, esc(kicker),
-                        x + 14, y + 45, text))
-            if t.get('href'):
-                node = '<a class="xnode-link" href="%s" data-sibling="%s">%s</a>' % (esc(t['href']), esc(t['slug']), node)
-            out.append(node)
-            continue
-        shown = ui['states'].get(t['status'], t['status'])
-        label = '%s · %s' % (t['title'], shown)
-        out.append('<g class="node s-%s" data-task="%s" data-status="%s"%s tabindex="0" role="button" aria-label="%s"><title>%s</title>'
-                   '<rect class="node-box" x="%.1f" y="%.1f" width="%d" height="%d"/><g class="glyph">%s</g>'
-                   '<text class="nid" x="%.1f" y="%.1f">%s</text><text class="nt" x="%.1f" y="%.1f">%s</text></g>' % (
-                       klass, n, esc(t['status']), ' data-live="true"' if n in live else '', esc(label), esc(label),
-                       x, y, node_w, node_h, status_glyph(klass, x + node_w - 24, y + 14) +
-                       ('<circle class="live-dot" cx="%.1f" cy="%.1f" r="4"/>' % (x + node_w - 40, y + 19) if n in live else ''),
-                       x + 14, y + 24, esc(shown), x + 14, y + 45, text))
-    out.append('</svg>')
-    return ''.join(out)
 
 
 def graph_nodes(tasks, externals=()):
@@ -2509,45 +1821,6 @@ def graph_nodes(tasks, externals=()):
         refs = [external_id(slug, ref) for slug, ref in t.get('sib_deps', [])]
         nodes.append(dict(t, deps=list(dict.fromkeys(list(t['deps']) + refs))))
     return nodes, {n['id']: n['deps'] for n in nodes}
-
-
-def stage_list(tasks, stage, edges, ui, externals=(), critical=()):
-    """The same stages as a reading list: each task with what it needs, for narrow screens and readers without the picture."""
-    by_stage = {}
-    for t in tasks:
-        by_stage.setdefault(stage[t['id']], []).append(t)
-    titles = {n['id']: n['title'] for n in list(externals) + list(tasks)}
-    needs = {t['id']: [titles[i] for i in sorted(t['deps'], key=lambda i: int(i.rsplit('-', 1)[1]))]
-             + [titles[external_id(*dep)] for dep in t.get('sib_deps', [])] for t in tasks}
-    links = {e['id']: e['href'] for e in externals if e.get('href')}
-    groups = []
-    for number in sorted(by_stage):
-        listed = by_stage[number]
-        done = sum(1 for t in listed if t['status'] == 'Complete')
-        rows = []
-        for t in listed:
-            klass = STATE_CLASS.get(t['status'], 'draft')
-            need = ', '.join('<span class="nb">%s</span>' % esc(i) for i in needs[t['id']]) or esc(ui['nothing'])
-            mark = '<span class="stage-task-crit">%s</span>' % esc(ui['critical_mark']) if t['id'] in critical else ''
-            rows.append('<li><a class="stage-task s-%s" href="#task-%s" data-task="%s"%s><span class="glyph g-%s" aria-hidden="true"></span>'
-                        '<span class="stage-task-title">%s</span>'
-                        '<span class="stage-task-state">%s</span>%s<span class="stage-task-needs">%s: %s</span></a></li>' % (
-                            klass, t['id'], t['id'], ' data-critical="true"' if t['id'] in critical else '', klass, esc(t['title']),
-                            esc(ui['states'].get(t['status'], t['status'])), mark, esc(ui['needs']), need))
-            for slug, ref in t.get('sib_deps', []):
-                href = links.get(external_id(slug, ref))
-                if href:
-                    rows[-1] = rows[-1][:-len('</li>')] + '<a class="stage-sibling" href="%s" data-sibling="%s">%s</a></li>' % (
-                        esc(href), esc(slug), esc(ui['sibling_open'].format(ref=titles[external_id(slug, ref)])))
-        groups.append('<li class="stage-group"><p class="stage-head"><span>%s</span><span>%s</span></p><ol>%s</ol></li>' % (
-            esc(ui['stage'].format(n=number + 1)), esc(ui['stage_count'].format(done=done, total=len(listed))), ''.join(rows)))
-    return '<ol class="stage-list" aria-label="%s">%s</ol>' % (esc(ui['stage_list']), ''.join(groups))
-
-
-def graph_none_section(ui):
-    """The graph section of a Focused plan, which has no task board."""
-    return ('<section class="sec flow" id="graph"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header></section>' % (
-        esc(ui['graph']), esc(ui['graph_none'])))
 
 
 MERMAID_LABEL_ESCAPES = (('#', '#35;'), ('"', '#quot;'), ('<', '#lt;'), ('>', '#gt;'), ('|', '#124;'), ('`', '#96;'))
@@ -2645,104 +1918,11 @@ def mermaid_architecture(groups, comps, shown, rels, added, changed):
     return '\n'.join(lines + [classes[klass] for klass in ('added', 'changed') if klass in used])
 
 
-def mermaid_tools(element, file_name, ui):
-    """The Mermaid group beside a diagram's zoom tools: copy and download its text element."""
-    return ('<div class="mermaid-tools" role="group" aria-label="%s" data-copied="%s" data-select="%s" data-downloaded="%s">'
-            '<button type="button" class="tool" data-mermaid-copy="%s">%s</button>'
-            '<button type="button" class="tool" data-mermaid-download="%s" data-file="%s">%s</button>'
-            '<p class="mermaid-status" role="status"></p></div>') % (
-        esc(ui['mermaid']), esc(ui['mermaid_copied']), esc(ui['mermaid_select']), esc(ui['mermaid_downloaded']),
-        element, esc(ui['mermaid_copy']), element, file_name, esc(ui['mermaid_download']))
-
-
 def mermaid_element(element, text):
     """The text element that holds one diagram's Mermaid text for the copy and download controls."""
     return '<script type="text/plain" id="%s">%s</script>' % (element, text)
 
 
-LARGE_PLAN = 40
-READABLE_SCALE = 0.91
-
-
-def handoff_strip(title, received, delivered, ui):
-    """What a child plan receives and to whom it delivers, beside the plan itself; '' for a plan with neither."""
-    if not received and not delivered:
-        return ''
-
-    def side(name, found):
-        items = ''.join('<li>%s<span>%s · %s</span></li>' % (
-            '<a href="%s">%s</a>' % (esc(e['href']), esc(e['title'])) if e['href'] else '<b>%s</b>' % esc(e['title']),
-            esc(e['plan']), esc(ui['states'].get(e['status'], e['status']))) for e in found)
-        return '<div class="handoff-side"><h3>%s</h3>%s</div>' % (
-            esc(ui['handoff_' + name]), '<ul>%s</ul>' % items if items else '<p>%s</p>' % esc(ui['handoff_%s_nothing' % name]))
-    return '<div class="handoff">%s<div class="handoff-self"><h3>%s</h3><p>%s</p></div>%s</div>' % (
-        side('in', received), esc(ui['handoff_self']), esc(title), side('out', delivered))
-
-
-def strip_section(strip, ui):
-    """The flow of a child plan with one task: the strip says it all, so there is no graph."""
-    return ('<section class="sec flow" id="graph"><header class="sec-head"><h2>%s</h2></header>%s</section>') % (esc(ui['graph']), strip)
-
-
-def graph_section(tasks, present, stage, live, ui, externals=(), strip=''):
-    """The graph section of a Full plan: legend, canvas, inspector, flow toggle and the stage list. Above LARGE_PLAN tasks
-    the stage list shows first and the diagram opens on request. The canvas carries the critical path and the fan-in
-    bundles, which the page's script draws on the picture; without script the stage list and the task cards still list
-    every dependency."""
-    nodes, deps = graph_nodes(tasks, externals)
-    ids = [n['id'] for n in nodes]
-    edges = reduce_edges(ids, deps)
-    layout = choose_layout(ids, stage, edges)
-    critical = critical_path(tasks)
-    large = len(tasks) > LARGE_PLAN
-    legend = ''.join('<li><span class="glyph g-%s" aria-hidden="true"></span>%s</li>' % (
-        STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s))) for s in present)
-    legend += '<li><span class="line-mark met" aria-hidden="true"></span>%s</li><li><span class="line-mark open" aria-hidden="true"></span>%s</li>' % (
-        esc(ui['legend_met']), esc(ui['legend_open']))
-    return (
-        '<section class="sec flow" id="graph"%s><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p>%s</header>%s'
-        '<div class="canvas-bar"><ul class="legend" aria-label="%s">%s</ul><div class="canvas-tools">'
-        '<button type="button" class="tool" id="clear-trace" hidden>%s</button><div class="zoom" role="group" aria-label="%s">'
-        '<button type="button" class="tool" data-zoom="out" aria-label="%s">−</button><output class="zoom-level">100%%</output>'
-        '<button type="button" class="tool" data-zoom="in" aria-label="%s">+</button><button type="button" class="tool" data-zoom="fit">%s</button></div>%s</div></div>%s'
-        '<div class="flow-stage"><div class="map"><div class="gscroll canvas" tabindex="-1" data-readable="%s" data-critical="%s" data-bundles="%s" '
-        'data-bundle-label="%s" role="region" aria-label="%s">%s</div></div>'
-        '<aside class="inspector" id="flow-inspector" aria-live="polite" data-open="%s"><p class="inspector-empty">%s</p><div class="inspector-body" hidden></div></aside></div>'
-        '<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="%s" data-hide="%s"%s>%s</button>'
-        '%s<p class="flow-note">%s %s</p></section>') % (
-        ' data-large="true"' if large else '', esc(ui['graph']), esc(ui['graph_note']),
-        '<p class="flow-large">%s</p>' % esc(ui['graph_large'].format(count=len(tasks))) if large else '', strip,
-        esc(ui['legend']), legend, esc(ui['clear']), esc(ui['zoom']), esc(ui['zoom_out']),
-        esc(ui['zoom_in']), esc(ui['fit']), mermaid_tools('plan-view-mermaid-tasks', 'tasks.mmd', ui), mermaid_element('plan-view-mermaid-tasks', mermaid_tasks(tasks, externals)),
-        READABLE_SCALE, ' '.join(critical), esc(json.dumps(layout[3], separators=(',', ':'))), esc(ui['bundle']), esc(ui['graph']),
-        graph_svg(nodes, layout[:3], live, ui), esc(ui['inspector_open']), esc(ui['inspector_empty']),
-        esc(ui['show_diagram']), esc(ui['hide_diagram']), '' if large else ' hidden', esc(ui['show_diagram']),
-        stage_list(tasks, layout[0], edges, ui, externals, critical), esc(ui['graph_reduced']), esc(ui['stage_note']))
-
-
-def critical_path(tasks):
-    """The longest chain of unfinished tasks, each needing the one before, that ends at an unfinished task no unfinished
-    task needs; a tie goes to the earlier task in task order, at the end and at each step back. Empty when every task
-    is complete."""
-    open_ids = [t['id'] for t in sorted(tasks, key=task_order) if t['status'] != 'Complete']
-    rank = {i: k for k, i in enumerate(open_ids)}
-    needs = {t['id']: sorted((d for d in t['deps'] if d in rank), key=rank.get) for t in tasks if t['id'] in rank}
-    longest = {}
-
-    def chain(i):
-        if i not in longest:
-            longest[i] = max((chain(d) for d in needs[i]), key=len, default=[]) + [i]
-        return longest[i]
-
-    needed = {d for i in open_ids for d in needs[i]}
-    return max((chain(i) for i in open_ids if i not in needed), key=len, default=[])
-
-
-def load_map_recipe(template_path):
-    """Import the architecture-map script that sits beside this script; return its namespace."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import architecture_map
-    return vars(architecture_map)
 
 
 URL_PATH_SAFE = frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/')
@@ -2781,12 +1961,15 @@ def load_summary(ws):
                     title, text = _summary_text(item.get('title')), _summary_text(item.get('text'))
                     if title and text:
                         outcomes.append(dict(title=title, text=text))
-        tasks = {}
+        tasks, notes = {}, {}
         raw_tasks = data.get('tasks', {})
         if isinstance(raw_tasks, dict):
             for ident, text in raw_tasks.items():
-                if re.fullmatch(r'(?:[^:\s]+:)?T-\d+', ident) and _summary_text(text):
-                    tasks[ident] = _summary_text(text)
+                said = text if isinstance(text, dict) else dict(text=text)
+                if re.fullmatch(r'(?:[^:\s]+:)?T-\d+', ident):
+                    if _summary_text(said.get('text')):
+                        tasks[ident] = _summary_text(said.get('text'))
+                    notes[ident] = dict(changed=_summary_text(said.get('changed')), limit=_summary_text(said.get('limit')))
         milestones = {}
         raw_milestones = data.get('milestones', {})
         if isinstance(raw_milestones, dict):
@@ -2807,12 +1990,29 @@ def load_summary(ws):
                     continue
                 text, date = _summary_text(item.get('text')), _summary_text(item.get('date'))
                 if text:
-                    curated.append(dict(text=text, date=date))
-        return dict(title=_summary_text(data.get('title')), kicker=_summary_text(data.get('kicker')),
+                    curated.append(dict(text=text, date=date, why=_summary_text(item.get('why')), group=_summary_text(item.get('group'))))
+        return dict(title=_summary_text(data.get('title')),
                     objective=_summary_text(data.get('objective')), outcomes=outcomes, tasks=tasks, milestones=milestones,
-                    now=_summary_text(data.get('now')), next=next_items, owner=owner_items, decisions=curated,
+                    now=_summary_text(data.get('now')), next=next_items, owner=owner_items, decisions=curated, notes=notes,
+                    findings=_summary_findings(data.get('findings')), limits=_export_pairs(data.get('limits')), map=_summary_map(data.get('map')),
                     as_of=_summary_text(data.get('as_of')), board_states=_board_states(data.get('board_states')))
     return None
+
+
+def _summary_findings(value):
+    """What went wrong: title, text and what changed because of it."""
+    items = [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+    found = [dict(title=_summary_text(item.get('title')), text=_summary_text(item.get('text')), changed=_summary_text(item.get('changed'))) for item in items]
+    return [item for item in found if item['title'] and item['text']]
+
+
+def _summary_map(value):
+    """The words of the architecture map in the page's language: areas, components and relation words."""
+    value = value if isinstance(value, dict) else {}
+    words = {name: value.get(name) if isinstance(value.get(name), dict) else {} for name in ('areas', 'components', 'relations')}
+    plain = lambda found: {key: _summary_text(text) for key, text in found.items() if _summary_text(text)}
+    return dict(areas=plain(words['areas']), relations=plain(words['relations']),
+                components={key: plain(item) for key, item in words['components'].items() if isinstance(item, dict)})
 
 
 def _board_states(value):
@@ -2991,7 +2191,7 @@ def export_prose_notes(ws):
     return found + summary_key_notes(ws) + prose_count_notes(ws)
 
 
-SUMMARY_KEYS = {'': frozenset('schema title kicker objective outcomes tasks milestones now next you decisions as_of board_states'.split())}
+SUMMARY_KEYS = {'': frozenset('schema title kicker objective outcomes tasks milestones now next you decisions findings limits map as_of board_states'.split())}
 EXPORT_SUMMARY_KEYS = {'': frozenset('schema title kicker context purpose combined plan progress authority'.split()),
                        'plan': frozenset('themes scope roadmap key_choices'.split()), 'plan.scope': frozenset(('included', 'deferred')),
                        'progress': frozenset('meaning achievements open_work current_dependency next evidence'.split()),
@@ -3068,28 +2268,6 @@ def prose_count_notes(ws):
     return lines
 
 
-def rel3(rel):
-    return (rel[0], rel[1], rel[2] if len(rel) > 2 else '')
-
-
-def arch_marks(changes):
-    marks = {}
-    for change in changes:
-        mark = marks.setdefault(change['id'], dict(op='change', tasks=[], states=[], lines=[]))
-        if change['op'] == 'add':
-            mark['op'] = 'add'
-        mark['tasks'].append(change['task'])
-        mark['states'].append(change['state'])
-        if change.get('text'):
-            mark['lines'].append((change['task'], change['text']))
-    return marks
-
-
-def task_refs(ids):
-    """Task ids joined by commas, each in its own span that never breaks inside the id."""
-    return ', '.join('<span class="tid">%s</span>' % esc(ident) for ident in ids)
-
-
 def first_descriptions(later, changes):
     """Give each component that several delta entries touch the title and the text of the first entry that sets each
     field, so a later task never replaces its description, and return one build note per component whose entries
@@ -3111,545 +2289,6 @@ def first_descriptions(later, changes):
             notes.append('note: the map delta gives component %s different titles, and the page shows the first: %s' % (
                 cid, ', '.join('"%s" (%s)' % pair for pair in titles)))
     return notes
-
-
-def arch_badges(cid, marks, stale_ids, ui):
-    out = []
-    if cid in marks:
-        out.append('<span class="abadge %s">%s</span>' % (marks[cid]['op'], esc(ui['a_new'] if marks[cid]['op'] == 'add' else ui['a_change'])))
-        out.append('<span class="abadge plain">%s</span>' % task_refs(sorted(set(marks[cid]['tasks']))))
-        out.append('<span class="abadge plain">%s</span>' % esc(ui['a_planned'] if 'planned' in marks[cid]['states'] else ui['a_done']))
-    if cid in stale_ids:
-        out.append('<span class="abadge old">%s</span>' % esc(ui['a_stale']))
-    return ''.join(out)
-
-
-def arch_attrs(cid, rels, marks, stale_ids):
-    related = sorted({b if a == cid else a for a, b, _ in rels if cid in (a, b)})
-    relation_types = [dict(**{'from': a, 'to': b, 'label': label}) for a, b, label in rels if cid in (a, b)]
-    return 'data-cid="%s" data-rel="%s" data-rel-types="%s"%s%s' % (
-        esc(cid), esc(json.dumps(related)), esc(json.dumps(relation_types, ensure_ascii=False, separators=(',', ':'))),
-        ' data-change="%s"' % marks[cid]['op'] if cid in marks else '',
-        ' data-stale="true"' if cid in stale_ids else '')
-
-
-def arch_component_kind(comp):
-    """Describe the recorded artifact format; do not infer an unrecorded runtime role."""
-    sources = comp.get('sources', [])
-    title = comp.get('title', '').lower()
-    if sources and all('/guides/' in source and source.endswith('.md') for source in sources):
-        return 'guide'
-    if sources and all('.tmpl.md' in source for source in sources):
-        return 'template'
-    if sources and all(source.endswith('.md') for source in sources):
-        return 'document'
-    if sources and all(source.endswith('.py') for source in sources):
-        return 'tool'
-    if sources and all(source.endswith('.json') for source in sources):
-        return 'data'
-    if sources and all(source.endswith(('.yml', '.yaml')) for source in sources):
-        return 'workflow'
-    if sources and all(source.endswith('/') for source in sources):
-        return 'package'
-    if sources:
-        return 'mixed'
-    if 'capability' in title or 'capacidad' in title:
-        return 'capability'
-    if 'page' in title or 'view' in title or 'página' in title or 'vista' in title:
-        return 'page'
-    return 'component'
-
-
-def change_lines(mark, ui):
-    """The list of each task's change line for a component that more than one delta entry touches, else ''."""
-    if not mark or len(mark['tasks']) < 2:
-        return ''
-    return '<ul class="component-changes" aria-label="%s">%s</ul>' % (esc(ui['a_change_lines']), ''.join(
-        '<li>%s %s</li>' % (task_refs([task]), esc(text)) for task, text in mark['lines']))
-
-
-def arch_cards(shown, groups, comps, rels, marks, stale_ids, pic, ui):
-    out = []
-    for index, group in enumerate(groups, 1):
-        here = [cid for cid in shown if comps[cid]['group'] == group['id']]
-        if not here:
-            continue
-        cards = []
-        for cid in here:
-            comp = comps[cid]
-            kind = arch_component_kind(comp)
-            uses = ['%s → %s' % (esc(label), esc(comps[to]['title'])) for a, to, label in rels if a == cid]
-            used = ['%s ← %s' % (esc(label), esc(comps[a]['title'])) for a, to, label in rels if to == cid]
-            cards.append(
-                '<article class="acard" data-pic="%s" %s data-kind="%s" data-group="%s" tabindex="0" role="button" aria-label="%s">'
-                '<p class="component-kicker">%s</p><h5>%s</h5><div class="abadges">%s</div>'
-                '<p class="component-role"><span class="visually-hidden">%s: </span>%s</p>%s'
-                '<p class="component-counts"><span>%s <b>%d</b></span><span>%s <b>%d</b></span></p>'
-                '<details class="component-source"><summary>%s</summary>%s%s<p class="asrc"><b>%s</b>: %s</p></details></article>' % (
-                    pic, arch_attrs(cid, rels, marks if pic == 'after' else {}, stale_ids), kind, esc(group['title']), esc(comp['title']),
-                    esc(ui['a_types'][kind]), esc(comp['title']), arch_badges(cid, marks if pic == 'after' else {}, stale_ids, ui),
-                    esc(ui['a_role']), esc(comp.get('text', '')), change_lines(marks.get(cid) if pic == 'after' else None, ui),
-                    esc(ui['a_in']), len(used), esc(ui['a_out']), len(uses), esc(ui['a_detail']),
-                    '<p class="arel"><b>%s</b>: %s</p>' % (esc(ui['a_uses']), '; '.join(uses)) if uses else '',
-                    '<p class="arel"><b>%s</b>: %s</p>' % (esc(ui['a_used']), '; '.join(used)) if used else '',
-                    esc(ui['a_sources']), ', '.join('<code>%s</code>' % esc(src) for src in comp.get('sources', [])) or '–'))
-        out.append('<div class="agroup"><div class="agroup-meta"><span class="agroup-index">%02d</span><h4>%s</h4><span>%s</span></div>'
-                   '<div class="acards">%s</div></div>' % (
-                       index, esc(group['title']), esc(ui['a_group_count'].format(count=len(here))), ''.join(cards)))
-    return ''.join(out)
-
-
-def label_width(text):
-    return 10 + 5.9 * len(text)
-
-
-def short_label(text, limit=30):
-    return text if len(text) <= limit else text[:limit - 1].rstrip() + '…'
-
-
-def arch_svg(shown, groups, comps, rels, marks, stale_ids, fresh, pic, ui):
-    """Boxes in group columns. Every arrow leaves its source from a port of its own, turns on a rail of its own in a
-    gutter between columns, or on a lane of its own above the columns when it skips a column, and ends at a port of
-    its own: no two arrows share a point or a line, and none passes behind a box. Its words sit beside its source,
-    in a lane of the gutter kept free of rails."""
-    group_list = [g for g in groups if any(comps[cid]['group'] == g['id'] for cid in shown)]
-    columns = [[cid for cid in shown if comps[cid]['group'] == g['id']] for g in group_list]
-    count = len(columns)
-    node_w, min_h, port_gap, gap_y, head, pad, step = 212, 64, 15, 18, 76, 14, 12
-    if not count:
-        return '<svg viewBox="0 0 12 12" width="12" height="12" role="group" aria-label="%s"></svg>' % esc(ui['a_diagram'])
-    col_of = {cid: k for k, column in enumerate(columns) for cid in column}
-    near = {cid: [] for cid in col_of}
-    for a, b, _ in rels:
-        near[a].append(b)
-        near[b].append(a)
-    where_rank = {cid: (j + .5) / len(column) for column in columns for j, cid in enumerate(column)}
-    for _ in range(4):
-        for k, column in enumerate(columns):
-            keep = {cid: j for j, cid in enumerate(column)}
-
-            def pull(cid, k=k, keep=keep):
-                others = [where_rank[o] for o in near[cid] if col_of[o] != k]
-                return (sum(others) / len(others) if others else where_rank[cid], keep[cid])
-            column.sort(key=pull)
-            for j, cid in enumerate(column):
-                where_rank[cid] = (j + .5) / len(column)
-    plan = []
-    load = [0] * (count + 1)
-    for k, (a, b, label) in enumerate(rels):
-        ca, cb = col_of[a], col_of[b]
-        if ca < cb:
-            item = dict(out='R', into='L', ge=ca + 1, gt=cb)
-        elif ca > cb:
-            item = dict(out='L', into='R', ge=ca, gt=cb + 1)
-        else:
-            item = dict(out='R', into='R', ge=ca + 1, gt=ca + 1)
-        item.update(a=a, b=b, label=label, k=k)
-        plan.append(item)
-        if item['ge'] == item['gt']:
-            load[item['ge']] += 1
-        else:
-            load[item['ge']] += 1
-            load[item['gt']] += 1
-    for item in plan:
-        if col_of[item['a']] == col_of[item['b']]:
-            c = col_of[item['a']]
-            side, gutter = ('L', c) if load[c] < load[c + 1] else ('R', c + 1)
-            load[item['ge']] -= 1
-            load[gutter] += 1
-            item.update(out=side, into=side, ge=gutter, gt=gutter)
-    for item in plan:
-        item['far'] = item['ge'] != item['gt']
-    sides = {}
-    for item in plan:
-        sides.setdefault((item['a'], item['out']), []).append((item['k'], 'from'))
-        sides.setdefault((item['b'], item['into']), []).append((item['k'], 'to'))
-    height = {cid: max(min_h, (max(len(sides.get((cid, 'L'), [])), len(sides.get((cid, 'R'), []))) + 1) * port_gap) for cid in col_of}
-    tall = max(sum(height[cid] for cid in column) + gap_y * (len(column) - 1) for column in columns)
-    far = sorted((item for item in plan if item['far']), key=lambda i: (i['ge'], i['gt'], i['k']))
-    channel = (len(far) + 1) * step + 6 if far else 0
-    top = {}
-    for column in columns:
-        y = channel + head + pad
-        for cid in column:
-            top[cid] = y
-            y += height[cid] + gap_y
-    by_k = {item['k']: item for item in plan}
-
-    def other_end(k, role):
-        item = by_k[k]
-        if item['far']:
-            return -1e6
-        cid = item['b'] if role == 'from' else item['a']
-        return top[cid] + height[cid] / 2
-
-    slot = {}
-    for (cid, side), listed in sides.items():
-        ordered = sorted(listed, key=lambda u: (other_end(*u), u[0], u[1]))
-        for n, key in enumerate(ordered):
-            slot[key] = top[cid] + (n + 1) * height[cid] / (len(ordered) + 1)
-    stubs = {}
-    for item in plan:
-        stubs.setdefault(item['ge'], []).append((item['k'], 'from', item['a']))
-        stubs.setdefault(item['gt'], []).append((item['k'], 'to', item['b']))
-    for listed in stubs.values():
-        previous = None
-        for k, role, cid in sorted(listed, key=lambda u: (slot[(u[0], u[1])], u[0], u[1])):
-            if previous is not None and slot[(k, role)] < previous + 3:
-                slot[(k, role)] = min(previous + 3, top[cid] + height[cid] - 2)
-            previous = slot[(k, role)]
-    lane_left, lane_right = [0] * (count + 1), [0] * (count + 1)
-    for item in plan:
-        words = label_width(short_label(item['label']))
-        if item['out'] == 'R':
-            lane_left[item['ge']] = max(lane_left[item['ge']], words)
-        else:
-            lane_right[item['ge']] = max(lane_right[item['ge']], words)
-    rails = {}
-    for item in plan:
-        rails.setdefault(item['ge'], []).append((item['k'], 'ge'))
-        if item['far']:
-            rails.setdefault(item['gt'], []).append((item['k'], 'gt'))
-    rail_w = [max(28 if 0 < g < count else 12, (len(rails.get(g, [])) + 1) * step) for g in range(count + 1)]
-    gutter_w = [lane_left[g] + rail_w[g] + lane_right[g] for g in range(count + 1)]
-    gutter_x = []
-    x = 6
-    for g in range(count + 1):
-        gutter_x.append(x)
-        x += gutter_w[g] + (node_w + 2 * pad if g < count else 0)
-    total_w = x + 6
-    total_h = channel + head + pad + tall + pad
-    left_x = {cid: gutter_x[col_of[cid]] + gutter_w[col_of[cid]] + pad for cid in col_of}
-
-    def stub_side(item, which):
-        """Which side of the gutter a rail's horizontal part touches, and at what height."""
-        if which == 'ge':
-            return ('left' if item['out'] == 'R' else 'right'), slot[(item['k'], 'from')]
-        return ('left' if item['into'] == 'R' else 'right'), slot[(item['k'], 'to')]
-
-    rail_x = {}
-    for g, listed in rails.items():
-        loops_left, loops_right, ups, downs = [], [], [], []
-        for k, which in listed:
-            item = by_k[k]
-            if not item['far']:
-                y1, y2 = slot[(k, 'from')], slot[(k, 'to')]
-                if item['out'] == item['into']:
-                    (loops_left if item['out'] == 'R' else loops_right).append((abs(y2 - y1), k, which))
-                    continue
-                y_left, y_right = (y1, y2) if item['out'] == 'R' else (y2, y1)
-            else:
-                side, y = stub_side(item, which)
-                y_left, y_right = (y, -1e6) if side == 'left' else (-1e6, y)
-            (downs if y_right > y_left else ups).append(((y_left, y_right), k, which))
-        ordered = [(k, w) for _, k, w in sorted(loops_left)]
-        ordered += [(k, w) for _, k, w in sorted(ups, key=lambda u: (u[0][0], u[0][1], u[1]))]
-        ordered += [(k, w) for _, k, w in sorted(downs, key=lambda u: (-u[0][0], -u[0][1], u[1]))]
-        ordered += [(k, w) for _, k, w in sorted(loops_right, reverse=True)]
-        start = gutter_x[g] + lane_left[g]
-        for n, key in enumerate(ordered):
-            rail_x[key] = start + (n + 1) * rail_w[g] / (len(ordered) + 1)
-    lane = {item['k']: channel - (n + 1) * step for n, item in enumerate(far)}
-    out = ['<svg viewBox="0 0 %d %d" width="%d" height="%d" role="group" aria-label="%s"><defs><marker id="arrow-%s" viewBox="0 0 8 8" refX="7.4" refY="4" '
-           'markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M 0 0.6 L 8 4 L 0 7.4 z"/></marker>'
-           '<marker id="arrow-on-%s" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead-on" d="M 0 0.6 L 8 4 L 0 7.4 z"/></marker></defs>' % (
-               total_w, total_h, total_w, total_h, esc(ui['a_diagram']), pic, pic)]
-    for k, column in enumerate(columns):
-        group = group_list[k]
-        band_x = gutter_x[k] + gutter_w[k]
-        out.append('<rect class="band" data-band="%d" x="%.1f" y="%d" width="%d" height="%d"><title>%s</title></rect>' % (
-            k % 4, band_x, channel, node_w + 2 * pad, total_h - channel, esc(group['title'])))
-        group_title = ''.join('<tspan x="%.1f" dy="%d">%s</tspan>' % (band_x + pad, 0 if index == 0 else 18, esc(line))
-                              for index, line in enumerate(wrap(group['title'], 26, 2)))
-        out.append('<text class="agroup-head" x="%.1f" y="%d">%s</text><text class="agroup-count" x="%.1f" y="%d">%s</text>' % (
-            band_x + pad, channel + 28, group_title, band_x + pad, channel + 66, esc(ui['a_group_count'].format(count=len(column)))))
-    labels = []
-    for item in plan:
-        a, b, k = item['a'], item['b'], item['k']
-        start = (left_x[a] + (node_w if item['out'] == 'R' else 0), slot[(k, 'from')])
-        end = (left_x[b] + (node_w if item['into'] == 'R' else 0), slot[(k, 'to')])
-        if item['far']:
-            points = [start, (rail_x[(k, 'ge')], start[1]), (rail_x[(k, 'ge')], lane[k]), (rail_x[(k, 'gt')], lane[k]),
-                      (rail_x[(k, 'gt')], end[1]), end]
-        else:
-            points = [start, (rail_x[(k, 'ge')], start[1]), (rail_x[(k, 'ge')], end[1]), end]
-        path = 'M%.1f %.1f' % points[0] + ''.join(' L%.1f %.1f' % p for p, q in zip(points[1:], points) if p != q)
-        out.append('<path class="aedge%s" data-from="%s" data-to="%s" d="%s" marker-end="url(#arrow-%s)"><title>%s</title></path>' % (
-            ' new' if (a, b, item['label']) in fresh else '', esc(a), esc(b), path, pic,
-            esc('%s → %s: %s' % (comps[a]['title'], comps[b]['title'], item['label']))))
-        if item['out'] == 'R':
-            spot = (start[0] + 7, start[1] - 4, 'start')
-        else:
-            spot = (start[0] - 7, start[1] - 4, 'end')
-        labels.append('<text class="aelabel" data-from="%s" data-to="%s" x="%.1f" y="%.1f" text-anchor="%s">%s</text>' % (
-            esc(a), esc(b), spot[0], spot[1], spot[2], esc(short_label(item['label']))))
-    for cid in shown:
-        x, y, h = left_x[cid], top[cid], height[cid]
-        comp = comps[cid]
-        kind = arch_component_kind(comp)
-        lines = wrap(comp['title'], 24, 2)
-        text = ''.join('<tspan x="%.1f" dy="%d">%s</tspan>' % (x + 14, 0 if k == 0 else 17, esc(line)) for k, line in enumerate(lines))
-        tag = ''
-        if cid in stale_ids:
-            tag = ui['a_stale']
-        elif pic == 'after' and cid in marks:
-            tag = ui['a_new'] if marks[cid]['op'] == 'add' else ui['a_change']
-        caption = '%s. %s. %s' % (comp['title'], ui['a_types'][kind], comp.get('text', ''))
-        badge = ''
-        if tag:
-            tag_w = 12 + 6.4 * len(tag)
-            badge = '<g class="anode-tag"><rect x="%.1f" y="%.1f" width="%.1f" height="16"/><text x="%.1f" y="%.1f">%s</text></g>' % (
-                x + node_w - tag_w, y, tag_w, x + node_w - tag_w / 2, y + 11.5, esc(tag.upper()))
-        out.append('<g class="anode" %s data-kind="%s" tabindex="0" role="button" aria-label="%s"><title>%s</title>'
-                   '<rect x="%.1f" y="%.1f" width="%d" height="%d"/>%s'
-                   '<text class="component-kicker" x="%.1f" y="%.1f">%s</text><text class="component-note ant" x="%.1f" y="%.1f">%s</text></g>' % (
-                       arch_attrs(cid, rels, marks if pic == 'after' else {}, stale_ids), kind, esc(caption), esc(caption),
-                       x, y, node_w, h, badge, x + 14, y + 22, esc(ui['a_types'][kind].upper()), x + 14, y + 42, text))
-    out += labels
-    out.append('</svg>')
-    return ''.join(out)
-
-
-def arch_relation_guide(rels, comps, ui):
-    rows = []
-    for source, target, label in rels:
-        rows.append('<li class="arel-row" data-from="%s" data-to="%s"><span class="arel-from">%s</span> '
-                    '<span class="arel-label">%s</span> <span class="arel-arrow" aria-hidden="true">→</span> '
-                    '<span class="arel-to">%s</span></li>' % (
-                        esc(source), esc(target), esc(comps[source].get('title') or source), esc(label),
-                        esc(comps[target].get('title') or target)))
-    summary = ui['a_rel_all'].format(count=len(rels))
-    return ('<div class="arel-guide"><h4 class="arel-heading">%s</h4><p class="arel-hint">%s</p>'
-            '<p class="arel-summary" data-all="%s" data-focus="%s" aria-live="polite">%s</p>'
-            '<ul class="arel-list" tabindex="0" aria-label="%s">%s</ul>%s</div>') % (
-                esc(ui['a_rel_heading']), esc(ui['a_rel_hint']), esc(summary), esc(ui['a_rel_focus']),
-                esc(summary), esc(ui['a_rel_list']), ''.join(rows),
-                '<p class="arel-empty">%s</p>' % esc(ui['a_rel_empty']) if not rows else '')
-
-
-def arch_section(mapm, base, delta, scope, root, ui):
-    """The Before and after section, and the island's map object. Assumes the delta passed validate."""
-    later = mapm['after'](base, delta)
-    changes = delta.get('changes', [])
-    for line in first_descriptions(later, changes):
-        print(line, file=sys.stderr)
-    changed = sorted({c['id'] for c in changes})
-    base_ids = sorted(c['id'] for c in base['components'])
-    after_ids = sorted(c['id'] for c in later['components'])
-    if scope == 'changed':
-        after_ids = [i for i in mapm['neighbors'](later, changed) if i in set(after_ids)]
-        today_ids = [i for i in after_ids if i in set(base_ids)]
-    else:
-        today_ids = base_ids
-    stale_ids = set(mapm['stale'](base, root)) & set(today_ids)
-    island = dict(today=today_ids, after=after_ids, changed=changed, stale=sorted(stale_ids))
-    head = '<header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>' % (esc(ui['a_title']), esc(ui['a_note']))
-    if scope == 'changed' and not changes:
-        return '<section class="sec" id="architecture" data-map="shown">%s<p class="anote">%s</p></section>' % (head, esc(ui['a_nochange'])), island
-    marks = arch_marks(changes)
-    fresh = {rel3(r) for c in changes for r in c.get('relations', [])}
-    added = sorted({c['id'] for c in changes if c['op'] == 'add'})
-    edited = sorted({c['id'] for c in changes if c['op'] != 'add'} - set(added))
-    groups = base['groups']
-    pictures = [('today', base, today_ids)] + ([('after', later, after_ids)] if changes else [])
-    parts = []
-    for pic, source, shown in pictures:
-        comps = {c['id']: c for c in source['components']}
-        shown_set = set(shown)
-        rels = [rel3(r) for r in source.get('relations', []) if r[0] in shown_set and r[1] in shown_set]
-        picture_added, picture_edited = (added, edited) if pic == 'after' else ([], [])
-        mermaid_text = mermaid_architecture(groups, comps, shown, rels, picture_added, picture_edited)
-        parts.append(
-            '<div class="arch-pic" data-pic="%s"><div class="arch-pic-head"><h3>%s</h3><span>%s</span></div>'
-            '<div class="apanel" data-view="cards">%s</div>'
-            '<div class="apanel" data-view="diagram"><div class="canvas-bar"><p>%s</p><div class="zoom" role="group" aria-label="%s">'
-            '<button type="button" class="tool" data-zoom="out" aria-label="%s">−</button><output class="zoom-level">100%%</output>'
-            '<button type="button" class="tool" data-zoom="in" aria-label="%s">+</button><button type="button" class="tool" data-zoom="fit">%s</button></div>%s</div>%s'
-            '<div class="ascroll canvas" tabindex="0" role="region" aria-label="%s">%s</div></div>%s</div>' % (
-                pic, esc(ui['a_today'] if pic == 'today' else ui['a_after']), esc(ui['a_rel_all'].format(count=len(rels))),
-                arch_cards(shown, groups, comps, rels, marks, stale_ids, pic, ui),
-                esc(ui['a_diagram_help']), esc(ui['zoom']), esc(ui['zoom_out']), esc(ui['zoom_in']), esc(ui['fit']),
-                mermaid_tools('plan-view-mermaid-' + pic, 'architecture-%s.mmd' % pic, ui), mermaid_element('plan-view-mermaid-' + pic, mermaid_text),
-                esc(ui['a_diagram']), arch_svg(shown, groups, comps, rels, marks, stale_ids, fresh, pic, ui),
-                arch_relation_guide(rels, comps, ui)))
-    tabs = ('<div class="atabs segmented" role="tablist" aria-label="%s"><button type="button" role="tab" class="seg" data-view="cards" aria-selected="true">%s</button>'
-            '<button type="button" role="tab" class="seg" data-view="diagram" aria-selected="false">%s</button></div>') % (
-               esc(ui['a_views']), esc(ui['a_cards']), esc(ui['a_diagram']))
-    switch = ''
-    if changes:
-        switch = ('<div class="apics segmented" role="radiogroup" aria-label="%s"><button type="button" role="radio" class="seg" data-pic="today" aria-checked="false">%s</button>'
-                  '<button type="button" role="radio" class="seg" data-pic="after" aria-checked="true">%s</button></div>') % (
-                     esc(ui['a_pics']), esc(ui['a_today']), esc(ui['a_after']))
-    later_comps = {c['id']: c for c in later['components']}
-    change_rows = ''.join(
-        '<li><span class="abadge %s">%s</span><span class="change-title">%s</span><span class="change-tasks">%s</span></li>' % (
-            'add' if cid in added else 'change', esc(ui['a_new'] if cid in added else ui['a_change']), esc(later_comps[cid]['title']),
-            task_refs(sorted({c['task'] for c in changes if c['id'] == cid})))
-        for cid in added + edited if cid in later_comps)
-    figures = ('<dl class="arch-figures"><div><dt>%s</dt><dd>%d</dd></div><div><dt>%s</dt><dd>%d</dd></div>'
-               '<div><dt>%s</dt><dd>%d</dd></div><div><dt>%s</dt><dd>%d</dd></div></dl>') % (
-                   esc(ui['a_count']), len(after_ids), esc(ui['a_changes']), len(added) + len(edited), esc(ui['a_new']), len(added),
-                   esc(ui['a_change']), len(edited))
-    notes = [ui['a_whole'] if scope == 'all' else ui['a_changed_only']]
-    if not changes:
-        notes.append(ui['a_nochange'])
-    want, have = delta.get('base_revision'), base.get('verified_at', {}).get('revision')
-    if want and have and want != have:
-        notes.append(ui['a_mismatch'].format(have=have, want=want))
-    project = '<div class="arch-project"><h3>%s</h3><p>%s</p></div>' % (esc(base.get('project', '')), esc(base.get('summary', '')))
-    changes_html = ('<div class="arch-changes"><h3>%s</h3><ul>%s</ul></div>' % (esc(ui['a_changes_title']), change_rows)) if change_rows else ''
-    legend = ('<ul class="arch-legend" aria-label="%s"><li><i class="legend-mark new" aria-hidden="true"></i>%s</li>'
-              '<li><i class="legend-mark change" aria-hidden="true"></i>%s</li><li><i class="legend-mark old" aria-hidden="true"></i>%s</li></ul>') % (
-                  esc(ui['architecture_legend']), esc(ui['a_new']), esc(ui['a_change']), esc(ui['a_stale']))
-    html_out = ('<section class="sec" id="architecture" data-map="shown">%s<div class="arch-intro">%s%s%s</div>'
-                '<div class="arch-bar">%s%s%s</div><p class="anote">%s</p>%s'
-                '<aside class="lens" id="architecture-lens" aria-label="%s" data-in="%s" data-out="%s" data-none="%s" hidden>'
-                '<header class="lens-head"><p class="lens-kicker">%s</p><button type="button" class="tool lens-close">%s</button></header>'
-                '<div class="lens-body" aria-live="polite"></div><p class="lens-hint">%s</p></aside></section>') % (
-        head, project, figures, changes_html, switch, tabs, legend, esc(' '.join(notes)), ''.join(parts),
-        esc(ui['a_lens']), esc(ui['a_in']), esc(ui['a_out']), esc(ui['a_lens_none']), esc(ui['a_lens']), esc(ui['close']), esc(ui['a_lens_hint']))
-    return html_out, island
-
-
-def arch_none(ui):
-    return '<section class="sec" id="architecture" data-map="none"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header></section>' % (
-        esc(ui['a_title']), esc(ui['a_none']))
-
-
-def title_block(tasks, own, reqs, cover, decisions, fields, focused, stamp, method, ui):
-    """The hero's title block: the progress figure, a strip with one cell per task and the plan's vital counts."""
-    cells = []
-    if focused:
-        figure = '<p class="tb-figure"><b>%d</b><span>%s</span></p>' % (len(reqs), esc(ui['st_reqs']))
-        state = fields.get('state', '')
-        strip = '<p class="tb-note">%s</p>' % esc(ui['summary_focused'].format(reqs=len(reqs)))
-        if state:
-            strip += '<p class="tb-state"><span class="tb-k">%s</span> %s</p>' % (esc(ui['state']), esc(state))
-        cells = [(ui['st_checks'], str(sum(1 for v in reqs.values() if v[1]))), (ui['st_dec'], str(len(decisions)))]
-    else:
-        done = sum(1 for t in tasks if t['status'] == 'Complete')
-        figure = '<p class="tb-figure"><b>%d</b><span class="tb-of">/%d</span><span>%s</span></p>' % (done, len(tasks), esc(ui['tb_tasks']))
-        marks = ''.join('<%s role="listitem" class="tb-cell s-%s"%s title="%s"%s><span class="visually-hidden">%s</span></%s>' % (
-            tag, STATE_CLASS.get(t['status'], 'draft'), ' href="#task-%s" data-task="%s"' % (t['id'], t['id']) if tag == 'a' else '',
-            label, ' tabindex="-1"' if tag == 'a' else '', label, tag) for t in tasks for tag, label in [(
-                'a' if t['id'] in own else 'span', esc('%s · %s' % (t['title'], ui['states'].get(t['status'], t['status']))))])
-        counts = {}
-        for t in tasks:
-            counts[t['status']] = counts.get(t['status'], 0) + 1
-        states = ''.join('<li><span class="glyph g-%s" aria-hidden="true"></span>%s <b>%d</b></li>' % (
-            STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s)), counts[s]) for s in DEFAULT_STATES + sorted(set(counts) - set(DEFAULT_STATES)) if s in counts)
-        strip = '<div class="tb-strip" role="list" aria-label="%s" style="--cells:%d">%s</div><ul class="tb-states">%s</ul>' % (
-            esc(ui['tb_strip']), max(1, min(len(tasks), 24)), marks, states)
-        covered = sum(1 for r in cover if cover[r])
-        cells = ([(ui['st_cov'], '%d / %d' % (covered, len(reqs)))] if reqs else []) + [(ui['st_dec'], str(len(decisions)))]
-    cells.append((ui['built'], stamp))
-    grid = ''.join('<div class="tb-cell-k"><dt>%s</dt><dd>%s</dd></div>' % (esc(k), esc(v)) for k, v in cells)
-    return ('<aside class="title-block" aria-label="%s"><p class="tb-label">%s</p>%s%s<dl class="tb-grid">%s</dl>'
-            '%s</aside>') % (esc(ui['progress']), esc(ui['progress']), figure, strip, grid,
-                             '<p class="tb-method">%s</p>' % esc('%s %s' % (ui['tb_method'], method)) if method else '')
-
-
-def status_section(summary, export_summary, tasks, working_html, ui, stale_prose=''):
-    """Where the plan stands: the current narrative, what needs the owner, and what is done and open."""
-    counts = {}
-    for task in tasks:
-        counts[task['status']] = counts.get(task['status'], 0) + 1
-    done, total = counts.get('Complete', 0), len(tasks)
-    if tasks:
-        headline = counted(ui, 'mission_complete', total, done=done, total=total)
-        if total - done:
-            headline += ' ' + counted(ui, 'mission_remaining', total - done)
-    else:
-        headline = ui['mission_no_board']
-    progress = export_summary.get('progress', {}) if export_summary else {}
-    achievements, open_work = progress.get('achievements', []), progress.get('open_work', [])
-    next_steps = progress.get('next', []) or (summary['next'] if summary and summary.get('next') else [])
-    lead = []
-    if stale_prose:
-        lead.append('<p class="status-stale" role="note">%s</p>' % esc(ui['stale_prose'].format(as_of=stale_prose)))
-    if summary and summary.get('now'):
-        lead.append('<p class="status-now"><span class="status-k">%s</span>%s</p>' % (esc(ui['now']), esc(summary['now'])))
-    chain = critical_path(tasks)
-    if chain:
-        titles = {t['id']: t['title'] for t in tasks}
-        lead.append('<p class="status-critical"><span class="status-k">%s</span>%s</p>' % (esc(ui['critical']), esc(titles[chain[0]])))
-    if summary and summary.get('owner'):
-        lead.append('<div class="status-you"><h3>%s</h3><ul>%s</ul></div>' % (
-            esc(ui['owner']), ''.join('<li>%s</li>' % esc(item) for item in summary['owner'])))
-    blocks = []
-    if achievements:
-        blocks.append('<div class="status-block"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (
-            esc(ui['mission_achievements']), ''.join('<li><b>%s</b><span>%s</span></li>' % (esc(i['title']), esc(i['text'])) for i in achievements)))
-    if open_work:
-        blocks.append('<div class="status-block is-open"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (
-            esc(ui['mission_open_work']), ''.join('<li><b>%s</b><span>%s</span></li>' % (esc(i['title']), esc(i['text'])) for i in open_work)))
-    if next_steps:
-        blocks.append('<div class="status-block"><h3>%s</h3><ol class="status-steps">%s</ol></div>' % (
-            esc(ui['mission_next']), ''.join('<li>%s</li>' % esc(item) for item in next_steps)))
-    return ('<section class="sec status" id="snapshot"><header class="sec-head"><h2>%s</h2><p class="status-headline">%s</p></header>'
-            '<div class="status-grid"><div class="status-lead">%s%s</div><div class="status-blocks">%s</div></div></section>') % (
-        esc(ui['snapshot']), esc(headline), ''.join(lead), working_html, ''.join(blocks))
-
-
-def task_list(tasks, externals, down, live, lines, ui, counts, present, handed=((), ())):
-    """The cards. `handed` is what handoffs returns; a handoff of the whole plan counts for its only task."""
-    bar = '<button type="button" class="chip" data-filter="all" aria-pressed="true">%s <b>%d</b></button>' % (esc(ui['all']), len(tasks))
-    bar += ''.join('<button type="button" class="chip" data-filter="%s" aria-pressed="false"><span class="glyph g-%s" aria-hidden="true"></span>%s <b>%d</b></button>' % (
-        esc(s), STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s)), counts[s]) for s in present)
-    cards = []
-    places = {t['id']: (t['title'], '#task-' + t['id']) for t in tasks}
-    places.update({e['id']: (e['title'], e['href']) for e in externals})
-    far_items = lambda task, found, known: [item for item in found if (alone or task['id'] in item['own']) and item['id'] not in known]
-    chips = lambda ids, far: ''.join('<a class="ref" href="%s">%s</a>' % (esc(href), esc(name)) if href else '<span class="ref">%s</span>' % esc(name)
-                                     for name, href in [places[i] for i in ids] + [(item['title'], item['href']) for item in far]) or '<span class="none">%s</span>' % esc(ui['nothing'])
-    alone = len(tasks) == 1 and any(handed)
-    actions = '<p class="task-actions"><button type="button" class="tool" data-trace="up">%s</button><button type="button" class="tool" data-trace="down">%s</button></p>' % (
-        esc(ui['trace_up']), esc(ui['trace_down']))
-    for t in tasks:
-        klass = STATE_CLASS.get(t['status'], 'draft')
-        needs = t['deps'] + [external_id(*dep) for dep in t.get('sib_deps', [])]
-        opens = down[t['id']] + [e['id'] for e in externals if t['id'] in e['deps']]
-        received, delivered = far_items(t, handed[0], needs), far_items(t, handed[1], opens)
-        purpose = lines[t['id']]
-        marks = ' data-live="true"' if t['id'] in live else ''
-        if t.get('alias', t['id']) != t['id']:
-            marks += ' data-alias="%s"' % esc(t['alias'])
-        plan_fact = '<div><dt>%s</dt><dd>%s</dd></div>' % (esc(ui['task_plan']), esc(t['plan'])) if t.get('plan') else ''
-        cards.append(
-            '<article class="task s-%s" id="task-%s" data-status="%s" data-upstream="%s" data-downstream="%s"%s>'
-            '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-%s">'
-            '<span class="pill"><span class="glyph g-%s" aria-hidden="true"></span>%s</span>%s'
-            '<span class="task-title">%s</span>%s<span class="task-links">%s %d · %s %d</span></button>'
-            '<div class="detail" id="detail-%s"><dl class="task-facts"><div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd>%s</dd></div>'
-            '%s</dl>%s</div></article>' % (
-                klass, t['id'], esc(t['status']), ' '.join(sorted(t['deps'])), ' '.join(sorted(down[t['id']])),
-                marks, t['id'], klass,
-                esc(ui['states'].get(t['status'], t['status'])), ' <span class="live">%s</span>' % esc(ui['live']) if t['id'] in live else '',
-                esc(t['title']), '<span class="task-purpose">%s</span>' % esc(purpose) if purpose else '',
-                esc(ui['needs']), len(needs) + len(received), esc(ui['unblocks']), len(opens) + len(delivered), t['id'],
-                esc(ui['needs']), chips(needs, received), esc(ui['unblocks']), chips(opens, delivered), plan_fact,
-                '' if alone else actions))
-    return ('<section class="sec" id="tasks"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
-            '<div class="bar" role="toolbar" aria-label="%s">%s</div><div class="tasks">%s</div>'
-            '<p class="empty-filter" hidden>%s</p></section>') % (
-        esc(ui['tasks']), esc(ui['tasks_lede']), esc(ui['filter']), bar, ''.join(cards), esc(ui['filter_empty']))
-
-
-def export_section(export_ui):
-    cards = ''.join('<button type="button" class="scope-card" data-scope="%s" aria-pressed="%s" tabindex="-1"><span class="scope-sheet" aria-hidden="true"><i></i><i></i><i></i></span>'
-                    '<span class="scope-name">%s</span><span class="scope-text">%s</span></button>' % (
-                        value, 'true' if value == 'both' else 'false', esc(export_ui[name]), esc(export_ui[name + '_desc']))
-                    for value, name in (('plan', 'plan'), ('progress', 'progress'), ('both', 'both')))
-    return ('<section class="sec export" id="export"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
-            '<div class="scope-cards" aria-hidden="true">%s</div>'
-            '<div class="export-controls"><label for="plan-export-scope">%s</label>'
-            '<select id="plan-export-scope" aria-label="%s"><option value="plan">%s</option>'
-            '<option value="progress">%s</option><option value="both" selected>%s</option></select>'
-            '<button type="button" class="action" id="plan-export-button">%s</button><p class="export-hint">%s</p>'
-            '<p id="plan-export-status" role="status" aria-live="polite" data-error="%s"></p></div></section>') % (
-        esc(export_ui['export_title']), esc(export_ui['export_lede']), cards, esc(export_ui['scope']), esc(export_ui['scope']),
-        esc(export_ui['plan']), esc(export_ui['progress']), esc(export_ui['both']), esc(export_ui['print']), esc(export_ui['save_pdf']),
-        esc(export_ui['print_error']))
 
 
 def fill(template, values):
@@ -3837,7 +2476,7 @@ def member_digests(members):
     found = {}
     for key, folder in members:
         found['%s:folder' % key] = 'present' if folder.is_dir() else 'absent'
-        for name in ('task-board.md', 'plan.md', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json', 'view/summary.json', 'summary.json'):
+        for name in ('task-board.md', 'plan.md', 'decisions.md', 'map-delta.json', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json', 'view/summary.json', 'summary.json'):
             found['%s:%s' % (key, name)] = board_digest(folder) if name == 'task-board.md' else file_digest(folder / name)
         found.update(telemetry_digests(folder, key + ':'))
         if folder != members[0][1]:
@@ -3847,11 +2486,9 @@ def member_digests(members):
             if target not in keys:
                 found['%s:task-board.md' % slug] = board_digest(target)
         siblings = {slug: target for slug, (target, _) in declared.items()}
-        for row in read_board(folder, [], lenient=True)[2]:
-            if row['status'] in WAITING_STATES or row['status'] == 'Complete':
-                report, data = own_report(folder, row['id'], row['verification'])
-                if report:
-                    found['%s:%s' % (key, report)] = hashlib.sha256(data).hexdigest()
+        rows = read_board(folder, [], lenient=True)[2]
+        found.update(report_digests(folder, rows, key + ':'))
+        for row in rows:
             if not row['brief']:
                 continue
             path, name, outside = resolve_brief(folder, row['brief'], siblings)
@@ -4000,19 +2637,263 @@ def initiative_gather(members, problems, strict):
     return root['text'], root['states'], tasks, externals, progress
 
 
-def initiative_progress(progress, ui, members=(), output=None):
-    """The plans of an initiative page. The root has a box only when its own view is another file."""
-    folders, boxes = dict(members), []
-    for key, relation, done, total, note in progress:
-        folder = folders[key]
-        if folder == members[0][1] and (sibling_view(folder) is None or output is None
-                                        or os.path.realpath(str(folder / 'plan-view.html')) == os.path.realpath(str(output))):
+KINDS = {'Complete': 'done', 'In progress': 'now', 'Checking': 'now', 'Waiting on owner': 'you', 'Blocked': 'blocked', 'Interrupted': 'blocked',
+         'Unverifiable': 'blocked', 'Skipped': 'skip'}
+
+
+def kind_of(status):
+    return KINDS.get(status, 'later')
+
+
+def progress_of(rows):
+    """How many tasks are done, of how many, and whether nothing is left: a skipped task is not left, but it is not done."""
+    done = sum(row['status'] == 'Complete' for row in rows)
+    return dict(done=done, total=len(rows), finished=done > 0 and all(row['status'] in ('Complete', 'Skipped') for row in rows))
+
+
+def plan_entry(folders, ui, relation='', **facts):
+    """One line of the index: the first folder's plan, with the progress of every folder given."""
+    boards = [sibling_board(folder) for folder in folders]
+    rows = [row for board in boards for row in board or []]
+    href = sibling_view(folders[0])
+    if not folders[0].is_dir():
+        note = ui['sibling_missing']
+    elif boards[0] is None and not facts.get('current'):
+        note = ui['sibling_no_board']
+    elif None in boards[1:]:
+        note = ui['delivery_partial']
+    else:
+        note = '' if href or facts.get('current') else ui['no_view']
+    return dict(dict(title=plan_name(folders[0]) or folders[0].name, href=href, relation=relation, note=note, folder=folders[0],
+                     **progress_of(rows), current=False), **facts)
+
+
+def plan_frame(ws, explicit, ui, output=None):
+    """(plan, parts, related) of the index. A child shows its parent as the plan and itself as the current part, so
+    every page of a delivery has the same index."""
+    base = Path(os.path.abspath(ws))
+    declared, parent = declared_siblings(ws), parent_folder(ws)
+    root = base if explicit or not parent else parent
+    children = [folder for folder, _ in declared.values()] if explicit else json_children(root)
+    own = [root] + children
+    plan = plan_entry(own, ui, current=root == base)
+    parts = [plan_entry([folder], ui, current=folder == base) for folder in children]
+    real = {os.path.realpath(str(folder)) for folder in own}
+    related = [plan_entry([folder], ui, relation) for folder, relation in declared.values() if os.path.realpath(str(folder)) not in real]
+    if explicit and output is not None and sibling_view(base) and os.path.realpath(str(base / 'plan-view.html')) != os.path.realpath(str(output)):
+        related.append(plan_entry([base], ui))
+    return plan, parts, related
+
+
+def process_nodes(tasks, externals, ui):
+    """The boxes and the arrows of the process: the page's own tasks, one box per part and the tasks of other plans."""
+    nodes = []
+    for item in externals:
+        state = ui['states'].get(item['status'], item['status'])
+        node = dict(id=item['id'], title=item['title'], kind='outside', href=item['href'], met=item['status'] == 'Complete', note='%s · %s' % (item['slug'], state))
+        if 'total' in item:
+            node.update(kind=kind_of(item['status']), note=state, share=plan_page.share(item['done'], item['total']))
+        nodes.append(node)
+    nodes += [dict(id=t['id'], title=t['title'], kind=kind_of(t['status']), note=ui['states'].get(t['status'], t['status']), go='task-' + t['id']) for t in tasks]
+    drawn, deps = graph_nodes(tasks, externals)
+    known = {node['id'] for node in nodes}
+    return nodes, [(need, item['id']) for item in drawn for need in deps[item['id']] if need in known]
+
+
+def whole_plan(parent):
+    """(tasks, grouped, members, titles, lines) of the plan that holds a part; None when its records cannot be read or drawn."""
+    members = initiative_members(parent)
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            _, _, tasks, externals, _ = initiative_gather(members, [], False)
+        except (OSError, ValueError):
+            return None
+    root = repo_root(parent)
+    tasks.sort(key=task_order)
+    for task in tasks:
+        task['title'] = task['title'].replace('`', '')
+    titles = {key: publish(plan_name(folder), root) or key for key, folder in members}
+    if any(dep not in {t['id'] for t in tasks} for task in tasks for dep in task['deps']) or find_cycle([t['id'] for t in tasks], {t['id']: t['deps'] for t in tasks}):
+        return None
+    summary = load_summary(parent)
+    if summary:
+        summary['tasks'] = qualify(summary['tasks'], task_aliases(tasks, members[0][0]))
+    lines = task_lines(parent, members, tasks, publish(summary, root))
+    return publish(tasks, root), publish(group_members(tasks, externals, members, titles, {key: sibling_view(folder) for key, folder in members}), root), members, titles, lines
+
+
+def search_tasks(tasks, members, own, lines, titles, here, ui):
+    """(folder, search entry) of each task of the plan. `own` holds the ids detailed on this page and `here` is this
+    plan's folder. A task whose part has no view opens its card on the page of the plan."""
+    found = []
+    home = members[0][1] if members else here
+    for task in tasks:
+        folder = members[task['member']][1] if members else here
+        if task['id'] in own:
+            href = '#task-' + task['id']
+        elif folder == here:
+            href = '#task-' + task['ref']
+        elif sibling_view(folder):
+            href = '%s#task-%s' % (sibling_view(folder), task['ref'])
+        elif home == here:
+            href = '#task-' + task['id']
+        elif sibling_view(home):
+            href = '%s#task-%s' % (sibling_view(home), task['alias'])
+        else:
             continue
-        boxes.append(plan_box(key, folder, relation, done, total, ui, note))
-    label = ui['delivery']
-    if any(item[4] for item in progress):
-        label += ' · ' + ui['delivery_partial']
-    return plan_boxes(label, boxes)
+        state = ui['states'].get(task['status'], task['status'])
+        where = ui['task_in'].format(state=state, plan=titles[members[task['member']][0]]) if members else state
+        found.append((folder, [task['title'], href, where, lines.get(task['id'], '')]))
+    return found
+
+
+def search_decisions(folders, here, ui):
+    """One search entry for each decision of the plan and of its parts, where a page holds its record."""
+    found = []
+    for folder in folders:
+        view = '' if folder == here else sibling_view(folder)
+        if view is None:
+            continue
+        where = ui['task_in'].format(state=ui['decision_kind'], plan=plan_name(folder) or folder.name) if len(folders) > 1 else ui['decision_kind']
+        found += [[item['title'] or item['id'], '%s#decision-record-%s' % (view, item['id']), where, ''] for item in parse_decisions(read(folder, 'decisions.md'))]
+    return found
+
+
+def search_map(folders, here, drawn, arch, scope, root, ui):
+    """The components of the whole map, wherever a page draws them: this page first, then the page of the plan, then the
+    parts that change the map themselves. Each component has one entry with the words of every page that describes it."""
+    if not arch:
+        return []
+    found = {}
+
+    def add(components, view):
+        for ident, part in components.items():
+            words = found.setdefault(ident, (part['title'], '%s#component-%s' % (view, ident), {}))[2]
+            words.update(dict.fromkeys(filter(None, (part['before'], part['after']))))
+
+    add(drawn or {}, '')
+    boards = {folder: {row['id']: row['status'] for row in sibling_board(folder) or []} for folder in folders}
+    known = {'%s:%s' % (folder.name, ident): status for folder, rows in boards.items() for ident, status in rows.items()}
+    for folder in folders:
+        view, (delta, _) = sibling_view(folder), read_json(folder / 'map-delta.json')
+        if not isinstance(delta, dict) or arch[2]['validate'](arch[0], delta):
+            delta = dict(changes=[])
+        if folder == here or not view or folder != folders[0] and not delta['changes']:
+            continue
+        words = (load_summary(folder) or dict(map=_summary_map(None)))['map']
+        with contextlib.redirect_stderr(io.StringIO()):
+            add(map_model(arch[2], arch[0], delta, scope, dict(known, **boards[folder]), words, {}, root, ui)['components'], view)
+    return [[title, href, ui['c_kind'], ' '.join(words)] for title, href, words in found.values()]
+
+
+def search_lines(tasks, members, lines):
+    """The words a task is found by: its line on the page of the plan and its line on the page of its part."""
+    if not members:
+        return lines
+    said = {place: (load_summary(folder) or {}).get('tasks', {}) for place, (_, folder) in enumerate(members)}
+    reported = task_lines(members[0][1], members, tasks, None)
+    own = {task['id']: task['member'] and said[task['member']].get(task['ref']) or reported[task['id']] for task in tasks}
+    return {ident: ' '.join(filter(None, dict.fromkeys((lines[ident], own[ident])))) for ident in own}
+
+
+def map_model(mapm, base, delta, scope, statuses, words, lines, root, ui):
+    """The architecture for plan_page: each component before and after the plan, and whether its change is done.
+
+    A change counts as done when its task is Complete on the board, or when the map says so for a task that this board
+    does not have. `words` are the summary's translations of the map."""
+    later, changes = mapm['after'](base, delta), delta.get('changes', [])
+    for line in first_descriptions(later, changes):
+        print(line, file=sys.stderr)
+    old = {comp['id']: comp for comp in base['components']}
+    shown = {comp['id'] for comp in later['components']}
+    if scope == 'changed':
+        shown &= set(mapm['neighbors'](later, sorted({change['id'] for change in changes})))
+    stale = set(mapm['stale'](base, root))
+    done = lambda change: statuses.get(change['task'], 'Complete' if change['state'] != 'planned' else '') == 'Complete'
+    built = {tuple(relation[:2]) for change in changes if done(change) for relation in change.get('relations', [])}
+    parts = {}
+    for comp in later['components']:
+        ident = comp['id']
+        if ident not in shown:
+            continue
+        mine = [change for change in changes if change['id'] == ident]
+        ready = [change for change in mine if done(change)]
+        said = words['components'].get(ident, {})
+        state = 'same' if not mine else 'wait' if not ready else 'partly' if len(ready) < len(mine) else 'change' if ident in old else 'new'
+        after = next((change['text'] for change in ready or mine if change.get('text')), old.get(ident, comp).get('text', ''))
+        by = dict.fromkeys(change['task'] for change in mine)
+        parts[ident] = dict(area=comp['group'], title=said.get('title') or comp['title'], before=said.get('before') or old.get(ident, {}).get('text', ''),
+                            after=said.get('after') or after, state=state, added=ident not in old, tasks=[lines[task] for task in by if task in lines],
+                            sources=list(comp.get('sources', [])), stale=ident in stale)
+    known = {tuple(relation[:2]) for relation in base.get('relations', [])}
+    relations = [(one[0], one[1], words['relations'].get(one[2], one[2]) if len(one) > 2 else '', tuple(one[:2]) not in known, tuple(one[:2]) not in known | built)
+                 for one in later.get('relations', []) if one[0] in parts and one[1] in parts]
+    want, have = delta.get('base_revision'), base.get('verified_at', {}).get('revision')
+    return dict(areas=[(group['id'], words['areas'].get(group['id'], group['title'])) for group in base['groups']], components=parts, relations=relations,
+                whole=scope == 'all', mismatch=ui['c_mismatch'].format(have=have, want=want) if want and have and want != have else '')
+
+
+def map_mermaid(base, later, changes):
+    """The Mermaid text of the map before and after the plan."""
+    added = {change['id'] for change in changes if change['op'] == 'add'}
+    edited = {change['id'] for change in changes} - added
+    pictures = [('today', base, set(), set())] + ([('after', later, added, edited)] if changes else [])
+    return [('architecture-%s.mmd' % name, mermaid_architecture(base['groups'], {comp['id']: comp for comp in source['components']}, sorted(comp['id'] for comp in source['components']),
+                                                               [tuple(relation) if len(relation) > 2 else tuple(relation) + ('',) for relation in source.get('relations', [])], new, edited_))
+            for name, source, new, edited_ in pictures]
+
+
+def open_items(rows, names, ui):
+    """waiting_rows for a reader: a text that still names a code or a path points to the technical part, which holds it whole."""
+    found = []
+    for heading, items in rows:
+        stopped = heading == ui['waiting_tasks']
+        shown = lambda text: (work_text if stopped else clean_text)(text.replace('`', ''), names) or ui['see_technical']
+        found += [((title if stopped else shown(title)) if title else ui['untitled'], [label + shown(text) for label, text in lines]) for _, title, lines in items]
+    return found
+
+
+def requirement_records(rows, reqs, cover, focused, ui):
+    """The records of the requirements: the plan's own columns, the check and the tasks that cover each one."""
+    known = {row['id']: row for row in rows}
+    found = []
+    for ident, (behavior, check) in reqs.items():
+        row = known.get(ident, {})
+        facts = [(ui[name], row.get(key, '')) for name, key in (('behavior', 'behavior'), ('output', 'output'), ('boundary', 'boundary'), ('alternative', 'alternative'))]
+        facts = [(ui['behavior'], behavior)] if not row else facts
+        facts.append((ui['check_lite'] if focused else ui['check'], check))
+        body = ''.join('<dt>%s</dt><dd>%s</dd>' % (esc(name), render_inline(text) if text else '–') for name, text in facts)
+        owners = '' if focused else ', '.join(cover.get(ident, [])) or ui['no_task']
+        found.append(plan_page.record('requirement-' + ident, ident, re.sub(r'[`*]', '', behavior), owners, '<dl>%s</dl>' % body))
+    return ''.join(found)
+
+
+def decision_records(decisions, ui):
+    return ''.join(plan_page.record('decision-record-' + item['id'], item['id'], item.get('title') or ui['unknown'],
+                                    ' · '.join((item.get('state') or ui['unknown'], item.get('date') or ui['unknown'])),
+                                    render_markdown(item['body']) if item.get('body', '').strip() else '<p>–</p>') for item in decisions)
+
+
+def task_records(tasks, ui):
+    return ''.join(plan_page.record('record-' + task['id'], task['id'], task['title'], task['status'], '<dl><dt>%s</dt><dd><code>%s</code></dd><dt>%s</dt><dd>%s</dd></dl>' % (
+        esc(ui['brief']), esc(task['brief']), esc(ui['verification']), render_inline(task['verification']) if task['verification'] else '–')) for task in tasks)
+
+
+def mermaid_records(texts, ui):
+    """The text of each diagram, to copy or to save as a file."""
+    return ''.join(
+        '<div class="mermaid" role="group" aria-label="%s" data-copied="%s" data-select="%s" data-downloaded="%s"><b>%s</b><button type="button" class="action" data-mermaid-copy="mermaid-%d">%s</button>'
+        '<button type="button" class="action" data-mermaid-download="mermaid-%d" data-file="%s">%s</button><p class="mermaid-status" role="status"></p>%s</div>' % (
+            esc(name), esc(ui['mermaid_copied']), esc(ui['mermaid_select']), esc(ui['mermaid_downloaded']), esc(name), at, esc(ui['mermaid_copy']), at, esc(name), esc(ui['mermaid_download']),
+            mermaid_element('mermaid-%d' % at, text)) for at, (name, text) in enumerate(texts))
+
+
+def export_controls(ui, export_ui):
+    """The PDF menu of the bar."""
+    options = ''.join('<option value="%s"%s>%s</option>' % (value, ' selected' if value == 'both' else '', esc(export_ui[value])) for value in ('plan', 'progress', 'both'))
+    return ('<details class="export" id="export"><summary>%s</summary><div><label for="plan-export-scope">%s</label><select id="plan-export-scope">%s</select>'
+            '<button type="button" class="action" id="plan-export-button">%s</button><p>%s</p><p id="plan-export-status" role="status" aria-live="polite" data-error="%s"></p></div></details>') % (
+        esc(ui['export']), esc(export_ui['scope']), options, esc(export_ui['print']), esc(export_ui['save_pdf']), esc(export_ui['print_error']))
 
 
 def main():
@@ -4125,7 +3006,7 @@ def main():
     arch, missing_base = None, False
     if args.map_base:
         try:
-            mapm = load_map_recipe(args.template)
+            mapm = vars(beside('architecture_map'))
         except (OSError, ValueError, SyntaxError, ImportError) as problem:
             print('cannot load the architecture map script: %s' % problem, file=sys.stderr)
             return 2
@@ -4137,7 +3018,7 @@ def main():
         elif not isinstance(base, dict) or base.get('schema') != 'tackle-map/1':
             problems.append('the base map is not schema tackle-map/1')
             base = None
-        delta = dict(schema='tackle-map-delta/1', changes=[])
+        delta = dict(changes=[])
         if (ws / 'map-delta.json').is_file() and not missing_base:
             delta, trouble = read_json(ws / 'map-delta.json')
             if trouble:
@@ -4163,7 +3044,7 @@ def main():
     tasks, externals = publish(tasks, root), publish(externals, root)
     tasks.sort(key=task_order)
     for t in tasks:
-        t['deps'] = sorted(set(t['deps']))
+        t.update(deps=sorted(set(t['deps'])), title=t['title'].replace('`', ''))
     aliases = dict(task_aliases(tasks, members[0][0]) if members else {}, **{t['id']: t['id'] for t in tasks})
     lines = task_lines(ws, members, tasks, summary)
     rows = milestone_rows(plan)
@@ -4182,14 +3063,8 @@ def main():
             drawn, deps = graph_nodes(own, nodes)
             stage = stages_of([n['id'] for n in drawn], deps)
     ids = [t['id'] for t in own]
-    down = {i: [t['id'] for t in own if i in t['deps']] for i in ids}
     cover = {r: [t['id'] for t in tasks if covers(r, t['traces'])] for r in sorted(reqs, key=lambda r: int(r[1:]))}
     decisions = publish(parse_decisions(read(ws, 'decisions.md')), root)
-    map_html, map_island = '', None
-    if arch:
-        map_html, map_island = arch_section(arch[2], arch[0], arch[1], args.map_scope, root, ui)
-    elif missing_base or (ws / 'map-delta.json').is_file():
-        map_html = arch_none(ui)
     snapshot = publish(newest_snapshot(read(ws, 'history.md')) or fields.get('state', ''), root)
     working = publish(member_runs(members, tasks) if members else open_runs(read(ws, 'resource-usage.md')), root)
     live = {w['scope'] for w in working}
@@ -4197,35 +3072,20 @@ def main():
     stamp = build_stamp()
     heading = re.search(r'^# (.+)$', plan, re.M)
     title_line = heading.group(1).strip() if heading else ''
-    before, dash, after = title_line.partition('—')
-    title, kicker = (after.strip(), before.strip()) if dash else (title_line, ui['kicker'])
-    presentation_title = (summary.get('title') if summary else '') or title
-    presentation_kicker = (summary.get('kicker') if summary else '') or kicker
-    presentation_objective = (summary.get('objective') if summary else '') or objective_of(plan)
+    title = title_line.partition('—')[2].strip() or title_line
+    said = summary or dict(notes={}, findings=[], limits=[], decisions=[], outcomes=[], owner=[], next=[], map=_summary_map(None))
+    presentation_title = said.get('title') or title
+    objective = said.get('objective') or objective_of(plan)
     method = 'Tackle ' + version.group(1) if version else ''
-    titles = {t['id']: t['title'] for t in tasks}
-
-    def scope_label(scope):
-        return ui['plan_scope'] if scope == 'PLAN' else ui['run_scope'] if scope == 'RUN' else titles.get(scope, scope)
-
-    working_html = ''
-    if working:
-        items = ''.join('<li data-working-scope="%s"><span class="pulse" aria-hidden="true"></span>%s</li>' % (
-            esc(scope), esc(scope_label(scope))) for scope in dict.fromkeys(w['scope'] for w in working))
-        working_html = '<div id="working-now" class="working"><h3>%s</h3><ul>%s</ul></div>' % (esc(ui['working']), items)
-
-    if focused:
-        graph_html = graph_none_section(ui)
-        tasks_html = ''
-    else:
-        counts = executive_task_state_counts(own)
-        present = [s for s in states if s in counts]
-        handed = publish(handoffs(ws), root)
-        strip = handoff_strip(presentation_title, *handed, ui)
-        graph_html = strip_section(strip, ui) if strip and len(own) == 1 else graph_section(own, present, stage, live, ui, nodes, strip)
-        tasks_html = task_list(own, nodes, down, live, lines, ui, counts, present, handed)
-    overview_html = presentation_overview(summary, ui) + choices_section(summary, ui)
-    status_html = status_section(summary, export_summary, tasks, working_html, ui, stale_prose)
+    page_ui = dict(ui, **plan_page.UI[lang])
+    frame, parts, related = publish(plan_frame(ws, explicit, page_ui, args.output), root)
+    here = Path(os.path.abspath(ws))
+    current = next((part for part in parts if part['current']), None)
+    (current or frame)['title'] = presentation_title
+    if frame['current'] and tasks:
+        frame.update(progress_of(tasks))
+    # The words of the page: every text here is already public, and a derived one also reads without codes.
+    names = _sibling_names(ws)
     if args.initiative:
         questions, obligations = member_waiting(members)
     else:
@@ -4235,54 +3095,129 @@ def main():
     task_titles = {':'.join(filter(None, (keys[t.get('member', 0)], t.get('ref', t['id'])))): t['title'] for t in tasks}
     waiting = waiting_rows(questions, tasks, obligations, ui)
     questions = [with_titles(q, ('title', 'determines', 'recommendation', 'cost'), task_titles, q.get('plan', keys[0])) for q in questions]
-    waiting_html = waiting_section(waiting_rows(
+    asked = [(text, []) for text in said['owner']] + open_items(waiting_rows(
         questions, [with_titles(t, ('reason',), task_titles, keys[t.get('member', 0)]) for t in tasks],
-        [with_titles(o, ('what', 'trigger'), task_titles, o.get('plan', keys[0])) for o in obligations], ui), _sibling_names(ws), ui)
-    figures = cost_figures(read_costs(ws, members), ui)
-    journey_html = journey_section(steps, milestones == len(steps), figures, ui)
-    # A report lists every milestone and every open step; the other steps only while the whole journey stays short.
-    printed = [step for at, step in enumerate(steps) if len(steps) <= JOURNEY_STEPS or at < milestones or step['state'] in ('now', 'waiting', 'blocked')]
-    nav = [('snapshot', ui['n_now'])]
-    if journey_html:
-        nav.append(('journey', ui['journey']))
-    nav.append(('waiting', ui['n_waiting']))
-    if overview_html:
-        nav.append((re.search(r'id="(\w+)"', overview_html).group(1), ui['n_overview']))
-    if not focused:
-        nav += [('graph', ui['n_graph']), ('tasks', ui['n_tasks'])]
-    nav += [('export', ui['n_export']), ('technical', ui['n_tech'])]
+        [with_titles(o, ('what', 'trigger'), task_titles, o.get('plan', keys[0])) for o in obligations], ui), names, ui)
+    progress = (export_summary or {}).get('progress', {})
+    left = [(item['title'], [item['text']]) for item in progress.get('open_work', [])] or [(text, []) for text in progress.get('next') or said['next']]
+    received, delivered = publish(handoffs(ws), root)
+    places = {t['id']: (t['title'], '#task-' + t['id']) for t in own}
+    places.update({t['id']: (t['title'], '%s#task-%s' % (sibling_view(members[t['member']][1]), t['ref']) if sibling_view(members[t['member']][1]) else None)
+                   for t in tasks if t['id'] not in places})
+    places.update({node['id']: (node['title'], node['href']) for node in externals})
+    alone = len(own) == 1
+    far = lambda task, items, near: [(item['title'], item['href']) for item in items if (alone or task['id'] in item['own']) and item['id'] not in near]
+    opens = {ident: [t['id'] for t in tasks if ident in t['deps']] for ident in places}
+    cards = {}
+    for task in tasks:
+        ident, note = task['id'], said['notes'].get(task['id'], {})
+        needs = task['deps'] + [external_id(*dep) for dep in task.get('sib_deps', [])]
+        # A link from a part names the bare number; it means this plan's task even when a part repeats the number.
+        alias = task['ref'] if task.get('member') == 0 and task['ref'] != ident else task.get('alias', '')
+        cards[ident] = dict(id=ident, alias=alias, title=task['title'], line=lines[ident], kind=kind_of(task['status']),
+                            state=' · '.join([ui['states'].get(task['status'], task['status'])] + ([ui['live']] if ident in live else [])))
+        if ident in ids and current and alone:
+            cards[ident].update(changed=note.get('changed', ''), limit=note.get('limit', ''))
+        elif ident in ids:
+            cards[ident].update(changed=note.get('changed', ''), limit=note.get('limit', ''), needs=[places[need] for need in needs] + far(task, received, needs),
+                                opens=[places[one] for one in opens[ident]] + far(task, delivered, opens[ident]))
+        else:
+            cards[ident]['href'] = places[ident][1]
+    road_steps = [dict(step, state={'waiting': 'you'}.get(step['state'], step['state'])) for step in steps]
+    nodes_drawn, edges = process_nodes(own, nodes, page_ui)
+    process_html = plan_page.process(nodes_drawn, edges, page_ui) if len(nodes_drawn) > 1 else ''
+    # Architecture
+    map_html, map_data, map_island, diagrams = '', None, None, [('tasks.mmd', mermaid_tasks(own, nodes))] if own else []
+    # A part without a change of its own leaves the map to its plan.
+    if arch and (arch[1].get('changes') or not current):
+        base, delta, mapm = arch
+        shown = {t['id']: t['status'] for t in tasks}
+        status_of = {name: shown[ident] for name, ident in aliases.items()}
+        lines_of = {name: places[ident] for name, ident in aliases.items()}
+        model = publish(map_model(mapm, base, delta, args.map_scope, status_of, said['map'], lines_of, root, page_ui), root)
+        map_html, map_data = plan_page.architecture(model, page_ui) if model['components'] else (
+            plan_page.section('architecture', page_ui['arch_h'], page_ui['c_none_changed'], ''), None)
+        changes = delta.get('changes', [])
+        map_island = dict(today=sorted(i for i, part in model['components'].items() if not part['added']), after=sorted(model['components']), changed=sorted({c['id'] for c in changes}),
+                          stale=sorted(i for i, part in model['components'].items() if part['stale']))
+        if model['components']:
+            later = mapm['after'](base, delta)
+            first_descriptions(later, changes)
+            diagrams += map_mermaid(base, later, changes)
+    elif missing_base or not arch and (ws / 'map-delta.json').is_file():
+        map_html = plan_page.section('architecture', page_ui['arch_h'], page_ui['c_no_map'], '')
+    # Technical records
+    titles_of = {t['id']: t['title'] for t in tasks}
+    scope_label = lambda scope: ui['plan_scope'] if scope == 'PLAN' else ui['run_scope'] if scope == 'RUN' else titles_of.get(scope, scope)
     team = [o for o in obligations if not owner_owned(o.get('owner', ''))]
-    technical = '<section class="sec technical" id="technical"><details class="technical-fold"><summary><h2>%s</h2><span>%s</span></summary>%s</details></section>' % (
-        esc(ui['technical']), esc(ui['technical_lede']),
-        map_html + requirements_section(requirement_rows, cover, ids, focused, ui) + decisions_section(decisions, ui)
-        + technical_details(reqs, cover, fields, own, decisions, ids, focused, ui, run_collections(working, waiting, team, snapshot, scope_label, ui)))
+    tabs = [('requirements', ui['requirements'], len(reqs), ui['requirements_intro'], requirement_records(requirement_rows, reqs, cover, focused, ui) or '<p>%s</p>' % esc(ui['no_requirements']))]
+    if fields.get('validation'):
+        tabs[0] = tabs[0][:4] + (tabs[0][4] + '<p><b>%s</b>: %s</p>' % (esc(ui['validation']), esc(fields['validation'])),)
+    tabs.append(('decisions', ui['decisions'], len(decisions), ui['decisions_intro'], decision_records(decisions, ui)))
+    if own:
+        tabs.append(('tasks', ui['tasks'], len(own), ui['technical_tasks_note'], task_records(own, ui)))
+    tabs += [('run-%d' % at, name, count, note, content) for at, (name, note, count, content) in enumerate(run_collections(working, waiting, team, snapshot, scope_label, ui))]
+    if diagrams:
+        tabs.append(('mermaid', ui['mermaid'], len(diagrams), ui['mermaid_note'], mermaid_records(diagrams, ui)))
+    figures = cost_figures(read_costs(ws, members), ui)
+    focused_html = plan_page.section('journey', ui['requirements'], page_ui['focused'].format(count=len(reqs)), '<ul class="tiles">%s</ul>' % ''.join(
+        '<li><h3>%s</h3>%s</li>' % (render_inline(behavior), '<p>%s</p>' % render_inline(check) if check else '') for behavior, check in reqs.values())) if focused else ''
+    notes_html = '<p class="note" role="note">%s</p>' % esc(ui['stale_prose'].format(as_of=stale_prose)) if stale_prose else ''
+    sections = [
+        ('journey', ui['requirements'] if focused else page_ui['road'] if road_steps else ui['tasks'], focused_html or plan_page.road(road_steps, cards, page_ui)),
+        ('graph', page_ui['process'], process_html), ('links', page_ui['links'], plan_page.connections(*[[(item['title'], '%s · %s' % (item['plan'], ui['states'].get(item['status'], item['status'])), item['href']) for item in side] for side in (received, delivered)], ui=page_ui) if current else ''),
+        ('architecture', page_ui['arch'], map_html), ('overview', page_ui['outcomes'], plan_page.outcomes(said['outcomes'], page_ui)),
+        ('choices', page_ui['choices'], plan_page.choices(said['decisions'], len(decisions), page_ui)), ('findings', page_ui['findings'], plan_page.findings(said['findings'], page_ui)),
+        ('waiting', page_ui['open'], plan_page.still_open(said.get('now', ''), asked, left, [(item['title'], [item['text']]) for item in said['limits']], notes_html, page_ui)),
+        ('cost', ui['cost'], plan_page.section('cost', ui['cost'], '', cost_list(figures)) if figures else ''), ('technical', page_ui['tech'], plan_page.technical(tabs, page_ui))]
+    sections = [item for item in sections if item[2]]
+    # Heading
+    now = [step['title'] for step in road_steps if step['state'] in ('now', 'you', 'blocked')] if road_steps else [t['title'] for t in tasks if kind_of(t['status']) in ('now', 'you', 'blocked')]
+    page_notes = language_note(ui, unsupported)
+    plan_tasks, minimap_html = (tasks, own, members, titles, lines), ''
+    if current:
+        found = whole_plan(parent_folder(ws))
+        if found:
+            plan_tasks = found
+            if found[1]:
+                key = next(key for key, folder in found[2] if folder == here)
+                minimap_html = plan_page.minimap(*process_nodes(*found[1], ui=page_ui), current=external_id(key, ''), href=frame['href'] and frame['href'] + '#graph', ui=page_ui)
+        heading_html = plan_page.part_head(current, parts.index(current) + 1, len(parts), objective, minimap_html, page_notes, page_ui)
+    else:
+        facts = [(page_ui['status_now'], now[0])] if now else [(page_ui['status_word'], page_ui['finished'])] if frame['finished'] else []
+        if focused:
+            facts = [(ui['state'], fields['state'])] if fields.get('state') else []
+        facts += [(page_ui['parts'], plan_page.plural(page_ui, 'parts_count', len(parts)))] if parts else []
+        heading_html = plan_page.hero(dict(frame), objective, [(kind_of(t['status']), t['title']) for t in tasks], facts, asked[0][0] if asked else '', page_notes, page_ui)
+    folders = [frame['folder']] + [part['folder'] for part in parts]
+    entries = search_tasks(plan_tasks[0], plan_tasks[2], set(ids), publish(search_lines(plan_tasks[0], plan_tasks[2], plan_tasks[4]), root), plan_tasks[3], here, page_ui)
+    # A part without a view opens its first card on the page of the plan, or its box there.
+    process = '#graph' if not current else frame['href'] and frame['href'] + '#graph'
+    first = {folder: entry[1] for folder, entry in reversed(entries)}
+    places_of = [(part, '#top' if part['current'] else part['href'] or first.get(part['folder'], process)) for part in parts]
+    search = [[part['title'], href, '. '.join(filter(None, (page_ui['part_kind'], plan_page.progress(part, page_ui)))), ''] for part, href in places_of if href]
+    search += [entry for _, entry in entries]
+    search += publish(search_decisions(folders, here, page_ui), root)
+    search += publish(search_map(folders, here, map_data and map_data['components'], arch, args.map_scope, root, page_ui), root)
     footer = '<p>%s%s · <a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p><p>%s %s</p>' % (
         esc(ui['made_with']), ' ' + version.group(1) if version else '', REPO_URL, REPO_URL.partition('//')[2], esc(ui['built']), esc(stamp))
-    island = json.dumps(dict(
-        schema='tackle-plan-view/1', focused=focused, language=lang, built=stamp,
+    island = plan_page.data_island(dict(
+        schema='tackle-plan-view/2', focused=focused, language=lang, built=stamp,
         tasks=[dict(id=t['id'], status=t['status'], deps=t['deps'], title=t['title'], brief=t['brief'], traces=t['traces']) for t in own],
         requirements={r: [i for i in cover[r] if i in ids] for r in cover}, decisions=[d['id'] for d in decisions], snapshot=snapshot, working=working,
-        map=map_island),
-        ensure_ascii=True).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
-    if args.initiative:
-        siblings_html = initiative_progress(members_progress, ui, members, args.output)
-    else:
-        siblings_html = sibling_plans(ws, ui)
+        map=map_island, architecture=map_data, search=search, search_none=page_ui['find_none']))
+    # A report lists every milestone and every open step; the other steps only while the whole journey stays short.
+    printed = [step for at, step in enumerate(steps) if len(steps) <= plan_page.ROAD_STEPS or at < milestones or step['state'] in ('now', 'waiting', 'blocked')]
     print_reports = printable_reports(
         plan, focused, fields, summary, export_summary, tasks, stamp, method, title, ui, export_ui, report_stale,
-        recommendation_html(questions, summary, export_summary, tasks, externals, _sibling_names(ws), ui), printed if milestones else [], journey_report(printed, len(steps) - len(printed), figures, ui),
+        recommendation_html(questions, summary, export_summary, tasks, externals, names, ui), printed if milestones else [], journey_report(printed, len(steps) - len(printed), figures, ui),
         member_story(members, members_progress, ui))
     values = dict(
-        lang=lang, title=esc(presentation_title), brand=esc(presentation_title if len(presentation_title) <= 40 else presentation_title[:39] + '…'),
-        kicker=esc(presentation_kicker), title_size='long' if len(presentation_title) > 28 else 'short',
-        objective=('<p class="objective">%s</p>' % esc(presentation_objective) if presentation_objective else '')
-        + hero_links(ws, ui),
-        sibling_plans=language_note(ui, unsupported) + siblings_html,
-        titleblock=title_block(tasks, ids, reqs, cover, decisions, fields, focused, stamp, method, ui),
-        nav=''.join('<a href="#%s">%s</a>' % (anchor, esc(label)) for anchor, label in nav),
-        status=status_html + journey_html, waiting=waiting_html, overview=overview_html, graph=graph_html, tasks=tasks_html, technical=technical,
-        export=export_section(export_ui), footer=footer, print_reports=print_reports, island=island,
-        ui_skip=esc(ui['skip']), ui_theme=esc(ui['theme']), ui_nav=esc(ui['nav']), ui_freshness=esc(ui['freshness'].format(built=stamp)))
+        lang=lang, title=esc(presentation_title if not current else '%s · %s' % (presentation_title, frame['title'])), brand=esc(presentation_title if len(presentation_title) <= 40 else presentation_title[:39] + '…'),
+        path=plan_page.path(frame, current, roadmap_link(ws), page_ui), rail=plan_page.rail(frame, parts, related, [(ident, name) for ident, name, _ in sections], page_ui),
+        heading=heading_html, sections='\n'.join(content for _, _, content in sections), pager=plan_page.pager(frame, parts, page_ui) if current else '',
+        export=export_controls(page_ui, export_ui), footer=footer, print_reports=print_reports, island=island,
+        ui_skip=esc(ui['skip']), ui_theme=esc(ui['theme']), ui_index=esc(page_ui['index']), ui_menu=esc(page_ui['menu']), ui_find=esc(page_ui['find']), ui_freshness=esc(ui['freshness'].format(built=stamp)))
     try:
         page = fill(template, values)
     except KeyError as missing:

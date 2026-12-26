@@ -1,7 +1,7 @@
 # Architecture map
 
-The architecture map shows how a project is put together. The [plan view](plan-view.md) draws it twice: as
-the project is today and as it will be after the plan. The project keeps the map's base; each plan keeps a
+The architecture map shows how a project is put together. The [plan view](plan-view.md) draws it once, with
+a switch between the project before the plan and after it. The project keeps the map's base; each plan keeps a
 delta in its workspace.
 
 ## The base
@@ -84,14 +84,14 @@ python3 -I <skill>/scripts/plan_view.py --template <skill>/references/plan-view.
   --map .tackle/map/architecture.json --map-scope all <workspace> <workspace>/plan-view.html
 ```
 
-The page gains a Before and after section with Cards and Diagram tabs, for Today and for After this
-plan. New and changed components carry their task and state; with no delta, the section shows only today.
+The page gains a Before and after section with a switch between the two. A new or changed component links
+its task and is shown as pending until that task is Complete; with no delta, the section shows the map without a switch.
 Without `--map`, or when the `--map` file does not exist, the island's `map` is null, and a workspace that has
 a delta or a `--map` gets a note that there is no base map yet. An unreadable base or a wrong field type refuses,
 naming the field.
 
 The view reads `<workspace>/map-delta.json` and resolves source paths against the repository root, three
-levels above the workspace. A component whose source path no longer exists, or whose glob pattern matches nothing, shows as stale. The view
+levels above the workspace. A component whose source path no longer exists, or whose glob pattern matches nothing, is named under the map. The view
 refuses an invalid delta, names the problem and writes no file.
 
 ## Large project
