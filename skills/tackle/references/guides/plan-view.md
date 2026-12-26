@@ -101,7 +101,7 @@ names no requirement id, the script refuses with the Focused reason; it invents 
   between its ends. It needs no network. A click opens a task; the trace buttons follow
   what the task needs and what it unblocks.
 - Status filters, the coverage table and the decision log work with the same data.
-- The page marks tasks associated with an open run and lists every open run: one whose `start` row has no
+- The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no
   `finish` or `observe-incomplete` row; its current activity is unconfirmed.
 - The page labels an open run `Open session`, or `Sesión abierta` on a Spanish page, so the badge never reads like
   the In progress state.
@@ -116,37 +116,29 @@ names no requirement id, the script refuses with the Focused reason; it invents 
 - A light and dark toggle and the embedded Outfit font with a system fallback keep the page local. Motion stops under
   `prefers-reduced-motion`.
 
-## Timeline
+## High-level reading
 
-The page shows a Timeline section right after the status summary. The front page and the index link to it.
+A reader who does not know the project understands the page and its reports without opening anything else. Outside the folded Technical detail part, the page shows no file path, task code, run, session time or duration of its own. Curated text is shown as written, so write it without codes or paths.
 
-**Sources.** The timeline reads start, finish and observe-incomplete rows of `resource-usage.md`. With `--initiative` it reads every member.
+**Journey.** The page shows a Journey right after the status summary: what each step left, where the work is and what comes after. Its steps are the rows of the plan's Milestones table, with the tasks that their Requirement owners column names. `milestones` in `view/summary.json` gives a step its words: a title, or an object with `title` and `text`. Without them, a result that names a code or a path reads as the titles of the step's tasks. Its state always comes from the board, never from the summary.
 
-**Intervals.** A run needs exactly one start and one finish, with the same task and role. Both need date, time and zone. Other runs are listed with their reason.
+- A task that no milestone names is a step of its own at the end; the unnamed tasks of one child plan are one step with the title of that plan, except with `--initiative`. Without a Milestones table, every task is a step, in dependency order. A milestone that names no task on the board is left out, with one note on stderr. Skipped tasks are left out.
+- A step is Complete, Now, Waiting on you, Blocked or Later. When no step is under way, waiting on the owner or blocked, the first unfinished step is Now.
+- A plan with one step shows no journey. With more than 12 steps, the page folds the complete ones that come first; opening them shows each one. The reports list every milestone and every open step; past 12 steps they leave out the other steps that no milestone names and say how many.
 
-**Observed time.** It is the union of the intervals, never their sum. It is labelled partial when some session has no interval.
-Execution and review is shown first, with its own count of sessions with an interval, or no duration when it has none. A figure for all roles follows when it says something else. Roles that start with `executor` or `repair` are execution; those that start with `lock`, `review` or `adversary` are review.
+**Cards.** A task card shows its state, its title, one line and what it needs and unblocks, by title. The line is the curated one or, for a Complete task, the result paragraph of its own report. A paragraph that names an id, a path, a workspace, a run, a numbered session, a date or a duration is not shown. In a child plan, the needs and unblocks include its handoffs.
 
-**Gaps.** A gap reads "no recorded activity" only when no unmeasured session could fill it. Otherwise it reads "activity not determinable".
+**Waiting on you.** Each open question shows its title and its Determines, `Recommendation:` and `Cost:` lines, when recorded. The owner's open obligations follow. A task waiting or blocked shows its reason. A code of a known task reads as its title. A text that still names a code or a path, and a reason with a date or a duration, reads See Technical detail, which holds every one of these texts as written. The team's obligations stay in Technical detail.
 
-**Axis.** The axis uses UTC with marks on a round step. Gaps of one day or more with no interval are compressed, and their duration is listed.
-Sessions are listed in one table per day; the exact recorded moments, with their zone, open from the Source cell.
+**Cost.** Without a recorded cost, the page and the reports do not mention cost. Costs come from `resource-usage.telemetry.jsonl`, or else from `usage.telemetry.jsonl`, and the runs from `resource-usage.md`. Role and session subtotals are never added together. A record gives one amount per currency, basis and kind: `cost` first, then `cost_<currency>`, then `api_equivalent_cost`. A total appears only when every started run is covered in one scope, currency and basis. Otherwise it is an observed sum.
 
-**Cost.** Costs come from `resource-usage.telemetry.jsonl`, or else from `usage.telemetry.jsonl`. Role and session subtotals are never added together. A record gives one amount per currency, basis and kind: `cost` first, then `cost_<currency>`, then `api_equivalent_cost`.
+**Technical detail.** One folded part at the end holds the architecture map, the requirements, the decision archive and the source records: tasks with brief and verification, open sessions, the team's obligations and the newest snapshot. A link to anything inside it opens it.
 
-A total appears only when every started run is covered in one scope, currency and basis. Otherwise the page shows an observed sum.
+**Reports.** Each printed report starts with a recommendation: that of the first open question, else the next curated step, else the first task that can start. The Progress and combined reports give the journey one line per step. The reports of a plan with children give each child one paragraph. Each report is free of links, and none lists a sibling.
 
-**Holding dependency.** It is the open task with most open tasks behind it. On a tie, the first task on the board wins.
+**Paths.** Paths inside the repository become repository-relative. These read `[local]` when outside it: `file://` addresses, paths that start with `~`, Windows drive paths, and paths that start with `Users`, `home`, `private`, `var`, `tmp`, `etc`, `opt`, `usr`, `root`, `Volumes`, `mnt`, `media`, `srv`, `Applications` or the first folder of the repository's own path. Other text that starts with `/`, such as an API route or a command, stays.
 
-**Waiting on you.** Each open question shows its `Recommendation:` and `Cost:` lines, or says they are not recorded.
-
-**Printing.** The Progress report and the combined report carry one timeline table each, with a column for execution and review and one with coordination. With more than 16 rows, tasks without sessions are counted instead of listed. The Plan report has none.
-
-**Paths.** Paths inside the repository become repository-relative. These read `[local]` when outside it: `file://` addresses, `~/` paths, Windows drive paths, and paths that start with `Users`, `home`, `private`, `var`, `tmp`, `etc`, `opt`, `usr`, `root`, `Volumes`, `mnt`, `media`, `srv`, `Applications` or the first folder of the repository's own path. Other text that starts with `/`, such as an API route or a command, stays.
-
-**Reports.** Each printed report starts with a recommendation: that of the first open question, else the next curated step, else the first task that can start. The Progress and combined reports hold a brief report for each Complete task: result, check and own report. The curated task line is the result only when the summary declares no board states or declares that task Complete.
-
-**Freshness.** `--check` also follows `resource-usage.md`, the telemetry in use, `plan_timeline.py`, the own and parent `initiative.json`, and the own reports of waiting and Complete tasks. A joint view follows each member's folder, records, telemetry, `initiative.json`, reports, questions and view.
+**Freshness.** `--check` also follows `resource-usage.md`, the telemetry in use, `plan_costs.py`, the own and parent `initiative.json`, `accepted-inputs.json`, and the own reports of waiting and Complete tasks. A view of a plan with children follows each member's folder, records, telemetry, `initiative.json`, reports, questions, summary and view.
 
 ## Shared presentation and PDF
 
@@ -208,9 +200,11 @@ Each diagram the page draws, the task graph and each architecture picture, offer
 
 A dependency on a sibling workspace's task is drawn as an external node with the sibling's name and that task's state; it has no inspector. When the sibling has a `plan-view.html`, the node and the task's line in the stage list link to that task in the sibling's view (`../<name>/plan-view.html#task-<id>`); otherwise they stay plain.
 
-When the plan has a parent, the page header lists it under "Parent plan"; declared siblings follow under "Sibling plans", in declaration order. A joint view lists its members under "Plans in this delivery" and leaves out the root unless the root's own view is another file. Each entry shows its plan title, relation, progress and folder name. It links to that plan's `plan-view.html` when the file exists; otherwise the entry is plain, with no link, and says why. The printed reports show each link target as text, without a link. The related boards and the presence of each view are page inputs. A plan with no parent, children or siblings shows no block.
+When the plan has a parent, the page header lists it under "Parent plan"; declared siblings follow under "Sibling plans", in declaration order. A joint view lists its members under "Plans in this delivery" and leaves out the root unless the root's own view is another file. Each entry shows its plan title, relation and progress. It links to that plan's `plan-view.html` when the file exists; otherwise the entry is plain, with no link, and says why. The related boards and the presence of each view are page inputs. A plan with no parent, children or siblings shows no block.
 
-`initiative.json` is enough to navigate. A parent's file has `children` (folder to feature) and `contracts` (a list of `from`, `to` and `receipt`, with ends written `<member>:T-NN`); a child's file has `parent` and `feature`. A plan with children is always shown together with them, without `--initiative`. A child finds its one parent through `parent`, a folder beside its own. An invalid own file refuses the build; an invalid file of another folder is ignored with one note on stderr. The filter, selected task and position are kept for each page while the browser session lasts.
+`initiative.json` is enough to navigate. A parent's file has `children` (folder to feature) and `contracts` (a list of `from`, `to` and `receipt`, with ends written `<member>:T-NN`); a child's file has `parent` and `feature`. A plan with children is always shown with them, without `--initiative`: one box for each child in the graph, with its state and progress and a link to its view. A child finds its one parent through `parent`, a folder beside its own. An invalid own file refuses the build; an invalid file of another folder is ignored with one note on stderr. The filter, selected task and position are kept for each page while the browser session lasts.
+
+Each task is detailed in one plan. A parent lists and draws its own tasks; its progress, journey, questions and reports cover every child. When one box per child would make a cycle in the graph, the page shows every member's tasks instead. A child shows its own tasks and a strip with what it receives and to whom it delivers, read from the parent's `contracts` and its own `accepted-inputs.json`. With one task, the strip takes the place of the graph.
 
 A plan declares its sibling workspaces in `AGENTS.md`, under `## Sibling workspaces`, in a table whose header row is `| Sibling | Path | Relation |`. A sibling's path is `docs/plans/<name>`; only declared siblings resolve. A dependency on a sibling's task is written `T-<digits> [<slug>]` in a Depends on cell. The view refuses these cases, in board order:
 
@@ -225,9 +219,9 @@ A sibling's files are read only. A Brief cell may name a sibling's brief as `../
 - `--initiative` writes one page over the workspace, its declared siblings and its `initiative.json` children, one hop; `--template` stays required, `--map` and `--map-scope` use the root's map, and `--initiative` takes no `--page`.
 - The root's curated summaries may name a task as `T-NN`, `<root>:T-NN` or `<member>:T-NN`. A bare number that members repeat means the root's task.
 - Members are read only; a sibling's own declaration that names a workspace outside the initiative prints `outside the initiative: <slug>` once on stderr and is not followed.
-- A task, question or obligation keeps its own id when it is unique across members, and reads `<key>:<id>` when repeated. The root's key is its folder name, and a sibling's key is the slug the root declares for it.
+- A task or obligation keeps its own id when it is unique across members, and reads `<key>:<id>` when repeated. The root's key is its folder name, and a sibling's key is the slug the root declares for it.
 - Each contract is a dependency from `from` to `to`. An end that names no task refuses the build with `refused: contract <from> -> <to> names an unknown task`.
-- With `--initiative`, a member with no `tackle-workspace/5` board is refused once, the root included, as `refused: sibling <key> has no tackle-workspace/5 task-board.md at docs/plans/<folder>`. In the automatic joint view, a member other than the root with no folder, no such board or a Focused plan is a box with a note and no tasks, stderr names it, and the delivery reads partial progress. A contract with such a member is not refused. A cycle across members is refused as `cycle across workspaces: <a> -> ... -> <a>`.
+- With `--initiative`, a member with no `tackle-workspace/5` board is refused once, the root included, as `refused: sibling <key> has no tackle-workspace/5 task-board.md at docs/plans/<folder>`. Without `--initiative`, a member other than the root with no folder, no such board or a Focused plan is a box with a note, stderr names it, and the delivery reads partial progress. A contract with such a member is not refused. A cycle across members is refused as `cycle across workspaces: <a> -> ... -> <a>`.
 - `--initiative --check` prints `view current` or `view stale: <keys>` with the single-page exit codes; its keys cover each member's folder, `task-board.md`, `plan.md`, `AGENTS.md`, `resource-usage.md`, `questions.md`, telemetry, `initiative.json`, reports, briefs and view presence, the boards outside the initiative, the parent's `initiative.json`, and the stamp `<output stem>.stamp.js` beside the page.
 - An initiative-view request is its own owner request and the owner's authorization for the script for that request; it does not add or remove scope relative to the single-workspace request.
 - A deep link `#task-<key>:T-NN` opens its task, also when the page shows the short id. Observed limit: a root folder named like a declared sibling slug produces duplicate keys.

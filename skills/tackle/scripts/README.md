@@ -13,8 +13,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [initiative.py](initiative.py) | `6f54144186bdf4e3683f7b8932e87fa85835b1c07f5253740ef7105fe3c4b073` |
 | [roadmap.py](roadmap.py) | `cdf2f782fac5185690b65fcc6ee0bc5a49ce256cd0105db1821e3083257b41cb` |
 | [roadmap_view.py](roadmap_view.py) | `78442f732fb702b0c547f01f0d847c0f28c2707bedde4be16aa0ad01b7ebee58` |
-| [plan_view.py](plan_view.py) | `864cac51ff9620838ad3b59d62fa80765267520afe72be02ab8812608fbc085f` |
-| [plan_timeline.py](plan_timeline.py) | `ee5e014280ef463e83db35e6886c8e5ffb70e1461f1eb31ee9e8bb8997b886da` |
+| [plan_view.py](plan_view.py) | `2e9bcf1e18212e12c72bdd0f5fc78c5efc04f004fa4306393c77ed3c077787f5` |
+| [plan_costs.py](plan_costs.py) | `01b17c066b7bc5082859d80f808ed887b7d2cd4b9a1cf3fe622ac7e5c1363da3` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |

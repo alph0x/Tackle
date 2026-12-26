@@ -5,6 +5,7 @@ import functools
 import hashlib
 import html
 import io
+import itertools
 import json
 import os
 import re
@@ -19,47 +20,36 @@ STATE_CLASS = {'Complete': 'done', 'In progress': 'prog', 'Checking': 'prog', 'R
                'Blocked': 'block', 'Interrupted': 'block', 'Unverifiable': 'block', 'Waiting on owner': 'wait'}
 UI = {
     'en': dict(
+        journey='Journey',
+        journey_milestones='{done} of {total} milestones complete.', journey_milestones_one='{done} of 1 milestone complete.',
+        journey_steps='{done} of {total} steps complete.', journey_steps_one='{done} of 1 step complete.',
+        journey_states={'done': 'Complete', 'now': 'Now', 'waiting': 'Waiting on you', 'blocked': 'Blocked', 'later': 'Later'},
+        journey_finished='{count} steps complete', journey_more='Steps not listed here: {count}.',
+        node_plan='Plan · {done} of {total}', handoff_in='Receives', handoff_self='This part', handoff_out='Delivers', handoff_in_nothing='Nothing from another plan.', handoff_out_nothing='Nothing to another plan.',
+        cost='Cost', cost_role='Role cost', cost_session='Session cost', cost_estimate='API-equivalent estimate', cost_total='total',
+        cost_partial='observed sum, {n} of {count} runs; not a total', cost_partial_one='observed sum, {n} of 1 run; not a total',
+        cost_basis='basis', cost_no_basis='basis not declared', cost_note='Incomplete record',
+        cost_unreadable='{count} unreadable lines were skipped', cost_unreadable_one='1 unreadable line was skipped',
+        technical='Technical detail', technical_lede='For whoever runs the plan: architecture, requirements, decisions, task records and sessions.',
+        technical_title='Source records', technical_note='Open one collection to inspect its complete recorded values.',
+        technical_tasks_note='Original task states, brief paths and verification records from the board.',
+        technical_decisions_note='The complete decision index. The archive above holds each original body.',
+        technical_sessions_note='A session with a start and no finish; its current activity is unconfirmed.',
+        technical_team_note='Open obligations of anyone but the owner.', technical_waiting_note='Questions, reasons and obligations, as written.', technical_snapshot_note='The newest recorded snapshot, as written.',
+        waiting_lede='What needs your answer or your action.',
+        decisions_intro='Every decision record with its original text; a later decision can supersede an earlier one.',
         lang_fallback='This page is in English because the declared language ({code}) has no page text yet.',
         skip='Skip to content', theme='Switch between light and dark', progress='Progress', kicker='Plan',
         mission_complete_one='{done} of 1 recorded task is complete.', mission_remaining_one='1 recorded task remains open or unfinished.',
-        q_recommendation='Recommendation', q_no_recommendation='no recommendation recorded', q_cost='Cost', q_no_cost='no cost recorded',
-        tl_months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', tl_work='Execution and review', tl_all='All roles',
-        tl_partial_note='partial time', tl_row_coverage='{n} of {count} with an interval', tl_row_coverage_one='{n} of 1 with an interval',
-        tl_causes='caused by {count} sessions', tl_causes_one='caused by 1 session', tl_who='Who',
-        tl_stage_name='Stage', rel_parent='Parent plan',
-        tl_results={'success': 'succeeded', 'failed': 'failed', 'failure': 'failed', 'error': 'error', 'complete': 'completed',
-                    'pass': 'passed', 'fail': 'failed', 'blocked': 'blocked', 'interrupted': 'interrupted',
-                    'cancelled': 'cancelled', 'incomplete': 'incomplete'},
-        rep_recommendation='Recommendation', rep_tasks='Completed task reports', rep_result='Result',
-        rep_no_result='no result recorded', rep_check='Check', rep_no_check='no check recorded', rep_report='Report',
-        rep_no_report='no own report recorded',
-        decimal='.', tl_title='Timeline', tl_link='See the timeline', tl_lede='Recorded sessions on a shared UTC axis. Open a row to see each session and its source.',
-        tl_observed_partial='Partial observed time', tl_period='Period',
-        tl_coverage='{n} of {count} sessions with an interval', tl_coverage_one='{n} of 1 session with an interval',
-        tl_sessions='{count} sessions', tl_sessions_one='1 session', tl_session_column='Sessions',
-        tl_no_time='no valid time', tl_no_chart='No record has a valid time, so there is no chart.',
-        tl_no_interval='No session has a valid start and end, so there is no chart.',
-        tl_unkeyed='{count} tables without Run ID are not in the timeline.', tl_unkeyed_one='1 table without Run ID is not in the timeline.',
-        tl_idle='No recorded activity', tl_unknown='Activity not determinable', tl_compressed='Compressed on the axis',
-        tl_other='Coordination and other', tl_none_recorded='No recorded sessions', tl_stage_waits='Waiting by stage',
-        tl_kind_exec='Execution', tl_kind_review='Review', tl_kind_other='Coordination and other roles',
-        tl_type='Type', tl_model='Model', tl_start='Start', tl_end='End', tl_duration='Duration', tl_no_duration='No duration',
-        tl_result='Result', tl_source='Source', tl_first='First event', tl_last='Last event',
-        tl_reasons={'duplicate': 'duplicate events', 'orphan': 'finish without a start', 'no_start': 'no start recorded',
-                    'no_finish': 'no finish recorded', 'incomplete': 'observed as incomplete', 'mismatch': 'start and finish disagree on task or role',
-                    'start_time': 'start lacks date, time or zone', 'finish_time': 'finish lacks date, time or zone',
-                    'end_before_start': 'finish is earlier than start'},
-        tl_cost='Cost', tl_cost_role='Role cost', tl_cost_session='Session cost', tl_estimate='API-equivalent estimate',
-        tl_total='total', tl_partial_sum='observed sum, {n} of {count} runs; not a total', tl_partial_sum_one='observed sum, {n} of 1 run; not a total',
-        tl_basis='basis', tl_no_basis='basis not declared', tl_no_cost='No cost recorded',
-        tl_unreadable='{count} unreadable telemetry lines were skipped.', tl_unreadable_one='1 unreadable telemetry line was skipped.',
-        tl_blocker='Dependency holding delivery', tl_no_blocker='No open task has open tasks behind it.',
-        tl_behind='{count} open tasks depend on it', tl_behind_one='1 open task depends on it',
-        n_overview='Outcomes', n_requirements='Requirements', n_decisions='Decisions', n_export='Export',
-        n_graph='Flow', n_tasks='Tasks', n_now='Status', n_tech='Details', n_arch='Architecture',
-        working='Open sessions (current activity unconfirmed)', working_none='No open sessions recorded.', plan_scope='The plan',
+        q_recommendation='Recommendation', q_cost='Cost',
+        rel_parent='Parent plan',
+        rep_recommendation='Recommendation',
+        decimal='.',
+        n_overview='Outcomes', n_export='Export',
+        n_graph='Flow', n_tasks='Tasks', n_now='Status', n_tech='Details',
+        working='Open sessions (current activity unconfirmed)', plan_scope='The plan',
         run_scope='The run', live='Open session', graph='How the work flows',
-        graph_note='Each arrow points from a task to the work that needs it. Select a task to trace it.', mission_purpose='Purpose', mission_complete='{done} of {total} recorded tasks are complete.', mission_remaining='{count} recorded tasks remain open or unfinished.', mission_achievements='Recorded achievements', mission_open_work='Open work', mission_next='Next recorded steps', mission_raw_snapshot='Raw recorded snapshot', mission_no_board='No task board is available; this view remains a focused snapshot.', stale_prose='The written status summary describes an earlier board ({as_of}); the task states have changed since, so the recorded facts below replace it until it is updated.',
+        graph_note='Each arrow points from a task to the work that needs it. Select a task to trace it.', mission_complete='{done} of {total} recorded tasks are complete.', mission_remaining='{count} recorded tasks remain open or unfinished.', mission_achievements='Recorded achievements', mission_open_work='Open work', mission_next='Next recorded steps', mission_raw_snapshot='Raw recorded snapshot', mission_no_board='No task board is available; this view remains a focused snapshot.', stale_prose='The written status summary describes an earlier board ({as_of}); the task states have changed since, so the recorded facts below replace it until it is updated.',
         graph_reduced='An arrow that a longer path already implies is left out. Each task lists everything it needs.',
         graph_none='This plan has no task board, so the view shows no graph.', clear='Clear the trace',
         stage='Stage {n}', stage_count='{done} of {total} complete', stage_note='A stage is a column of the graph, not an order of work.',
@@ -69,21 +59,17 @@ UI = {
         a_new='New', a_change='Changed', a_stale='Source missing', a_planned='Planned', a_done='Done', a_uses='Uses', a_used='Used by',
         a_sources='Sources', a_count='Components', a_changes='Affected components', a_group_count='{count} components', a_nochange='This plan changes nothing in the map.',
         a_change_lines='Changes by task',
-        critical='Critical path', critical_mark='On the critical path', bundle='{count} tasks',
-        critical_line='Next on the critical path: {next} · {title}. {count} unfinished tasks lead to the end: {chain}.',
+        critical='Next', critical_mark='On the critical path', bundle='{count} tasks',
         graph_large='This plan has {count} tasks, so the stage list shows first. Open the diagram to see the arrows.',
         a_none='No base map yet. Ask for one and this section shows the project before and after the plan.',
-        a_mismatch='The map was verified at {have}, and the delta expects {want}.', a_pick='Select a component to see what it connects to.',
+        a_mismatch='The map was verified at {have}, and the delta expects {want}.',
         states={},
         tasks='Tasks', all='All', needs='Needs', unblocks='Unblocks', nothing='nothing', requirements='Requirements',
         brief='Brief', trace_up='Trace what it needs', trace_down='Trace what it unblocks',
-        coverage='Requirement coverage', req='Requirement', check='What you can observe', check_lite='How it is checked',
+        coverage='Requirement coverage', check='What you can observe', check_lite='How it is checked',
         covered_by='Tasks', no_task='No task yet', validation='Validation', snapshot='Where we are',
-        snapshot_none='No snapshot is recorded.', technical='Technical details',
-        technical_note='Open one collection to inspect its complete recorded values. Nothing is removed by the current selection or task filter.', task='Task',
-        criteria_kicker='Acceptance criteria', technical_coverage_note='Each requirement, its recorded check and its task ownership.',
-        technical_tasks_note='Original task states, brief paths and verification records from the board.',
-        technical_decisions_note='The complete decision index. Open the decision archive above for each original body.',
+        task='Task',
+        technical_coverage_note='Each requirement, its recorded check and its task ownership.',
         record_title='Title', technical_count='{count} records',
         a_role='Role in the project', mermaid='Mermaid', mermaid_copy='Copy Mermaid', mermaid_download='Download .mmd',
         mermaid_copied='Copied to the clipboard.', mermaid_select='Select the text and copy it.', mermaid_downloaded='Downloaded {file}.',
@@ -93,19 +79,17 @@ UI = {
                  'package': 'Installable files', 'page': 'Page', 'capability': 'Capability', 'component': 'Component'},
         status='Status', verification='Verification', decisions='Decision log', decision='Decision', state='State',
         date='Date', made_with='Made with Tackle', built='Built',
-        st_done='Tasks complete', st_cov='Requirements with a task', st_dec='Decisions', st_open='Open sessions',
+        st_cov='Requirements with a task', st_dec='Decisions',
         st_reqs='Requirements', st_checks='Checks',
-        complete='complete', bar_caption='{done} of {total} tasks are complete.', unknown='Unknown',
+        unknown='Unknown',
         outcomes='What this plan makes possible', now='Now', next='Next', owner='You',
-        n_waiting='Waiting', waiting='Waiting on you', waiting_lede='Open questions, tasks that wait on you or are blocked, and open obligations, read from the workspace files.',
+        n_waiting='Waiting', waiting='Waiting on you',
         waiting_none='Nothing waits on you.', waiting_questions='Open questions', waiting_tasks='Tasks waiting or blocked',
         waiting_obligations='Open obligations', determines='Determines', obligation_owner='Owner', obligation_trigger='Trigger',
-        waiting_team='Waiting on the team', waiting_reason_missing='No reason recorded',
-        milestones='Milestones', source_note='Outcomes and milestones come from the plan summary. States, counts and coverage come from the board and the plan.',
-        task_purpose='Purpose', requirements_intro='Each requirement keeps its exact behavior, observable output, boundary cases and valid alternatives from the plan, with the tasks that cover it.',
+        waiting_team='Waiting on the team', waiting_reason_missing='No reason recorded', see_technical='See Technical detail', untitled='Untitled',
+        requirements_intro='Each requirement keeps its exact behavior, observable output, boundary cases and valid alternatives from the plan, with the tasks that cover it.',
         behavior='Required behavior', output='Observable output/effect', boundary='Boundary cases', alternative='Valid alternatives', source_details='Exact source details',
         no_requirements='No canonical requirement rows were recorded.',
-        decisions_intro='The curated story comes first. The archive keeps every decision record and its original text; a later decision can supersede an earlier one.',
         decision_story='Why the choices matter', canonical_archive='Canonical decision archive', decision_count='{count} records', search_decisions='Search decisions', clear_search='Clear search',
         search_results='Decision search results', decision_record='Decision record', raw_record='Original record',
         architecture_legend='Map legend',
@@ -127,7 +111,6 @@ UI = {
         siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete', sibling_no_view='no plan view yet', roadmap_back='Back to the roadmap',
         sibling_no_board='no board to show', sibling_missing='folder not found', delivery_partial='partial progress',
         sibling_progress_one='{done} of 1 task complete', delivery='Plans in this delivery', task_plan='Plan',
-        tl_rows_without='{count} tasks without recorded sessions', tl_rows_without_one='1 task without recorded sessions',
         sibling_open='Open {ref} in its plan',
         tasks_lede='Every task on the board, with what it needs and what it unblocks. Filter by state or open a task for its details.',
         filter='Filter by state',
@@ -142,8 +125,6 @@ UI = {
         show_diagram='Show the diagram',
         hide_diagram='Hide the diagram',
         inspector_open='Open in the task list',
-        technical_title='Source records',
-        a_clear='Clear the selection',
         req_toggle='Show the tasks that cover {id}',
         a_lens='Connections',
         close='Close',
@@ -155,47 +136,36 @@ UI = {
                'trap author': 'Writing test traps', 'diagnosis reader': 'Reading the results', 'coordinator': 'Coordinating the work',
                'designer': 'Designing the page'}),
     'es': dict(
+        journey='Recorrido',
+        journey_milestones='{done} de {total} hitos completos.', journey_milestones_one='{done} de 1 hito completo.',
+        journey_steps='{done} de {total} pasos completos.', journey_steps_one='{done} de 1 paso completo.',
+        journey_states={'done': 'Completo', 'now': 'Ahora', 'waiting': 'Espera por ti', 'blocked': 'Bloqueado', 'later': 'Después'},
+        journey_finished='{count} pasos completos', journey_more='Pasos no listados aquí: {count}.',
+        node_plan='Plan · {done} de {total}', handoff_in='Recibe', handoff_self='Esta parte', handoff_out='Entrega', handoff_in_nothing='Nada de otro plan.', handoff_out_nothing='Nada a otro plan.',
+        cost='Coste', cost_role='Coste por rol', cost_session='Coste por sesión', cost_estimate='estimación equivalente a API', cost_total='total',
+        cost_partial='suma observada, {n} de {count} ejecuciones; no es un total', cost_partial_one='suma observada, {n} de 1 ejecución; no es un total',
+        cost_basis='base', cost_no_basis='base no declarada', cost_note='Registro incompleto',
+        cost_unreadable='se omitieron {count} líneas ilegibles', cost_unreadable_one='se omitió 1 línea ilegible',
+        technical='Detalle técnico', technical_lede='Para quien ejecuta el plan: arquitectura, requisitos, decisiones, registros de tareas y sesiones.',
+        technical_title='Registros fuente', technical_note='Abre una colección para consultar sus valores registrados completos.',
+        technical_tasks_note='Estados originales, rutas de briefs y verificaciones del tablero.',
+        technical_decisions_note='El índice completo de decisiones. El archivo de arriba conserva cada cuerpo original.',
+        technical_sessions_note='Una sesión con inicio y sin fin; su actividad actual no está confirmada.',
+        technical_team_note='Obligaciones abiertas de cualquiera que no sea el dueño.', technical_waiting_note='Preguntas, motivos y obligaciones, tal como se escribieron.', technical_snapshot_note='La última instantánea registrada, tal como se escribió.',
+        waiting_lede='Lo que necesita tu respuesta o tu acción.',
+        decisions_intro='Cada decisión con su texto original; una decisión posterior puede reemplazar a una anterior.',
         lang_fallback='Esta página está en inglés porque el idioma declarado ({code}) aún no tiene texto de página.',
         skip='Ir al contenido', theme='Cambiar entre claro y oscuro', progress='Avance', kicker='Plan',
         mission_complete_one='{done} de 1 tarea registrada está completa.', mission_remaining_one='1 tarea registrada sigue abierta o incompleta.',
-        q_recommendation='Recomendación', q_no_recommendation='sin recomendación registrada', q_cost='Coste', q_no_cost='sin coste registrado',
-        tl_months='ene feb mar abr may jun jul ago sep oct nov dic', tl_work='Ejecución y revisión', tl_all='Todos los roles',
-        tl_partial_note='tiempo parcial', tl_row_coverage='{n} de {count} con intervalo', tl_row_coverage_one='{n} de 1 con intervalo',
-        tl_causes='por {count} sesiones', tl_causes_one='por 1 sesión', tl_who='Quién',
-        tl_stage_name='Etapa', rel_parent='Plan padre',
-        tl_results={'success': 'con éxito', 'failed': 'fallida', 'failure': 'fallida', 'error': 'error', 'complete': 'completada',
-                    'pass': 'superada', 'fail': 'fallida', 'blocked': 'bloqueada', 'interrupted': 'interrumpida',
-                    'cancelled': 'cancelada', 'incomplete': 'incompleta'},
-        rep_recommendation='Recomendación', rep_tasks='Informes de tareas completas', rep_result='Resultado',
-        rep_no_result='sin resultado registrado', rep_check='Comprobación', rep_no_check='sin comprobación registrada', rep_report='Informe',
-        rep_no_report='sin informe propio registrado',
-        decimal=',', tl_title='Cronología', tl_link='Ver la cronología', tl_lede='Sesiones registradas sobre un eje común en UTC. Abre una fila para ver cada sesión y su fuente.',
-        tl_observed_partial='Tiempo observado parcial', tl_period='Periodo',
-        tl_coverage='{n} de {count} sesiones con intervalo', tl_coverage_one='{n} de 1 sesión con intervalo',
-        tl_sessions='{count} sesiones', tl_sessions_one='1 sesión', tl_session_column='Sesiones',
-        tl_no_time='sin hora válida', tl_no_chart='Ningún registro tiene una hora válida, así que no hay gráfico.',
-        tl_no_interval='Ninguna sesión tiene inicio y fin válidos, así que no hay gráfico.',
-        tl_unkeyed='{count} tablas sin Run ID no entran en la cronología.', tl_unkeyed_one='1 tabla sin Run ID no entra en la cronología.',
-        tl_idle='Sin actividad registrada', tl_unknown='Actividad no determinable', tl_compressed='Comprimido en el eje',
-        tl_other='Coordinación y otros', tl_none_recorded='Sin sesiones registradas', tl_stage_waits='Espera por etapa',
-        tl_kind_exec='Ejecución', tl_kind_review='Revisión', tl_kind_other='Coordinación y otros roles',
-        tl_type='Tipo', tl_model='Modelo', tl_start='Inicio', tl_end='Fin', tl_duration='Duración', tl_no_duration='Sin duración',
-        tl_result='Resultado', tl_source='Fuente', tl_first='Primer evento', tl_last='Último evento',
-        tl_reasons={'duplicate': 'eventos duplicados', 'orphan': 'fin sin inicio', 'no_start': 'sin inicio registrado',
-                    'no_finish': 'sin fin registrado', 'incomplete': 'observada como incompleta', 'mismatch': 'inicio y fin discrepan en tarea o rol',
-                    'start_time': 'al inicio le falta fecha, hora o zona', 'finish_time': 'al fin le falta fecha, hora o zona',
-                    'end_before_start': 'el fin es anterior al inicio'},
-        tl_cost='Coste', tl_cost_role='Coste por rol', tl_cost_session='Coste por sesión', tl_estimate='estimación equivalente a API',
-        tl_total='total', tl_partial_sum='suma observada, {n} de {count} ejecuciones; no es un total', tl_partial_sum_one='suma observada, {n} de 1 ejecución; no es un total',
-        tl_basis='base', tl_no_basis='base no declarada', tl_no_cost='Sin coste registrado',
-        tl_unreadable='Se omitieron {count} líneas ilegibles de telemetría.', tl_unreadable_one='Se omitió 1 línea ilegible de telemetría.',
-        tl_blocker='Dependencia que frena la entrega', tl_no_blocker='Ninguna tarea abierta tiene tareas abiertas detrás.',
-        tl_behind='{count} tareas abiertas dependen de ella', tl_behind_one='1 tarea abierta depende de ella',
-        n_overview='Resultados', n_requirements='Requisitos', n_decisions='Decisiones', n_export='Exportar',
-        n_graph='Flujo', n_tasks='Tareas', n_now='Estado', n_tech='Detalle', n_arch='Arquitectura',
-        working='Sesiones abiertas (actividad actual sin confirmar)', working_none='No hay sesiones abiertas registradas.', plan_scope='El plan',
+        q_recommendation='Recomendación', q_cost='Coste',
+        rel_parent='Plan padre',
+        rep_recommendation='Recomendación',
+        decimal=',',
+        n_overview='Resultados', n_export='Exportar',
+        n_graph='Flujo', n_tasks='Tareas', n_now='Estado', n_tech='Detalle',
+        working='Sesiones abiertas (actividad actual sin confirmar)', plan_scope='El plan',
         run_scope='La ejecución', live='Sesión abierta', graph='Cómo fluye el trabajo',
-        graph_note='Cada flecha va de una tarea al trabajo que la necesita. Elige una tarea para seguir su traza.', mission_purpose='Propósito', mission_complete='{done} de {total} tareas registradas están completas.', mission_remaining='{count} tareas registradas siguen abiertas o incompletas.', mission_achievements='Logros registrados', mission_open_work='Trabajo abierto', mission_next='Siguientes pasos registrados', mission_raw_snapshot='Instantánea registrada en bruto', mission_no_board='No hay un tablero de tareas; esta vista conserva una instantánea enfocada.', stale_prose='El resumen escrito del estado describe un tablero anterior ({as_of}); los estados de las tareas cambiaron desde entonces, así que los hechos registrados de abajo lo reemplazan hasta que se actualice.',
+        graph_note='Cada flecha va de una tarea al trabajo que la necesita. Elige una tarea para seguir su traza.', mission_complete='{done} de {total} tareas registradas están completas.', mission_remaining='{count} tareas registradas siguen abiertas o incompletas.', mission_achievements='Logros registrados', mission_open_work='Trabajo abierto', mission_next='Siguientes pasos registrados', mission_raw_snapshot='Instantánea registrada en bruto', mission_no_board='No hay un tablero de tareas; esta vista conserva una instantánea enfocada.', stale_prose='El resumen escrito del estado describe un tablero anterior ({as_of}); los estados de las tareas cambiaron desde entonces, así que los hechos registrados de abajo lo reemplazan hasta que se actualice.',
         graph_reduced='Se omite la flecha que un camino más largo ya implica. Cada tarea lista todo lo que necesita.',
         graph_none='Este plan no tiene tablero de tareas, así que la vista no muestra grafo.', clear='Quitar la traza',
         stage='Etapa {n}', stage_count='{done} de {total} completas', stage_note='Una etapa es una columna del grafo, no un orden de trabajo.',
@@ -205,23 +175,19 @@ UI = {
         a_new='Nuevo', a_change='Cambiado', a_stale='Falta la fuente', a_planned='Planificado', a_done='Hecho', a_uses='Usa', a_used='Lo usa',
         a_sources='Fuentes', a_count='Componentes', a_changes='Componentes afectados', a_group_count='{count} componentes', a_nochange='Este plan no cambia nada del mapa.',
         a_change_lines='Cambios por tarea',
-        critical='Ruta crítica', critical_mark='En la ruta crítica', bundle='{count} tareas',
-        critical_line='Lo siguiente en la ruta crítica: {next} · {title}. {count} tareas sin terminar llevan al final: {chain}.',
+        critical='Lo siguiente', critical_mark='En la ruta crítica', bundle='{count} tareas',
         graph_large='Este plan tiene {count} tareas, así que primero se muestra la lista por etapas. Abre el diagrama para ver las flechas.',
         a_none='Todavía no hay un mapa base. Pídelo y esta sección muestra el proyecto antes y después del plan.',
-        a_mismatch='El mapa se verificó en {have}, y el delta espera {want}.', a_pick='Elige un componente para ver con qué se conecta.',
+        a_mismatch='El mapa se verificó en {have}, y el delta espera {want}.',
         states={'Draft': 'Borrador', 'Ready to run': 'Lista para ejecutar', 'In progress': 'En curso', 'Checking': 'En verificación',
                 'Complete': 'Completa', 'Blocked': 'Bloqueada', 'Interrupted': 'Interrumpida', 'Skipped': 'Omitida',
                 'Unverifiable': 'No verificable', 'Waiting on owner': 'Esperando al responsable'},
         tasks='Tareas', all='Todas', needs='Necesita', unblocks='Habilita', nothing='nada', requirements='Requisitos',
         brief='Brief', trace_up='Seguir lo que necesita', trace_down='Seguir lo que habilita',
-        coverage='Cobertura de requisitos', req='Requisito', check='Qué se puede observar', check_lite='Cómo se comprueba',
+        coverage='Cobertura de requisitos', check='Qué se puede observar', check_lite='Cómo se comprueba',
         covered_by='Tareas', no_task='Sin tarea todavía', validation='Validación', snapshot='Dónde estamos',
-        snapshot_none='No hay instantánea registrada.', technical='Detalle técnico',
-        technical_note='Abre una colección para consultar sus valores registrados completos. La selección y el filtro de tareas conservan todos los registros.', task='Tarea',
-        criteria_kicker='Criterios de aceptación', technical_coverage_note='Cada requisito, su comprobación registrada y las tareas que lo cubren.',
-        technical_tasks_note='Estados originales, rutas de briefs y verificaciones del tablero.',
-        technical_decisions_note='El índice completo de decisiones. El archivo de arriba conserva cada cuerpo original.',
+        task='Tarea',
+        technical_coverage_note='Cada requisito, su comprobación registrada y las tareas que lo cubren.',
         record_title='Título', technical_count='{count} registros',
         a_role='Función en el proyecto', mermaid='Mermaid', mermaid_copy='Copiar Mermaid', mermaid_download='Descargar .mmd',
         mermaid_copied='Copiado al portapapeles.', mermaid_select='Selecciona el texto y cópialo.', mermaid_downloaded='Descargado {file}.',
@@ -231,19 +197,17 @@ UI = {
                  'package': 'Archivos instalables', 'page': 'Página', 'capability': 'Capacidad', 'component': 'Componente'},
         status='Estado', verification='Verificación', decisions='Registro de decisiones', decision='Decisión', state='Estado',
         date='Fecha', made_with='Hecho con Tackle', built='Generado',
-        st_done='Tareas completas', st_cov='Requisitos con tarea', st_dec='Decisiones', st_open='Sesiones abiertas',
+        st_cov='Requisitos con tarea', st_dec='Decisiones',
         st_reqs='Requisitos', st_checks='Comprobaciones',
-        complete='completo', bar_caption='{done} de {total} tareas están completas.', unknown='Desconocido',
+        unknown='Desconocido',
         outcomes='Lo que este plan hace posible', now='Ahora', next='Siguiente', owner='Tú',
-        n_waiting='Pendiente', waiting='Esperando por ti', waiting_lede='Preguntas abiertas, tareas que esperan por ti o están bloqueadas, y obligaciones abiertas, leídas de los archivos del espacio de trabajo.',
+        n_waiting='Pendiente', waiting='Esperando por ti',
         waiting_none='Nada espera por ti.', waiting_questions='Preguntas abiertas', waiting_tasks='Tareas en espera o bloqueadas',
         waiting_obligations='Obligaciones abiertas', determines='Determina', obligation_owner='Responsable', obligation_trigger='Disparador',
-        waiting_team='Esperando al equipo', waiting_reason_missing='Sin motivo registrado',
-        milestones='Hitos', source_note='Los resultados y los hitos vienen del resumen del plan. Los estados, las cifras y la cobertura vienen del tablero y del plan.',
-        task_purpose='Propósito', requirements_intro='Cada requisito conserva el comportamiento exacto, el resultado observable, los límites y las alternativas válidas del plan, con las tareas que lo cubren.',
+        waiting_team='Esperando al equipo', waiting_reason_missing='Sin motivo registrado', see_technical='Consulta el Detalle técnico', untitled='Sin título',
+        requirements_intro='Cada requisito conserva el comportamiento exacto, el resultado observable, los límites y las alternativas válidas del plan, con las tareas que lo cubren.',
         behavior='Comportamiento requerido', output='Resultado/efecto observable', boundary='Casos límite', alternative='Alternativas válidas', source_details='Detalles exactos de la fuente',
         no_requirements='No hay filas canónicas de requisitos registradas.',
-        decisions_intro='Primero la historia curada. El archivo conserva cada decisión y su texto original; una decisión posterior puede reemplazar a una anterior.',
         decision_story='Por qué importan las decisiones', canonical_archive='Archivo canónico de decisiones', decision_count='{count} registros', search_decisions='Buscar decisiones', clear_search='Limpiar búsqueda',
         search_results='Resultados de búsqueda de decisiones', decision_record='Registro de decisión', raw_record='Registro original',
         architecture_legend='Leyenda del mapa',
@@ -265,7 +229,6 @@ UI = {
         siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas', sibling_no_view='todavía sin vista del plan', roadmap_back='Volver al roadmap',
         sibling_no_board='sin tablero que mostrar', sibling_missing='carpeta no encontrada', delivery_partial='avance parcial',
         sibling_progress_one='{done} de 1 tarea completa', delivery='Planes de esta entrega', task_plan='Plan',
-        tl_rows_without='{count} tareas sin sesiones registradas', tl_rows_without_one='1 tarea sin sesiones registradas',
         sibling_open='Abrir {ref} en su plan',
         tasks_lede='Cada tarea del tablero, con lo que necesita y lo que habilita. Filtra por estado o abre una tarea para ver su detalle.',
         filter='Filtrar por estado',
@@ -280,8 +243,6 @@ UI = {
         show_diagram='Mostrar el diagrama',
         hide_diagram='Ocultar el diagrama',
         inspector_open='Abrir en la lista de tareas',
-        technical_title='Registros fuente',
-        a_clear='Quitar la selección',
         req_toggle='Mostrar las tareas que cubren {id}',
         a_lens='Conexiones',
         close='Cerrar',
@@ -297,43 +258,29 @@ EXPORT_UI = {
     'en': dict(report_completed_summary_one='{done} of 1 recorded task is complete.', report_remaining_summary_one='1 recorded task remains open or unfinished.',
                report_pending_status_one='1 recorded task is {status}.', export_lede='A self-contained document for readers who do not know the project: why the plan matters, where the work stands and what comes next.', plan_desc='Purpose, outcomes, scope, road map and key choices.', progress_desc='Where the work stands: what is done, what is open and the next steps.', both_desc='The plan and its progress in one document.', export_title='Share the plan', export='Export PDF', scope='Printable report', plan='Plan', progress='Progress', both='Plan and progress',
                print='Export PDF', save_pdf='In the print dialog, choose Save as PDF. Turn off “Headers and footers”: the page does not control that text.', print_error='Unable to open the print dialog.',
-               methodology_unavailable='Not registered (n/a)', report_planned_tasks='Planned tasks and dependencies',
                report_plan='Plan report', report_progress='Progress report', report_scope='Scope', report_built='Built',
-               report_method='Planned with', report_printable='Printable report', report_tasks='Task progress',
-               report_task='Task', report_what='What', report_status='Status', report_brief='Brief',
-               report_dependencies='Depends on', report_verification='Verification', report_snapshot='Latest recorded state',
-               report_roles='Open sessions (current activity unconfirmed)', report_obligations='Open obligations', report_obligation='Obligation', report_owner='Owner', report_trigger='Trigger',
-               report_discharge='Discharge check', report_reference='Reference', report_no_tasks='No task board is available.',
-               report_no_snapshot='No state snapshot is recorded.', report_no_roles='No open sessions recorded.',
-               report_no_obligations='No open obligations are recorded.', report_lite='State and validation',
-               report_state='State', report_validation='Validation', report_requirements='Requirements',
-               report_requirement='Requirement', report_check='Check', report_no_validation='No validation command is recorded.',
-               report_both='Plan and progress', report_context='Context', report_context_fallback='This export presents the recorded plan for {title} in plain language.', report_validation_recorded='A validation check is recorded for this plan.', report_pending_status='{count} recorded tasks are {status}.', report_continue_open='Continue the remaining recorded work before release.', report_choices_unavailable='No executive key choices are recorded.', report_state_counts='Current task states', report_purpose='Purpose', report_outcomes='Expected outcomes',
+               report_method='Planned with',
+               report_no_tasks='No task board is available.',
+               report_state='State',
+               report_both='Plan and progress', report_context='Context', report_context_fallback='This export presents the recorded plan for {title} in plain language.', report_validation_recorded='A validation check is recorded for this plan.', report_pending_status='{count} recorded tasks are {status}.', report_continue_open='Continue the remaining recorded work before release.', report_state_counts='Current task states', report_purpose='Purpose', report_outcomes='Expected outcomes',
                report_scope_included='Included in this release', report_scope_deferred='Deferred or separate', report_roadmap='Road map',
                report_key_choices='Key choices', report_current_state='Current state', report_completed_summary='{done} of {total} recorded tasks are complete.',
                report_remaining_summary='{count} recorded tasks remain open or unfinished.', report_achievements='What is complete',
                report_open_work='Open work', report_next_steps='Next steps', report_evidence='Evidence and limits',
-               report_dependency='Current dependency', report_not_recorded='Not recorded in the available summary.'),
+               report_dependency='Current dependency', ),
     'es': dict(report_completed_summary_one='{done} de 1 tarea registrada está completa.', report_remaining_summary_one='1 tarea registrada sigue abierta o incompleta.',
                report_pending_status_one='1 tarea registrada está en estado {status}.', export_lede='Un documento autónomo para quien no conoce el proyecto: por qué importa el plan, dónde está el trabajo y qué sigue.', plan_desc='Propósito, resultados, alcance, hoja de ruta y decisiones clave.', progress_desc='Dónde está el trabajo: lo hecho, lo abierto y los siguientes pasos.', both_desc='El plan y su avance en un solo documento.', export_title='Comparte el plan', export='Exportar PDF', scope='Informe imprimible', plan='Plan', progress='Avance', both='Plan y avance',
                print='Exportar PDF', save_pdf='En el diálogo de impresión, elige Guardar como PDF. Desactiva «Encabezados y pies de página»: la página no controla ese texto.', print_error='No se pudo abrir el diálogo de impresión.',
-               methodology_unavailable='Sin versión registrada (n/a)', report_planned_tasks='Tareas planificadas y dependencias',
                report_plan='Informe del plan', report_progress='Informe de avance', report_scope='Alcance', report_built='Generado',
-               report_method='Planificado con', report_printable='Informe imprimible', report_tasks='Avance de tareas',
-               report_task='Tarea', report_what='Qué', report_status='Estado', report_brief='Brief',
-               report_dependencies='Depende de', report_verification='Verificación', report_snapshot='Último estado registrado',
-               report_roles='Sesiones abiertas (actividad actual sin confirmar)', report_obligations='Obligaciones abiertas', report_obligation='Obligación', report_owner='Responsable', report_trigger='Disparador',
-               report_discharge='Comprobación de cierre', report_reference='Referencia', report_no_tasks='No hay un tablero de tareas.',
-               report_no_snapshot='No hay una instantánea de estado registrada.', report_no_roles='No hay sesiones abiertas registradas.',
-               report_no_obligations='No hay obligaciones abiertas registradas.', report_lite='Estado y validación',
-               report_state='Estado', report_validation='Validación', report_requirements='Requisitos',
-               report_requirement='Requisito', report_check='Comprobación', report_no_validation='No se registró un comando de validación.',
-               report_both='Plan y avance', report_context='Contexto', report_context_fallback='Este informe presenta en lenguaje claro el plan registrado para {title}.', report_validation_recorded='Hay una comprobación de validación registrada para este plan.', report_pending_status='{count} tareas registradas están {status}.', report_continue_open='Continúa el trabajo registrado que queda antes de la publicación.', report_choices_unavailable='No hay decisiones ejecutivas clave registradas.', report_state_counts='Estados actuales de las tareas', report_purpose='Propósito', report_outcomes='Resultados esperados',
+               report_method='Planificado con',
+               report_no_tasks='No hay un tablero de tareas.',
+               report_state='Estado',
+               report_both='Plan y avance', report_context='Contexto', report_context_fallback='Este informe presenta en lenguaje claro el plan registrado para {title}.', report_validation_recorded='Hay una comprobación de validación registrada para este plan.', report_pending_status='{count} tareas registradas están {status}.', report_continue_open='Continúa el trabajo registrado que queda antes de la publicación.', report_state_counts='Estados actuales de las tareas', report_purpose='Propósito', report_outcomes='Resultados esperados',
                report_scope_included='Incluido en esta versión', report_scope_deferred='Aplazado o separado', report_roadmap='Hoja de ruta',
                report_key_choices='Decisiones clave', report_current_state='Estado actual', report_completed_summary='{done} de {total} tareas registradas están completas.',
                report_remaining_summary='{count} tareas registradas siguen abiertas o incompletas.', report_achievements='Lo que está completo',
                report_open_work='Trabajo abierto', report_next_steps='Siguientes pasos', report_evidence='Evidencia y límites',
-               report_dependency='Dependencia actual', report_not_recorded='No está registrado en el resumen disponible.')
+               report_dependency='Dependencia actual', )
 }
 STOP = {
     'en': 'the and of to is are in for with that on each it as by be this from or an at which not have has will its their'.split(),
@@ -479,6 +426,7 @@ def read_board(ws, problems, lenient=False):
 
 
 SIBLING_SLUG = r'[a-z0-9][a-z0-9.-]*'
+JOURNEY_STEPS = 12
 LOCAL_ROOTS = frozenset('Users home private var tmp etc opt usr root Volumes mnt media srv Applications'.split())
 IGNORED_INITIATIVES = set()
 
@@ -1070,42 +1018,46 @@ def waiting_reason(ws, task, cell):
     return ''
 
 
-def waiting_section(questions, tasks, obligations, ui):
-    """What waits on the owner, read from the files: open questions, waiting or blocked tasks with their reason, and
-    the owner's open obligations; open obligations of anyone else wait on the team, in their own block."""
+def with_titles(item, fields, titles, plan=''):
+    """The item with each task code in its text fields read as the title of that task. A code without a plan is a task
+    of `plan`, the plan that wrote the text. A code inside a path or of an unknown task stays."""
+    def title(found):
+        slug, ref, cited = found.groups()
+        name = ':'.join(filter(None, (slug or cited or plan, ref)))
+        return '“%s”' % titles[name] if name in titles else found.group(0)
+    code = r'(?<![\w/.:-])`?(?:(%s):)?(T-\d+)`?(?: \[(%s)\])?(?![\w/-]|\.\w)' % (SIBLING_SLUG, SIBLING_SLUG)
+    return dict(item, **{name: re.sub(code, title, item[name]) for name in fields if item.get(name)})
+
+
+def waiting_rows(questions, tasks, obligations, ui):
+    """(heading, items) of what waits on the owner: open questions, waiting or blocked tasks with their reason, and the
+    owner's open obligations. An item is (id, title, [(label with its separator, text)])."""
+    asked = [(q['id'], q['title'], [(label + ': ', text) for label, text in (
+        (ui['determines'], q['determines']), (ui['q_recommendation'], q.get('recommendation')), (ui['q_cost'], q.get('cost'))) if text]) for q in questions]
+    stopped = [(t['id'], t['title'], [(ui['states'].get(t['status'], t['status']) + ' · ', t['reason'] or ui['waiting_reason_missing'])])
+               for t in tasks if t['status'] in WAITING_STATES]
+    owed = [(o.get('obligation', ''), o.get('what', ''), [(ui['obligation_trigger'] + ': ', o['trigger'])] if o.get('trigger') else []) for o in obligations if owner_owned(o.get('owner', ''))]
+    return [(ui[name], rows) for name, rows in (('waiting_questions', asked), ('waiting_tasks', stopped), ('waiting_obligations', owed)) if rows]
+
+
+def waiting_section(rows, names, ui):
+    """The waiting_rows for a reader: a text that still names a code or a path points to the technical part, which holds it whole."""
     def block(heading, items):
-        return '<div class="status-block is-open"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (esc(heading), ''.join(
-            '<li><b>%s</b>%s</li>' % (esc(head), ''.join('<span>%s</span>' % esc(line) for line in
-                                                         (text if isinstance(text, list) else [text]) if line))
-            for head, text in items))
-
-    def obligation_items(found):
-        return [('%s · %s' % (o.get('obligation', ''), o.get('what', '')), '%s: %s · %s: %s' % (
-            ui['obligation_owner'], o.get('owner', ''), ui['obligation_trigger'], o.get('trigger', ''))) for o in found]
-
-    def question_lines(q):
-        advice = '%s: %s' % (ui['q_recommendation'], q['recommendation']) if q.get('recommendation') else ui['q_no_recommendation']
-        cost = '%s: %s' % (ui['q_cost'], q['cost']) if q.get('cost') else ui['q_no_cost']
-        return ['%s: %s' % (ui['determines'], q['determines']) if q['determines'] else '', advice, cost]
-    blocks = []
-    if questions:
-        blocks.append(block(ui['waiting_questions'], [('%s · %s' % (q['id'], q['title']) if q['title'] else q['id'],
-                                                       question_lines(q)) for q in questions]))
-    waiting = [t for t in tasks if t['status'] in WAITING_STATES]
-    if waiting:
-        blocks.append(block(ui['waiting_tasks'], [('%s · %s' % (t['id'], t['title']), '%s · %s' % (
-            ui['states'].get(t['status'], t['status']), (t['reason'] if 'reason' in t else ''
-                                                          if PATH_TOKEN.search(t['verification']) else t['verification'].strip()) or ui['waiting_reason_missing']))
-            for t in waiting]))
-    mine = [o for o in obligations if owner_owned(o.get('owner', ''))]
-    if mine:
-        blocks.append(block(ui['waiting_obligations'], obligation_items(mine)))
+        """A reason comes from a work record, so it passes work_text; the title of a task is its name on the whole page."""
+        stopped = heading == ui['waiting_tasks']
+        shown = lambda text: (work_text if stopped else clean_text)(text.replace('`', ''), names) or ui['see_technical']
+        return status_block(heading, [(title if stopped else shown(title) if title else ui['untitled'], [label + shown(text) for label, text in found])
+                                      for _, title, found in items])
+    blocks = [block(*row) for row in rows]
     body = '<div class="status-blocks">%s</div>' % ''.join(blocks) if blocks else '<p class="status-now">%s</p>' % esc(ui['waiting_none'])
-    team = [o for o in obligations if not owner_owned(o.get('owner', ''))]
-    if team:
-        body += '<div class="status-blocks waiting-team">%s</div>' % block(ui['waiting_team'], obligation_items(team))
     return ('<section class="sec waiting" id="waiting"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s</section>') % (
         esc(ui['waiting']), esc(ui['waiting_lede']), body)
+
+
+def status_block(heading, items):
+    """A titled list of (head, lines)."""
+    return '<div class="status-block is-open"><h3>%s</h3><ul class="status-list">%s</ul></div>' % (esc(heading), ''.join(
+        '<li><b>%s</b>%s</li>' % (esc(head), ''.join('<span>%s</span>' % esc(line) for line in lines)) for head, lines in items))
 
 
 WORKSPACE_INPUTS = ('task-board.md', 'plan.md', 'decisions.md', 'questions.md', 'history.md', 'resource-usage.md',
@@ -1131,7 +1083,8 @@ def input_digests(ws, template_path, map_base, map_scope):
     inputs = {name: board_digest(ws) if name == 'task-board.md' else file_digest(ws / name)
               for name in WORKSPACE_INPUTS}
     inputs.update(telemetry_digests(ws))
-    inputs['initiative.json'] = file_digest(ws / 'initiative.json')
+    for name in ('initiative.json', 'accepted-inputs.json'):
+        inputs[name] = file_digest(ws / name)
     rows = read_board(ws, [], lenient=True)[2]
     for row in rows:
         wanted = row['status'] in WAITING_STATES or row['status'] == 'Complete'
@@ -1146,6 +1099,9 @@ def input_digests(ws, template_path, map_base, map_scope):
     parent = parent_folder(ws)
     if parent:
         related.update({folder.name: folder for folder in delivery_folders(parent) if folder != Path(os.path.abspath(ws))})
+        for reference in itertools.chain(*handoff_references(ws)):
+            name = reference.split(':')[0]
+            related.setdefault(name, parent.parent / name)
         inputs['%s:initiative.json' % parent.name] = file_digest(parent / 'initiative.json')
     for slug, folder in related.items():
         inputs['%s:task-board.md' % slug] = board_digest(folder)
@@ -1184,7 +1140,7 @@ def finish_record(inputs, ws, template_path, map_base, map_scope):
         inputs['roadmap link'] = link
     inputs['template'] = file_digest(template_path)
     inputs['plan-view script'] = file_digest(Path(__file__).resolve())
-    inputs['plan-timeline script'] = file_digest(Path(__file__).resolve().parent / 'plan_timeline.py')
+    inputs['plan-costs script'] = file_digest(Path(__file__).resolve().parent / 'plan_costs.py')
     inputs['architecture-map script'] = file_digest(Path(__file__).resolve().parent / 'architecture_map.py')
     if map_base:
         inputs['map base'] = file_digest(map_base)
@@ -1314,36 +1270,35 @@ def check_view(record, output, stamped=True):
 
 
 def report_section(ident, heading, title, scope, stamp, method, content, attrs=''):
-    metadata = '<dl class="report-meta"><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd></dl>' % (
-        esc(scope[0]), esc(scope[1]), esc(stamp[0]), esc(stamp[1]), esc(method[0]), esc(method[1]))
+    metadata = '<dl class="report-meta">%s</dl>' % ''.join(
+        '<dt>%s</dt><dd>%s</dd>' % (esc(name), esc(value)) for name, value in (scope, stamp, method) if value)
     return ('<section class="print-report" id="%s"%s><header class="report-head"><p class="report-kicker">%s</p>'
             '<h1>%s</h1>%s</header><div class="report-body">%s</div></section>') % (
         ident, attrs, esc(heading), esc(title), metadata, content)
 
 
-def presentation_overview(summary, objective, ui):
-    """The curated outcomes and milestones; a reading aid that never becomes a source of facts or progress."""
-    if not summary or not (summary['outcomes'] or summary['milestones']):
+def presentation_overview(summary, ui):
+    """The curated outcomes; a reading aid that never becomes a source of facts or progress."""
+    if not summary or not summary['outcomes']:
         return ''
     cards = ''.join('<article class="outcome-card"><span class="outcome-index">%02d</span><h3 class="outcome-title">%s</h3>'
                     '<p class="outcome-text">%s</p></article>' % (index, esc(item['title']), esc(item['text']))
                     for index, item in enumerate(summary['outcomes'], 1))
-    outcome_html = '<div class="outcome-grid">%s</div>' % cards if cards else ''
-    timeline = ''.join('<li class="milestone-item"><span class="milestone-key">%s</span><span class="milestone-text">%s</span></li>' %
-                       (esc(key), esc(text)) for key, text in summary['milestones'].items())
-    milestone_html = ('<div class="milestones"><h3>%s</h3><ol class="milestone-track">%s</ol></div>' %
-                      (esc(ui['milestones']), timeline)) if timeline else ''
-    return ('<section class="sec" id="overview"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s%s'
-            '<p class="source-note">%s</p></section>' %
-            (esc(ui['outcomes']), esc(ui['outcomes_lede']), outcome_html, milestone_html, esc(ui['source_note'])))
+    return ('<section class="sec" id="overview"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
+            '<div class="outcome-grid">%s</div></section>' % (esc(ui['outcomes']), esc(ui['outcomes_lede']), cards))
 
 
-def requirements_section(rows, cover, focused, ui):
+def task_mark(ident, own, klass=''):
+    """A task id of the technical part: a link when the page details that task."""
+    return '<a%s href="#task-%s">%s</a>' % (klass, esc(ident), esc(ident)) if ident in own else '<span%s>%s</span>' % (klass, esc(ident))
+
+
+def requirements_section(rows, cover, own, focused, ui):
     cards = []
     for row in rows:
         ident = row['id']
         ownership = cover.get(ident, [])
-        owners = ''.join('<a class="ref" href="#task-%s">%s</a>' % (esc(task), esc(task)) for task in ownership) or \
+        owners = ''.join(task_mark(task, own, ' class="ref"') for task in ownership) or \
             '<span class="none">%s</span>' % esc(ui['no_task'])
         fields = (
             ('behavior', ui['behavior'], row.get('behavior', '')),
@@ -1364,11 +1319,11 @@ def requirements_section(rows, cover, focused, ui):
             '<div class="requirement-list">%s</div></section>' % (esc(ui['requirements']), esc(ui['requirements_intro']), body))
 
 
-def technical_details(reqs, cover, fields, tasks, decisions, focused, ui):
+def technical_details(reqs, cover, fields, tasks, decisions, own, focused, ui, extra=()):
     """Complete source collections in native disclosures, independent of view filters."""
     coverage = []
     for ident, (behavior, check) in reqs.items():
-        owners = ', '.join('<a href="#task-%s">%s</a>' % (esc(task), esc(task)) for task in cover.get(ident, []))
+        owners = ', '.join(task_mark(task, own) for task in cover.get(ident, []))
         ownership = '' if focused else '<div><dt>%s</dt><dd>%s</dd></div>' % (esc(ui['covered_by']), owners or esc(ui['no_task']))
         coverage.append('<article class="technical-record"><h4 class="mono">%s</h4><dl>'
                         '<div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd>%s</dd></div>%s</dl></article>' % (
@@ -1393,24 +1348,45 @@ def technical_details(reqs, cover, fields, tasks, decisions, focused, ui):
                       '<th scope="col">%s</th><th scope="col">%s</th><th scope="col">%s</th></tr></thead><tbody>%s</tbody></table></div>') % (
                           esc(ui['decisions']), esc(ui['decision']), esc(ui['record_title']), esc(ui['state']), esc(ui['date']), decision_rows)
     collections.append((ui['decisions'], ui['technical_decisions_note'], len(decisions), decision_table))
+    collections += extra
     body = ''.join('<details class="technical-collection"><summary><span>%s</span><span class="technical-count">%s</span></summary>'
                    '<div class="technical-collection-body"><p class="technical-collection-note">%s</p>%s</div></details>' % (
                        esc(title), esc(ui['technical_count'].format(count=count)), esc(note), content)
                    for title, note, count, content in collections)
-    return '<details class="technical-details"><summary>%s</summary><div class="technical-content"><p>%s</p>%s</div></details>' % (
-        esc(ui['technical']), esc(ui['technical_note']), body)
+    return '<div class="technical-content"><h2>%s</h2><p>%s</p>%s</div>' % (esc(ui['technical_title']), esc(ui['technical_note']), body)
 
 
-def decisions_section(summary, decisions, ui):
-    story = []
-    if summary:
-        for item in summary['decisions']:
-            date = '<time class="decision-date">%s</time>' % esc(item['date']) if item['date'] else ''
-            story.append('<li class="decision-card">%s<p class="decision-text">%s</p></li>' % (date, esc(item['text'])))
+def run_collections(working, waiting, team, snapshot, scope_label, ui):
+    """The run records of the technical part: open sessions, what waits on the owner, the team's obligations and the newest snapshot."""
+    listed = lambda rows: '<ul class="status-list">%s</ul>' % ''.join('<li>%s</li>' % row for row in rows)
+    found = []
+    if working:
+        found.append((ui['working'], ui['technical_sessions_note'], len(working), listed(
+            '%s · %s' % (esc(scope_label(w['scope'])), esc(ui['roles'].get(w['role'], w['role']))) for w in working)))
+    if waiting:
+        rows = [row for _, items in waiting for row in items]
+        found.append((ui['waiting'], ui['technical_waiting_note'], len(rows), listed('<b>%s · %s</b>%s' % (
+            esc(ident), esc(title), ''.join('<span>%s</span>' % esc(label + text) for label, text in lines)) for ident, title, lines in rows)))
+    if team:
+        found.append((ui['waiting_team'], ui['technical_team_note'], len(team), listed(
+            '<b>%s · %s</b><span>%s: %s · %s: %s</span>' % tuple(esc(text) for text in (
+                o.get('obligation', ''), o.get('what', ''), ui['obligation_owner'], o.get('owner', ''), ui['obligation_trigger'], o.get('trigger', ''))) for o in team)))
+    if snapshot:
+        found.append((ui['mission_raw_snapshot'], ui['technical_snapshot_note'], 1, '<pre class="snap">%s</pre>' % esc(snapshot)))
+    return found
+
+def choices_section(summary, ui):
+    """The curated decisions; empty without them."""
+    story = ['<li class="decision-card"><p class="decision-text">%s</p></li>' % esc(item['text']) for item in summary['decisions']] if summary else []
+    if not story:
+        return ''
     more = ('<button type="button" class="tool story-more" data-more="%s" data-less="%s" aria-expanded="false" hidden>%s</button>' % (
         esc(ui['show_all'].format(count=len(story))), esc(ui['show_less']), esc(ui['show_all'].format(count=len(story))))) if len(story) > 6 else ''
-    story_html = ('<div class="decision-story-wrap"><h3 class="decision-story-heading">%s</h3><ol class="decision-story">%s</ol>%s</div>' %
-                  (esc(ui['decision_story']), ''.join(story), more)) if story else ''
+    return ('<section class="sec" id="choices"><header class="sec-head"><h2>%s</h2></header>'
+            '<div class="decision-story-wrap"><ol class="decision-story">%s</ol>%s</div></section>' % (esc(ui['decision_story']), ''.join(story), more))
+
+
+def decisions_section(decisions, ui):
     records = []
     for item in decisions:
         state = item.get('state') or ui['unknown']
@@ -1433,8 +1409,8 @@ def decisions_section(summary, decisions, ui):
     archive_label = '%s · %s' % (ui['canonical_archive'], ui['decision_count'].format(count=len(decisions)))
     archive = '<details class="decision-archive"><summary>%s</summary>%s<div class="decision-records" data-empty="%s">%s</div></details>' % (
         esc(archive_label), controls, esc(ui['unknown']), ''.join(records))
-    return ('<section class="sec" id="decisions"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s%s</section>' %
-            (esc(ui['decisions']), esc(ui['decisions_intro']), story_html, archive))
+    return ('<section class="sec" id="decisions"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>%s</section>' %
+            (esc(ui['decisions']), esc(ui['decisions_intro']), archive))
 
 
 def executive_section(label, content):
@@ -1445,8 +1421,8 @@ def executive_pairs(items):
     if not items:
         return ''
     return '<div class="executive-grid">%s</div>' % ''.join(
-        '<article class="executive-item"><h3>%s</h3><p>%s</p></article>' %
-        (esc(item['title']), esc(item['text'])) for item in items)
+        '<article class="executive-item"><h3>%s</h3>%s</article>' %
+        (esc(item['title']), '<p>%s</p>' % esc(item['text']) if item['text'] else '') for item in items)
 
 
 def executive_bullets(items):
@@ -1464,32 +1440,24 @@ def executive_shared(export_summary, summary, title, objective, ui, export_ui):
     return report_title, executive_section(export_ui['report_context'], body)
 
 
-def executive_plan_story(export_summary, summary, decisions, title, objective, ui, export_ui):
+def executive_plan_story(export_summary, summary, steps, export_ui):
     source = export_summary or {}
     plan = source.get('plan', {})
     parts = []
     themes = plan.get('themes') or ([dict(title=item['title'], text=item['text']) for item in summary['outcomes']] if summary else [])
     if themes:
         parts.append(executive_section(export_ui['report_outcomes'], executive_pairs(themes)))
-    elif objective:
-        parts.append(executive_section(export_ui['report_outcomes'], '<p>%s</p>' % esc(objective)))
     included, deferred = plan.get('included', []), plan.get('deferred', [])
     if included:
         parts.append(executive_section(export_ui['report_scope_included'], executive_bullets(included)))
     if deferred:
         parts.append(executive_section(export_ui['report_scope_deferred'], executive_bullets(deferred)))
-    roadmap = plan.get('roadmap', [])
-    if not roadmap and summary:
-        roadmap = [dict(title=key, text=text) for key, text in summary['milestones'].items()]
+    roadmap = plan.get('roadmap') or steps
     if roadmap:
         parts.append(executive_section(export_ui['report_roadmap'], executive_pairs(roadmap)))
     choices = plan.get('key_choices', [])
     if choices:
         parts.append(executive_section(export_ui['report_key_choices'], executive_pairs(choices)))
-    else:
-        parts.append(executive_section(export_ui['report_key_choices'], '<p>%s</p>' % esc(export_ui['report_choices_unavailable'])))
-    if not parts:
-        parts.append(executive_section(export_ui['report_outcomes'], '<p>%s</p>' % esc(export_ui['report_not_recorded'])))
     return ''.join(parts)
 
 
@@ -1502,7 +1470,7 @@ def executive_task_state_counts(tasks):
     return {state: counts[state] for state in DEFAULT_STATES + sorted(set(counts) - set(DEFAULT_STATES)) if state in counts}
 
 
-def executive_progress_story(export_summary, summary, fields, tasks, focused, ui, export_ui, stale_as_of=''):
+def executive_progress_story(export_summary, summary, fields, tasks, focused, ui, export_ui, stale_as_of='', journey=''):
     source = export_summary or {}
     progress = source.get('progress', {})
     parts = []
@@ -1535,12 +1503,8 @@ def executive_progress_story(export_summary, summary, fields, tasks, focused, ui
             esc(export_ui['report_state_counts']), esc(' · '.join(state_labels)))
     current_body += '</div>'
     parts.append(executive_section(export_ui['report_current_state'], current_body))
+    parts.append(journey)
     achievements = progress.get('achievements', [])
-    if not achievements and tasks:
-        done = sum(1 for task in tasks if task['status'] == 'Complete')
-        if done:
-            achievements = [dict(title=export_ui['report_achievements'], text=counted(
-                export_ui, 'report_completed_summary', len(tasks), done=done, total=len(tasks)))]
     if achievements:
         parts.append(executive_section(export_ui['report_achievements'], executive_pairs(achievements)))
     open_work = progress.get('open_work', [])
@@ -1578,14 +1542,15 @@ def executive_progress_story(export_summary, summary, fields, tasks, focused, ui
     return ''.join(parts)
 
 
-def printable_reports(plan, focused, fields, reqs, requirement_rows, decisions, summary, export_summary, tasks, working, board, snapshot, stamp, method, title, ui, export_ui, stale_as_of='', timeline_html=''):
+def printable_reports(plan, focused, fields, summary, export_summary, tasks, stamp, method, title, ui, export_ui, stale_as_of, lead, steps, journey, members):
+    """The three reports. `lead` opens each one, `journey` follows the current state and `members` tells of each child."""
     plan_scope = (export_ui['report_scope'], export_ui['plan'])
     progress_scope = (export_ui['report_scope'], export_ui['progress'])
     built = (export_ui['report_built'], stamp)
     methodology = (export_ui['report_method'], method)
     report_title, shared = executive_shared(export_summary, summary, title, objective_of(plan), ui, export_ui)
-    plan_story = executive_plan_story(export_summary, summary, decisions, title, objective_of(plan), ui, export_ui)
-    progress_story = executive_progress_story(export_summary, summary, fields, tasks, focused, ui, export_ui, stale_as_of) + timeline_html
+    plan_story = executive_plan_story(export_summary, summary, steps, export_ui) + members
+    progress_story = executive_progress_story(export_summary, summary, fields, tasks, focused, ui, export_ui, stale_as_of, journey)
     compact_source = export_summary or {}
     compact_context_text = compact_source.get('context') or export_ui['report_context_fallback'].format(title=report_title)
     compact_purpose = compact_source.get('purpose') or (summary.get('objective') if summary else '') or objective_of(plan)
@@ -1594,26 +1559,13 @@ def printable_reports(plan, focused, fields, reqs, requirement_rows, decisions, 
     completed = sum(1 for task in tasks if task['status'] == 'Complete')
     state_counts_json = esc(json.dumps(executive_task_state_counts(tasks), ensure_ascii=False, separators=(',', ':')))
     progress_attrs = ' data-total="%d" data-completed="%d" data-state-counts="%s"' % (total, completed, state_counts_json)
-    plan_html = report_section('print-report-plan', export_ui['report_plan'], report_title, plan_scope, built, methodology, shared + plan_story)
+    plan_html = report_section('print-report-plan', export_ui['report_plan'], report_title, plan_scope, built, methodology, lead + shared + plan_story)
     progress_html = report_section('print-report-progress', export_ui['report_progress'], report_title, progress_scope, built, methodology,
-                                   executive_section(export_ui['report_context'], compact_context) + progress_story, progress_attrs)
+                                   lead + executive_section(export_ui['report_context'], compact_context) + progress_story + members, progress_attrs)
     part = '<p class="report-part">%s</p>' % esc(export_ui['progress'])
     both_html = report_section('print-report-both', export_ui['report_both'], report_title, (export_ui['report_scope'], export_ui['both']), built, methodology,
-                               shared + plan_story + part + progress_story, progress_attrs)
+                               lead + shared + plan_story + part + progress_story, progress_attrs)
     return plan_html + progress_html + both_html
-
-
-@functools.lru_cache()
-def load_timeline():
-    """Import the timeline module that sits beside this script, writing no bytecode there."""
-    sys.path.append(str(Path(__file__).resolve().parent))
-    before = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True
-    try:
-        import plan_timeline
-    finally:
-        sys.dont_write_bytecode = before
-    return plan_timeline
 
 
 LOCAL_PATH = re.compile(
@@ -1667,285 +1619,306 @@ def telemetry_digests(folder, prefix=''):
     return {prefix + name: file_digest(folder / name) for name in wanted}
 
 
-def build_timeline(ws, members, tasks, stage):
-    recipe = load_timeline()
-    data = [dict(key=key, usage=read_record(folder, 'resource-usage.md'),
-                 telemetry=read_record(folder, telemetry_name(folder))) for key, folder in members or [('', ws)]]
-    listed = [dict(id=t['id'], name=t.get('alias', t['id']), status=t['status'],
-                   stage=stage[t['id']] + 1 if stage and t['id'] in stage else None) for t in tasks]
-    model = recipe.timeline(data, listed)
-    costs = recipe.costs(data, model['sessions'])
-    root = repo_root(ws)
-    for session in model['sessions']:
-        for name in ('run', 'task', 'role', 'model', 'start', 'finish', 'result', 'source', 'verification'):
-            session[name] = public_text(session[name], root)
-        session.pop('finish_source')
-        session.pop('tasks')
-    for row in model['rows']:
-        row['id'] = public_text(row['id'], root)
-    for group in costs['groups']:
-        group['basis'] = public_text(group['basis'], root)
-        group['currency'] = public_text(group['currency'], root)
-    return dict(timeline=model, costs=costs, blocker=recipe.blocker(tasks),
-                titles={t['id']: public_text(t['title'], root) for t in tasks})
-
-
 def counted(texts, key, count, **values):
     return texts[key + '_one' if count == 1 else key].format(count=count, **values)
 
 
-def duration_text(value, ui):
-    """At most two units: the largest one and the next."""
-    if 0 < value < 1:
-        return '< 1 s'
-    total = int(value)
-    if total < 60:
-        return '%d s' % total
-    units = ((86400, 'd'), (3600, 'h'), (60, 'min'), (1, 's'))
-    # At least a minute here, so a smaller unit always follows.
-    at = next(index for index, (size, _) in enumerate(units) if total >= size)
-    size, unit = units[at]
-    parts = ['%d %s' % (total // size, unit)]
-    rest = total % size // units[at + 1][0]
-    if rest:
-        parts.append('%d %s' % (rest, units[at + 1][1]))
-    return ' '.join(parts)
+MILESTONE_REF = r'(?:%s:)?\bT-\d+\b' % SIBLING_SLUG
+HANDOFF_REF = r'(%s):(T-\d+)' % SIBLING_SLUG
+MONTHS = (r'(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|(?-i:May)|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?'
+          r'|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene|abr|ago|dic)')
+WORK_LOG = re.compile(
+    r'\b(?:session|sesi[oó]n)\s+(?:\d|del?\s+\d)|\b\d{4}-\d\d-\d\d|\b\d{1,2}\s+(?:de\s+)?%s\b|\b%s\s+\d'
+    r'|\b\d+(?:[.,]\d+)?\s*(?:h(?:\s*\d+)?|min|s|hours?|minutes?|seconds?|days?|weeks?|months?|horas?|minutos?|segundos?|d[ií]as?|semanas?|mes(?:es)?)'
+    r'(?:min)?\b' % (MONTHS, MONTHS), re.IGNORECASE)
+STOPPED_STATES = {'Blocked', 'Interrupted', 'Unverifiable'}
+MOVING_STATES = {'Complete', 'In progress', 'Checking'}
+JOURNEY_STATES = {'Complete': 'done', 'Waiting on owner': 'waiting', 'Blocked': 'blocked', 'In progress': 'now', '': 'later'}
 
 
-def period_text(found, ui):
-    if found['first'] is None:
-        return ui['tl_no_time']
-    recipe = load_timeline()
-    first, last = recipe.utc_text(found['first'])[:10], recipe.utc_text(found['last'])[:10]
-    end = date_text(found['last'], ui)
-    if first == last:
-        return end
-    if first[:7] == last[:7]:
-        return '%d–%s' % (int(first[8:]), end)
-    start = day_month(first, ui) if first[:4] == last[:4] else date_text(found['first'], ui)
-    return '%s – %s' % (start, end)
-
-
-def figure_html(label, value, note=''):
-    return '<div class="tl-figure"><dt>%s</dt><dd><b>%s</b>%s</dd></div>' % (
-        esc(label), esc(value), '<span>%s</span>' % esc(note) if note else '')
-
-
-def session_html(session, ui, show_task, day=''):
-    """The cells of one session."""
-    who = esc(session['role'] or ui['unknown'])
-    if show_task:
-        who += '<small>%s</small>' % esc(load_timeline().keyed(session['member'], session['task']))
-    if session['reason']:
-        length = ui['tl_reasons'].get(session['reason'], '')
-    else:
-        length = duration_text(session['seconds'], ui)
-    result = session['result']
-    result = '—' if result in ('', 'n/a') else ui['tl_results'].get(result.lower(), result)
-    shown = lambda value: value if value and value != 'n/a' else ''
-    exact = ' – '.join(filter(None, (session['start'], session['finish'])))
-    source = esc(' · '.join(filter(None, (shown(session['source']), shown(session['verification'])))))
-    source += '<small>%s</small>' % esc(' · '.join(filter(None, ('Run ID ' + session['run'], exact))))
-    return [who, esc(ui['tl_kind_' + session['kind']]), esc(session['model'] or '—'),
-            esc(clock_text(session['start'], day, ui)), esc(clock_text(session['finish'], day, ui)),
-            esc(length), esc(result), source]
-
-
-def session_list(sessions, ui, show_task):
-    """One compact table per UTC day."""
-    recipe, days = load_timeline(), {}
-    for session in sorted(sessions, key=lambda s: float('inf') if s['first_ms'] is None else s['first_ms']):
-        day = '' if session['first_ms'] is None else recipe.utc_text(session['first_ms'])[:10]
-        days.setdefault(day, []).append(session)
-    labels = [ui['tl_who'], ui['tl_type'], ui['tl_model'], ui['tl_start'] + ' (UTC)', ui['tl_end'] + ' (UTC)',
-              ui['tl_duration'], ui['tl_result'], ui['tl_source']]
-    tables = []
-    for day, found in days.items():
-        title = date_text(found[0]['first_ms'], ui) if day else ui['tl_no_time']
-        tables.append(data_table('%s · %s' % (title, counted(ui, 'tl_sessions', len(found))), labels,
-                                 [session_html(s, ui, show_task, day) for s in found]))
-    return ''.join(tables)
-
-
-def track_html(row, sessions, axis):
-    if not axis:
-        return ''
-    recipe = load_timeline()
-    marks = ['<i class="tl-grid%s" style="left:%.3f%%"></i>' % (' tl-newday' if fresh else '', left)
-             for left, _, fresh in tick_marks(axis, dict(tl_months=UI['en']['tl_months']))]
-    marks += ['<i class="tl-cut" style="left:%.3f%%;width:%.3f%%"></i>' % (span['left'], span['width'])
-              for span in axis if span['kind'] == 'compressed']
-    for session in sorted((sessions[at] for at in row['sessions']), key=lambda s: s['kind'] != 'other'):
-        if session['reason']:
+def milestone_rows(plan):
+    """(key, observable result, task references) of each row of the first milestone table of plan.md."""
+    lines = plan.splitlines()
+    for first, (line, rule) in enumerate(zip(lines, lines[1:]), 2):
+        head = [cell.lower() for cell in cells(line)]
+        if not ({'milestone', 'requirement owners'} <= set(head) and table_rule(rule)):
             continue
-        left = recipe.axis_position(axis, session['start_ms'])
-        width = recipe.axis_position(axis, session['end_ms']) - left
-        zero = ' tl-zero' if session['end_ms'] == session['start_ms'] else ''
-        marks.append('<i class="tl-bar tl-%s%s" style="left:min(%.3f%%,calc(100%% - 4px));width:%.3f%%"></i>' % (
-            session['kind'], zero, left, width))
-    return '<span class="tl-track" aria-hidden="true">%s</span>' % ''.join(marks)
+        found = []
+        for line in lines[first:]:
+            if not line.startswith('|'):
+                break
+            row = dict(zip(head, cells(line)))
+            found.append((row.get('milestone', ''), row.get('observable result', ''),
+                          re.findall(MILESTONE_REF, row.get('requirement owners', ''))))
+        return found
+    return []
 
 
-def waits_text(found, ui):
-    parts = []
-    if found['idle']:
-        parts.append('%s: %s' % (ui['tl_idle'], duration_text(found['idle'], ui)))
-    if found['unknown']:
-        parts.append('%s: %s' % (ui['tl_unknown'], unknown_text(found, ui)))
-    return ' · '.join(parts)
+def ruling_state(statuses):
+    """The board state that rules a non-empty set of statuses, or '' when none of them has started."""
+    if statuses == {'Complete'}:
+        return 'Complete'
+    if 'Waiting on owner' in statuses:
+        return 'Waiting on owner'
+    if statuses & STOPPED_STATES:
+        return 'Blocked'
+    return 'In progress' if statuses & MOVING_STATES else ''
 
 
-def row_brief(row, ui):
-    if not row['m']:
-        return ui['tl_none_recorded']
-    parts = []
-    for label, value, n, m in time_figures(row, ui):
-        part = '%s: %s' % (label, value)
-        if n < m:
-            part += ' (%s, %s)' % (ui['tl_partial_note'], counted(ui, 'tl_row_coverage', m, n=n))
-        parts.append(part)
-    parts.append(counted(ui, 'tl_sessions', row['m']))
-    return ' · '.join(parts)
+def journey_step(title, text, tasks):
+    return dict(title=title, text=text, state=JOURNEY_STATES[ruling_state({t['status'] for t in tasks})])
 
 
-def row_html(row, ident, title, model, ui, show_task=False):
-    data = model['timeline']
-    sessions = [data['sessions'][at] for at in row['sessions']]
-    if sessions:
-        waiting = waits_text(row, ui)
-        body = '<p class="tl-waits">%s: %s</p>%s%s' % (
-            esc(ui['tl_period']), esc(period_text(row, ui)),
-            '<p class="tl-waits">%s</p>' % esc(waiting) if waiting else '',
-            session_list(sessions, ui, show_task))
-    else:
-        body = '<p class="tl-waits">%s</p>' % esc(ui['tl_none_recorded'])
-    return ('<li class="tl-row"><details><summary><span class="tl-name">%s<span>%s</span>'
-            '<small>%s</small></span>%s</summary><div class="tl-body">%s</div></details></li>') % (
-        '<b>%s</b> ' % esc(ident) if ident else '', esc(title), esc(row_brief(row, ui)),
-        track_html(row, data['sessions'], data['axis']), body)
-
-
-def axis_html(axis, ui):
-    marks = ['<span class="tl-date%s%s" style="left:%.3f%%">%s</span>' % (
-        ' tl-newday' if fresh else '', ' tl-last' if left > 90 else '', left, esc(label))
-        for left, label, fresh in tick_marks(axis, ui)]
-    notes = []
-    for span in axis:
-        if span['kind'] == 'active':
+def journey_steps(tasks, rows, curated, lines, names, stage, children=None, plans=()):
+    """The plan as steps: one per milestone, then one per task that no milestone includes. The tasks of a member in children share one step.
+    A milestone whose own words name a code or a path reads as the titles of its tasks. `plans` are the workspace names.
+    Returns the steps and how many of them, the first ones, are milestones."""
+    tasks = [task for task in tasks if task['status'] != 'Skipped']
+    by_id = {task['id']: task for task in tasks}
+    steps, included = [], set()
+    for key, result, refs in rows:
+        own = [by_id[ident] for ident in dict.fromkeys(names.get(ref) for ref in refs) if ident in by_id]
+        if not own:
+            print('note: the milestone %s names no task on the board' % key, file=sys.stderr)
             continue
-        marks.append('<span class="tl-date tl-cut" style="left:%.3f%%;width:%.3f%%"></span>' % (span['left'], span['width']))
-        label = ui['tl_idle' if span['gap'] == 'idle' else 'tl_unknown']
-        notes.append('<li>%s</li>' % esc('%s – %s UTC · %s · %s' % (
-            moment_text(span['start'], ui), moment_text(span['end'], ui), duration_text(span['seconds'], ui), label)))
-    compressed = '<div class="tl-compressed"><p>%s</p><ul>%s</ul></div>' % (
-        esc(ui['tl_compressed']), ''.join(notes)) if notes else ''
-    legend = ''.join('<li><i class="tl-key tl-%s" aria-hidden="true"></i>%s</li>' % (kind, esc(ui['tl_kind_' + kind]))
-                     for kind in ('exec', 'review', 'other'))
-    return ('<ul class="legend tl-legend">%s</ul>%s<div class="tl-axis" aria-hidden="true"><span>UTC</span>'
-            '<div>%s</div></div>') % (legend, compressed, ''.join(marks))
+        included.update(task['id'] for task in own)
+        words = curated.get(key, {})
+        joined = ' '.join(filter(None, (lines.get(task['id']) for task in own)))
+        plain = (clean_text(text.replace('`', ''), plans) for text in (result, key) if not re.fullmatch(r'[A-Z]{1,4}-?\d+', text))
+        title = words.get('title') or next(filter(None, plain), '') or ', '.join(task['title'] for task in own)
+        steps.append(journey_step(title, words.get('text') or joined, own))
+    milestones, loose = len(steps), {}
+    for task in sorted((t for t in tasks if t['id'] not in included), key=lambda t: stage[t['id']]):
+        plan = (children or {}).get(task.get('member'))
+        loose.setdefault(plan or task['id'], (plan or task['title'], '' if plan else lines.get(task['id'], ''), []))[2].append(task)
+    steps.extend(journey_step(*step) for step in loose.values())
+    later = next((step for step in steps if step['state'] == 'later'), None)
+    if later and not any(step['state'] in ('now', 'waiting', 'blocked') for step in steps):
+        later['state'] = 'now'
+    return steps, milestones
+
+
+def plan_state(tasks):
+    """The state of a whole plan drawn as one box, in the words of the board."""
+    statuses = {task['status'] for task in tasks} - {'Skipped'}
+    if not statuses:
+        return 'Unverifiable'
+    return ruling_state(statuses) or ('Ready to run' if 'Ready to run' in statuses else 'Draft')
+
+
+def group_members(tasks, externals, members, titles, views):
+    """The root's tasks and one node per other member; None when the grouping makes a cycle."""
+    keys = [key for key, _ in members]
+    owner = {task['id']: keys[task['member']] for task in tasks if task['member']}
+
+    def box(slug, ref):
+        return slug, '' if slug in keys[1:] else ref
+
+    def needs(task):
+        for dep in task['deps']:
+            yield external_id(owner[dep], '') if dep in owner else dep
+        for slug, ref in task['sib_deps']:
+            yield external_id(*box(slug, ref))
+
+    own, graph = [], {}
+    for task in tasks:
+        if task['member']:
+            continue
+        waits = [box(slug, ref) for slug, ref in task['sib_deps']]
+        waits += [(owner[dep], '') for dep in task['deps'] if dep in owner]
+        own.append(dict(task, deps=[dep for dep in task['deps'] if dep not in owner],
+                        sib_deps=list(dict.fromkeys(waits))))
+        graph[task['id']] = list(needs(task))
+    nodes = []
+    for index, key in enumerate(keys[1:], 1):
+        mine = [task for task in tasks if task['member'] == index]
+        ident = external_id(key, '')
+        deps = dict.fromkeys(need for task in mine for need in needs(task))
+        deps.pop(ident, None)
+        graph[ident] = list(deps)
+        nodes.append(dict(id=ident, slug=key, task_id='', title=titles[key], status=plan_state(mine),
+                          done=sum(task['status'] == 'Complete' for task in mine), total=len(mine),
+                          deps=graph[ident], external=True, href=views[key]))
+    if find_cycle(graph, graph):
+        return None
+    needed = {need for needs_of_one in graph.values() for need in needs_of_one}
+    return own, nodes + [node for node in externals if node['id'] in needed]
+
+
+def accepted_tasks(folder):
+    """The task references in a plan's accepted-inputs.json; an invalid file gives none, with one note."""
+    path = folder / 'accepted-inputs.json'
+    if not path.is_file():
+        return []
+    data, _ = read_json(path)
+    if isinstance(data, list) and all(isinstance(item, dict) and isinstance(item.get('task'), str) for item in data):
+        return [item['task'] for item in data]
+    print('note: ignored the invalid accepted-inputs.json of %s' % folder.name, file=sys.stderr)
+    return []
+
+
+def handoff_references(ws):
+    """(receives, delivers) of a child plan: each far task of its handoffs, with its own tasks that hold the near end."""
+    base = Path(os.path.abspath(ws))
+    parent = parent_folder(base)
+    receives, delivers = {}, {}
+    if parent is None:
+        return receives, delivers
+    for contract in related_initiative(parent)['contracts']:
+        for far, near, found in ((contract['from'], contract['to'], receives), (contract['to'], contract['from'], delivers)):
+            name, _, ref = near.rpartition(':')
+            if name == base.name:
+                found.setdefault(far, []).append(ref)
+    for reference in accepted_tasks(base):
+        receives.setdefault(reference, [])
+    return tuple({far: own for far, own in found.items() if re.fullmatch(HANDOFF_REF, far)} for found in (receives, delivers))
+
+
+def handoffs(ws):
+    """The far tasks of handoff_references as items: plan, title, state, link and own tasks."""
+    plans = Path(os.path.abspath(ws)).parent
+    slugs = {os.path.realpath(folder): slug for slug, folder in read_siblings(ws).items()}
+
+    def items(references):
+        found = []
+        for reference, own in references.items():
+            name, ref = reference.split(':')
+            folder = plans / name
+            row = next((r for r in sibling_board(folder) or [] if r['id'] == ref), dict(title=ref, status='Unverifiable'))
+            view = sibling_view(folder)
+            found.append(dict(id=external_id(slugs.get(os.path.realpath(folder), name), ref), plan=plan_name(folder) or name, title=row['title'], status=row['status'], own=own,
+                              href='%s#task-%s' % (view, ref) if view else None))
+        return found
+    return tuple(items(references) for references in handoff_references(ws))
+
+
+@functools.lru_cache()
+def load_costs():
+    """Import the cost module that sits beside this script, writing no bytecode there."""
+    sys.path.append(str(Path(__file__).resolve().parent))
+    before = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        import plan_costs
+    finally:
+        sys.dont_write_bytecode = before
+    return plan_costs
+
+
+def read_costs(ws, members):
+    """The recorded costs of a plan, or of every member once."""
+    found = load_costs().costs([dict(key=key, usage=read_record(folder, 'resource-usage.md'),
+                                     telemetry=read_record(folder, telemetry_name(folder))) for key, folder in members or [('', ws)]])
+    return publish(found, repo_root(ws))
 
 
 def cost_figures(costs, ui):
-    """(label, value, note) for each subtotal, or one sentence saying that no cost is recorded."""
+    """(label, value, note) for each recorded subtotal; empty when no cost is recorded."""
     found = []
     for group in costs['groups']:
-        label = ui['tl_cost_' + group['scope']]
+        label = ui['cost_' + group['scope']]
         if group['estimate']:
-            label += ' · ' + ui['tl_estimate']
-        coverage = ui['tl_total'] if group['total'] else counted(ui, 'tl_partial_sum', group['m'], n=group['n'])
-        basis = '%s: %s' % (ui['tl_basis'], group['basis']) if group['basis'] else ui['tl_no_basis']
+            label += ' · ' + ui['cost_estimate']
+        coverage = ui['cost_total'] if group['total'] else counted(ui, 'cost_partial', group['m'], n=group['n'])
+        basis = '%s: %s' % (ui['cost_basis'], group['basis']) if group['basis'] else ui['cost_no_basis']
         found.append((label, '%s %s' % (group['amount'].replace('.', ui['decimal']), group['currency']),
                       '%s · %s' % (coverage, basis)))
-    return found or [(ui['tl_cost'], ui['tl_no_cost'] + '.', '')]
+    if found and costs['unreadable']:
+        found.append((ui['cost_note'], counted(ui, 'cost_unreadable', costs['unreadable']), ''))
+    return found
 
 
-def blocker_figure(model, ui):
-    found = model['blocker']
-    if not found:
-        return (ui['tl_blocker'], ui['tl_no_blocker'], '')
-    return (ui['tl_blocker'], '%s · %s' % (found['id'], model['titles'].get(found['id'], '')),
-            counted(ui, 'tl_behind', found['count']))
+def cost_list(figures):
+    """The cost figures of the page, or '' without any."""
+    return '<dl class="cost-figures">%s</dl>' % ''.join('<div><dt>%s</dt><dd><b>%s</b>%s</dd></div>' % (
+        esc(label), esc(value), '<span>%s</span>' % esc(note) if note else '') for label, value, note in figures) if figures else ''
 
 
-def timeline_section(model, ui):
-    data = model['timeline']
-    parts = ['<dl class="tl-figures">%s</dl>' % header_figures(data, ui)]
-    if data['first'] is None:
-        parts.append('<p class="tl-empty">%s</p>' % esc(ui['tl_no_chart']))
-    elif not data['axis']:
-        parts.append('<p class="tl-empty">%s</p>' % esc(ui['tl_no_interval']))
-    if data['unkeyed']:
-        parts.append('<p class="tl-empty">%s</p>' % esc(counted(ui, 'tl_unkeyed', data['unkeyed'])))
-    if waits_text(data, ui):
-        parts.append('<p class="tl-waits">%s</p>' % esc(waits_text(data, ui)))
-    if data['axis']:
-        parts.append(axis_html(data['axis'], ui))
-    rows = [row_html(row, row['id'], model['titles'].get(row['id'], ''), model, ui) for row in data['rows']]
-    if data['other']:
-        rows.append(row_html(data['other'], '', ui['tl_other'], model, ui, True))
-    parts.append('<ol class="tl-rows">%s</ol>' % ''.join(rows))
-    parts.append(stage_table(data['stages'], ui))
-    facts = cost_figures(model['costs'], ui) + [blocker_figure(model, ui)]
-    parts.append('<dl class="tl-figures tl-facts">%s</dl>' % ''.join(figure_html(*fact) for fact in facts))
-    if model['costs']['unreadable']:
-        parts.append('<p class="tl-empty" role="note">%s</p>' % esc(
-            counted(ui, 'tl_unreadable', model['costs']['unreadable'])))
-    return ('<section class="sec timeline" id="timeline"><header class="sec-head"><h2>%s</h2>'
-            '<p class="sec-lede">%s</p></header>%s</section>') % (
-        esc(ui['tl_title']), esc(ui['tl_lede']), ''.join(parts))
+def journey_state(step, ui):
+    return ui['journey_states'][step['state']]
 
 
-def timeline_report(model, ui):
-    data = model['timeline']
-    rows = [(' · '.join(filter(None, (row['id'], model['titles'].get(row['id'], '')))), row) for row in data['rows']]
-    if data['other']:
-        rows.append((ui['tl_other'], data['other']))
-    omitted = 0
-    if len(rows) > 16:
-        # A large board prints the tasks with sessions and counts the rest.
-        shown = [item for item in rows if item[1]['m']]
-        omitted, rows = len(rows) - len(shown), shown
-    moment = lambda value: '—' if value is None else moment_text(value, ui) + ' UTC'
-    length = lambda row, key, n: duration_text(row[key], ui) if row[n] else ui['tl_no_duration'] if row['m'] else '—'
-    sessions = lambda row: str(row['m']) if row['n'] == row['m'] else '%d · %s' % (
-        row['m'], counted(ui, 'tl_row_coverage', row['m'], n=row['n']))
-    body = ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % esc(value) for value in (
-        name, moment(row['first']), moment(row['last']), length(row, 'work', 'work_n'), length(row, 'observed', 'n'),
-        sessions(row))) for name, row in rows)
-    head = ''.join('<th scope="col">%s</th>' % esc(ui[key]) for key in
-                   ('task', 'tl_first', 'tl_last', 'tl_work', 'tl_all', 'tl_session_column'))
-    table = '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (head, body) if rows else ''
-    times = []
-    for label, value, n, m in time_figures(data, ui):
-        times += ['%s: %s' % (label, value), counted(ui, 'tl_coverage', m, n=n)]
-        if n < m:
-            times.append(ui['tl_observed_partial'])
-    facts = ''.join('<li>%s</li>' % esc(' · '.join(filter(None, fact))) for fact in
-                    cost_figures(model['costs'], ui) + [blocker_figure(model, ui)])
-    if omitted:
-        facts += '<li>%s</li>' % esc(counted(ui, 'tl_rows_without', omitted))
-    if model['costs']['unreadable']:
-        facts += '<li>%s</li>' % esc(counted(ui, 'tl_unreadable', model['costs']['unreadable']))
-    return executive_section(ui['tl_title'], '<p>%s</p>%s<ul>%s</ul>' % (esc(' · '.join(times)), table, facts))
+def journey_section(steps, by_milestone, figures, ui):
+    """The road of the plan: what each step left, where the work is and what comes after. Empty without steps."""
+    if not steps:
+        return ''
+    done = sum(1 for step in steps if step['state'] == 'done')
+    lede = counted(ui, 'journey_milestones' if by_milestone else 'journey_steps', len(steps), done=done, total=len(steps))
+    for state in ('now', 'waiting', 'blocked'):
+        titles = [step['title'] for step in steps if step['state'] == state]
+        if titles:
+            lede += ' %s: %s.' % (ui['journey_states'][state], ', '.join(titles))
+    items = [
+        '<li class="step is-%s"><span class="step-mark" aria-hidden="true">%s</span><div><h3>%s <span class="step-state">%s</span></h3>%s</div></li>' % (
+            step['state'], '✓' if step['state'] == 'done' else '', esc(step['title']), esc(journey_state(step, ui)),
+            '<p>%s</p>' % esc(step['text']) if step['text'] else '') for step in steps]
+    first = next((at for at, step in enumerate(steps) if step['state'] != 'done'), len(steps))
+    if len(steps) > JOURNEY_STEPS and first > 1:
+        items[:first] = ['<li class="step is-done"><span class="step-mark" aria-hidden="true">✓</span><details><summary>%s</summary><ol class="journey-steps">%s</ol></details></li>' % (
+            esc(ui['journey_finished'].format(count=first)), ''.join(items[:first]))]
+    return ('<section class="sec journey" id="journey"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
+            '<ol class="journey-steps">%s</ol>%s</section>') % (esc(ui['journey']), esc(lede), ''.join(items), cost_list(figures))
+
+
+def journey_report(steps, more, figures, ui):
+    """The journey in one line per step and how many steps it leaves out, then the recorded costs."""
+    lines = ''.join('<li class="is-%s"><b>%s</b><span>%s</span></li>' % (step['state'], esc(step['title']), esc(journey_state(step, ui)))
+                    for step in steps)
+    return (executive_section(ui['journey'], '%s%s' % (
+        '<ol class="report-journey">%s</ol>' % lines if lines else '', '<p class="executive-note">%s</p>' % esc(ui['journey_more'].format(count=more)) if more else '')) if lines or more else '') + (
+        executive_section(ui['cost'], executive_bullets([' · '.join(filter(None, figure)) for figure in figures])) if figures else '')
+
+
+def clean_text(text, names):
+    """The text when a reader needs nothing else to follow it; '' when it names an id, a path, hidden or not, a
+    workspace or a run."""
+    return '' if re.search(r'\[local\]|\bRUN-\w', text) or _prose_kinds(text, names) else text
+
+
+def work_text(text, names):
+    """clean_text for a text taken from a work record, which must not tell of a numbered session, a date or a duration either."""
+    return '' if WORK_LOG.search(text) else clean_text(text, names)
+
+
+def task_lines(ws, members, tasks, summary):
+    """What each task leaves, in one line: the curated one, else the result paragraph of a Complete task's own report."""
+    names, lines = _sibling_names(ws), {}
+    for task in tasks:
+        line = summary['tasks'].get(task['id'], '') if summary else ''
+        if not line and task['status'] == 'Complete':
+            folder = members[task['member']][1] if members else ws
+            data = own_report(folder, task.get('ref', task['id']), task['verification'])[1]
+            line = work_text(publish(result_paragraph((data or b'').decode('utf-8', 'replace')), repo_root(ws)), names)
+        lines[task['id']] = line
+    return lines
+
+
+def member_story(members, progress, ui):
+    """The printed paragraph of each child plan: what it is for and how far it is."""
+    story = []
+    for (key, folder), (_, _, done, total, note) in list(zip(members, progress))[1:]:
+        purpose = (load_summary(folder) or {}).get('objective') or objective_of(read(folder, 'plan.md'))
+        state = ui[note] if note else counted(ui, 'sibling_progress', total, done=done, total=total)
+        purpose = clean_text(publish(purpose, repo_root(folder)), _sibling_names(folder))
+        story.append(dict(title=plan_name(folder) or key, text=' '.join(filter(None, (purpose, sentence(state))))))
+    return executive_section(ui['delivery'], executive_pairs(story)) if story else ''
+
+
+def sentence(text):
+    return text[:1].upper() + text[1:].rstrip('.') + '.'
 
 
 def member_waiting(members):
-    """Open questions and obligations of every member, each once; an id is qualified only when members repeat it."""
+    """Open questions and obligations of every member, each once, with the plan that wrote it. The id of an obligation is qualified only when members repeat it."""
     questions, obligations = {}, {}
     for key, folder in members:
         for question in open_questions(read(folder, 'questions.md')):
-            questions.setdefault((key, question['id']), question)
+            questions.setdefault((key, question['id']), dict(question, plan=key))
         for item in open_obligations(read_board(folder, [], lenient=True)[0]):
-            obligations.setdefault((key, item.get('obligation', '')), item)
-
-    def named(found, field):
-        counts = {}
-        for _, ident in found:
-            counts[ident] = counts.get(ident, 0) + 1
-        return [dict(item, **{field: ident if counts[ident] == 1 else '%s:%s' % (key, ident)})
-                for (key, ident), item in found.items()]
-
-    return named(questions, 'id'), named(obligations, 'obligation')
+            obligations.setdefault((key, item.get('obligation', '')), dict(item, plan=key))
+    idents = [ident for _, ident in obligations]
+    return list(questions.values()), [dict(item, obligation=ident if idents.count(ident) == 1 else '%s:%s' % (key, ident))
+                                      for (key, ident), item in obligations.items()]
 
 
 def read_initiative(folder):
@@ -1991,10 +1964,9 @@ def plan_name(folder):
 def plan_box(key, folder, relation, done, total, ui, note=''):
     """The box of one related plan: a link to its view, or a plain box. `note` names a UI text to show in it."""
     name, href = plan_name(folder), sibling_view(folder)
-    inner = '<span class="sibling-slug">%s</span>%s%s%s%s' % (
+    inner = '<span class="sibling-slug">%s</span>%s%s%s' % (
         esc(name or key), '<span class="sibling-relation">%s</span>' % esc(relation) if relation else '',
         '<span class="sibling-progress">%s</span>' % esc(counted(ui, 'sibling_progress', total, done=done, total=total)) if total else '',
-        '<span class="sibling-folder">%s</span>' % esc(folder.name) if name else '',
         '<span class="sibling-note">%s</span>' % esc(ui[note]) if note else '')
     if href:
         return '<li><a class="sibling-plan" data-sibling="%s" href="%s">%s</a></li>' % (esc(key), esc(href), inner)
@@ -2039,85 +2011,6 @@ def qualify(mapping, aliases):
     return None if mapping is None else {aliases.get(name, name): value for name, value in mapping.items()}
 
 
-def day_month(text, ui):
-    _, month, day = text.split()[0].split('-')
-    return '%d %s' % (int(day), ui['tl_months'].split()[int(month) - 1])
-
-
-def date_text(ms, ui):
-    text = load_timeline().utc_text(ms)
-    return '%s %s' % (day_month(text, ui), text[:4])
-
-
-def moment_text(ms, ui):
-    return '%s, %s' % (date_text(ms, ui), load_timeline().utc_text(ms)[11:16])
-
-
-def unknown_text(found, ui):
-    text = duration_text(found['unknown'], ui)
-    if found.get('causes'):
-        text += ' (%s)' % counted(ui, 'tl_causes', found['causes'])
-    return text
-
-
-def data_table(caption, labels, rows):
-    """A table with headers; each row is a list of ready HTML cells, labelled for the narrow list."""
-    head = ''.join('<th scope="col">%s</th>' % esc(label) for label in labels)
-    body = ''.join('<tr>%s</tr>' % ''.join('<td data-label="%s"><div>%s</div></td>' % (esc(label), cell)
-                                          for label, cell in zip(labels, row)) for row in rows)
-    return '<table class="tl-table">%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (
-        '<caption>%s</caption>' % esc(caption) if caption else '', head, body)
-
-
-def clock_text(value, day, ui):
-    recipe = load_timeline()
-    ms = recipe.parse_time(value)
-    if ms is None:
-        return '—'
-    text = recipe.utc_text(ms)
-    return text[11:16] if text[:10] == day else moment_text(ms, ui)
-
-
-def tick_marks(axis, ui):
-    """(position, label, starts a day) for each mark of the axis."""
-    recipe = load_timeline()
-    found = recipe.axis_ticks(axis)
-    marks, previous = [], ''
-    for mark in found['marks']:
-        text = recipe.utc_text(mark['ms'])
-        fresh, previous = text[:10] != previous, text[:10]
-        label = day_month(text, ui)
-        clock = text[11:] if found['step'] < 60 else text[11:16]
-        if not fresh:
-            label = clock
-        elif clock.strip('0:'):
-            label += ' ' + clock
-        marks.append((mark['left'], label, fresh))
-    return marks
-
-
-def stage_table(stages, ui):
-    found = [s for s in stages if s['m']]
-    if not found:
-        return ''
-    rows = [['%s<br><small>%s</small>' % (esc(ui['stage'].format(n=s['stage'])),
-                                          esc(counted(ui, 'tl_row_coverage', s['m'], n=s['n']))),
-             esc(duration_text(s['idle'], ui) if s['n'] else '—'), esc(unknown_text(s, ui) if s['n'] else '—')]
-            for s in found]
-    return '<div class="tl-stages"><h3>%s</h3>%s</div>' % (
-        esc(ui['tl_stage_waits']), data_table('', [ui['tl_stage_name'], ui['tl_idle'], ui['tl_unknown']], rows))
-
-
-def header_figures(data, ui):
-    found = ''
-    for label, value, n, m in time_figures(data, ui):
-        note = counted(ui, 'tl_coverage', m, n=n)
-        if n < m:
-            note += ' · ' + ui['tl_observed_partial']
-        found += figure_html(label, value, note)
-    return found + figure_html(ui['tl_period'], period_text(data, ui)) + figure_html(ui['tl_session_column'], str(data['m']))
-
-
 def result_paragraph(text):
     """The first paragraph under the first heading that starts with Result."""
     found, inside = [], False
@@ -2133,86 +2026,24 @@ def result_paragraph(text):
     return re.sub(r'[`*]', '', ' '.join(found))
 
 
-def task_reports(ws, members, tasks, summary, root):
-    """Give each Complete task its brief report: result, check and own report."""
-    states = summary.get('board_states') if summary else None
-    for task in tasks:
-        if task['status'] != 'Complete':
-            continue
-        folder = Path(members[task.get('member', 0)][1] if members else ws)
-        name, data = own_report(folder, task.get('ref', task['id']), task['verification'])
-        current = summary and (states is None or states.get(task['id']) == 'Complete')
-        line = summary['tasks'].get(task['id'], '') if current else ''
-        result = line or result_paragraph((data or b'').decode('utf-8', 'replace'))
-        check = task['verification'].strip()
-        task['report'] = dict(result=publish(result, root), check='' if check in ('-', 'n/a') else check,
-                              path=Path(os.path.relpath(folder / name, ws)).as_posix() if name else '',
-                              local=Path(name).as_posix() if name else '')
-
-
-def task_report_html(report, ui, link):
-    path = esc(report['path'] or ui['rep_no_report'])
-    if link and report['path']:
-        path = '<a href="%s">%s</a>' % (path, path)
-    return '<p><b>%s:</b> %s</p><p><b>%s:</b> %s</p><p><b>%s:</b> %s</p>' % (
-        esc(ui['rep_result']), esc(report['result'] or ui['rep_no_result']),
-        esc(ui['rep_check']), esc(report['check'] or ui['rep_no_check']), esc(ui['rep_report']), path)
-
-
-def attach_reports(tasks_html, tasks, ui):
-    for task in tasks:
-        if 'report' in task:
-            opening = '<div class="detail" id="detail-%s">' % task['id']
-            tasks_html = tasks_html.replace(opening, opening + '<div class="task-report">%s</div>' %
-                                            task_report_html(task['report'], ui, True))
-    return tasks_html
-
-
-def task_reports_section(tasks, ui):
-    rows = []
-    for task in tasks:
-        if 'report' not in task:
-            continue
-        report = task['report']
-        local = report.get('local', report['path'])
-        check = esc(report['check'] or ui['rep_no_check'])
-        if not local:
-            check += '<br><small>%s</small>' % esc(ui['rep_no_report'])
-        elif local not in report['check']:
-            check += '<br><small>%s: %s</small>' % (esc(ui['rep_report']), esc(local))
-        rows.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-            esc('%s · %s' % (task['id'], task['title'])), esc(report['result'] or ui['rep_no_result']), check))
-    if not rows:
-        return ''
-    head = ''.join('<th scope="col">%s</th>' % esc(ui[key]) for key in ('task', 'rep_result', 'rep_check'))
-    return executive_section(ui['rep_tasks'], '<table class="report-tasks"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (
-        head, ''.join(rows)))
-
-
-def recommendation_html(questions, summary, export_summary, tasks, externals, ui):
+def recommendation_html(questions, summary, export_summary, tasks, externals, names, ui):
     """The first open question's recommendation, else the next step, else the first task that can start."""
-    text = questions[0].get('recommendation', '') if questions else ''
+    text = clean_text(questions[0].get('recommendation', '').replace('`', ''), names) if questions else ''
     steps = (summary or {}).get('next') or (export_summary or {}).get('progress', {}).get('next')
     if not text and steps:
         text = steps[0]
     if not text:
         opened = {t['id'] for t in tasks if t['status'] != 'Complete'}
         blocking = opened | {e['id'] for e in externals if e['status'] != 'Complete'}
-        text = next(('%s · %s' % (t['id'], t['title']) for t in tasks if t['id'] in opened and not blocking.intersection(
+        text = next((t['title'] for t in tasks if t['id'] in opened and not blocking.intersection(
             list(t['deps']) + [external_id(*dep) for dep in t.get('sib_deps', [])])), '')
     return executive_section(ui['rep_recommendation'], '<p>%s</p>' % esc(text)) if text else ''
-
-
-def print_safe(siblings_html):
-    """The plan list of a printed report: names only, without links."""
-    return re.sub(r'<a class="sibling-plan"([^>]*?) href="[^"]*">(.*?)</a>', r'<span class="sibling-plan"\1>\2</span>',
-                  siblings_html, flags=re.S)
 
 
 def hero_links(ws, ui):
     href = roadmap_link(ws)
     back = '<a class="sibling-plan" href="%s">%s</a>' % (esc(href), esc(ui['roadmap_back'])) if href else ''
-    return '<p class="hero-link"><a href="#timeline">%s</a>%s</p>' % (esc(ui['tl_link']), back)
+    return '<p class="hero-link">%s</p>' % back if back else ''
 
 
 def longest_word(text):
@@ -2251,15 +2082,6 @@ def member_runs(members, tasks):
             alias = '%s:%s' % (key, scope)
             fallback = scope if index == 0 or scope in ('PLAN', 'RUN') else alias
             found.append(dict(run, scope=aliases.get(alias, fallback)))
-    return found
-
-
-def time_figures(data, ui):
-    """(label, value, n, m) for execution and review, then for all roles when that says something else."""
-    length = lambda value, n: duration_text(value, ui) if n else ui['tl_no_duration']
-    found = [(ui['tl_work'], length(data['work'], data['work_n']), data['work_n'], data['work_m'])]
-    if (data['observed'], data['n'], data['m']) != (data['work'], data['work_n'], data['work_m']):
-        found.append((ui['tl_all'], length(data['observed'], data['n']), data['n'], data['m']))
     return found
 
 
@@ -2514,11 +2336,12 @@ def graph_svg(tasks, layout, live, ui):
     shared only by arrows of that source, so the picture keeps few bends and few crossings."""
     title = {t['id']: t['title'] for t in tasks}
     state = {t['id']: t['status'] for t in tasks}
-    local = {t['id'] for t in tasks if not t.get('external')}
+    # The box of a child plan counts as work of this plan; another plan's task does not.
+    local = {t['id'] for t in tasks if not t.get('external') or 'total' in t}
     _, order, chains = layout
     node_w, dummy_h, gap_node, gap_dummy, head, pad = 192, 8, 18, 8, 64, 24
     lines_of = {t['id']: wrap(t['title'], 23, 3) for t in tasks}
-    node_h = 40 + 17 * max([len(lines) for lines in lines_of.values()] or [1])
+    node_h = 40 + 17 * max(len(lines) for lines in lines_of.values())
     size = lambda n: node_h if n in title else dummy_h
     gap = lambda a, b: gap_node if (a in title or b in title) else gap_dummy
     left, right = {}, {}
@@ -2526,22 +2349,21 @@ def graph_svg(tasks, layout, live, ui):
         for u, v in zip(chain, chain[1:]):
             right.setdefault(u, []).append(v)
             left.setdefault(v, []).append(u)
-    top = {}
-    for col in order:
-        y = 0
-        for k, n in enumerate(col):
-            top[n] = y
-            y += size(n) + (gap(n, col[k + 1]) if k + 1 < len(col) else 0)
+
+    def offsets(col):
+        found = [0]
+        for above, below in zip(col, col[1:]):
+            found.append(found[-1] + size(above) + gap(above, below))
+        return found
+
+    top = {n: y for col in order for n, y in zip(col, offsets(col))}
     center = lambda n: top[n] + size(n) / 2
 
     def settle(col, wants):
-        offsets, y = [], 0
-        for k, n in enumerate(col):
-            offsets.append(y)
-            y += size(n) + (gap(n, col[k + 1]) if k + 1 < len(col) else 0)
-        fitted = isotonic([wants.get(n, center(n)) - size(n) / 2 - offsets[k] for k, n in enumerate(col)])
-        for k, n in enumerate(col):
-            top[n] = fitted[k] + offsets[k]
+        places = offsets(col)
+        fitted = isotonic([wants.get(n, center(n)) - size(n) / 2 - place for n, place in zip(col, places)])
+        for n, moved, place in zip(col, fitted, places):
+            top[n] = moved + place
 
     def wants_from(col, sides):
         found = {}
@@ -2552,8 +2374,7 @@ def graph_svg(tasks, layout, live, ui):
                 found[n] = near[mid] if len(near) % 2 else (near[mid - 1] + near[mid]) / 2
         return found
 
-    rounds = 6 if len(top) <= 400 else 2
-    for _ in range(rounds):
+    for _ in range(6):
         for col in order[1:]:
             settle(col, wants_from(col, (left,)))
         for col in reversed(order[:-1]):
@@ -2596,31 +2417,25 @@ def graph_svg(tasks, layout, live, ui):
                 return wanted
         return center(n)
 
+    turn = lambda y1, y2: 'down' if round(y2 - y1) > 0 else 'up' if round(y2 - y1) < 0 else ''
     ends = {}
     for chain in chains.values():
         for u, v in zip(chain, chain[1:]):
             y1 = port(u, v, True)
             y2 = port(v, u, False)
-            if u in title and v in title and abs(y1 - center(v)) < 0.5:
+            if u in title and v in title and not turn(y1, center(v)):
                 y2 = y1
-            if v in title and u in title and abs(y2 - center(u)) < 0.5:
-                y1 = y2
             ends[(u, v)] = (y1, y2)
     gutters = {}
     for (u, v), (y1, y2) in ends.items():
-        if abs(y1 - y2) >= 0.5:
-            key = (u, y1, 'down' if y2 > y1 else 'up')
-            gutters.setdefault(column_of[u], {}).setdefault(key, []).append(y2)
-    widths = []
-    for c in range(len(order)):
+        if turn(y1, y2):
+            gutters.setdefault(column_of[u], {}).setdefault((u, y1, turn(y1, y2)), []).append(y2)
+    widths, xs = [], [pad]
+    for c in range(len(order) - 1):
         rails = len(gutters.get(c, {}))
-        step = 11 if rails <= 24 else max(3, 264 / rails)
-        widths.append(max(62, (rails + 1) * step) if c < len(order) - 1 else 0)
-    xs, x = [], pad
-    for c in range(len(order)):
-        xs.append(x)
-        x += node_w + widths[c]
-    width = x - (widths[-1] if widths else 0) + pad
+        widths.append(max(62, (rails + 1) * max(3, 264 / max(rails, 24))))
+        xs.append(xs[-1] + node_w + widths[-1])
+    width = xs[-1] + node_w + pad
     rail_x = {}
     for c, groups in gutters.items():
         ups = sorted((key for key in groups if key[2] == 'up'), key=lambda key: (key[1], min(groups[key])))
@@ -2646,8 +2461,8 @@ def graph_svg(tasks, layout, live, ui):
         for u, v in zip(chain, chain[1:]):
             y1, y2 = ends[(u, v)]
             c = column_of[u]
-            if abs(y1 - y2) >= 0.5:
-                rx = rail_x[(c, (u, y1, 'down' if y2 > y1 else 'up'))]
+            if turn(y1, y2):
+                rx = rail_x[(c, (u, y1, turn(y1, y2)))]
                 points += [(rx, y1), (rx, y2)]
             if v in title:
                 points.append((xs[column_of[v]], y2))
@@ -2662,23 +2477,27 @@ def graph_svg(tasks, layout, live, ui):
         lines = lines_of[n]
         text = ''.join('<tspan x="%.1f" dy="%d">%s</tspan>' % (x + 14, 0 if k == 0 else 17, esc(line)) for k, line in enumerate(lines))
         if t.get('external'):
-            label = '%s · %s · %s · %s' % (t['slug'], t['task_id'], t['title'], ui['states'].get(t['status'], t['status']))
-            node = ('<g class="xnode s-%s" role="img" aria-label="%s"><title>%s</title><rect class="node-box" x="%.1f" y="%.1f" width="%d" height="%d"/>'
-                    '<text class="nid" x="%.1f" y="%.1f">%s · %s</text><text class="nt" x="%.1f" y="%.1f">%s</text></g>' % (
-                        klass, esc(label), esc(label), x, y, node_w, node_h, x + 14, y + 24, esc(t['slug']), esc(t['task_id']),
+            child = 'total' in t
+            kicker = ui['node_plan'].format(done=t['done'], total=t['total']) if child else t['slug']
+            label = '%s · %s · %s' % (kicker, t['title'], ui['states'].get(t['status'], t['status']))
+            node = ('<g class="xnode%s s-%s" role="img" aria-label="%s"><title>%s</title><rect class="node-box" x="%.1f" y="%.1f" width="%d" height="%d"/>%s'
+                    '<text class="nid" x="%.1f" y="%.1f">%s</text><text class="nt" x="%.1f" y="%.1f">%s</text></g>' % (
+                        ' is-plan' if child else '', klass, esc(label), esc(label), x, y, node_w, node_h,
+                        '<g class="glyph">%s</g>' % status_glyph(klass, x + node_w - 24, y + 14) if child else '', x + 14, y + 24, esc(kicker),
                         x + 14, y + 45, text))
             if t.get('href'):
                 node = '<a class="xnode-link" href="%s" data-sibling="%s">%s</a>' % (esc(t['href']), esc(t['slug']), node)
             out.append(node)
             continue
-        label = '%s · %s · %s' % (n, t['title'], ui['states'].get(t['status'], t['status']))
+        shown = ui['states'].get(t['status'], t['status'])
+        label = '%s · %s' % (t['title'], shown)
         out.append('<g class="node s-%s" data-task="%s" data-status="%s"%s tabindex="0" role="button" aria-label="%s"><title>%s</title>'
                    '<rect class="node-box" x="%.1f" y="%.1f" width="%d" height="%d"/><g class="glyph">%s</g>'
                    '<text class="nid" x="%.1f" y="%.1f">%s</text><text class="nt" x="%.1f" y="%.1f">%s</text></g>' % (
                        klass, n, esc(t['status']), ' data-live="true"' if n in live else '', esc(label), esc(label),
                        x, y, node_w, node_h, status_glyph(klass, x + node_w - 24, y + 14) +
                        ('<circle class="live-dot" cx="%.1f" cy="%.1f" r="4"/>' % (x + node_w - 40, y + 19) if n in live else ''),
-                       x + 14, y + 24, n, x + 14, y + 45, text))
+                       x + 14, y + 24, esc(shown), x + 14, y + 45, text))
     out.append('</svg>')
     return ''.join(out)
 
@@ -2697,8 +2516,9 @@ def stage_list(tasks, stage, edges, ui, externals=(), critical=()):
     by_stage = {}
     for t in tasks:
         by_stage.setdefault(stage[t['id']], []).append(t)
-    needs = {t['id']: sorted(set(t['deps']), key=lambda i: int(i.rsplit('-', 1)[1]))
-             + ['%s · %s' % (slug, ref) for slug, ref in t.get('sib_deps', [])] for t in tasks}
+    titles = {n['id']: n['title'] for n in list(externals) + list(tasks)}
+    needs = {t['id']: [titles[i] for i in sorted(t['deps'], key=lambda i: int(i.rsplit('-', 1)[1]))]
+             + [titles[external_id(*dep)] for dep in t.get('sib_deps', [])] for t in tasks}
     links = {e['id']: e['href'] for e in externals if e.get('href')}
     groups = []
     for number in sorted(by_stage):
@@ -2707,18 +2527,18 @@ def stage_list(tasks, stage, edges, ui, externals=(), critical=()):
         rows = []
         for t in listed:
             klass = STATE_CLASS.get(t['status'], 'draft')
-            need = ', '.join('<span class="nb">%s</span>' % i for i in needs[t['id']]) or esc(ui['nothing'])
+            need = ', '.join('<span class="nb">%s</span>' % esc(i) for i in needs[t['id']]) or esc(ui['nothing'])
             mark = '<span class="stage-task-crit">%s</span>' % esc(ui['critical_mark']) if t['id'] in critical else ''
             rows.append('<li><a class="stage-task s-%s" href="#task-%s" data-task="%s"%s><span class="glyph g-%s" aria-hidden="true"></span>'
-                        '<span class="stage-task-id">%s</span><span class="stage-task-title">%s</span>'
+                        '<span class="stage-task-title">%s</span>'
                         '<span class="stage-task-state">%s</span>%s<span class="stage-task-needs">%s: %s</span></a></li>' % (
-                            klass, t['id'], t['id'], ' data-critical="true"' if t['id'] in critical else '', klass, t['id'], esc(t['title']),
+                            klass, t['id'], t['id'], ' data-critical="true"' if t['id'] in critical else '', klass, esc(t['title']),
                             esc(ui['states'].get(t['status'], t['status'])), mark, esc(ui['needs']), need))
             for slug, ref in t.get('sib_deps', []):
                 href = links.get(external_id(slug, ref))
                 if href:
                     rows[-1] = rows[-1][:-len('</li>')] + '<a class="stage-sibling" href="%s" data-sibling="%s">%s</a></li>' % (
-                        esc(href), esc(slug), esc(ui['sibling_open'].format(ref='%s · %s' % (slug, ref))))
+                        esc(href), esc(slug), esc(ui['sibling_open'].format(ref=titles[external_id(slug, ref)])))
         groups.append('<li class="stage-group"><p class="stage-head"><span>%s</span><span>%s</span></p><ol>%s</ol></li>' % (
             esc(ui['stage'].format(n=number + 1)), esc(ui['stage_count'].format(done=done, total=len(listed))), ''.join(rows)))
     return '<ol class="stage-list" aria-label="%s">%s</ol>' % (esc(ui['stage_list']), ''.join(groups))
@@ -2773,7 +2593,7 @@ def mermaid_tasks(tasks, externals=()):
     external_nid = {e['id']: xnodes[k] for e, k in zip(externals, keys)}
     lines, used = ['flowchart LR'], (['external'] if externals else [])
     for e, k in zip(externals, keys):
-        lines.append('  %s["%s"]:::external' % (xnodes[k], mermaid_label('%s · %s %s' % (e['slug'], e['task_id'], e['title']))))
+        lines.append('  %s["%s"]:::external' % (xnodes[k], mermaid_label('%s · %s' % (e['slug'], ('%s %s' % (e['task_id'], e['title'])).strip()))))
     for task in tasks:
         klass = STATE_CLASS.get(task['status'], 'draft')
         if klass not in used:
@@ -2844,7 +2664,27 @@ LARGE_PLAN = 40
 READABLE_SCALE = 0.91
 
 
-def graph_section(tasks, present, stage, live, ui, externals=()):
+def handoff_strip(title, received, delivered, ui):
+    """What a child plan receives and to whom it delivers, beside the plan itself; '' for a plan with neither."""
+    if not received and not delivered:
+        return ''
+
+    def side(name, found):
+        items = ''.join('<li>%s<span>%s · %s</span></li>' % (
+            '<a href="%s">%s</a>' % (esc(e['href']), esc(e['title'])) if e['href'] else '<b>%s</b>' % esc(e['title']),
+            esc(e['plan']), esc(ui['states'].get(e['status'], e['status']))) for e in found)
+        return '<div class="handoff-side"><h3>%s</h3>%s</div>' % (
+            esc(ui['handoff_' + name]), '<ul>%s</ul>' % items if items else '<p>%s</p>' % esc(ui['handoff_%s_nothing' % name]))
+    return '<div class="handoff">%s<div class="handoff-self"><h3>%s</h3><p>%s</p></div>%s</div>' % (
+        side('in', received), esc(ui['handoff_self']), esc(title), side('out', delivered))
+
+
+def strip_section(strip, ui):
+    """The flow of a child plan with one task: the strip says it all, so there is no graph."""
+    return ('<section class="sec flow" id="graph"><header class="sec-head"><h2>%s</h2></header>%s</section>') % (esc(ui['graph']), strip)
+
+
+def graph_section(tasks, present, stage, live, ui, externals=(), strip=''):
     """The graph section of a Full plan: legend, canvas, inspector, flow toggle and the stage list. Above LARGE_PLAN tasks
     the stage list shows first and the diagram opens on request. The canvas carries the critical path and the fan-in
     bundles, which the page's script draws on the picture; without script the stage list and the task cards still list
@@ -2860,7 +2700,7 @@ def graph_section(tasks, present, stage, live, ui, externals=()):
     legend += '<li><span class="line-mark met" aria-hidden="true"></span>%s</li><li><span class="line-mark open" aria-hidden="true"></span>%s</li>' % (
         esc(ui['legend_met']), esc(ui['legend_open']))
     return (
-        '<section class="sec flow" id="graph"%s><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p>%s</header>'
+        '<section class="sec flow" id="graph"%s><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p>%s</header>%s'
         '<div class="canvas-bar"><ul class="legend" aria-label="%s">%s</ul><div class="canvas-tools">'
         '<button type="button" class="tool" id="clear-trace" hidden>%s</button><div class="zoom" role="group" aria-label="%s">'
         '<button type="button" class="tool" data-zoom="out" aria-label="%s">−</button><output class="zoom-level">100%%</output>'
@@ -2871,7 +2711,7 @@ def graph_section(tasks, present, stage, live, ui, externals=()):
         '<button type="button" class="tool flow-toggle" aria-expanded="false" data-show="%s" data-hide="%s"%s>%s</button>'
         '%s<p class="flow-note">%s %s</p></section>') % (
         ' data-large="true"' if large else '', esc(ui['graph']), esc(ui['graph_note']),
-        '<p class="flow-large">%s</p>' % esc(ui['graph_large'].format(count=len(tasks))) if large else '',
+        '<p class="flow-large">%s</p>' % esc(ui['graph_large'].format(count=len(tasks))) if large else '', strip,
         esc(ui['legend']), legend, esc(ui['clear']), esc(ui['zoom']), esc(ui['zoom_out']),
         esc(ui['zoom_in']), esc(ui['fit']), mermaid_tools('plan-view-mermaid-tasks', 'tasks.mmd', ui), mermaid_element('plan-view-mermaid-tasks', mermaid_tasks(tasks, externals)),
         READABLE_SCALE, ' '.join(critical), esc(json.dumps(layout[3], separators=(',', ':'))), esc(ui['bundle']), esc(ui['graph']),
@@ -2950,9 +2790,11 @@ def load_summary(ws):
         milestones = {}
         raw_milestones = data.get('milestones', {})
         if isinstance(raw_milestones, dict):
-            for ident, text in raw_milestones.items():
-                if _summary_text(text):
-                    milestones[ident] = _summary_text(text)
+            for ident, value in raw_milestones.items():
+                value = value if isinstance(value, dict) else dict(title=value)
+                title = _summary_text(value.get('title'))
+                if title:
+                    milestones[ident] = dict(title=title, text=_summary_text(value.get('text')))
         next_items = [item.strip() for item in data.get('next', []) if isinstance(item, str) and item.strip()] \
             if isinstance(data.get('next', []), list) else []
         owner_items = [item.strip() for item in data.get('you', []) if isinstance(item, str) and item.strip()] \
@@ -3674,7 +3516,7 @@ def arch_none(ui):
         esc(ui['a_title']), esc(ui['a_none']))
 
 
-def title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, method, ui):
+def title_block(tasks, own, reqs, cover, decisions, fields, focused, stamp, method, ui):
     """The hero's title block: the progress figure, a strip with one cell per task and the plan's vital counts."""
     cells = []
     if focused:
@@ -3683,33 +3525,32 @@ def title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, 
         strip = '<p class="tb-note">%s</p>' % esc(ui['summary_focused'].format(reqs=len(reqs)))
         if state:
             strip += '<p class="tb-state"><span class="tb-k">%s</span> %s</p>' % (esc(ui['state']), esc(state))
-        cells = [(ui['st_checks'], str(sum(1 for v in reqs.values() if v[1]))), (ui['st_dec'], str(len(decisions))),
-                 (ui['st_open'], str(len(working)))]
+        cells = [(ui['st_checks'], str(sum(1 for v in reqs.values() if v[1]))), (ui['st_dec'], str(len(decisions)))]
     else:
         done = sum(1 for t in tasks if t['status'] == 'Complete')
         figure = '<p class="tb-figure"><b>%d</b><span class="tb-of">/%d</span><span>%s</span></p>' % (done, len(tasks), esc(ui['tb_tasks']))
-        marks = ''.join('<a class="tb-cell s-%s" href="#task-%s" data-task="%s" title="%s" tabindex="-1"><span class="visually-hidden">%s</span></a>' % (
-            STATE_CLASS.get(t['status'], 'draft'), t['id'], t['id'],
-            esc('%s · %s · %s' % (t['id'], t['title'], ui['states'].get(t['status'], t['status']))),
-            esc('%s %s' % (t['id'], ui['states'].get(t['status'], t['status'])))) for t in tasks)
+        marks = ''.join('<%s role="listitem" class="tb-cell s-%s"%s title="%s"%s><span class="visually-hidden">%s</span></%s>' % (
+            tag, STATE_CLASS.get(t['status'], 'draft'), ' href="#task-%s" data-task="%s"' % (t['id'], t['id']) if tag == 'a' else '',
+            label, ' tabindex="-1"' if tag == 'a' else '', label, tag) for t in tasks for tag, label in [(
+                'a' if t['id'] in own else 'span', esc('%s · %s' % (t['title'], ui['states'].get(t['status'], t['status']))))])
         counts = {}
         for t in tasks:
             counts[t['status']] = counts.get(t['status'], 0) + 1
         states = ''.join('<li><span class="glyph g-%s" aria-hidden="true"></span>%s <b>%d</b></li>' % (
             STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s)), counts[s]) for s in DEFAULT_STATES + sorted(set(counts) - set(DEFAULT_STATES)) if s in counts)
         strip = '<div class="tb-strip" role="list" aria-label="%s" style="--cells:%d">%s</div><ul class="tb-states">%s</ul>' % (
-            esc(ui['tb_strip']), max(1, min(len(tasks), 24)), marks.replace('<a class="tb-cell', '<a role="listitem" class="tb-cell'), states)
+            esc(ui['tb_strip']), max(1, min(len(tasks), 24)), marks, states)
         covered = sum(1 for r in cover if cover[r])
-        cells = ([(ui['st_cov'], '%d / %d' % (covered, len(reqs)))] if reqs else []) + [(ui['st_dec'], str(len(decisions))), (ui['st_open'], str(len(working)))]
+        cells = ([(ui['st_cov'], '%d / %d' % (covered, len(reqs)))] if reqs else []) + [(ui['st_dec'], str(len(decisions)))]
     cells.append((ui['built'], stamp))
     grid = ''.join('<div class="tb-cell-k"><dt>%s</dt><dd>%s</dd></div>' % (esc(k), esc(v)) for k, v in cells)
     return ('<aside class="title-block" aria-label="%s"><p class="tb-label">%s</p>%s%s<dl class="tb-grid">%s</dl>'
-            '<p class="tb-method">%s</p></aside>') % (esc(ui['progress']), esc(ui['progress']), figure, strip, grid,
-                                                      esc('%s %s' % (ui['tb_method'], method) if method.startswith('Tackle ') else method))
+            '%s</aside>') % (esc(ui['progress']), esc(ui['progress']), figure, strip, grid,
+                             '<p class="tb-method">%s</p>' % esc('%s %s' % (ui['tb_method'], method)) if method else '')
 
 
-def status_section(summary, export_summary, fields, tasks, focused, snapshot, working_html, title, plan, ui, stale_prose=''):
-    """Where the plan stands: the current narrative, what needs the owner, what is done and open, and the raw snapshot."""
+def status_section(summary, export_summary, tasks, working_html, ui, stale_prose=''):
+    """Where the plan stands: the current narrative, what needs the owner, and what is done and open."""
     counts = {}
     for task in tasks:
         counts[task['status']] = counts.get(task['status'], 0) + 1
@@ -3731,8 +3572,7 @@ def status_section(summary, export_summary, fields, tasks, focused, snapshot, wo
     chain = critical_path(tasks)
     if chain:
         titles = {t['id']: t['title'] for t in tasks}
-        lead.append('<p class="status-critical"><span class="status-k">%s</span>%s</p>' % (esc(ui['critical']), esc(ui['critical_line'].format(
-            next=chain[0], title=titles[chain[0]], count=len(chain), chain=' → '.join(chain)))))
+        lead.append('<p class="status-critical"><span class="status-k">%s</span>%s</p>' % (esc(ui['critical']), esc(titles[chain[0]])))
     if summary and summary.get('owner'):
         lead.append('<div class="status-you"><h3>%s</h3><ul>%s</ul></div>' % (
             esc(ui['owner']), ''.join('<li>%s</li>' % esc(item) for item in summary['owner'])))
@@ -3746,25 +3586,31 @@ def status_section(summary, export_summary, fields, tasks, focused, snapshot, wo
     if next_steps:
         blocks.append('<div class="status-block"><h3>%s</h3><ol class="status-steps">%s</ol></div>' % (
             esc(ui['mission_next']), ''.join('<li>%s</li>' % esc(item) for item in next_steps)))
-    raw = snapshot or fields.get('state', '') or ui['snapshot_none']
-    purpose = (summary.get('objective') if summary else '') or objective_of(plan)
-    raw_details = ('<details class="snapshot-source"><summary>%s</summary><p class="mission-purpose"><b>%s</b>: %s</p>'
-                   '<pre class="snap">%s</pre></details>') % (esc(ui['mission_raw_snapshot']), esc(ui['mission_purpose']), esc(purpose), esc(raw))
     return ('<section class="sec status" id="snapshot"><header class="sec-head"><h2>%s</h2><p class="status-headline">%s</p></header>'
-            '<div class="status-grid"><div class="status-lead">%s%s</div><div class="status-blocks">%s</div></div>%s</section>') % (
-        esc(ui['snapshot']), esc(headline), ''.join(lead), working_html, ''.join(blocks), raw_details)
+            '<div class="status-grid"><div class="status-lead">%s%s</div><div class="status-blocks">%s</div></div></section>') % (
+        esc(ui['snapshot']), esc(headline), ''.join(lead), working_html, ''.join(blocks))
 
 
-def task_list(tasks, cover, down, live, summary, ui, counts, present):
+def task_list(tasks, externals, down, live, lines, ui, counts, present, handed=((), ())):
+    """The cards. `handed` is what handoffs returns; a handoff of the whole plan counts for its only task."""
     bar = '<button type="button" class="chip" data-filter="all" aria-pressed="true">%s <b>%d</b></button>' % (esc(ui['all']), len(tasks))
     bar += ''.join('<button type="button" class="chip" data-filter="%s" aria-pressed="false"><span class="glyph g-%s" aria-hidden="true"></span>%s <b>%d</b></button>' % (
         esc(s), STATE_CLASS.get(s, 'draft'), esc(ui['states'].get(s, s)), counts[s]) for s in present)
     cards = []
+    places = {t['id']: (t['title'], '#task-' + t['id']) for t in tasks}
+    places.update({e['id']: (e['title'], e['href']) for e in externals})
+    far_items = lambda task, found, known: [item for item in found if (alone or task['id'] in item['own']) and item['id'] not in known]
+    chips = lambda ids, far: ''.join('<a class="ref" href="%s">%s</a>' % (esc(href), esc(name)) if href else '<span class="ref">%s</span>' % esc(name)
+                                     for name, href in [places[i] for i in ids] + [(item['title'], item['href']) for item in far]) or '<span class="none">%s</span>' % esc(ui['nothing'])
+    alone = len(tasks) == 1 and any(handed)
+    actions = '<p class="task-actions"><button type="button" class="tool" data-trace="up">%s</button><button type="button" class="tool" data-trace="down">%s</button></p>' % (
+        esc(ui['trace_up']), esc(ui['trace_down']))
     for t in tasks:
         klass = STATE_CLASS.get(t['status'], 'draft')
-        traced = [r for r in cover if t['id'] in cover[r]]
-        chips = lambda ids, prefix: ''.join('<a class="ref" href="#%s%s">%s</a>' % (prefix, esc(i), esc(i)) for i in ids) or '<span class="none">%s</span>' % esc(ui['nothing'])
-        purpose = summary['tasks'].get(t['id'], '') if summary else ''
+        needs = t['deps'] + [external_id(*dep) for dep in t.get('sib_deps', [])]
+        opens = down[t['id']] + [e['id'] for e in externals if t['id'] in e['deps']]
+        received, delivered = far_items(t, handed[0], needs), far_items(t, handed[1], opens)
+        purpose = lines[t['id']]
         marks = ' data-live="true"' if t['id'] in live else ''
         if t.get('alias', t['id']) != t['id']:
             marks += ' data-alias="%s"' % esc(t['alias'])
@@ -3772,19 +3618,17 @@ def task_list(tasks, cover, down, live, summary, ui, counts, present):
         cards.append(
             '<article class="task s-%s" id="task-%s" data-status="%s" data-upstream="%s" data-downstream="%s"%s>'
             '<button type="button" class="task-head" aria-expanded="false" aria-controls="detail-%s">'
-            '<span class="task-id">%s</span><span class="pill"><span class="glyph g-%s" aria-hidden="true"></span>%s</span>%s'
+            '<span class="pill"><span class="glyph g-%s" aria-hidden="true"></span>%s</span>%s'
             '<span class="task-title">%s</span>%s<span class="task-links">%s %d · %s %d</span></button>'
             '<div class="detail" id="detail-%s"><dl class="task-facts"><div><dt>%s</dt><dd>%s</dd></div><div><dt>%s</dt><dd>%s</dd></div>'
-            '<div><dt>%s</dt><dd>%s</dd></div>%s</dl>'
-            '<p class="task-actions"><button type="button" class="tool" data-trace="up">%s</button><button type="button" class="tool" data-trace="down">%s</button></p></div></article>' % (
+            '%s</dl>%s</div></article>' % (
                 klass, t['id'], esc(t['status']), ' '.join(sorted(t['deps'])), ' '.join(sorted(down[t['id']])),
-                marks, t['id'], t['id'], klass,
+                marks, t['id'], klass,
                 esc(ui['states'].get(t['status'], t['status'])), ' <span class="live">%s</span>' % esc(ui['live']) if t['id'] in live else '',
                 esc(t['title']), '<span class="task-purpose">%s</span>' % esc(purpose) if purpose else '',
-                esc(ui['needs']), len(t['deps']), esc(ui['unblocks']), len(down[t['id']]), t['id'],
-                esc(ui['needs']), chips(sorted(t['deps']), 'task-'), esc(ui['unblocks']), chips(sorted(down[t['id']]), 'task-'),
-                esc(ui['requirements']), chips(traced, 'requirement-'), plan_fact,
-                esc(ui['trace_up']), esc(ui['trace_down'])))
+                esc(ui['needs']), len(needs) + len(received), esc(ui['unblocks']), len(opens) + len(delivered), t['id'],
+                esc(ui['needs']), chips(needs, received), esc(ui['unblocks']), chips(opens, delivered), plan_fact,
+                '' if alone else actions))
     return ('<section class="sec" id="tasks"><header class="sec-head"><h2>%s</h2><p class="sec-lede">%s</p></header>'
             '<div class="bar" role="toolbar" aria-label="%s">%s</div><div class="tasks">%s</div>'
             '<p class="empty-filter" hidden>%s</p></section>') % (
@@ -3993,7 +3837,7 @@ def member_digests(members):
     found = {}
     for key, folder in members:
         found['%s:folder' % key] = 'present' if folder.is_dir() else 'absent'
-        for name in ('task-board.md', 'plan.md', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json'):
+        for name in ('task-board.md', 'plan.md', 'AGENTS.md', 'resource-usage.md', 'questions.md', 'initiative.json', 'view/summary.json', 'summary.json'):
             found['%s:%s' % (key, name)] = board_digest(folder) if name == 'task-board.md' else file_digest(folder / name)
         found.update(telemetry_digests(folder, key + ':'))
         if folder != members[0][1]:
@@ -4320,8 +4164,25 @@ def main():
     tasks.sort(key=task_order)
     for t in tasks:
         t['deps'] = sorted(set(t['deps']))
-    ids = [t['id'] for t in tasks]
-    down = {i: sorted(t['id'] for t in tasks if i in t['deps']) for i in ids}
+    aliases = dict(task_aliases(tasks, members[0][0]) if members else {}, **{t['id']: t['id'] for t in tasks})
+    lines = task_lines(ws, members, tasks, summary)
+    rows = milestone_rows(plan)
+    # A single step would only repeat the plan's own title and state.
+    titles = {key: publish(plan_name(folder), root) or key for key, folder in members}
+    children = {} if explicit else {place: titles[key] for place, (key, _) in enumerate(members) if place}
+    steps, milestones = journey_steps(tasks, rows, summary['milestones'] if summary else {}, lines, aliases, stage or {}, children, _sibling_names(ws))
+    steps = steps if len(steps) > 1 else []
+    # A plan with children shows one box for each; only an explicit --initiative details every member's tasks.
+    own, nodes = tasks, externals
+    if members and not explicit:
+        grouped = group_members(tasks, externals, members, titles,
+                                {key: sibling_view(folder) for key, folder in members})
+        if grouped:
+            own, nodes = grouped
+            drawn, deps = graph_nodes(own, nodes)
+            stage = stages_of([n['id'] for n in drawn], deps)
+    ids = [t['id'] for t in own]
+    down = {i: [t['id'] for t in own if i in t['deps']] for i in ids}
     cover = {r: [t['id'] for t in tasks if covers(r, t['traces'])] for r in sorted(reqs, key=lambda r: int(r[1:]))}
     decisions = publish(parse_decisions(read(ws, 'decisions.md')), root)
     map_html, map_island = '', None
@@ -4341,81 +4202,85 @@ def main():
     presentation_title = (summary.get('title') if summary else '') or title
     presentation_kicker = (summary.get('kicker') if summary else '') or kicker
     presentation_objective = (summary.get('objective') if summary else '') or objective_of(plan)
-    method = 'Tackle ' + version.group(1) if version else export_ui['methodology_unavailable']
+    method = 'Tackle ' + version.group(1) if version else ''
+    titles = {t['id']: t['title'] for t in tasks}
 
     def scope_label(scope):
-        return ui['plan_scope'] if scope == 'PLAN' else ui['run_scope'] if scope == 'RUN' else scope
+        return ui['plan_scope'] if scope == 'PLAN' else ui['run_scope'] if scope == 'RUN' else titles.get(scope, scope)
 
+    working_html = ''
     if working:
-        items = ''.join('<li data-working-scope="%s"><span class="pulse" aria-hidden="true"></span>%s · %s</li>' % (
-            esc(w['scope']), esc(scope_label(w['scope'])), esc(ui['roles'].get(w['role'], w['role']))) for w in working)
+        items = ''.join('<li data-working-scope="%s"><span class="pulse" aria-hidden="true"></span>%s</li>' % (
+            esc(scope), esc(scope_label(scope))) for scope in dict.fromkeys(w['scope'] for w in working))
         working_html = '<div id="working-now" class="working"><h3>%s</h3><ul>%s</ul></div>' % (esc(ui['working']), items)
-    else:
-        working_html = '<div id="working-now" class="working is-idle"><h3>%s</h3><p data-working="none">%s</p></div>' % (
-            esc(ui['working']), esc(ui['working_none']))
 
     if focused:
         graph_html = graph_none_section(ui)
         tasks_html = ''
     else:
-        counts = executive_task_state_counts(tasks)
+        counts = executive_task_state_counts(own)
         present = [s for s in states if s in counts]
-        graph_html = graph_section(tasks, present, stage, live, ui, externals)
-        tasks_html = task_list(tasks, cover, down, live, summary, ui, counts, present)
-    overview_html = presentation_overview(summary, objective_of(plan), ui)
-    status_html = status_section(summary, export_summary, fields, tasks, focused, snapshot, working_html, title, plan, ui, stale_prose)
+        handed = publish(handoffs(ws), root)
+        strip = handoff_strip(presentation_title, *handed, ui)
+        graph_html = strip_section(strip, ui) if strip and len(own) == 1 else graph_section(own, present, stage, live, ui, nodes, strip)
+        tasks_html = task_list(own, nodes, down, live, lines, ui, counts, present, handed)
+    overview_html = presentation_overview(summary, ui) + choices_section(summary, ui)
+    status_html = status_section(summary, export_summary, tasks, working_html, ui, stale_prose)
     if args.initiative:
         questions, obligations = member_waiting(members)
     else:
         questions, obligations = open_questions(read(ws, 'questions.md')), open_obligations(board)
     questions, obligations = publish(questions, root), publish(obligations, root)
-    task_reports(ws, members, tasks, summary, root)
-    tasks_html = attach_reports(tasks_html, tasks, ui)
-    waiting_html = waiting_section(questions, tasks, obligations, ui)
-    model = build_timeline(ws, members, tasks, stage)
-    nav = [('snapshot', ui['n_now']), ('timeline', ui['tl_title']), ('waiting', ui['n_waiting'])]
+    keys = [key for key, _ in members] or ['']
+    task_titles = {':'.join(filter(None, (keys[t.get('member', 0)], t.get('ref', t['id'])))): t['title'] for t in tasks}
+    waiting = waiting_rows(questions, tasks, obligations, ui)
+    questions = [with_titles(q, ('title', 'determines', 'recommendation', 'cost'), task_titles, q.get('plan', keys[0])) for q in questions]
+    waiting_html = waiting_section(waiting_rows(
+        questions, [with_titles(t, ('reason',), task_titles, keys[t.get('member', 0)]) for t in tasks],
+        [with_titles(o, ('what', 'trigger'), task_titles, o.get('plan', keys[0])) for o in obligations], ui), _sibling_names(ws), ui)
+    figures = cost_figures(read_costs(ws, members), ui)
+    journey_html = journey_section(steps, milestones == len(steps), figures, ui)
+    # A report lists every milestone and every open step; the other steps only while the whole journey stays short.
+    printed = [step for at, step in enumerate(steps) if len(steps) <= JOURNEY_STEPS or at < milestones or step['state'] in ('now', 'waiting', 'blocked')]
+    nav = [('snapshot', ui['n_now'])]
+    if journey_html:
+        nav.append(('journey', ui['journey']))
+    nav.append(('waiting', ui['n_waiting']))
     if overview_html:
-        nav.append(('overview', ui['n_overview']))
+        nav.append((re.search(r'id="(\w+)"', overview_html).group(1), ui['n_overview']))
     if not focused:
         nav += [('graph', ui['n_graph']), ('tasks', ui['n_tasks'])]
-    if map_html:
-        nav.append(('architecture', ui['n_arch']))
-    nav += [('requirements', ui['n_requirements']), ('decisions', ui['n_decisions']), ('export', ui['n_export'])]
-    technical = requirements_section(requirement_rows, cover, focused, ui) + decisions_section(summary, decisions, ui) + \
-        '<section class="sec technical" id="technical"><h2 class="visually-hidden">%s</h2>%s</section>' % (
-            esc(ui['technical_title']), technical_details(reqs, cover, fields, tasks, decisions, focused, ui))
+    nav += [('export', ui['n_export']), ('technical', ui['n_tech'])]
+    team = [o for o in obligations if not owner_owned(o.get('owner', ''))]
+    technical = '<section class="sec technical" id="technical"><details class="technical-fold"><summary><h2>%s</h2><span>%s</span></summary>%s</details></section>' % (
+        esc(ui['technical']), esc(ui['technical_lede']),
+        map_html + requirements_section(requirement_rows, cover, ids, focused, ui) + decisions_section(decisions, ui)
+        + technical_details(reqs, cover, fields, own, decisions, ids, focused, ui, run_collections(working, waiting, team, snapshot, scope_label, ui)))
     footer = '<p>%s%s · <a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p><p>%s %s</p>' % (
         esc(ui['made_with']), ' ' + version.group(1) if version else '', REPO_URL, REPO_URL.partition('//')[2], esc(ui['built']), esc(stamp))
     island = json.dumps(dict(
         schema='tackle-plan-view/1', focused=focused, language=lang, built=stamp,
-        tasks=[dict(id=t['id'], status=t['status'], deps=t['deps'], title=t['title'], brief=t['brief'], traces=t['traces']) for t in tasks],
-        requirements={r: cover[r] for r in cover}, decisions=[d['id'] for d in decisions], snapshot=snapshot, working=working,
+        tasks=[dict(id=t['id'], status=t['status'], deps=t['deps'], title=t['title'], brief=t['brief'], traces=t['traces']) for t in own],
+        requirements={r: [i for i in cover[r] if i in ids] for r in cover}, decisions=[d['id'] for d in decisions], snapshot=snapshot, working=working,
         map=map_island),
         ensure_ascii=True).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
-    print_reports = printable_reports(plan, focused, fields, reqs, requirement_rows, decisions, summary, export_summary, tasks, working, board, snapshot,
-                                      stamp, method, title, ui, export_ui, report_stale,
-                                      task_reports_section(tasks, ui) + timeline_report(model, ui))
     if args.initiative:
         siblings_html = initiative_progress(members_progress, ui, members, args.output)
     else:
         siblings_html = sibling_plans(ws, ui)
-    if siblings_html:
-        # Each printed report lists the plans too; a link target prints as text, without href.
-        listed = re.sub(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>.*?</a>', r'\g<0><span class="sibling-target">\1</span>',
-                        siblings_html, flags=re.S)
-        print_reports = print_reports.replace('<div class="report-body">', '<div class="report-body"><section class="report-section report-siblings"><h2>%s</h2>%s</section>' % (
-            esc(ui['delivery' if args.initiative else 'siblings' if declared_siblings(ws) else 'rel_parent']), print_safe(listed)))
-    lead = recommendation_html(questions, summary, export_summary, tasks, externals, ui)
-    print_reports = print_reports.replace('<div class="report-body">', '<div class="report-body">' + lead)
+    print_reports = printable_reports(
+        plan, focused, fields, summary, export_summary, tasks, stamp, method, title, ui, export_ui, report_stale,
+        recommendation_html(questions, summary, export_summary, tasks, externals, _sibling_names(ws), ui), printed if milestones else [], journey_report(printed, len(steps) - len(printed), figures, ui),
+        member_story(members, members_progress, ui))
     values = dict(
         lang=lang, title=esc(presentation_title), brand=esc(presentation_title if len(presentation_title) <= 40 else presentation_title[:39] + '…'),
         kicker=esc(presentation_kicker), title_size='long' if len(presentation_title) > 28 else 'short',
         objective=('<p class="objective">%s</p>' % esc(presentation_objective) if presentation_objective else '')
         + hero_links(ws, ui),
         sibling_plans=language_note(ui, unsupported) + siblings_html,
-        titleblock=title_block(tasks, reqs, cover, decisions, working, fields, focused, stamp, method, ui),
+        titleblock=title_block(tasks, ids, reqs, cover, decisions, fields, focused, stamp, method, ui),
         nav=''.join('<a href="#%s">%s</a>' % (anchor, esc(label)) for anchor, label in nav),
-        status=status_html + timeline_section(model, ui), waiting=waiting_html, overview=overview_html, graph=graph_html, tasks=tasks_html, architecture=map_html, technical=technical,
+        status=status_html + journey_html, waiting=waiting_html, overview=overview_html, graph=graph_html, tasks=tasks_html, technical=technical,
         export=export_section(export_ui), footer=footer, print_reports=print_reports, island=island,
         ui_skip=esc(ui['skip']), ui_theme=esc(ui['theme']), ui_nav=esc(ui['nav']), ui_freshness=esc(ui['freshness'].format(built=stamp)))
     try:
