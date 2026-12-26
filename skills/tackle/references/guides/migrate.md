@@ -256,6 +256,8 @@ Keep the specification and approval. Do not alter `docs/plans/.initiative-recove
 
 - Supply exactly the eight keys shown. Use lowercase slugs, an `X.Y.Z` version, a positive revision, and unique feature IDs.
 - Include the parent in `sources`; list only members. Map every source task once, preserve its number, and give every member a task.
+- `revision` is the revision in the parent's roadmap link, not the newest one.
+- Conversion refuses a task that is In progress, Checking or Interrupted, with `Invalid task status`. Close that work or return the task to `Ready to run` first.
 - Task and obligation numbers need at least two digits. Source boards use `tackle-workspace/5`.
 - Declare cross-member dependencies as contracts with `receipt: null`, except parent producers. Only child-to-parent contracts may lack a board dependency.
 - A `Complete` producer staying in the parent needs a report. `accepted_inputs` binds each child consumer to that report's hash. An unfinished parent producer with a child consumer blocks conversion. Nothing rechecks `accepted_inputs` after adoption: if you reopen that producer, review its consumers.
@@ -263,5 +265,7 @@ Keep the specification and approval. Do not alter `docs/plans/.initiative-recove
 - Moved tasks need their task files; `Complete` ones also need reports. Task-owned obligations follow their owners.
 - Conversion neither rewrites citations nor blocks on them. `diagnose` lists `relocated_references`, and `initiative-origins.json` stores them. The list covers file paths found in UTF-8 text, not directories or names with spaces. Conversion does not copy files cited by obligations.
 - Conversion rejects existing descriptors, links, unsafe paths, and name or destination collisions.
+
+Conversion leaves empty lock files, such as `docs/.tackle-migrate-plans.lock`. When no migration is running, they are safe to delete. Git may list them even when the plans are ignored.
 
 Adoption rejects changed inputs and requires supported Linux or macOS filesystem operations. Approval does not discharge contracts, so test the initiative and its integration separately. After a `compact:` error, keep the recovery directory and investigate before retrying.

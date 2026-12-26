@@ -25002,6 +25002,207 @@
       "destination": "references/guides/plan-view.md",
       "note": "The page marks tasks associated with an open run, and Technical detail lists every open run: one whose `start` row has no `finish` or `observe-incomplete` row; its current activity is unconfirmed.",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/architecture-map.md",
+      "line": 3,
+      "unit_sha256": "7e46d3286e2f2fff1d3b3a396ddd1873f59f3170c8a576bd27951c3360e52aa8",
+      "disposition": "reworded",
+      "destination": "references/guides/architecture-map.md",
+      "note": "The [plan view](plan-view.md) draws it once, with a switch between the project before the plan and after it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/architecture-map.md",
+      "line": 87,
+      "unit_sha256": "784d9bcc2899905cad002bb3c761f394880b15a8394767af109ceeb34d9056a3",
+      "disposition": "reworded",
+      "destination": "references/guides/architecture-map.md",
+      "note": "The page gains a Before and after section with a switch between the two.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/architecture-map.md",
+      "line": 88,
+      "unit_sha256": "3020be94b0e22c8b656a04d8dd6482a2e664ca9dff765fbcaaf8efe4d83d6d63",
+      "disposition": "reworded",
+      "destination": "references/guides/architecture-map.md",
+      "note": "A new or changed component links its task and is shown as pending until that task is Complete; with no delta, the section shows the map without a switch.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "only",
+          "reason": "the plan view was redesigned for 10.10.0; the page no longer has this part or says it in other words"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/architecture-map.md",
+      "line": 94,
+      "unit_sha256": "d0ec7794e9b267c75ed35aa84c88ba28304eade0a77827a397300c0d76e26a78",
+      "disposition": "reworded",
+      "destination": "references/guides/architecture-map.md",
+      "note": "A component whose source path no longer exists, or whose glob pattern matches nothing, is named under the map.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 3,
+      "unit_sha256": "8e5e3b99e3cfee59e073b55458609ae0dabf9d1c42092ac2e44bc25ff4af584d",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The plan view is one local HTML page that shows a workspace: its journey, its process, requirement coverage, decision log, newest State snapshot and open role runs, whose current activity is unconfirmed.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 29,
+      "unit_sha256": "d2e89da8358b096adb76f3bed2449cde9ebc77894fb974e043f5dec2d36e9f55",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The curated summaries, the map base, the template and the scripts `plan_view.py`, `plan_page.py`, `plan_diagram.py`, `plan_costs.py` and `architecture_map.py` are page inputs too.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "2",
+          "reason": "the plan view was redesigned for 10.10.0; the page no longer has this part or says it in other words"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 41,
+      "unit_sha256": "cca83b9e6750ae3ed46577f430e1463684f46398afdcbefc9b76cf209bb3c998",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "An open view reloads itself after a rebuild, keeping what was open and the reading position: the build writes a small stamp script beside the page, which the page rereads every few seconds, with no server and no process to stop.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 58,
+      "unit_sha256": "3f9a92003547b36b355dedf691927ec160b4b422947648884222be0450e76197",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The script imports `plan_page.py`, `plan_diagram.py`, `plan_costs.py` and `architecture_map.py` from its own folder; nothing is copied or extracted.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 86,
+      "unit_sha256": "6c060dc966082c92c60593b499a3b4723674c7fa174e51df36197589950e8d47",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "With `--map <base>` and `--map-scope all|changed`, the view also draws the [architecture map](architecture-map.md) once, with a switch between before and after the plan, from `<workspace>/map-delta.json`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "each",
+          "reason": "the plan view was redesigned for 10.10.0; the page no longer has this part or says it in other words"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 99,
+      "unit_sha256": "0aa79840cf61ac23c222ba4a858bdf9d1509f70a4b4054644ffdfad8c3b0751d",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The process is drawn from the tasks and what they need, with straight lines that go around the boxes.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "not",
+          "reason": "the plan view was redesigned for 10.10.0; the page no longer has this part or says it in other words"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 99,
+      "unit_sha256": "29c9f1ba45a180915abc269cb9c21ca422213690aba8746980bcd78d600378a4",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The script places the boxes; nobody draws them by hand.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 101,
+      "unit_sha256": "ee03f54ebd99f1f9fb37da7974a51736ffbe789cecefd5d5ba210b14b27eeee0",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The view needs no network, external assets or additional runtime dependency.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 101,
+      "unit_sha256": "bd6143565efdae2707e51500b3604f85c210c9a6f6cb469b98ac1272ead6b3d0",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "A press on a box opens its task or its plan.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 103,
+      "unit_sha256": "936babdea2060f6133287abd542bf0a6f8a7a79e5b833577182d6a73c71197d1",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "One search covers the whole plan from every page: its tasks, the tasks of its parts, every decision and the components of the map.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 108,
+      "unit_sha256": "de7cf3ff9414636178aa6bcb85d6c844c43b09460c7161f8ed9bb7e57dd950f2",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "What stays open lists, under Waits on you, the open questions from `questions.md` with their Determines line.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 141,
+      "unit_sha256": "c444410470b74a146a348f4e15f0f167b24960d9a79408089eca5822fb6067a1",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "The report is independent of the screen theme and of what is open.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 173,
+      "unit_sha256": "2ebe1b2bf811c5cb696900b5be1f51997ab88af77f7acb411f2b6e59c5d34aa8",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "Technical detail offers the Mermaid text of each diagram, the process and the architecture before and after, to copy or download; the page never renders Mermaid and loads nothing.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 177,
+      "unit_sha256": "0da04e082040a4cc38a6b5c1e454229ff808b95748d4120377299469cab52f4a",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "A dependency on a sibling workspace's task is drawn as a box of another plan with the sibling's name and that task's state.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "no",
+          "reason": "the plan view was redesigned for 10.10.0; the page no longer has this part or says it in other words"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 177,
+      "unit_sha256": "9f20d3e035a874eb74a36d9ed045c28c70d639ebe2350923d064cf99b3c1846f",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "When the sibling has a `plan-view.html`, the box and the needs of the task's card link to that task in the sibling's view (`../<name>/plan-view.html#task-<id>`); otherwise they stay plain.",
+      "destination_unit_sha256": null
     }
   ]
 }
