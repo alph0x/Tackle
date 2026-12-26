@@ -81,10 +81,10 @@ cp -R skills/tackle/scripts ~/.claude/skills/tackle/
 
 For Cursor, use `~/.cursor/skills/tackle/`. Other agents use their own skill directory. Tackle follows the [Agent Skills](https://github.com/anthropics/skills) format.
 
-The install contains only `SKILL.md`, `references/` and `scripts/`, with 101 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
+The install contains only `SKILL.md`, `references/` and `scripts/`, with 106 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
 The checkout copy commands above copy those files into the selected directory and leave any other files already there.
 
-Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 101 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.9.0. To pin a release, install by tag:
+Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 106 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.9.0. To pin a release, install by tag:
 
 ```sh
 npx --yes skills@1.7.0 add 'https://github.com/alph0x/Tackle.git#v10.9.0' --skill tackle -a claude-code codex -y -g
@@ -132,6 +132,7 @@ For code, PLAN chooses the checks before implementation. Tackle prefers an end-t
 | `status [<workspace>]`, `list`, or `next` | Read current progress or find the next task. |
 | `status <workspace> --handoff` | Write a handoff for the next session. |
 | “show the plan view” | Write a local, interactive HTML view of the workspace. |
+| “create a roadmap” or “show the roadmap view” | Keep versions, capacity and proposals in local revisions, or write their local page in the language you choose. |
 | `explore <question>` | Read the repository and answer with cited findings, options and a recommendation; writes nothing. |
 | “prepare the project” or “inventory this project” | Read a project's stack, declared commands, agent instructions, conflicts, generated paths, integrations and unknowns; writes nothing and runs no project command. |
 
@@ -143,7 +144,9 @@ The [`scripts/`](skills/tackle/scripts/README.md) folder holds the programs the 
 
 | Purpose | Scripts |
 |---|---|
-| Plan view | `plan_view.py` |
+| Plan view (page, diagram layout and recorded costs) | `plan_view.py`, `plan_page.py`, `plan_diagram.py`, `plan_costs.py` |
+| Roadmap revisions and roadmap view | `roadmap.py`, `roadmap_view.py` |
+| Plans split into parts (handoffs and joint closure) | `initiative.py` |
 | Architecture map | `architecture_map.py` |
 | Workspace lint | `lint.py` |
 | Captured lint-row runner (needs its own authorization, not covered by the lint grant) | `lint_runner.py` |
