@@ -15,7 +15,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [roadmap_view.py](roadmap_view.py) | `78442f732fb702b0c547f01f0d847c0f28c2707bedde4be16aa0ad01b7ebee58` |
 | [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |
 | [plan_costs.py](plan_costs.py) | `01b17c066b7bc5082859d80f808ed887b7d2cd4b9a1cf3fe622ac7e5c1363da3` |
-| [plan_diagram.py](plan_diagram.py) | `b8a1147a666bc5254b9b87d5d6cbad41ad25697a871b0b19a318deb1cfba7149` |
+| [plan_diagram.py](plan_diagram.py) | `35e885d8fe172d4b9b2a7aac46241ac6fb22b4cd904858a8ca9daa3c47546513` |
 | [plan_page.py](plan_page.py) | `1f3ae96cac15bd295bc1a6b87d3e7d9b251d24cb6f81f4166d05a3adcca07eb1` |
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |

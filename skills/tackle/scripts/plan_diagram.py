@@ -288,10 +288,11 @@ def _cells(groups, relations, columns):
         near[end].append(start)
 
     def length(ids):
-        return sum(abs(cell[one][0] - cell[two][0]) * 1.5 + abs(cell[one][1] - cell[two][1]) + (.8 if cell[one][0] == cell[two][0] else 0)
+        # whole tenths: the sum of floats differs between Python versions
+        return sum(abs(cell[one][0] - cell[two][0]) * 15 + abs(cell[one][1] - cell[two][1]) * 10 + (8 if cell[one][0] == cell[two][0] else 0)
                    for one in ids if one for two in near[one])
 
-    dice, heat, areas = random.Random(7), 4.0, list(kept)
+    dice, heat, areas = random.Random(7), 40.0, list(kept)
 
     def swap(area, one, two):
         ids = kept[area]
@@ -311,7 +312,7 @@ def _cells(groups, relations, columns):
         gain = old - length(pair)
         if gain < 0 and dice.random() > math.exp(gain / heat):
             swap(area, one, two)
-        heat = max(.05, heat * .9998)
+        heat = max(.5, heat * .9998)
     return cell, row, bands
 
 
