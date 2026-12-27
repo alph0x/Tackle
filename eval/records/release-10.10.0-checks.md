@@ -48,9 +48,9 @@ The tests check that the entry file and the run cards carry the same instruction
 
 Paths: `skills/tackle/scripts/footprint.py`, `skills/tackle/scripts/workspace_archive.py`, `skills/tackle/references/guides/run.md`, `skills/tackle/references/guides/record-lifecycle.md`
 
-The tests cover read-only folders with their modes after a round trip and after an interruption, folders of another owner, links to outside files and folders, missing targets and loops, special files, a linked archive folder, a tree that no longer matches its catalog and recovery after an interrupted removal. Every refusal of `compress` and `expand` carries a next step.
+The tests cover read-only folders, the plan folder included, with their modes after a round trip and after an interruption, folders of another owner, links to outside files and folders, missing targets and loops, special files, a linked archive folder, a tree that no longer matches its catalog an archive without its note, a note without its archive, and recovery after an interrupted removal. Every refusal of `compress` and `expand` carries a next step.
 
-An archived relative link that leaves the plan leads nowhere until the plan is restored. Tackle 10.9.0 cannot read an archive catalog that holds an absolute link.
+An archived relative link that leaves the plan leads nowhere until the plan is restored. Tackle 10.9.0 cannot read an archive catalog that holds an absolute link or one with a backslash. A folder that belongs to another user is still refused.
 
 ## Leftovers reviewed at delivery
 
