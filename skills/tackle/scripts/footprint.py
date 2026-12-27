@@ -27,6 +27,7 @@ Each command prints one JSON value. Exit 0: done; 1: check found scratch left be
 3: free space below the floor; 4: refused; 5: the path is recorded for another owner.
 """
 import argparse
+import contextlib
 import errno
 import hashlib
 import json
@@ -63,6 +64,7 @@ NEXT = {
     'already-compressed': 'nothing to do; expand brings the records back',
     'archive-changed': 'restore the archive file from a backup, then expand',
     'archive-cleanup-required': 'the records are whole; move the archive file away, then compress',
+    'archive-required': 'restore the archive file from a backup, then expand',
     'archive-incomplete': 'restore the archive file from a backup, then expand',
     'archive-io-error': 'free space or fix the disk error, then run the same command',
     'archive-link': 'move the link away, then run the same command',
@@ -70,17 +72,19 @@ NEXT = {
     'catalog-unreadable': 'recover the archive catalog, then run the same command',
     'not-archived': 'archive the workspace first',
     'not-compressed': 'nothing to do; the records are not compressed',
+    'note-required': 'keep the archive, it may be the only copy; restore its note from a backup, then expand',
     'nothing-to-compress': 'nothing to do; the workspace has no verification records',
     'partial-exists': 'if no other compression is running, move the partial file away, then compress',
     'pending-transaction': 'recover the pending archive operation, then run the same command',
-    'permission-denied': 'run the same command as the owner of the files',
-    'records-not-writable': 'run compress as the owner of the folders',
+    'permission-denied': 'let your user write in the archive folder and read its files, then run the same command',
+    'records-not-writable': 'run the same command as the user who owns every folder of the plan',
     'records-restored': 'the records are back; move the note away',
-    'restore-conflict': 'move the files the archive does not know elsewhere, then expand',
+    'restore-conflict': 'move the files named in changed elsewhere, then expand',
     'restore-mismatch': 'keep the archive and compare the records with it',
     'restore-required': 'run expand; the verified archive holds every record',
     'round-trip-mismatch': 'keep the records as they are and report the defect',
-    'stale-archive': 'put back the archived version of what changed, then run the same command',
+    'stale-archive': 'copy the files named in changed elsewhere, put back their archived version from a backup, then compress',
+    'stale-note': 'keep the archive; its note belongs to another archive, so restore the right one from a backup, then expand',
     'unsupported-file': 'move the special file away, then run the same command',
 }
 
@@ -684,9 +688,32 @@ def apply_modes(base, rows):
 
 
 def can_open(path):
-    """Whether the folder is writable, or only its mode closes it and its owner can change that."""
+    """Whether this user can change the mode of the folder and, with an open mode, write in it."""
     info = os.lstat(path)
-    return os.access(path, os.W_OK | os.X_OK) or (info.st_uid == os.geteuid() and info.st_mode & 0o300 != 0o300)
+    return os.geteuid() in (0, info.st_uid) and (os.access(path, os.W_OK | os.X_OK) or info.st_mode & 0o300 != 0o300)
+
+
+@contextlib.contextmanager
+def writable(path):
+    """The folder open to its owner for a while; its mode returns even after a failure."""
+    mode = stat.S_IMODE(os.lstat(path).st_mode)
+    closed = mode & stat.S_IRWXU != stat.S_IRWXU
+    if closed:
+        os.chmod(path, mode | stat.S_IRWXU)
+    try:
+        yield
+    finally:
+        if closed:
+            os.chmod(path, mode)
+
+
+def half_done(workspace, rows, archive_path, note_path, id):
+    """Refuse when only the archive or only its note exists, with what that means for the records."""
+    archive, note = os.path.lexists(archive_path), os.path.lexists(note_path)
+    if archive != note:
+        whole = tree_rows(workspace) == rows
+        raise Refused(('archive-cleanup-required' if archive else 'records-restored') if whole else
+                      'note-required' if archive else 'archive-required', id=id)
 
 
 def open_folders(base, names):
@@ -733,18 +760,30 @@ def extracted(workspace, archive_path, rows):
         raise
 
 
-def cmd_compress(args):
-    workspace, revision, rows = archived(args.repo, args.id)
+def in_plan(change):
+    """The command that changes an archived plan whose own folder may be read-only."""
+    def command(args):
+        workspace, revision, rows = archived(args.repo, args.id)
+        if not can_open(workspace):
+            raise Refused('records-not-writable', id=args.id)
+        with writable(workspace):
+            return change(args, workspace, revision, rows)
+    return command
+
+
+@in_plan
+def cmd_compress(args, workspace, revision, rows):
     archive_path, note_path, partial = (os.path.join(workspace, name) for name in (ARCHIVE, NOTE, PARTIAL))
     check_archive_paths(note_path, archive_path, args.id)
-    if os.path.lexists(archive_path) or os.path.lexists(note_path):
+    half_done(workspace, rows, archive_path, note_path, args.id)
+    if os.path.lexists(archive_path):
         raise Refused('already-compressed', id=args.id)
     if os.path.lexists(partial):
         raise Refused('partial-exists', id=args.id)
     present = tree_rows(workspace)
     if present != rows:
         changed = sorted(name for name in set(present) | set(rows) if present.get(name) != rows.get(name))
-        raise Refused('stale-archive', id=args.id, changed=changed[:SHOWN])
+        raise Refused('stale-archive', id=args.id, changed=changed)
     folders = [name for name, row in rows.items() if row['kind'] == 'directory']
     if not all(can_open(os.path.join(workspace, name)) for name in folders):
         raise Refused('records-not-writable', id=args.id)
@@ -789,10 +828,11 @@ def cmd_compress(args):
                 except OSError as error:
                     if error.errno != errno.ENOTEMPTY:
                         raise
-                    if any(not reserved((path + '/' + child).split('/'))
-                           and os.path.join(path, child) not in retained
-                           for child in os.listdir(path)):
-                        raise Refused('restore-conflict', id=args.id) from error
+                    unknown = sorted(name + '/' + child for child in os.listdir(path)
+                                     if not reserved((path + '/' + child).split('/'))
+                                     and os.path.join(path, child) not in retained)
+                    if unknown:
+                        raise Refused('restore-conflict', id=args.id, changed=unknown) from error
                     retained.add(path)
                     os.chmod(path, rows[name]['mode'])
     except OSError as error:
@@ -800,28 +840,34 @@ def cmd_compress(args):
     return 0, record
 
 
-def cmd_expand(args):
-    workspace, revision, rows = archived(args.repo, args.id)
+@in_plan
+def cmd_expand(args, workspace, revision, rows):
     archive_path, note_path = os.path.join(workspace, ARCHIVE), os.path.join(workspace, NOTE)
     try:
         check_archive_paths(note_path, archive_path, args.id)
+        half_done(workspace, rows, archive_path, note_path, args.id)
         with open_regular(note_path) as stream:
             note = json.load(stream)
     except NotRegular:
         raise Refused('unsupported-file', name=os.path.basename(note_path))
-    except (FileNotFoundError, ValueError):
+    except FileNotFoundError:
         raise Refused('not-compressed', id=args.id)
+    except ValueError:
+        raise Refused('note-required', id=args.id)
     if not isinstance(note, dict) or note.get('schema') != NOTE_SCHEMA or note.get('id') != args.id \
             or note.get('revision') != revision:
-        raise Refused('stale-archive', id=args.id)
+        raise Refused('stale-note', id=args.id)
     if not os.path.isfile(archive_path) or sha256_file(archive_path) != note.get('archive_sha256'):
         raise Refused('archive-changed', id=args.id)
     try:
         present = tree_rows(workspace)
-        if set(present) - set(rows) or any(present[name]['kind'] != rows[name]['kind'] or
-                                           (rows[name]['kind'] != 'directory' and present[name] != rows[name])
-                                           for name in present):
-            raise Refused('restore-conflict', id=args.id)
+        changed = sorted(name for name, row in present.items()
+                         if name not in rows or row['kind'] != rows[name]['kind']
+                         or (row['kind'] != 'directory' and row != rows[name]))
+        if changed:
+            raise Refused('restore-conflict', id=args.id, changed=changed)
+        if not all(can_open(os.path.join(workspace, name)) for name in present if rows[name]['kind'] == 'directory'):
+            raise Refused('records-not-writable', id=args.id)
         scratch, same = extracted(workspace, archive_path, rows)
         try:
             if not same:

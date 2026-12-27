@@ -640,7 +640,7 @@ class ArchivedRecords(Case):
         note.write_text(json.dumps(value), encoding='utf-8')
         (records / 'a.txt').write_bytes(b'someone else')
         code, value, _ = self.compress('expand')
-        self.assertEqual((code, value['refused']), (4, 'restore-conflict'))
+        self.assertEqual(value, {'refused': 'restore-conflict', 'id': 'old-plan', 'changed': ['verification-records/a.txt']})
         (records / 'a.txt').unlink()
         self.assertEqual(self.compress('expand')[0], 0)
         self.assertEqual(archive._inventory(self.archived), self.inventory)
@@ -709,12 +709,16 @@ class ArchivedRecords(Case):
     def test_compress_refuses_an_existing_archive_or_note_an_odd_file_and_a_failed_round_trip(self):
         packed = self.archived / 'verification-records.tar.xz'
         note = self.archived / 'verification-records.COMPRESSED.json'
-        packed.write_bytes(b'x')
-        self.assertEqual(self.compress()[1], {'refused': 'already-compressed', 'id': 'old-plan'})
-        packed.unlink()
-        note.write_text('{}', encoding='utf-8')
-        self.assertEqual(self.compress()[1], {'refused': 'already-compressed', 'id': 'old-plan'})
-        note.unlink()
+        lost = self.archived / 'verification-records/a.txt'
+        content = lost.read_bytes()
+        for command in ('compress', 'expand'):
+            for path, whole, partly in ((packed, 'archive-cleanup-required', 'note-required'), (note, 'records-restored', 'archive-required')):
+                path.write_bytes(b'{}')
+                self.assertEqual(self.compress(command)[1], {'refused': whole, 'id': 'old-plan'})
+                lost.unlink()
+                self.assertEqual(self.compress(command)[1], {'refused': partly, 'id': 'old-plan'})
+                lost.write_bytes(content)
+                path.unlink()
         before = snapshot(self.plans)
         with mock.patch.object(footprint, 'extracted', lambda *_: (tempfile.mkdtemp(dir=self.base), False)):
             self.assertEqual(self.compress()[:2], (4, {'refused': 'round-trip-mismatch', 'id': 'old-plan'}))
@@ -737,11 +741,13 @@ class ArchivedRecords(Case):
         def put(**changes):
             note.write_text(json.dumps(dict(value, **changes)), encoding='utf-8')
 
+        note.write_text('no json', encoding='utf-8')
+        self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'note-required', 'id': 'old-plan'}))
         note.write_text('[]', encoding='utf-8')
-        self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-archive', 'id': 'old-plan'}))
+        self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-note', 'id': 'old-plan'}))
         for changes in ({'schema': 'other'}, {'id': 'other'}, {'revision': 'other'}):
             put(**changes)
-            self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-archive', 'id': 'old-plan'}))
+            self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'stale-note', 'id': 'old-plan'}))
         put()
         with mock.patch.object(footprint, 'extracted', lambda *_: (tempfile.mkdtemp(dir=self.base), False)):
             self.assertEqual(self.compress('expand')[:2], (4, {'refused': 'round-trip-mismatch', 'id': 'old-plan'}))

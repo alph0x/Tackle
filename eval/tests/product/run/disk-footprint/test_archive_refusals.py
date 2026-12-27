@@ -69,10 +69,40 @@ class ArchiveRefusals(unittest.TestCase):
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 
     def test_read_only_folders_of_another_owner_are_refused_before_any_change(self):
-        self.close("sub")
+        other = os.getuid() + 1
+        for mode in (0o555, 0o775, 0o575):
+            os.chmod(self.records / "sub", mode)
+            self.fixture.publish()
+            before = base.snapshot(self.fixture.plans)
+            with self.subTest(mode=oct(mode)), mock.patch.object(base.footprint.os, "geteuid", lambda: other):
+                self.assert_refusal(self.fixture.compress(), "records-not-writable", id="old-plan")
+            self.assertEqual(base.snapshot(self.fixture.plans), before)
+
+    def test_kept_folders_of_another_owner_are_refused_before_any_restore(self):
+        self.assertEqual(self.fixture.compress()[0], 0)
         before = base.snapshot(self.fixture.plans)
-        with mock.patch.object(base.footprint.os, "geteuid", lambda: os.getuid() + 1):
-            self.assert_refusal(self.fixture.compress(), "records-not-writable", id="old-plan")
+        real = os.lstat
+
+        def lstat(path, *args, **kwargs):
+            info = real(path, *args, **kwargs)
+            if os.fspath(path) != str(self.records / "T"):
+                return info
+            return mock.Mock(st_mode=info.st_mode, st_uid=info.st_uid + 1)
+
+        with mock.patch.object(base.footprint.os, "lstat", lstat):
+            self.assert_refusal(self.fixture.compress("expand"), "records-not-writable", id="old-plan")
+        self.assertEqual(base.snapshot(self.fixture.plans), before)
+
+    def test_a_read_only_plan_folder_is_compressed_and_keeps_its_mode(self):
+        self.addCleanup(os.chmod, self.fixture.archived, 0o755)
+        os.chmod(self.fixture.archived, 0o555)
+        self.fixture.publish()
+        before = base.snapshot(self.fixture.plans)
+        self.assertEqual(self.fixture.compress()[0], 0)
+        self.assertEqual(self.fixture.archived.stat().st_mode & 0o7777, 0o555)
+        self.assertEqual(self.fixture.compress()[1], {"refused": "already-compressed", "id": "old-plan"})
+        self.assertEqual(self.fixture.archived.stat().st_mode & 0o7777, 0o555)
+        self.assertEqual(self.fixture.compress("expand")[0], 0)
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 
     def test_an_interrupted_removal_of_read_only_folders_is_recovered(self):
@@ -344,12 +374,14 @@ class ArchiveRefusals(unittest.TestCase):
             result = self.fixture.compress()
 
         self.assertEqual(len(foreign), 1)
-        self.assert_refusal(result, "restore-conflict", id="old-plan")
+        self.assert_refusal(result, "restore-conflict", id="old-plan",
+                            changed=[os.fspath(foreign[0].relative_to(self.fixture.archived))])
         self.assertEqual(foreign[0].read_bytes(), b"foreign\n")
         self.assertTrue(self.packed.is_file())
         self.assertTrue(self.note.is_file())
         self.assert_refusal(
-            self.fixture.compress("expand"), "restore-conflict", id="old-plan"
+            self.fixture.compress("expand"), "restore-conflict", id="old-plan",
+            changed=[os.fspath(foreign[0].relative_to(self.fixture.archived))]
         )
         self.assertEqual(foreign[0].read_bytes(), b"foreign\n")
         self.assertTrue(self.packed.is_file())
