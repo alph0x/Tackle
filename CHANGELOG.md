@@ -12,7 +12,7 @@
 - **Leftovers reviewed at delivery.** Each delivery reviews the dead code, prose and repeated coverage it affects. A doubtful case stays. [Checks](eval/records/release-10.10.0-checks.md#leftovers-reviewed-at-delivery)
 - **Maintainer test tools.** Migration tests reuse compact fixtures. The mutation check credits a failed subtest that only has a loose message. [Checks](eval/records/release-10.10.0-checks.md#maintainer-test-tools)
 - **Version stamp and migration catalog.** The version stamp, the migration catalog target and the migration guide move to 10.10.0. The catalog revision rises from 11 to 12. [Checks](eval/records/release-10.10.0-checks.md#version-stamp-and-migration-catalog)
-- **Rule ledger accounting.** Against 10.9.0 the ledger counts 14 rules added, 9 changed and none deleted. None has held-out evidence. [Checks](eval/records/release-10.10.0-checks.md#rule-ledger-accounting)
+- **Rule ledger accounting.** Against 10.9.0 the ledger counts 14 rules added, 9 changed and none deleted. None has held-out evidence. The owner accepted the five that need it under recorded exceptions and carries their evaluation to the next version. [Checks](eval/records/release-10.10.0-checks.md#rule-ledger-accounting)
 - **Local checks and carried items.** The README counts 106 installable files. The checks record names every item the release carries to the next version. [Checks](eval/records/release-10.10.0-checks.md#local-checks-and-carried-items)
 
 ## Tackle 10.9.0

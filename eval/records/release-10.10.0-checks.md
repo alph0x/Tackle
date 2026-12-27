@@ -80,7 +80,7 @@ Added rules, each with evidence state `untested`: `R-ENTRY-08`, `R-PLAN-52`, `R-
 
 Changed rules, each with evidence state `untested`: `R-RUN-02`, `R-RUN-53`, `R-STATUS-10`, `R-STATUS-20`, `R-STATUS-24`, `R-STATUS-25`, `R-STATUS-26`, `R-STATUS-28` and `R-STATUS-29`.
 
-Five of them need an owner exception to pass the change gate: `R-ENTRY-08`, `R-PLAN-53`, `R-RUN-02`, `R-RUN-61` and `R-RUN-62`.
+Five of them pass the change gate under an owner exception recorded on 2026-12-27: `R-ENTRY-08`, `R-PLAN-53`, `R-RUN-02`, `R-RUN-61` and `R-RUN-62`. The exception is not evidence. Their held-out evaluation is carried to the next version.
 
 ## Local checks and carried items
 
