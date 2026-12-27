@@ -263,5 +263,35 @@
     "statement_sha256": "913753840f36aa40b121cc9a0b5a31a311560326174909b09f3bbf47f952603b",
     "reason": "The added statement makes lint row 8 skip reserved trees in its symbolic-link listing and remove that listing on every exit, a signal included. That behaviour is mechanical, as the linked-board refusal of R-STATE-25 is: the row tests, the signal test under sh and dash and the contract prove it on temporary trees. No behavioral cohort measures how a lint row walks files, so none can give it honest evidence, and no held-out obligation is opened.",
     "accepted": "2026-12-18"
+  },
+  {
+    "rule_id": "R-ENTRY-08",
+    "statement_sha256": "1bb29eefa203c860f287eaad854212ab21686c4567959d1307dce29376fea53d",
+    "reason": "Added in 10.10: a roadmap changes only on an explicit request. roadmap.py keeps show and compare apart from its mutations, and each mutation needs an expected revision and a reason; the roadmap tests exercise them on temporary repositories. They do not measure whether an agent waits for the request or leaves seeds alone. Behavior remains unmeasured and evidence untested with no cohort. The owner accepted it for 10.10.0 on 2026-12-27 and carries its held-out evaluation to the next version.",
+    "accepted": "2026-12-27"
+  },
+  {
+    "rule_id": "R-PLAN-53",
+    "statement_sha256": "d23af4e2d51fde142441d56414697176e831c5c396686b18c6c2fb0ca47471bc",
+    "reason": "Added in 10.10 and restated by the owner: the roadmap has its own Git visibility, whatever the plans have. The roadmap and roadmap-view tests prove the separate visibility, the refusal of tracked files in private storage and the list of private plans shown on a public page. They do not measure whether an agent asks for consent before it runs the roadmap script. Behavior remains unmeasured and evidence untested with no cohort. The owner accepted it for 10.10.0 on 2026-12-27 and carries its held-out evaluation to the next version.",
+    "accepted": "2026-12-27"
+  },
+  {
+    "rule_id": "R-RUN-61",
+    "statement_sha256": "d0f7960ebb093cdb8c017f5a3c735ec60189d20466c77414889cd887dd0d2dca",
+    "reason": "Added in 10.10 and restated by the owner: archive safely or say how. The disk-footprint tests prove inert links, read-only folders that return with their modes, recovery after an interrupted removal and the refusals with their next step, on temporary trees. They do not measure whether an agent follows that next step instead of deleting or moving records by hand. Behavior remains unmeasured and evidence untested with no cohort. The owner accepted it for 10.10.0 on 2026-12-27 and carries its held-out evaluation to the next version.",
+    "accepted": "2026-12-27"
+  },
+  {
+    "rule_id": "R-RUN-62",
+    "statement_sha256": "1e97bbce84f5d9e5f13ef5cc59b07947ec0125e2b8834043dcebf4aac3ef3562",
+    "reason": "Added in 10.10: a version has at most one parent, accepts only verified handoffs and closes only with joint verification and no open obligation. The initiative tests prove the refusals of a second parent, a pending or stale receipt, unfinished work and open obligations. They do not measure whether an agent runs that check before it reports the parent as closed. Behavior remains unmeasured and evidence untested with no cohort. The owner accepted it for 10.10.0 on 2026-12-27 and carries its held-out evaluation to the next version.",
+    "accepted": "2026-12-27"
+  },
+  {
+    "rule_id": "R-RUN-02",
+    "statement_sha256": "6a66a8096612cefd91b1bcaf0f52274e390c9f54df00b2ba3fac073a16fec239",
+    "reason": "Changed in 10.10: after a partial result, authorized and feasible work continues, and each kind of block stops only what depends on it. No deterministic test measures it, because it is agent behavior; the ledger checks cover only where the text lives. Behavior remains unmeasured and evidence untested with no cohort. The owner accepted it for 10.10.0 on 2026-12-27 and carries its held-out evaluation to the next version.",
+    "accepted": "2026-12-27"
   }
 ]
