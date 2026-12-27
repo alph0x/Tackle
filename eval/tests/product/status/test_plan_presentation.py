@@ -70,7 +70,7 @@ class PlanPresentationTests(unittest.TestCase):
         overview = page.split('<section class="sec" id="overview">', 1)[1].split('</section>', 1)[0]
         self.assertEqual(overview.count('<li>'), 8)
         for text in [summary['title'], summary['objective'], summary['now'], *summary['next'],
-                     *summary['you'], *summary['tasks'].values(), 
+                     *summary['you'], *summary['tasks'].values(),
                      summary['decisions'][0]['text']]:
             self.assertIn(text, html.unescape(page))
         data = island(page)
