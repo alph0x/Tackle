@@ -122,6 +122,22 @@ class ArchiveRefusals(unittest.TestCase):
             self.assertEqual(self.fixture.compress("expand")[0], 0)
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 
+    def test_a_plan_folder_closed_after_archiving_opens_and_returns_to_its_archived_mode(self):
+        before = base.snapshot(self.fixture.plans)
+        for command in ("compress", "expand"):
+            os.chmod(self.fixture.archived, 0o555)
+            self.assertEqual(self.fixture.compress(command)[0], 0)
+        self.assertEqual(base.snapshot(self.fixture.plans), before)
+
+    def test_only_the_owner_and_root_can_open_a_folder(self):
+        owner = self.records.stat().st_uid
+        for user, expected in ((owner, True), (0, True), (owner + 1, False)):
+            with self.subTest(user=user), mock.patch.object(base.footprint.os, "geteuid", lambda: user):
+                self.assertIs(bool(base.footprint.can_open(str(self.records))), expected)
+        with mock.patch.object(base.footprint.os, "geteuid", lambda: 1), \
+                mock.patch.object(base.footprint.os, "lstat", lambda path: mock.Mock(st_uid=5, st_mode=0o40755)):
+            self.assertFalse(base.footprint.can_open(str(self.records)))
+
     def test_a_read_only_plan_folder_is_compressed_and_keeps_its_mode(self):
         self.addCleanup(os.chmod, self.fixture.archived, 0o755)
         os.chmod(self.fixture.archived, 0o555)

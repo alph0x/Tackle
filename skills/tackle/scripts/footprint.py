@@ -698,8 +698,9 @@ def can_open(path):
 @contextlib.contextmanager
 def writable(path, mode):
     """The folder open to its owner for a while; then its archived mode returns, also after a failure or an earlier cut."""
-    if mode & stat.S_IRWXU != stat.S_IRWXU:
-        os.chmod(path, mode | stat.S_IRWXU)
+    current = stat.S_IMODE(os.lstat(path).st_mode)
+    if current & stat.S_IRWXU != stat.S_IRWXU:
+        os.chmod(path, current | stat.S_IRWXU)
     try:
         yield
     finally:
