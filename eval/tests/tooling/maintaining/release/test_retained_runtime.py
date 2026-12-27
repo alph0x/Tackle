@@ -296,11 +296,13 @@ class RetainedRuntime(unittest.TestCase):
         self.assertEqual([[e['name'] for e in d['links']] for d in value['directories']],
                          [['python3'], ['python3', 'python3.10'], ['node']])
 
-    def test_archive_helper_refuses_links_before_and_accepts_after(self):
+    def test_archive_helper_keeps_links_as_data_before_and_accepts_after(self):
         ws, record = self.standard(), self.base / 'rec'
-        with self.assertRaises(ValueError) as caught:
-            archive._inventory(ws)
-        self.assertEqual(str(caught.exception), 'unsafe-symlink')
+        rows, linked = archive._inventory(ws), oracle(ws)
+        self.assertTrue([name for name, row in rows.items() if row['kind'] == 'symlink'])
+        for name, row in rows.items():
+            if row['kind'] == 'symlink':
+                self.assertEqual(os.fsencode(row['link']), linked[name][2])
         self.assertEqual(self.convert(ws, record).returncode, 0)
         archive._settled_inventory(archive._inventory(ws))
 
@@ -632,7 +634,7 @@ class RetainedRuntime(unittest.TestCase):
         record = self.base / 'rec'
         with self.assertRaises(ValueError) as caught:
             archive._inventory(ws)
-        self.assertEqual(str(caught.exception), 'unsafe-symlink')
+        self.assertEqual(str(caught.exception), 'unsupported-file-type')
         result = self.pack(ws, record)
         self.assertEqual((result.returncode, result.stdout.strip()), (0, 'packed 1 roots, 8 entries'), result.stderr)
         self.assertFalse(os.path.lexists(ws / 'v/fix'))

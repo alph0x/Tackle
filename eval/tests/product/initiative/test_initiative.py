@@ -289,7 +289,7 @@ class InitiativeTests(InitiativeFixture, unittest.TestCase):
         self.write(target, data)
         board.unlink()
         board.symlink_to(target)
-        self.assert_initiative_error("docs/plans/parent", "symbolic link in path", "--lint")
+        self.assert_initiative_error("docs/plans/parent", "unsafe file", "--lint")
         board.unlink()
         self.write(board, data)
         result = self.cli("initiative", "docs/plans/parent", "--lint")
