@@ -632,7 +632,7 @@
         "test_footprint.py",
         "test_archive_refusals.py"
       ],
-      "tests": 82,
+      "tests": 84,
       "source": "skills/tackle/scripts/footprint.py",
       "category": "product",
       "purpose": "Scratch removal only from its positive record: role leftovers caught, unrecorded paths and uncaptured cited evidence refused, links, filesystems and reserved trees never crossed, the free-space floor and archived records compressed and restored exactly against the catalog inventory."
