@@ -645,7 +645,8 @@ class Command(Workspaces):
 
     def test_wrong_use(self):
         code, _, err = self.main('--initiative', '--page', 'x.html')
-        self.assertEqual((code, err.splitlines()[-1]), (2, 'plan_view.py: error: --initiative takes no --page'))
+        # the name before the message depends on the Python that runs the suite
+        self.assertEqual((code, err.splitlines()[-1].partition(': error: ')[2]), (2, '--initiative takes no --page'))
         usage = 'usage: the template needs one html block and the workspace must be a directory\n'
         self.write(self.root, 'two.md', '```html\na\n```\n```html\nb\n```\n')
         self.assertEqual(self.main(template=self.root / 'two.md'), (2, '', usage))
