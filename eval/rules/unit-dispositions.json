@@ -21528,7 +21528,7 @@
       "unit_sha256": "3754e0da741d307b2497a3654734b673eaf5923e222cdbca51852a8e940f4202",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |",
+      "note": "| [workspace_archive.py](workspace_archive.py) | `c5f58cf94c88c53fe42b3f8d8d9d6fc0bf35d64932bb4c3dde94622e4208ac02` |",
       "destination_unit_sha256": null
     },
     {
@@ -24814,7 +24814,7 @@
       "unit_sha256": "e4c33b4bf7f90e831baf91a4c5fb03b10c8acef7a06fb2a47c5fca52549fc4a2",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [footprint.py](footprint.py) | `b60df38d3e2e44482591a2668d7cb0ba777ee9ea3920997b6d0d85ad9cc7454b` |",
+      "note": "| [footprint.py](footprint.py) | `69d3477a156f84a1bfff3fd6a3e636ec09dac327a5567a85d461e468362dab02` |",
       "destination_unit_sha256": null
     },
     {

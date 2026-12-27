@@ -11,8 +11,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [correction_lineage.py](correction_lineage.py) | `38ad0d5ecc95ee721d9c15ad338c750b1dea78e96df3c8abdda9d087771eea60` |
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
 | [initiative.py](initiative.py) | `6f54144186bdf4e3683f7b8932e87fa85835b1c07f5253740ef7105fe3c4b073` |
-| [roadmap.py](roadmap.py) | `cdf2f782fac5185690b65fcc6ee0bc5a49ce256cd0105db1821e3083257b41cb` |
-| [roadmap_view.py](roadmap_view.py) | `78442f732fb702b0c547f01f0d847c0f28c2707bedde4be16aa0ad01b7ebee58` |
+| [roadmap.py](roadmap.py) | `02f2e1460fa7bacaf7f999d0ed24d60a9dc3444024fd949206aa40625a35f1e9` |
+| [roadmap_view.py](roadmap_view.py) | `70e4d92125059111f759754f3ab5d26e26c1721d2eb357329b7a23d27eb57742` |
 | [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |
 | [plan_costs.py](plan_costs.py) | `01b17c066b7bc5082859d80f808ed887b7d2cd4b9a1cf3fe622ac7e5c1363da3` |
 | [plan_diagram.py](plan_diagram.py) | `35e885d8fe172d4b9b2a7aac46241ac6fb22b4cd904858a8ca9daa3c47546513` |
@@ -29,7 +29,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [migrate/step_4_to_5.py](migrate/step_4_to_5.py) | `ae4dcf1ee639aa556fccf4ddbc1b70229b942d84e6a365c12009023af717501b` |
 | [migrate/step_pre3_to_3.py](migrate/step_pre3_to_3.py) | `b08e63d7182d5a51d30a1973ba3f098448a174e208e9739783688d7ca82ab4b3` |
 | [migrate/compact.py](migrate/compact.py) | `05aed4bfe03a81f9609948827fecab4ffd8f58a963d3fe772c4dccc112303097` |
-| [workspace_archive.py](workspace_archive.py) | `7a2be3c7317fc21581375b4935c876fdc533e41b7020b2dad6e3849eaec6136d` |
+| [workspace_archive.py](workspace_archive.py) | `c5f58cf94c88c53fe42b3f8d8d9d6fc0bf35d64932bb4c3dde94622e4208ac02` |
 | [capture.py](capture.py) | `96f9dda1f82e70f4c4302da3cd5055b9ab8fb11594aa753ee205b7126c7797a3` |
 | [evidence_capture.py](evidence_capture.py) | `048773a7dff5809499fedeabe82138be62fd5fc897dcf548df88eaab2647ea80` |
 | [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |
@@ -47,7 +47,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [hook_event.py](hook_event.py) | `90d2b802e5e0b2781fd38d364e17c0d062f909191ebda4d9418f2f378394ad06` |
-| [footprint.py](footprint.py) | `b60df38d3e2e44482591a2668d7cb0ba777ee9ea3920997b6d0d85ad9cc7454b` |
+| [footprint.py](footprint.py) | `69d3477a156f84a1bfff3fd6a3e636ec09dac327a5567a85d461e468362dab02` |
 
 ## Consent
 

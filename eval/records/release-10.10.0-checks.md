@@ -4,7 +4,7 @@
 
 Paths: `skills/tackle/scripts/roadmap.py`, `skills/tackle/references/guides/roadmap.md`
 
-The tests cover each command, a stale expected revision, dependency cycles, capacity with its ten percent reserve, blockers, unknown estimates, Git visibility and interrupted or concurrent writes.
+The tests cover each command, a stale expected revision, dependency cycles, capacity with its ten percent reserve, blockers, unknown estimates, roadmap and plans with different Git visibility, and interrupted or concurrent writes.
 
 The storage lock needs a POSIX system and protects only readers and writers that use the script.
 
@@ -44,11 +44,13 @@ Paths: `skills/tackle/references/guides/communication.md`, `skills/tackle/refere
 
 The tests check that the entry file and the run cards carry the same instruction. They read text and do not measure an agent.
 
-## Unsafe archives refused
+## Archives that find a way
 
-Paths: `skills/tackle/scripts/footprint.py`, `skills/tackle/references/guides/run.md`
+Paths: `skills/tackle/scripts/footprint.py`, `skills/tackle/scripts/workspace_archive.py`, `skills/tackle/references/guides/run.md`, `skills/tackle/references/guides/record-lifecycle.md`
 
-The tests cover special files, a linked archive folder, a tree that no longer matches its catalog and recovery after an interrupted removal. A link stored inside the records stays data and is never followed.
+The tests cover read-only folders with their modes after a round trip and after an interruption, folders of another owner, links to outside files and folders, missing targets and loops, special files, a linked archive folder, a tree that no longer matches its catalog and recovery after an interrupted removal. Every refusal of `compress` and `expand` carries a next step.
+
+An archived relative link that leaves the plan leads nowhere until the plan is restored. Tackle 10.9.0 cannot read an archive catalog that holds an absolute link.
 
 ## Leftovers reviewed at delivery
 

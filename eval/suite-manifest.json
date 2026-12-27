@@ -35,7 +35,7 @@
       "files": [
         "test_roadmap_view.py"
       ],
-      "tests": 38,
+      "tests": 39,
       "source": "skills/tackle/scripts/roadmap_view.py",
       "category": "product",
       "purpose": "Roadmap View states, evidence, ordering, capacity, freshness, comparison, page structure in both languages and the link back from Plan View."
@@ -225,7 +225,7 @@
         "test_plan_page_behavior.py",
         "test_plan_page_sources.py"
       ],
-      "tests": 590,
+      "tests": 591,
       "source": "eval/status",
       "category": "product",
       "purpose": "Context projections, archives, resume and handoff costs, the plan view and self-contained executive Plan/Progress/Both PDF export scripts, truthful canonical aggregates, print lifecycle and the architecture map. Required Full and optional Focused curated presentation and complete canonical requirement and decision details through the actual shipped script. The page's own controller runs on its own markup in a minimal DOM: arriving at a task, a record or a component from a link or a box, with one mark that the next press or Escape removes; the search over the whole plan; the before and after switch of the architecture map with its card and neighbors; the short and the whole process; what a page remembers; the index as a menu and the persisted theme. The geometry of the process and the map as pure functions: square lines that clear every box, one arrowhead for each dependency and the same drawing for the same input. Every section of the page with hostile text. A static copy that cannot reload itself (a non-file address or two failed stamp loads) shows one notice in the page language, hidden again by a later success and never suggesting a server. Print uses the light screen palette. Curated status prose written for an earlier board gives way to the canonical records with a visible note. Each build records one sha256 per page input, and a read-only check names the inputs changed since the build. What stays open lists open questions, waiting or blocked tasks and open obligations. Native browser layout, rendering and aesthetics remain outside these oracles. The PDF's Progress and Both reports carry the same note, and the build and its check name each task whose state differs from a summary's declared states. The build warns, per field, when the executive summary's prose contains task or requirement ids, file paths, backticks or workspace names. An authorized auxiliary page built with the page mode inherits the plan view's tokens, typography, top bar and both themes from the template's marked base, keeps product samples unchanged, stays local and has its own read-only check. The template's stylesheet is five cascade layers with one palette written through light-dark tokens and one marked base range, and its controller is named modules over one context. The plan view's text and state marks meet WCAG AA contrast in both themes, text colors come only from text tokens, and its interactive elements work from the keyboard. Each drawn diagram carries exact Mermaid text that the page copies or downloads offline. A plan may depend on tasks in declared sibling workspaces; the view resolves, refuses and digests them and draws them as boxes of another plan. A plan with declared siblings lists them in its index with their relation, progress and a link to each existing view, and links its boxes and cards to the sibling task; a plan without siblings shows none of it. The initiative view joins a workspace and its declared siblings into one page or refuses it: keyed tasks and edges across members, refusals, read-only members, per-member digests checked by the stale line, and links across members. Reversible whole-workspace archive, closure and reference qualification, original-byte preservation, bounded catalog lookup, real transaction recovery and restore on owned fixtures, including closed legacy and Lite inputs. A declared plan or view language, not the plan text, sets the page language in the build, page and initiative modes, an unsupported code gives an English page with a visible note, and a malformed declaration stops every mode before any write while the check paths read none. The plan-view guide states the precedence, the fallback and the stop. The change-impact script answers, read-only and per task, which tasks to re-verify when a file or an artifact changes: the shipped script runs on disposable workspaces and returns repeat, unchanged or por revisar with the cited source, never claims transitive reach as repeat, refuses reserved and unsafe paths before any open, and opens only the board, the named briefs, the declared siblings' boards and briefs and the changed file."
@@ -632,7 +632,7 @@
         "test_footprint.py",
         "test_archive_refusals.py"
       ],
-      "tests": 76,
+      "tests": 78,
       "source": "skills/tackle/scripts/footprint.py",
       "category": "product",
       "purpose": "Scratch removal only from its positive record: role leftovers caught, unrecorded paths and uncaptured cited evidence refused, links, filesystems and reserved trees never crossed, the free-space floor and archived records compressed and restored exactly against the catalog inventory."
