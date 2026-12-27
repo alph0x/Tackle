@@ -555,7 +555,10 @@ class ArchivedRecords(Case):
         self.revision = entry['revision']
 
     def compress(self, command='compress', id='old-plan'):
-        return self.run_main(command, '--repo', self.repo, '--id', id)
+        code, value, err = self.run_main(command, '--repo', self.repo, '--id', id)
+        if code == 4:
+            self.assertTrue(value.pop('next'), value)  # every refusal says how to go on
+        return code, value, err
 
     def test_a_compressed_plan_restores_exactly_against_its_catalog_inventory(self):
         secret_before = snapshot(self.archived / 'verification-records/T')
@@ -584,7 +587,8 @@ class ArchivedRecords(Case):
         (self.archived / 'verification-records/a.txt').write_bytes(b'changed')
         before = snapshot(self.plans)
         code, value, _ = self.compress()
-        self.assertEqual((code, value), (4, {'refused': 'stale-archive', 'id': 'old-plan'}))
+        self.assertEqual((code, value), (4, {'refused': 'stale-archive', 'id': 'old-plan',
+                                             'changed': ['verification-records/a.txt']}))
         self.assertEqual(snapshot(self.plans), before)
         os.chmod(self.archived / 'verification-records/sub/b.bin', 0o600)
         (self.archived / 'verification-records/a.txt').write_bytes(b'x')

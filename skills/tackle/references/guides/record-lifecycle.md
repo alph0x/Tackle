@@ -119,5 +119,7 @@ upgrade an old check to current proof. Required consumers must keep access to ci
 archive operation refuses. Archive list/card queries do not traverse retained record trees; a
 resolver opens only the specifically requested member. Unresolved context-maintenance journals and
 record-store leases remain visible blockers; archive recovery never removes those foreign records.
-The archive operation removes its own transaction journal only after verifying the completed
+A link that leaves the workspace, or that leads nowhere, does not stop the archive. Its text is kept as data and
+never followed. A relative one stops leading to its target until the workspace is restored, so name these
+links to the owner before archiving. The archive operation removes its own transaction journal only after verifying the completed
 publication and preserved workspace inventory.

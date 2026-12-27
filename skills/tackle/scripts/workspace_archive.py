@@ -161,19 +161,6 @@ def _hash_file(path):
         os.close(fd)
 
 
-def _safe_symlink(root, path, rel):
-    target = os.readlink(path)
-    if os.path.isabs(target) or "\\" in target:
-        _fail("unsafe-symlink")
-    try:
-        resolved = (path.parent / target).resolve(strict=True)
-    except (OSError, RuntimeError) as error:
-        raise ValueError("unsafe-symlink") from error
-    if not _inside(root, resolved):
-        _fail("unsafe-symlink")
-    return target
-
-
 def _inventory(root):
     root = Path(root)
     root_info = root.lstat()
@@ -185,8 +172,8 @@ def _inventory(root):
         info = path.lstat()
         mode = stat.S_IMODE(info.st_mode)
         if stat.S_ISLNK(info.st_mode):
-            row = {"kind": "symlink", "mode": mode, "sha256": None,
-                   "link": _safe_symlink(root, path, relative)}
+            # A link is data: its text is kept and never followed, wherever it points.
+            row = {"kind": "symlink", "mode": mode, "sha256": None, "link": os.readlink(path)}
         elif stat.S_ISDIR(info.st_mode):
             row = {"kind": "directory", "mode": mode, "sha256": None, "link": None}
         elif stat.S_ISREG(info.st_mode):
@@ -222,7 +209,7 @@ def _validate_inventory(value):
             if row["link"] is not None:
                 _fail("invalid-inventory-file")
         elif row["kind"] == "symlink":
-            if type(row["link"]) is not str or not row["link"] or os.path.isabs(row["link"]) or "\\" in row["link"] or row["sha256"] is not None:
+            if type(row["link"]) is not str or not row["link"] or row["sha256"] is not None:
                 _fail("invalid-inventory-link")
         elif row["kind"] == "directory":
             if row["sha256"] is not None or row["link"] is not None:

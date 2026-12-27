@@ -722,15 +722,11 @@ class WorkspaceArchiveTests(unittest.TestCase):
 
     def test_boundary_and_writer_guards_preserve_sentinels(self):
         with self.lab() as lab:
-            for fault in ('traversal', 'cross-root', 'external-link', 'dangling-link', 'lease', 'context-lock',
+            for fault in ('traversal', 'cross-root', 'lease', 'context-lock',
                           'stale-source', 'stale-qualification', 'stale-catalog', 'duplicate-id'):
                 with self.subTest(fault=fault):
                     world = self.world(lab)
                     q = self.qualification(world)
-                    if fault in ('external-link', 'dangling-link'):
-                        target = world['outside'] / ('preserve.bin' if fault == 'external-link' else 'missing.bin')
-                        (world['source'] / 'unsafe-alias').symlink_to(target)
-                        q['source_revision'] = digest(canonical(inventory(world['source'])))
                     if fault == 'lease':
                         lease = world['source'] / 'verification-records/store/.lock'
                         lease.mkdir(parents=True)
@@ -742,7 +738,7 @@ class WorkspaceArchiveTests(unittest.TestCase):
                     source_snapshot = inventory(world['source'])
                     if fault in ('traversal', 'cross-root'):
                         self.call(world, 'preview', '../closed' if fault == 'traversal' else str(lab / 'outside'), q, refusal=True)
-                    elif fault in ('external-link', 'dangling-link', 'lease', 'stale-qualification'):
+                    elif fault in ('lease', 'stale-qualification'):
                         self.preview(world, q, refusal=True)
                     else:
                         preview = self.preview(world, q)
@@ -885,6 +881,24 @@ class WorkspaceArchiveTests(unittest.TestCase):
             self.assertTrue(self.call(fresh, 'list_workspaces', state='all')['pending'])
             self.call(fresh, 'resolve', 'closed', refusal=True)
             self.assertEqual(inventory(fresh['repo']), unchanged)
+
+    def test_links_that_leave_the_plan_are_kept_as_data_and_never_followed(self):
+        with self.lab() as lab:
+            world = self.world(lab)
+            targets = {'outside-file': str(world['outside'] / 'preserve.bin'), 'outside-folder': str(world['outside']),
+                       'missing': str(world['outside'] / 'missing.bin'), 'neighbor': '../neighbor', 'loop': 'loop', 'odd': 'a\\b'}
+            for name, target in targets.items():
+                (world['source'] / name).symlink_to(target)
+            original = inventory(world['source'])
+            preview = self.preview(world)
+            self.apply(world, preview)
+            archived = world['repo'] / 'docs/plans/.archive/closed'
+            self.assertEqual({name: os.readlink(archived / name) for name in targets}, targets)
+            for name in ('outside-file', 'outside-folder', 'loop'):
+                self.call(world, 'resolve', 'closed', name, refusal=True)
+            self.restore(world, preview['source_revision'])
+            self.assertEqual(inventory(world['source']), original)
+            self.assertEqual(inventory(world['outside']), world['outside_inventory'])
 
     def test_member_symlink_loop_is_the_same_refusal_on_every_python(self):
         # Python before 3.13 raises RuntimeError for a symlink loop in resolve(strict=True); 3.13 and later

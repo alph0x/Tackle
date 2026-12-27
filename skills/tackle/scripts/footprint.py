@@ -58,6 +58,31 @@ NONBLOCK = getattr(os, 'O_NONBLOCK', 0)
 ALIAS_ROOT = '/'
 CHUNK = 1 << 20
 SHOWN = 5
+# What to do after compress or expand refuses. Each step loses nothing.
+NEXT = {
+    'already-compressed': 'nothing to do; expand brings the records back',
+    'archive-changed': 'restore the archive file from a backup, then expand',
+    'archive-cleanup-required': 'the records are whole; move the archive file away, then compress',
+    'archive-incomplete': 'restore the archive file from a backup, then expand',
+    'archive-io-error': 'free space or fix the disk error, then run the same command',
+    'archive-link': 'move the link away, then run the same command',
+    'archive-member-unexpected': 'restore the archive file from a backup, then expand',
+    'catalog-unreadable': 'recover the archive catalog, then run the same command',
+    'not-archived': 'archive the workspace first',
+    'not-compressed': 'nothing to do; the records are not compressed',
+    'nothing-to-compress': 'nothing to do; the workspace has no verification records',
+    'partial-exists': 'if no other compression is running, move the partial file away, then compress',
+    'pending-transaction': 'recover the pending archive operation, then run the same command',
+    'permission-denied': 'run the same command as the owner of the files',
+    'records-not-writable': 'run compress as the owner of the folders',
+    'records-restored': 'the records are back; move the note away',
+    'restore-conflict': 'move the files the archive does not know elsewhere, then expand',
+    'restore-mismatch': 'keep the archive and compare the records with it',
+    'restore-required': 'run expand; the verified archive holds every record',
+    'round-trip-mismatch': 'keep the records as they are and report the defect',
+    'stale-archive': 'put back the archived version of what changed, then run the same command',
+    'unsupported-file': 'move the special file away, then run the same command',
+}
 
 
 class Usage(Exception):
@@ -658,6 +683,21 @@ def apply_modes(base, rows):
             os.lchmod(path, rows[name]['mode'])
 
 
+def can_open(path):
+    """Whether the folder is writable, or only its mode closes it and its owner can change that."""
+    info = os.lstat(path)
+    return os.access(path, os.W_OK | os.X_OK) or (info.st_uid == os.geteuid() and info.st_mode & 0o300 != 0o300)
+
+
+def open_folders(base, names):
+    """Let the owner write in the folders that are read-only; their recorded modes return with the records."""
+    for name in sorted(names):
+        path = os.path.join(base, name)
+        mode = stat.S_IMODE(os.lstat(path).st_mode)
+        if mode & stat.S_IRWXU != stat.S_IRWXU:
+            os.chmod(path, mode | stat.S_IRWXU)
+
+
 def remove_scratch(path):
     stack = [path]
     while stack:
@@ -701,15 +741,13 @@ def cmd_compress(args):
         raise Refused('already-compressed', id=args.id)
     if os.path.lexists(partial):
         raise Refused('partial-exists', id=args.id)
-    if tree_rows(workspace) != rows:
-        raise Refused('stale-archive', id=args.id)
-    for name, row in rows.items():
-        if row['kind'] == 'directory':
-            path = os.path.join(workspace, name)
-            mode = os.lstat(path).st_mode
-            if not mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH) \
-                    or not os.access(path, os.W_OK | os.X_OK):
-                raise Refused('records-not-writable', id=args.id)
+    present = tree_rows(workspace)
+    if present != rows:
+        changed = sorted(name for name in set(present) | set(rows) if present.get(name) != rows.get(name))
+        raise Refused('stale-archive', id=args.id, changed=changed[:SHOWN])
+    folders = [name for name, row in rows.items() if row['kind'] == 'directory']
+    if not all(can_open(os.path.join(workspace, name)) for name in folders):
+        raise Refused('records-not-writable', id=args.id)
     try:
         pack(workspace, rows, partial)
         scratch, same = extracted(workspace, partial, rows)
@@ -739,6 +777,8 @@ def cmd_compress(args):
             os.unlink(partial)
     retained = set()
     try:
+        # The verified archive holds every mode, and expand puts them back.
+        open_folders(workspace, folders)
         for name in sorted(rows, key=lambda n: (-n.count('/'), n)):
             path = os.path.join(workspace, name)
             if rows[name]['kind'] != 'directory':
@@ -754,6 +794,7 @@ def cmd_compress(args):
                            for child in os.listdir(path)):
                         raise Refused('restore-conflict', id=args.id) from error
                     retained.add(path)
+                    os.chmod(path, rows[name]['mode'])
     except OSError as error:
         raise Refused('restore-required', id=args.id, recovery='expand') from error
     return 0, record
@@ -785,6 +826,8 @@ def cmd_expand(args):
         try:
             if not same:
                 raise Refused('round-trip-mismatch', id=args.id)
+            open_folders(workspace, [name for name in present if present[name]['kind'] == 'directory'])
+            open_folders(scratch, [name for name in rows if rows[name]['kind'] == 'directory'])
             for name in sorted(rows, key=lambda n: (n.count('/'), n)):
                 path = os.path.join(workspace, name)
                 if os.path.lexists(path):
@@ -863,6 +906,8 @@ def main(argv):
             raise
         reason = 'permission-denied' if isinstance(error, PermissionError) else 'archive-io-error'
         code, value = 4, dict(refused=reason, id=args.id)
+    if code == 4 and args.command in ('compress', 'expand') and value['refused'] in NEXT:
+        value['next'] = NEXT[value['refused']]
     print(json.dumps(value, sort_keys=True))
     return code
 

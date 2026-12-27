@@ -51,19 +51,43 @@ class ArchiveRefusals(unittest.TestCase):
         self.assertEqual(exit_code, 4)
         self.assertEqual(response, {"refused": code, **fields})
 
-    def test_read_only_directory_refuses_before_writing_note(self):
-        directory = self.records / "sub"
-        original_mode = directory.stat().st_mode & 0o7777
-        self.addCleanup(os.chmod, directory, original_mode)
-        os.chmod(directory, 0o555)
+    def close(self, *names):
+        for name in names:
+            folder = self.records / name
+            self.addCleanup(lambda folder=folder: folder.exists() and os.chmod(folder, 0o700))
+            os.chmod(folder, 0o555)
         self.fixture.publish()
-        before = base.snapshot(self.fixture.plans)
 
-        self.assert_refusal(
-            self.fixture.compress(), "records-not-writable", id="old-plan"
-        )
-        self.assertFalse(os.path.lexists(self.packed))
-        self.assertFalse(os.path.lexists(self.note))
+    def test_read_only_folders_are_compressed_and_return_with_their_modes(self):
+        self.close("sub", "empty", "T", ".")
+        before = base.snapshot(self.fixture.plans)
+        self.assertEqual(self.fixture.compress()[0], 0)
+        self.assertEqual(sorted(os.listdir(self.records)), ["T"])
+        for kept in (self.records, self.records / "T"):
+            self.assertEqual(kept.stat().st_mode & 0o7777, 0o555)
+        self.assertEqual(self.fixture.compress("expand")[0], 0)
+        self.assertEqual(base.snapshot(self.fixture.plans), before)
+
+    def test_read_only_folders_of_another_owner_are_refused_before_any_change(self):
+        self.close("sub")
+        before = base.snapshot(self.fixture.plans)
+        with mock.patch.object(base.footprint.os, "geteuid", lambda: os.getuid() + 1):
+            self.assert_refusal(self.fixture.compress(), "records-not-writable", id="old-plan")
+        self.assertEqual(base.snapshot(self.fixture.plans), before)
+
+    def test_an_interrupted_removal_of_read_only_folders_is_recovered(self):
+        self.close("sub")
+        before = base.snapshot(self.fixture.plans)
+        real = os.unlink
+
+        def unlink(path, *args, **kwargs):
+            if os.fspath(path) == str(self.records / "a.txt"):
+                raise OSError(5, "input/output error")
+            return real(path, *args, **kwargs)
+
+        with mock.patch.object(base.footprint.os, "unlink", unlink):
+            self.assert_refusal(self.fixture.compress(), "restore-required", id="old-plan", recovery="expand")
+        self.assertEqual(self.fixture.compress("expand")[0], 0)
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 
     def test_links_replacing_archive_or_note_are_refused(self):
