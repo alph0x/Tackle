@@ -56,7 +56,7 @@ Results are JSON on stdout. A snapshot includes `schema`, `id`, `revision`, `pre
 
 For each version, `load.versions` reports `capacity_units`, `ordinary_units`, `blocker_units`, `total_known_units`, `reserve_scaled_units`, `ordinary_limit_scaled_units`, `ordinary_excess_scaled_units`, `total_excess_units`, `scaled_unit_divisor`, `incomplete_items`, and `delivery_date_missing`. Divide scaled values by `scaled_unit_divisor` to obtain plain units, then by 10 for points. `load` also includes dependency `warnings` and `unscheduled_items`.
 
-Revisions live under `docs/roadmap`. Git ignore visibility must match between `docs/plans` and `docs/roadmap`; tracked files are forbidden within a private `docs/roadmap`. Check repository ignore and tracking rules before storing sensitive information; local storage is not a confidentiality guarantee.
+Revisions live under `docs/roadmap`. Git ignore visibility of the roadmap is its own: it can be public while the plans are private, or the other way round. Before creating one, ask the owner which they want. All roadmap files must agree, and a private roadmap must hold no tracked file. Check repository ignore and tracking rules before storing sensitive information; local storage is not a confidentiality guarantee.
 
 Concurrent writers use optimistic revision checks and atomic publication. roadmap.py requires POSIX directory locking via fcntl: CLI consults hold a shared read lock on existing storage during inventory, while publication holds an exclusive lock until verification; these guarantees apply only to cooperative writers and readers, not readers bypassing the CLI, and do not provide adversarial protection. On a conflict, read the latest revision, reconsider the change and any required consent, then retry with its revision number.
 
@@ -113,6 +113,6 @@ The horizon describes a possible future, never a commitment. It may cite only `p
 
 Cited items cannot be cancelled or duplicates. The horizon is hidden when no turn cites an item.
 
-The view needs the same Git visibility as `docs/roadmap`. Check `.gitignore` and tracked files before generating it. Local storage does not guarantee confidentiality.
+The view needs the same Git visibility as `docs/roadmap`. A public page can show progress of private plans: the script names them on stderr, so tell the owner before the page is shared. Check `.gitignore` and tracked files before generating it. Local storage does not guarantee confidentiality.
 
 When `--check` reports a stale view, review the texts against the changed sources. Then generate it again. Pass `--compare` again if the comparison is still wanted.

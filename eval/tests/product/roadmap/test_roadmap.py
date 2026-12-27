@@ -561,7 +561,7 @@ class RoadmapGitTests(unittest.TestCase):
 
         ignore = self.root / ".gitignore"
         ignore.write_text("docs/plans/\n", encoding="utf-8")
-        self.command("show", ok=False)
+        self.assertEqual(self.command("show")["revision"], 2)
         ignore.write_text("docs/plans/\ndocs/roadmap/\n", encoding="utf-8")
         self.assertEqual(self.command("show")["revision"], 2)
         self.git("add", "-f", "docs/roadmap/1.json")
@@ -621,32 +621,19 @@ class RoadmapGitTests(unittest.TestCase):
             self.assertFalse(any(p.is_file() and p.stat().st_size
                                  for p in storage.rglob("*")))
 
-    def test_markdown_only_private_plan_rejects_public_roadmap(self):
-        (self.root / ".gitignore").write_text(
-            "/docs/plans/*.md\n", encoding="utf-8"
-        )
+    def test_the_roadmap_and_the_plans_keep_their_own_visibility(self):
         plans = self.root / "docs" / "plans"
         plans.mkdir(parents=True)
-        (plans / "plan.md").write_text("private plan\n", encoding="utf-8")
-        self.assertEqual(
-            self.git("check-ignore", "-q", "--", "docs/plans/plan.md",
-                     check=False).returncode, 0
-        )
-        self.assertEqual(
-            self.git("check-ignore", "-q", "--", "docs/roadmap/1.json",
-                     check=False).returncode, 1
-        )
-
-        self.mutate("create", 0, ok=False, id="private-roadmap")
-        self.assertFalse((self.root / "docs" / "roadmap" / "1.json").exists())
-
-        (self.root / ".gitignore").write_text(
-            "/docs/plans/*.md\n/docs/roadmap/\n", encoding="utf-8"
-        )
-        self.mutate("create", 0, id="private-roadmap")
-        roadmap = self.command("show")
-        self.assertEqual(roadmap["revision"], 1)
-        self.assertEqual(roadmap["id"], "private-roadmap")
+        (plans / "plan.md").write_text("synthetic plan\n", encoding="utf-8")
+        for number, rules in enumerate(("/docs/plans/\n", "/docs/roadmap/\n", "/docs/plans/\n/docs/roadmap/\n", "",
+                                        "/docs/plans/plan.md\n")):
+            with self.subTest(rules=rules):
+                (self.root / ".gitignore").write_text(rules, encoding="utf-8")
+                if number == 0:
+                    self.mutate("create", 0, id="roadmap")
+                else:
+                    self.mutate("version", number, version="1.%d.0" % number, kind="minor")
+                self.assertEqual(self.command("show")["revision"], number + 1)
 
     def test_link_requires_decision_for_pinned_revision_load(self):
         self.mutate("create", 0, id="roadmap")
@@ -701,61 +688,38 @@ class RoadmapGitTests(unittest.TestCase):
         if len(clues) == 1:
             self.assertTrue(message.replace(str(clues[0]), "").strip(" :.-"))
 
-    def test_plan_visibility(self):
+    def test_plans_never_decide_the_visibility_of_the_roadmap(self):
         self._enter_repo()
         plans = self.root / "docs/plans"
         plans.mkdir(parents=True)
+        (plans / "unrelated").symlink_to("missing")
+        (plans / "plan.md").write_text("synthetic")
         ignore = self.root / ".gitignore"
         revision = Path("docs/roadmap/1.json")
-        markers = [plans / name for name in
-                   ("plan.md", "task-board.md", "example/plan.md",
-                    "example/task-board.md")]
-        markers[2].parent.mkdir()
-        for present in ((markers[0],), (markers[3],), tuple(markers)):
-            for marker in markers:
-                marker.unlink(missing_ok=True)
-            for marker in present:
-                marker.write_text("synthetic")
-            for rules in ("/docs/plans/\n/docs/roadmap/\n", ""):
+        for rules, private in (("/docs/plans/\n", False), ("/docs/roadmap/\n", True), ("", False)):
+            with self.subTest(rules=rules):
                 ignore.write_text(rules)
                 self.assertEqual(roadmap.names(), [])
-        for omitted in markers:
-            with self.subTest(omitted=omitted):
-                ignore.write_text("".join(
-                    "/" + str(marker.relative_to(self.root)) + "\n"
-                    for marker in markers if marker != omitted))
-                self._assert_storage_error(
-                    roadmap.names, "inconsistent", "visibility")
-        for marker in markers:
-            marker.unlink()
-        for filename in ("plan.md", "task-board.md"):
-            with self.subTest(probe=filename):
-                ignore.write_text("/docs/plans/*/" + filename + "\n")
-                self._assert_storage_error(
-                    lambda: roadmap.visibility([revision]), "visibility", revision)
-        ignore.write_text("/docs/plans/\n/docs/roadmap/\n")
-        store = self.root / "docs/roadmap"
-        store.mkdir()
-        (store / "1.json").write_text("{}")
-        self.assertEqual(roadmap.names(), [revision])
-
-    def test_plan_links_and_tracked_files(self):
-        self._enter_repo()
-        plans = self.root / "docs/plans"
-        plans.mkdir(parents=True)
-        (self.root / ".gitignore").write_text(
-            "/docs/plans/\n/docs/roadmap/\n")
-        for name in (".hidden", "heldout", "variants"):
-            (plans / name).symlink_to("missing")
-        self.assertEqual(roadmap.names(), [])
-        link = plans / "unrelated"
-        link.symlink_to("missing")
-        self._assert_storage_error(roadmap.names, "symbolic link", "unrelated")
-        link.unlink()
-        marker = plans / "plan.md"
-        marker.write_text("synthetic")
+                self.assertIs(roadmap.visibility([revision]), private)
         self.git("add", "-f", "docs/plans/plan.md")
+        ignore.write_text("/docs/plans/\n/docs/roadmap/\n")
+        self.assertEqual(roadmap.names(), [])
+
+    def test_a_private_roadmap_holds_no_tracked_file(self):
+        self._enter_repo()
+        store = self.root / "docs/roadmap"
+        store.mkdir(parents=True)
+        (store / "1.json").write_text("{}")
+        self.assertEqual(roadmap.names(), [Path("docs/roadmap/1.json")])
+        self.git("add", "docs/roadmap/1.json")
+        self.assertEqual(roadmap.names(), [Path("docs/roadmap/1.json")])
+        (self.root / ".gitignore").write_text("/docs/roadmap/\n/view.html\n")
         self._assert_storage_error(roadmap.names, "tracked files")
+        self.git("rm", "-q", "--cached", "docs/roadmap/1.json")
+        self.assertEqual(roadmap.names(), [Path("docs/roadmap/1.json")])
+        (self.root / "view.html").write_text("page")
+        self.git("add", "-f", "view.html")
+        self._assert_storage_error(lambda: roadmap.visibility([Path("view.html")]), "tracked files")
 
     def test_plan_storage(self):
         self._enter_repo()
@@ -763,17 +727,6 @@ class RoadmapGitTests(unittest.TestCase):
         plans.parent.mkdir(parents=True, exist_ok=True)
         (self.root / ".gitignore").write_text(
             "/docs/plans/\n/docs/roadmap/\n")
-        plans.write_text("not a directory")
-        self._assert_storage_error(roadmap.names, "plans", "directory")
-        plans.unlink()
-        plans.mkdir()
-        for relative in ("plan.md", "example/task-board.md"):
-            with self.subTest(marker=relative):
-                marker = plans / relative
-                marker.parent.mkdir(parents=True, exist_ok=True)
-                marker.mkdir()
-                self._assert_storage_error(roadmap.names, "invalid", relative)
-                marker.rmdir()
         store = self.root / "docs/roadmap"
         store.write_text("not a directory")
         self._assert_storage_error(roadmap.names, "roadmap", "directory")

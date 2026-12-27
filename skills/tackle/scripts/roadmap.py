@@ -133,45 +133,17 @@ def tracked(paths):
 
 
 def visibility(paths):
-    plans = []
-    no_links(PLANS)
-    if PLANS.exists():
-        if not PLANS.is_dir():
-            fail("plans storage is not a directory")
-        for entry in PLANS.iterdir():
-            if entry.name.startswith(".") or entry.name in ("heldout", "variants"):
-                continue
-            if entry.name in ("plan.md", "task-board.md"):
-                no_links(entry)
-                if not stat.S_ISREG(entry.lstat().st_mode):
-                    fail("invalid plan file: " + str(entry))
-                plans.append(entry)
-            elif entry.is_symlink():
-                fail("symbolic link in plan directory: " + str(entry))
-            elif entry.is_dir():
-                for name in ("plan.md", "task-board.md"):
-                    plan = entry / name
-                    no_links(plan)
-                    if plan.exists():
-                        if not stat.S_ISREG(plan.lstat().st_mode):
-                            fail("invalid plan file: " + str(plan))
-                        plans.append(plan)
-
-    markers = plans or [
-        directory / name
-        for directory in (PLANS, PLANS / "__roadmap_visibility_probe__")
-        for name in ("plan.md", "task-board.md")
-    ]
-    hidden = ignored([str(p) for p in [*markers, *paths]])
-    private = any(str(marker) in hidden for marker in markers)
-    if plans and any((str(plan) in hidden) != private for plan in plans):
-        fail("plans have inconsistent Git visibility")
-    if private and tracked([ROOT, *plans]):
-        fail("private plans and roadmap must not contain tracked files")
-    for path in [*plans, *paths]:
+    """The roadmap is private or public on its own, whatever the plans are; all its files must agree."""
+    first = ROOT / "1.json"
+    hidden = ignored([str(path) for path in [first, *paths]])
+    private = str(first) in hidden
+    if private and tracked([ROOT, *paths]):
+        fail("a private roadmap must not contain tracked files")
+    for path in paths:
         no_links(Path(path))
         if (str(path) in hidden) != private:
             fail("path has mismatched Git visibility: " + str(path))
+    return private
 
 
 def repository():

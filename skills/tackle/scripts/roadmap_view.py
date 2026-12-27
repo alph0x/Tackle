@@ -1592,6 +1592,14 @@ def write_page(page, record):
         os.replace(partial, target)
 
 
+def private_plans(view):
+    """The plans the page takes progress from whose boards Git ignores."""
+    names = sorted({item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]})
+    boards = {str(roadmap.PLANS / name / "task-board.md"): name for name in names}
+    hidden = roadmap.ignored(list(boards)) if boards else ()
+    return [name for board, name in boards.items() if board in hidden]
+
+
 def run(args):
     roadmap.repository()
     if args.check and not OUTPUT.is_file():
@@ -1600,7 +1608,7 @@ def run(args):
     paths = roadmap.names()
     if not paths:
         raise InputError("no roadmap revisions found")
-    roadmap.visibility([VIEW, OUTPUT, STAMP])
+    private = roadmap.visibility([VIEW, OUTPUT, STAMP])
     compare = saved_compare() if args.check else args.compare and tuple(args.compare)
     if compare and not 1 <= compare[0] < compare[1] <= len(paths):
         raise InputError("compare needs existing revisions A < B")
@@ -1614,6 +1622,10 @@ def run(args):
     if model["comparison"]:
         date_comparison(model["comparison"], paths)
     write_page(render(model, template, base), record)
+    exposed = [] if private else private_plans(view)
+    if exposed:
+        print("roadmap view: this page is not private and shows progress of private plans: " + ", ".join(exposed),
+              file=sys.stderr)
     return 0
 
 
