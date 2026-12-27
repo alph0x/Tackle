@@ -93,6 +93,35 @@ class ArchiveRefusals(unittest.TestCase):
             self.assert_refusal(self.fixture.compress("expand"), "records-not-writable", id="old-plan")
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 
+    def test_an_archive_folder_closed_to_writing_is_a_permission_problem(self):
+        self.assertEqual(self.fixture.compress()[0], 0)
+        folder = self.fixture.archived.parent
+        self.addCleanup(os.chmod, folder, 0o755)
+        before = base.snapshot(self.fixture.archived)
+        os.chmod(folder, 0o555)
+        self.assert_refusal(self.fixture.compress("expand"), "permission-denied", id="old-plan")
+        os.chmod(folder, 0o755)
+        self.assertEqual(base.snapshot(self.fixture.archived), before)
+        self.assertEqual(self.fixture.compress("expand")[0], 0)
+
+    def test_a_kept_file_whose_mode_is_right_needs_no_change_of_mode(self):
+        before = base.snapshot(self.fixture.plans)
+        kept = self.records / "a.txt"
+        content, mode = kept.read_bytes(), kept.stat().st_mode & 0o7777
+        self.assertEqual(self.fixture.compress()[0], 0)
+        kept.write_bytes(content)
+        os.chmod(kept, mode)
+        real = os.chmod
+
+        def chmod(path, *args, **kwargs):
+            if os.fspath(path) == str(kept):
+                raise PermissionError(1, "not the owner")
+            return real(path, *args, **kwargs)
+
+        with mock.patch.object(base.footprint.os, "chmod", chmod):
+            self.assertEqual(self.fixture.compress("expand")[0], 0)
+        self.assertEqual(base.snapshot(self.fixture.plans), before)
+
     def test_a_read_only_plan_folder_is_compressed_and_keeps_its_mode(self):
         self.addCleanup(os.chmod, self.fixture.archived, 0o755)
         os.chmod(self.fixture.archived, 0o555)
@@ -102,6 +131,7 @@ class ArchiveRefusals(unittest.TestCase):
         self.assertEqual(self.fixture.archived.stat().st_mode & 0o7777, 0o555)
         self.assertEqual(self.fixture.compress()[1], {"refused": "already-compressed", "id": "old-plan"})
         self.assertEqual(self.fixture.archived.stat().st_mode & 0o7777, 0o555)
+        os.chmod(self.fixture.archived, 0o755)  # what a run cut by force leaves behind
         self.assertEqual(self.fixture.compress("expand")[0], 0)
         self.assertEqual(base.snapshot(self.fixture.plans), before)
 

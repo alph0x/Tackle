@@ -83,7 +83,7 @@ NEXT = {
     'restore-mismatch': 'keep the archive and compare the records with it',
     'restore-required': 'run expand; the verified archive holds every record',
     'round-trip-mismatch': 'keep the records as they are and report the defect',
-    'stale-archive': 'copy the files named in changed elsewhere, put back their archived version from a backup, then compress',
+    'stale-archive': 'move the files named in changed elsewhere, put back from a backup the ones the archive had, then compress',
     'stale-note': 'keep the archive; its note belongs to another archive, so restore the right one from a backup, then expand',
     'unsupported-file': 'move the special file away, then run the same command',
 }
@@ -607,7 +607,7 @@ def archived(repo, id):
             if name.split('/')[0] == RECORDS and not reserved((workspace + '/' + name).split('/'))}
     if rows.get(RECORDS, {}).get('kind') != 'directory':
         raise Refused('nothing-to-compress', id=id)
-    return workspace, entry['revision'], rows
+    return workspace, entry['revision'], rows, entry['inventory']['.']['mode']
 
 
 def tree_rows(base):
@@ -681,6 +681,8 @@ def unpack(archive_path, rows, destination):
 def apply_modes(base, rows):
     for name in sorted(rows, key=lambda n: (-n.count('/'), n)):
         path = os.path.join(base, name)
+        if stat.S_IMODE(os.lstat(path).st_mode) == rows[name]['mode']:
+            continue
         if rows[name]['kind'] != 'symlink':
             os.chmod(path, rows[name]['mode'])
         elif hasattr(os, 'lchmod'):
@@ -694,16 +696,14 @@ def can_open(path):
 
 
 @contextlib.contextmanager
-def writable(path):
-    """The folder open to its owner for a while; its mode returns even after a failure."""
-    mode = stat.S_IMODE(os.lstat(path).st_mode)
-    closed = mode & stat.S_IRWXU != stat.S_IRWXU
-    if closed:
+def writable(path, mode):
+    """The folder open to its owner for a while; then its archived mode returns, also after a failure or an earlier cut."""
+    if mode & stat.S_IRWXU != stat.S_IRWXU:
         os.chmod(path, mode | stat.S_IRWXU)
     try:
         yield
     finally:
-        if closed:
+        if stat.S_IMODE(os.lstat(path).st_mode) != mode:
             os.chmod(path, mode)
 
 
@@ -763,10 +763,10 @@ def extracted(workspace, archive_path, rows):
 def in_plan(change):
     """The command that changes an archived plan whose own folder may be read-only."""
     def command(args):
-        workspace, revision, rows = archived(args.repo, args.id)
+        workspace, revision, rows, mode = archived(args.repo, args.id)
         if not can_open(workspace):
             raise Refused('records-not-writable', id=args.id)
-        with writable(workspace):
+        with writable(workspace, mode):
             return change(args, workspace, revision, rows)
     return command
 
@@ -859,16 +859,16 @@ def cmd_expand(args, workspace, revision, rows):
         raise Refused('stale-note', id=args.id)
     if not os.path.isfile(archive_path) or sha256_file(archive_path) != note.get('archive_sha256'):
         raise Refused('archive-changed', id=args.id)
+    present = tree_rows(workspace)
+    changed = sorted(name for name, row in present.items()
+                     if name not in rows or row['kind'] != rows[name]['kind']
+                     or (row['kind'] != 'directory' and row != rows[name]))
+    if changed:
+        raise Refused('restore-conflict', id=args.id, changed=changed)
+    if not all(can_open(os.path.join(workspace, name)) for name in present if rows[name]['kind'] == 'directory'):
+        raise Refused('records-not-writable', id=args.id)
+    scratch, same = extracted(workspace, archive_path, rows)
     try:
-        present = tree_rows(workspace)
-        changed = sorted(name for name, row in present.items()
-                         if name not in rows or row['kind'] != rows[name]['kind']
-                         or (row['kind'] != 'directory' and row != rows[name]))
-        if changed:
-            raise Refused('restore-conflict', id=args.id, changed=changed)
-        if not all(can_open(os.path.join(workspace, name)) for name in present if rows[name]['kind'] == 'directory'):
-            raise Refused('records-not-writable', id=args.id)
-        scratch, same = extracted(workspace, archive_path, rows)
         try:
             if not same:
                 raise Refused('round-trip-mismatch', id=args.id)
