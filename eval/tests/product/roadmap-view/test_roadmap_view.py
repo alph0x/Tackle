@@ -332,14 +332,15 @@ class RoadmapViewTest(RoadmapViewFixture):
 
     def test_a_public_page_names_the_private_plans_it_shows(self):
         self.version("1.0.0")
-        for slug in ("open-plan", "hidden-plan", "loose-plan"):
+        for slug in ("open-plan", "hidden-plan", "loose-plan", "second-plan"):
             self.plan(slug, "1.0.0", "Complete", "Draft")
         self.item("F-0001", "1.0.0", plan="open-plan")
         self.item("F-0002", "1.0.0", plan="hidden-plan")
         self.item("F-0003", "1.0.0")
+        self.item("F-0004", "1.0.0", plan="second-plan")
         self.assertEqual(self.run_view().stderr, "")
-        self.write(".gitignore", "docs/plans/hidden-plan/\ndocs/plans/loose-plan/\n")
-        self.assertEqual(self.run_view().stderr, "roadmap view: this page is not private and shows progress of private plans: hidden-plan\n")
+        self.write(".gitignore", "docs/plans/hidden-plan/task-board.md\ndocs/plans/loose-plan/\ndocs/plans/second-plan/\n")
+        self.assertEqual(self.run_view().stderr, "roadmap view: this page is not private and shows progress of private plans: hidden-plan, second-plan\n")
         self.write(".gitignore", "docs/plans/\ndocs/roadmap/\ndocs/roadmap-view/\n")
         self.assertEqual(self.run_view().stderr, "")
 

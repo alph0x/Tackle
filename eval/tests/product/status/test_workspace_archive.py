@@ -900,6 +900,45 @@ class WorkspaceArchiveTests(unittest.TestCase):
             self.assertEqual(inventory(world['source']), original)
             self.assertEqual(inventory(world['outside']), world['outside_inventory'])
 
+    def test_an_inventory_says_which_of_its_rows_is_wrong(self):
+        spec = importlib.util.spec_from_file_location('workspace_archive_inventory_probe', MODULE)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        folder = {'kind': 'directory', 'mode': 0o755, 'sha256': None, 'link': None}
+        text = {'kind': 'file', 'mode': 0o644, 'sha256': 'a' * 64, 'link': None}
+        link = {'kind': 'symlink', 'mode': 0o755, 'sha256': None, 'link': '/outside'}
+        good = {'.': folder, 'sub': dict(folder, mode=0), 'sub/a': dict(text, mode=0o7777), 'sub/b': link}
+        module._validate_inventory(good)
+        for value, message in (
+                ([], 'invalid-inventory'), (['.'], 'invalid-inventory'), ({}, 'invalid-inventory'), ({'sub': folder}, 'invalid-inventory'),
+                ({'.': dict(folder, extra=1)}, 'invalid-inventory-row'),
+                (dict(good, a=dict(text, mode='644')), 'invalid-inventory-mode'), (dict(good, a=dict(text, mode=True)), 'invalid-inventory-mode'),
+                (dict(good, a=dict(text, mode=-1)), 'invalid-inventory-mode'), (dict(good, a=dict(text, mode=0o10000)), 'invalid-inventory-mode'),
+                (dict(good, a=dict(text, sha256='x')), 'invalid-inventory-file-hash'), (dict(good, a=dict(text, link='b')), 'invalid-inventory-file'),
+                (dict(good, a=dict(link, link=None)), 'invalid-inventory-link'), (dict(good, a=dict(link, link='')), 'invalid-inventory-link'),
+                (dict(good, a=dict(link, sha256='a' * 64)), 'invalid-inventory-link'),
+                (dict(good, a=dict(folder, sha256='a' * 64)), 'invalid-inventory-directory'), (dict(good, a=dict(folder, link='b')), 'invalid-inventory-directory'),
+                (dict(good, a=dict(text, kind='pipe')), 'invalid-inventory-kind'),
+                ({'.': text}, 'invalid-inventory-root'), ({'.': link}, 'invalid-inventory-root'),
+                ({'.': folder, 'gone/a': text}, 'invalid-inventory-parent'), ({'.': folder, 'a': text, 'a/b': text}, 'invalid-inventory-parent')):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError) as refused:
+                    module._validate_inventory(value)
+                self.assertEqual(str(refused.exception), message)
+        with tempfile.TemporaryDirectory(prefix='inventory ') as directory:
+            base = Path(directory).resolve()
+            (base / 'real').mkdir()
+            (base / 'file').write_text('x')
+            (base / 'alias').symlink_to('real')
+            for name in ('file', 'alias'):
+                with self.assertRaises(ValueError) as refused:
+                    module._inventory(base / name)
+                self.assertEqual(str(refused.exception), 'unsafe-workspace-root')
+            os.mkfifo(base / 'real/pipe')
+            with self.assertRaises(ValueError) as refused:
+                module._inventory(base / 'real')
+            self.assertEqual(str(refused.exception), 'unsupported-file-type')
+
     def test_member_symlink_loop_is_the_same_refusal_on_every_python(self):
         # Python before 3.13 raises RuntimeError for a symlink loop in resolve(strict=True); 3.13 and later
         # raise OSError(ELOOP). Both must reach the member-link-conflict refusal; other errors keep their type.
