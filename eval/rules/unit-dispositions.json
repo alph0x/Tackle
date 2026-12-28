@@ -25317,6 +25317,177 @@
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [workspace_archive.py](workspace_archive.py) | `c5f58cf94c88c53fe42b3f8d8d9d6fc0bf35d64932bb4c3dde94622e4208ac02` |",
       "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 15,
+      "unit_sha256": "46cff76051b0a25eb5340119683bce4f152de26ce785c7b076714e0f9c4e13d8",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [roadmap_view.py](roadmap_view.py) | `4100bb2f2a1d22129af4510891f75652cfb84f7013b045a4c127308cc15c5b0f` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 49,
+      "unit_sha256": "308e2023556027fe30f14e75d832932f608e846028a4de2402a3feb65c7b1744",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 112,
+      "unit_sha256": "22b7e59f309a859b8cc55eaf123255376e74976888c95d92f9405befd71dc4ea",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 113,
+      "unit_sha256": "f6d66466c8b46b5d130003d82fab064c45114e0fe084268ae23c15929b54d1ed",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 114,
+      "unit_sha256": "28c775e97d9ffef2c8ccf2daab54cce0ee0468993ac6f482599233fa51334b9a",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 117,
+      "unit_sha256": "d6e91568c9378443ae68e85fd13a42e47ad25cd618ab1032b5ef070ef77eff4d",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 117,
+      "unit_sha256": "6e0eb9055c0a3078183a287d11157ad3dc8e6db9aa38ace2d8119aa0bfb8d66e",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 119,
+      "unit_sha256": "05820e4b49e31faad01cc5b835b63e2796a94c0c881251d3f51c5da3967fd80f",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 120,
+      "unit_sha256": "994b4b93fd86ef943840bc72b113a8e5d5b417defe8edba268f61e7e7b9083ec",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 121,
+      "unit_sha256": "fe88584f813c927a96707910c4123114b152622b100e2d059f6ce43bb490ba1b",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 123,
+      "unit_sha256": "ed3ee911bc8941c6baa3c2135ebd092a70c32062175c9503eddabd5b69d0eea2",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 124,
+      "unit_sha256": "fe82a945073f7a4d86a8bb20ea4f6fd4a1094aa7973384a892d476f0ed65e44b",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 124,
+      "unit_sha256": "56c70c42fd5792a10c20883a74bdd6e09f67081c4b1d6e09e6a60057f3f7d45a",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 127,
+      "unit_sha256": "66f5f40f87b5cb335b6ad102dc3ea799c1e06725a0c1aa458336db66723f5882",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 128,
+      "unit_sha256": "0eaa5db1f7856dd57f241a68351c265e688c95a5525b5f89faba6a9fa0b23f1c",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 135,
+      "unit_sha256": "a355fbc6f492be0d6082ca86bc5d98eeded164e035a4f408aaa4c333c7889c56",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 136,
+      "unit_sha256": "14300a806ebea792836f3084e6caceec28841517a151bde58cbc95f7af0961fb",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 137,
+      "unit_sha256": "e0389bac0441dbd7f75a596124bb4735ba46475a8c3133a410d921c1fa9a7ae1",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 131,
+      "unit_sha256": "d6eba134067c48f8f940b8b4dbf445449602ee5b42eac014c3ee88931e8c871a",
+      "disposition": "ruled",
+      "destination": null,
+      "note": "Describes the adapter contract kit, which left the installed skill for maintaining/hook_event.py. Its docstring keeps the contract; no installed file uses it.",
+      "destination_unit_sha256": null
     }
   ]
 }

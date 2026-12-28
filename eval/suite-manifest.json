@@ -35,7 +35,7 @@
       "files": [
         "test_roadmap_view.py"
       ],
-      "tests": 39,
+      "tests": 42,
       "source": "skills/tackle/scripts/roadmap_view.py",
       "category": "product",
       "purpose": "Roadmap View states, evidence, ordering, capacity, freshness, comparison, page structure in both languages and the link back from Plan View."
@@ -638,14 +638,14 @@
       "purpose": "Scratch removal only from its positive record: role leftovers caught, unrecorded paths and uncaptured cited evidence refused, links, filesystems and reserved trees never crossed, the free-space floor and archived records compressed and restored exactly against the catalog inventory."
     },
     {
-      "path": "eval/tests/product/hooks",
+      "path": "eval/tests/tooling/maintaining/hook-event",
       "files": [
         "test_hook_event.py",
         "test_case_matrix.py"
       ],
-      "tests": 53,
-      "source": "skills/tackle/scripts/hook_event.py",
-      "category": "product",
+      "tests": 55,
+      "source": "maintaining/hook_event.py",
+      "category": "tooling",
       "purpose": "Harness events in one shared format: envelope fields, versions and unknown fields, sender identification, the harness registry entry and the adapter contract kit replaying recorded native payloads."
     },
     {

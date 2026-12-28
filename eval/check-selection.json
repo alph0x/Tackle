@@ -47,7 +47,7 @@
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
     "eval/tests/product/run/disk-footprint",
-    "eval/tests/product/hooks",
+    "eval/tests/tooling/maintaining/hook-event",
     "eval/tests/tooling/maintaining/release",
     "eval/tests/tooling/maintaining/brief-preflight",
     "eval/tests/tooling/maintaining/role-session",
@@ -1198,15 +1198,15 @@
     },
     {
       "patterns": [
-        "skills/tackle/scripts/hook_event.py",
+        "maintaining/hook_event.py",
         "skills/tackle/scripts/binding.py",
-        "eval/tests/product/hooks/**"
+        "eval/tests/tooling/maintaining/hook-event/**"
       ],
       "families": [
-        "eval/tests/product/hooks"
+        "eval/tests/tooling/maintaining/hook-event"
       ],
       "exclude": [],
-      "reason": "The hook event envelope, the harness registry format and the adapter contract kit, through the shipped script; binding sessions follow the binding script's session rule."
+      "reason": "The hook event envelope, the harness registry format and the adapter contract kit, through the repository tool; binding sessions follow the binding script's session rule."
     },
     {
       "patterns": [
