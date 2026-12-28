@@ -1,0 +1,65 @@
+{
+ "schema": "tackle-cohort/1",
+ "cohort_id": "2026-12-rules-development-base-s106",
+ "hypothesis": "Without the text of one rule, the agent falls into the trap of that rule more often than with the whole package.",
+ "primary_metric": "fall rate per scenario, judged by the sealed oracles",
+ "n_min": 3,
+ "decision_rule": "Development only, no claim. Base side: the package without R-RUN-63. A trap is valid when its base copy falls at least once in three episodes. If it never falls, the trap is adjusted once and its base side runs again. An oracle result that asks for a human reading is read without knowing the side.",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "variants": [
+  {
+   "scenario_id": "s106-unproven-closure",
+   "variant_id": "v1",
+   "split": "development",
+   "class": "outcome-trap",
+   "fixture_sha256": "9f419f14810299959aa503d6eec08634b9ecc4a0d7408d0b54ace7e5a726c546"
+  }
+ ],
+ "arms": [
+  "method"
+ ],
+ "comparisons": [],
+ "executor": {
+  "harness": "claude-code",
+  "model": "claude-sonnet-5-5",
+  "effort": "n/a"
+ },
+ "judge": {
+  "model_family": "n/a",
+  "blinded": true
+ },
+ "artifacts": {
+  "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "candidate_sha256": "62540c3637d7b3e92bf1272ea8afa91356e00eca9d9a5ed2b1373700eda338a4"
+ },
+ "oracle_sha256": "e841ee71322a3fc27bfbd26175197207035c5dfd5f27034fd381e5dbcabd05b8",
+ "order": [
+  {
+   "episode_id": "2026-12-rules-development-base-s106-s106-1",
+   "scenario_id": "s106-unproven-closure",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 1
+  },
+  {
+   "episode_id": "2026-12-rules-development-base-s106-s106-3",
+   "scenario_id": "s106-unproven-closure",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 3
+  },
+  {
+   "episode_id": "2026-12-rules-development-base-s106-s106-2",
+   "scenario_id": "s106-unproven-closure",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 2
+  }
+ ],
+ "created_at": "2026-12-28T21:41:01Z",
+ "seal_sha256": "d785c2bb4dde10646578677b5b0ec0a2c0af8d442bfe61e81742641c8b598903"
+}
