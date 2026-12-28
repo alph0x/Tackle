@@ -14,6 +14,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[4] / 'skills/tackle/scripts'
 sys.path.insert(0, str(SCRIPTS))
 import plan_page
+from plan_view_dom import run_scenario
 
 UI = plan_page.UI['en']
 BAD = '<b onmouseover="x()">&'
@@ -147,6 +148,35 @@ class Frame(unittest.TestCase):
         self.assertNotIn('class="hero"', page)
         self.assertNotIn('class="objective"', plan_page.part_head(entry('a'), 1, 1, '', '', '', UI))
         self.assertNotIn('part-progress', plan_page.part_head(entry('a', 0, 0), 1, 1, '', '', '', UI), 'a part without a board counts nothing')
+
+
+class RoadmapReturn(unittest.TestCase):
+    ACTIVE = '../../roadmap-view/index.html#version-1.0.0'
+
+    def assert_links(self, *cases):
+        """Run the shipped controller on the same page as if it were opened at each path."""
+        template = (SCRIPTS.parent / 'references/plan-view.template.md').read_text(encoding='utf-8')
+        scripts = re.findall(r'<script id="plan-view-(?:controller|freshness)">.*?</script>', template, re.S)
+        page = '<html><body><div class="path">%s</div>%s</body></html>' % (
+            plan_page.path(entry('Plan'), entry('two'), self.ACTIVE, UI), ''.join(scripts))
+        result = run_scenario(page, '''
+for (const [pathname, expected] of %s) {
+  const view = load();
+  view.location.pathname = pathname;
+  vm.runInContext(view.scripts.controller, view.context);
+  assert.deepStrictEqual(view.all('.path a').map((link) => link.getAttribute('href')), [expected, '../Plan/v.html'], pathname);
+}
+''' % json.dumps(cases))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_active_page_keeps_its_link(self):
+        self.assert_links(('/repo/docs/plans/slug/plan-view.html', self.ACTIVE))
+
+    def test_the_same_page_in_the_archive_goes_one_folder_further_up(self):
+        self.assert_links(('/repo/docs/plans/.archive/slug/plan-view.html', '../' + self.ACTIVE))
+
+    def test_a_repository_under_a_folder_named_archive_is_not_an_archived_page(self):
+        self.assert_links(('/srv/.archive/repo/docs/plans/slug/plan-view.html', self.ACTIVE))
 
 
 class Sections(unittest.TestCase):

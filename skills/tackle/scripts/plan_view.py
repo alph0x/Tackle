@@ -80,6 +80,7 @@ UI = {
         legend='Legend',
         siblings='Sibling plans', sibling_progress='{done} of {total} tasks complete',
         sibling_no_board='no board to show', sibling_missing='folder not found', delivery_partial='partial progress',
+        undrawn='Agreement with a part that has no board, from {source} to {target}. {reason}.',
         sibling_progress_one='{done} of 1 task complete', delivery='Plans in this delivery',
         tasks_lede='Every task on the board, with what it needs and what it unblocks. Filter by state or open a task for its details.',
         outcomes_lede='The outcomes the plan is built to deliver, in plain words.',
@@ -136,6 +137,7 @@ UI = {
         legend='Leyenda',
         siblings='Planes hermanos', sibling_progress='{done} de {total} tareas completas',
         sibling_no_board='sin tablero que mostrar', sibling_missing='carpeta no encontrada', delivery_partial='avance parcial',
+        undrawn='Acuerdo con una parte sin tablero, de {source} a {target}. {reason}.',
         sibling_progress_one='{done} de 1 tarea completa', delivery='Planes de esta entrega',
         tasks_lede='Cada tarea del tablero, con lo que necesita y lo que habilita. Filtra por estado o abre una tarea para ver su detalle.',
         outcomes_lede='Los resultados que el plan busca entregar, en palabras claras.',
@@ -2507,9 +2509,11 @@ def initiative_digests(members, template_path, map_base, map_scope):
     return finish_record(inputs, root, template_path, map_base, map_scope)
 
 
-def initiative_gather(members, problems, strict):
+def initiative_gather(members, problems, strict, undrawn=None):
     """Each member's board rows with the edges that cross members. An id is <key>:T-NN only when members repeat T-NN.
     A strict gather refuses a member without a board; otherwise that member only gets a note.
+    `undrawn` receives each contract with an end in such a member, as two (key, ref, task or None, board note) ends; a
+    wait that only such a contract declares is listed in the task's `held`.
     Returns the root's board text, the root's states, the tasks, the outside external nodes and each member's
     (key, relation, done, total, note) for the page."""
     keys = {folder: key for key, folder in members}
@@ -2614,14 +2618,27 @@ def initiative_gather(members, problems, strict):
     skipped = {name: key for key, folder in members if key in skipped for name in (key, folder.name)}
     for contract in read_initiative(members[0][1])['contracts']:
         source, target = ends.get(contract['from']), ends.get(contract['to'])
-        owner, _, ref = contract['from'].rpartition(':')
         if source and target:
             if source['id'] not in target['deps']:
                 target['deps'].append(source['id'])
-        elif target and skipped.get(owner) in absent:
-            wait_outside(target, skipped[owner], ref, ref, 'Unverifiable')
-        elif not any(contract[end].rpartition(':')[0] in skipped for end in ('from', 'to')):
+            continue
+        sides = []
+        for task, end in ((source, contract['from']), (target, contract['to'])):
+            owner, _, ref = end.rpartition(':')
+            key = keys[members[task['member']][1]] if task else skipped.get(owner)
+            sides.append((key, ref, task, None if task else absent.get(key)))
+        if any(side[0] is None for side in sides):
             problems.append('contract %s -> %s names an unknown task' % (contract['from'], contract['to']))
+        elif any(side[3] for side in sides):
+            if undrawn is not None:
+                undrawn.append(tuple(sides))
+            key, ref, _, note = sides[0]
+            if target and note:
+                # The row may name the same folder by another sibling name.
+                declared = boards[sides[1][0]]['siblings']
+                if not any(waited == ref and (slug == key or keys.get(declared.get(slug)) == key) for slug, waited in target['sib_deps']):
+                    target.setdefault('held', []).append((key, ref))
+                    wait_outside(target, key, ref, ref, 'Unverifiable')
     problems[:] = list(dict.fromkeys(problems))
     root_key = members[0][0]
     root = boards.get(root_key, dict(text='', states=DEFAULT_STATES))
@@ -2700,12 +2717,37 @@ def process_nodes(tasks, externals, ui):
     return nodes, [(need, item['id']) for item in drawn for need in deps[item['id']] if need in known]
 
 
-def whole_plan(parent):
-    """(tasks, grouped, members, titles, lines) of the plan that holds a part; None when its records cannot be read or drawn."""
+def drawable(tasks, externals):
+    """The tasks and outside boxes of a diagram with one box per task: a held wait has no arrow and no box of its own."""
+    shown = [dict(task, sib_deps=[dep for dep in task.get('sib_deps', []) if dep not in task.get('held', ())]) for task in tasks]
+    used = {external_id(*dep) for task in shown for dep in task['sib_deps']}
+    return shown, [node for node in externals if node['id'] in used]
+
+
+def agreement_notes(undrawn, titles, ui):
+    """One sentence for each agreement with a part that has no board: both ends and why the board is missing."""
+    def named(key, ref, task, _):
+        if not task:
+            return '%s (%s)' % (ref, titles[key])
+        title = task['title'].replace('`', '')
+        return '“%s”' % title if title == titles[key] else '“%s” (%s)' % (title, titles[key])
+
+    found = []
+    for sides in undrawn:
+        source, target = [named(*side) for side in sides]
+        reason = '; '.join(dict.fromkeys('%s: %s' % (titles[key], ui[note]) for key, _, _, note in sides if note))
+        found.append(ui['undrawn'].format(source=source, target=target, reason=reason))
+    return list(dict.fromkeys(found))
+
+
+def whole_plan(parent, here, ui, notes):
+    """(tasks, grouped, members, titles, lines) of the plan that holds a part; None when its records cannot be read or drawn.
+    `notes` receives the agreements where the part at `here` is one end, also when the plan cannot be drawn."""
     members = initiative_members(parent)
+    undrawn = []
     with contextlib.redirect_stderr(io.StringIO()):
         try:
-            _, _, tasks, externals, _ = initiative_gather(members, [], False)
+            _, _, tasks, externals, _ = initiative_gather(members, [], False, undrawn)
         except (OSError, ValueError):
             return None
     root = repo_root(parent)
@@ -2713,6 +2755,8 @@ def whole_plan(parent):
     for task in tasks:
         task['title'] = task['title'].replace('`', '')
     titles = {key: publish(plan_name(folder), root) or key for key, folder in members}
+    own = next((key for key, folder in members if folder == here), None)
+    notes.extend(publish(agreement_notes([sides for sides in undrawn if own in (sides[0][0], sides[1][0])], titles, ui), root))
     if any(dep not in {t['id'] for t in tasks} for task in tasks for dep in task['deps']) or find_cycle([t['id'] for t in tasks], {t['id']: t['deps'] for t in tasks}):
         return None
     summary = load_summary(parent)
@@ -2969,11 +3013,11 @@ def main():
         problems.append('the Focused plan names no requirement id in its Purpose / requirements line or its criteria table')
     tasks, states, board = [], DEFAULT_STATES, ''
     stale_prose, report_stale = '', ''
-    externals, members_progress = [], []
+    externals, members_progress, undrawn = [], [], []
     if not focused:
         if args.initiative:
             try:
-                board, states, tasks, externals, members_progress = initiative_gather(members, problems, explicit)
+                board, states, tasks, externals, members_progress = initiative_gather(members, problems, explicit, undrawn)
             except (OSError, UnicodeDecodeError) as problem:
                 print('cannot read the task board: %s' % problem, file=sys.stderr)
                 return 2
@@ -3054,7 +3098,7 @@ def main():
     steps, milestones = journey_steps(tasks, rows, summary['milestones'] if summary else {}, lines, aliases, stage or {}, children, _sibling_names(ws))
     steps = steps if len(steps) > 1 else []
     # A plan with children shows one box for each; only an explicit --initiative details every member's tasks.
-    own, nodes = tasks, externals
+    own, nodes = drawable(tasks, externals)
     if members and not explicit:
         grouped = group_members(tasks, externals, members, titles,
                                 {key: sibling_view(folder) for key, folder in members})
@@ -3173,10 +3217,11 @@ def main():
     sections = [item for item in sections if item[2]]
     # Heading
     now = [step['title'] for step in road_steps if step['state'] in ('now', 'you', 'blocked')] if road_steps else [t['title'] for t in tasks if kind_of(t['status']) in ('now', 'you', 'blocked')]
-    page_notes = language_note(ui, unsupported)
+    notes = publish(agreement_notes(undrawn, titles, ui), root)
+    found = whole_plan(parent_folder(ws), here, ui, notes) if current else None
+    page_notes = language_note(ui, unsupported) + ''.join('<p class="note" role="note">%s</p>' % esc(text) for text in dict.fromkeys(notes))
     plan_tasks, minimap_html = (tasks, own, members, titles, lines), ''
     if current:
-        found = whole_plan(parent_folder(ws))
         if found:
             plan_tasks = found
             if found[1]:

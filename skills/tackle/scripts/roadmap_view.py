@@ -27,6 +27,7 @@ TEMPLATE = HERE.parent / "references" / "roadmap-view.template.md"
 BASE_TEMPLATE = HERE.parent / "references" / "plan-view.template.md"
 ARCHIVE = ".archive"
 UNSTARTED = {"Draft", "Ready to run", "Skipped"}
+TASK_HEADER = ["Task", "What", "Brief", "Depends on", "Status", "Verification"]
 ELIGIBLE = {"planned", "scheduled", "proposed"}
 EVIDENCE_KEYS = ("kind", "ref", "commit", "version", "repository", "source", "checked_at")
 
@@ -185,11 +186,21 @@ class Shelves(initiative.Bundle):
         return super().read(member, rel, tracked)
 
 
+def empty_task_table(source):
+    """Whether the board holds its task table, nothing under it and no line that reads as a task row."""
+    lines = plan_view.sibling_lines(source)
+    at = next((index for index, line in enumerate(lines)
+               if line.lstrip().startswith("|") and plan_view.cells(line) == TASK_HEADER), None)
+    return (at is not None and not "".join(lines[at + 2:at + 3]).strip()
+            and not any(re.match(r"\W*T-\d", line) for line in lines))
+
+
 class Plans:
     """Read linked plans and remember what was read."""
 
-    def __init__(self, inputs):
+    def __init__(self, inputs, summed):
         self.inputs = inputs
+        self.summed = summed
         self.bundle = None
         self.boards = {}
 
@@ -215,23 +226,37 @@ class Plans:
         else:
             self.inputs[f"plans/{plan_id}/initiative.json"] = "absent"
         if children:
-            need(member in children, path + ".member must name a member of the plan")
+            need(member == plan_id or member in children,
+                 path + ".member must name a member of the plan, or repeat plan_id for the main plan")
         else:
             need(member is None, path + ".member must be null: the plan has no members")
-        slug = member or plan_id
+        slugs = [member or plan_id]
+        if member == plan_id:
+            slugs += children
+            self.summed[plan_id] = slugs
+        boards = [self.statuses(slug, path, main=slug == member == plan_id) for slug in slugs]
+        if None in boards:
+            return {"unknown": True, "cancelled": False, "tasks": None}
+        statuses = [status for board in boards for status in board]
+        return {
+            "unknown": False,
+            "started": any(status not in UNSTARTED for status in statuses),
+            "cancelled": all(status == "Skipped" for status in statuses),
+            "tasks": {"done": statuses.count("Complete"), "total": len(statuses)},
+        }
+
+    def statuses(self, slug, path, main):
+        """The task statuses of one board, or None when one of them is unknown. A main plan may have no task of its own."""
         if slug not in self.boards:
             try:
-                statuses = list(initiative.board(self.bundle, slug)[0].values())
-                self.boards[slug] = {
-                    "unknown": False,
-                    "started": any(status not in UNSTARTED for status in statuses),
-                    "cancelled": all(status == "Skipped" for status in statuses),
-                    "tasks": {"done": statuses.count("Complete"), "total": len(statuses)},
-                }
+                self.boards[slug] = list(initiative.board(self.bundle, slug)[0].values())
             except ValueError as exc:
+                if (main and str(exc).endswith(": empty or missing task board")
+                        and empty_task_table(self.bundle.read(slug, "task-board.md").decode("utf-8"))):
+                    return []
                 if not str(exc).endswith(": invalid status"):
                     raise Reject(f"{path}: {exc}") from exc
-                self.boards[slug] = {"unknown": True, "cancelled": False, "tasks": None}
+                self.boards[slug] = None
         return self.boards[slug]
 
 
@@ -591,7 +616,7 @@ UI = {
 }
 
 
-def build_model(view, paths, compare=None, inputs=None):
+def build_model(view, paths, compare=None, inputs=None, summed=None):
     inputs = {} if inputs is None else inputs
     snapshot = roadmap.output(roadmap.load(paths, len(paths)))
     items, versions, links = snapshot["items"], snapshot["versions"], snapshot["plan_links"]
@@ -610,7 +635,7 @@ def build_model(view, paths, compare=None, inputs=None):
 
     titles = {item_id: view["items"].get(item_id, {}).get("title", item["title"])
               for item_id, item in items.items()}
-    plans = Plans(inputs)
+    plans = Plans(inputs, {} if summed is None else summed)
     origin = git_line(["config", "--get", "remote.origin.url"], (0, 1)) or None
     built = {}
     for item_id, item in sorted(items.items()):
@@ -1608,9 +1633,10 @@ def write_page(page, record):
         os.replace(partial, target)
 
 
-def private_plans(view):
+def private_plans(view, summed):
     """The plans or parts the page takes progress from whose boards Git ignores."""
-    names = sorted({item["plan"]["member"] or item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]})
+    linked = {item["plan"]["member"] or item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]}
+    names = sorted({name for slug in linked for name in summed.get(slug, [slug])})
     boards = {str(plan_folder(name) / "task-board.md"): name for name in names}
     hidden = roadmap.ignored(list(boards)) if boards else ()
     return [name for board, name in boards.items() if board in hidden]
@@ -1630,15 +1656,15 @@ def run(args):
         raise InputError("compare needs existing revisions A < B")
     template, base = read_templates()
     view = load_view(VIEW)
-    inputs = {}
-    model = build_model(view, paths, compare, inputs)
+    inputs, summed = {}, {}
+    model = build_model(view, paths, compare, inputs, summed)
     record = input_record(inputs, paths, compare)
     if args.check:
         return plan_view.check_view(record, OUTPUT)
     if model["comparison"]:
         date_comparison(model["comparison"], paths)
     write_page(render(model, template, base), record)
-    exposed = [] if private else private_plans(view)
+    exposed = [] if private else private_plans(view, summed)
     if exposed:
         print("roadmap view: this page is not private and shows progress of private plans: " + ", ".join(exposed),
               file=sys.stderr)

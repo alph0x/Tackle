@@ -406,6 +406,99 @@ class RoadmapViewTest(RoadmapViewFixture):
         self.write(".gitignore", "docs/plans/plan-0001/\n")
         self.assertEqual(self.run_view().stderr, "")
 
+    def divided(self, *main):
+        self.version("1.0.0")
+        self.plan("main-plan", "1.0.0", *main)
+        self.board("part-0001", "Complete", "Draft", "Draft")
+        self.board("part-0002", "In progress")
+        self.write("docs/plans/main-plan/initiative.json", json.dumps(
+            {"schema": "tackle-initiative/1", "children": {"part-0001": {}, "part-0002": {}}}))
+        self.write("docs/plans/main-plan/plan-view.html", "main page")
+        self.item("F-0001", "1.0.0", plan="main-plan")
+        self.view["items"]["F-0001"]["plan"]["member"] = "main-plan"
+
+    def test_the_main_plan_adds_its_tasks_and_those_of_every_part(self):
+        self.divided("Complete", "Draft")
+        entry = self.items(self.model())["F-0001"]
+        self.assertEqual((entry["plan_href"], entry["tasks"], entry["state"], entry["cancelled"]),
+                         ("../plans/main-plan/plan-view.html", {"done": 2, "total": 6}, "in_progress", False))
+
+    def test_a_main_plan_without_own_tasks_is_not_cancelled(self):
+        self.divided()
+        board = self.repo / "docs/plans/main-plan/task-board.md"
+        for after in ("", "\nNo task of its own.\n"):
+            with self.subTest(after=after):
+                board.write_text(board.read_text(encoding="utf-8").rstrip() + "\n" + after, encoding="utf-8")
+                entry = self.items(self.model())["F-0001"]
+                self.assertEqual((entry["tasks"], entry["cancelled"]), ({"done": 1, "total": 4}, False))
+        (self.repo / "docs/plans/main-plan/history.md").unlink()
+        self.assertIn("main-plan/history.md", self.run_view(expected=1).stderr)
+
+    def test_a_damaged_task_table_of_the_main_plan_is_refused_not_counted_as_empty(self):
+        self.divided()
+        header = "| Task | What | Brief | Depends on | Status | Verification |\n|---|---|---|---|---|---|\n"
+        row = "T-0001 | Work | tasks/T-0001.md | none | Draft | Verify\n"
+        cases = {
+            "no table": "",
+            "damaged header": header.replace("Task", "Tasks") + "| **T-0001** | Work |\n",
+            "header without its first pipe": header[2:] + row,
+            "empty table without its first pipe": header[2:],
+            "empty table with a damaged header": header.replace("Task", "Tasks"),
+            "cells without a task id": header + "Work | tasks/T-0001.md\n",
+            "row without its first pipe": header + row,
+            "row after a blank line": header + "\n" + row,
+            "table in a comment": "<!--\n" + header + "-->\n",
+        }
+        for name, body in cases.items():
+            with self.subTest(board=name):
+                self.write("docs/plans/main-plan/task-board.md", "Schema: tackle-workspace/5\n\n" + body)
+                self.assertIn("main-plan: empty or missing task board", self.run_view(expected=1).stderr)
+
+    def test_an_unknown_status_in_a_part_leaves_no_partial_sum(self):
+        self.divided("Complete")
+        self.board("part-0002", "Paused elsewhere")
+        entry = self.items(self.model())["F-0001"]
+        self.assertEqual((entry["tasks"], entry["state"]), (None, "unknown"))
+
+    def test_the_main_plan_refuses_a_part_without_a_board_as_linking_that_part_does(self):
+        self.divided("Complete")
+        (self.repo / "docs/plans/part-0002/task-board.md").unlink()
+        whole = self.run_view(expected=1).stderr
+        self.view["items"]["F-0001"]["plan"]["member"] = "part-0002"
+        self.assertEqual(whole, self.run_view(expected=1).stderr)
+        self.assertIn("part-0002/task-board.md", whole)
+
+    def test_the_private_notice_names_a_part_summed_into_the_main_plan(self):
+        self.divided("Complete")
+        self.write(".gitignore", "docs/plans/part-0002/task-board.md\n")
+        self.assertEqual(self.run_view().stderr, "roadmap view: this page is not private and shows progress of private plans: part-0002\n")
+
+    def test_the_main_plan_reads_archived_folders(self):
+        self.divided("Complete")
+        for slug, href in (("part-0001", "../plans/main-plan/plan-view.html"),
+                           ("main-plan", "../plans/.archive/main-plan/plan-view.html")):
+            with self.subTest(archived=slug):
+                self.archive(slug)
+                entry = self.items(self.model())["F-0001"]
+                self.assertEqual((entry["tasks"], entry["plan_href"]), ({"done": 2, "total": 5}, href))
+
+    def test_a_divided_plan_needs_a_member_and_a_whole_plan_takes_none(self):
+        self.divided("Complete")
+        for member, plan in ((None, "main-plan"), ("part-0001", "part-0001")):
+            with self.subTest(plan=plan, member=member):
+                if plan == "part-0001":
+                    self.roadmap("link", plan_id=plan, version="1.0.0", revision=self.revision, linked=True)
+                self.view["items"]["F-0001"]["plan"] = {"plan_id": plan, "member": member}
+                error = self.run_view(expected=1).stderr
+                self.assertIn("view.items.F-0001.plan.member", error)
+                self.assertEqual("repeat plan_id for the main plan" in error, plan == "main-plan")
+
+    def test_a_later_change_in_a_part_makes_the_page_of_the_main_plan_stale(self):
+        self.divided("Complete")
+        self.run_view()
+        self.board("part-0002", "Complete")
+        self.assertIn("view stale: plans/part-0002/", self.run_view("--check", expected=1).stdout)
+
     def test_input_errors(self):
         self.version("1.0.0")
         self.run_view(expected=2, save=False)
@@ -983,7 +1076,7 @@ class RoadmapViewTest(RoadmapViewFixture):
             self.assertEqual(self.call(),
                              (1, "", "roadmap view: view.items.F-0001.plan: broken board\n"))
         for children, message in (([], ": invalid initiative children"),
-                                  ({"child": "F-0001"}, ".member must name a member of the plan")):
+                                  ({"child": "F-0001"}, ".member must name a member of the plan, or repeat plan_id for the main plan")):
             with self.subTest(children=children):
                 self.write("docs/plans/plan-0001/initiative.json", json.dumps(
                     {"schema": "tackle-initiative/1", "children": children}))

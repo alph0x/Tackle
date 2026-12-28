@@ -304,6 +304,7 @@ a.minimap:hover{border-color:var(--ink)}
 .minimap .here{fill:var(--accent);stroke:var(--accent)}
 .lang-note,.note{max-width:78ch;margin:0 0 20px;color:var(--ink2)}
 .lang-note{margin:20px 0 0}
+.hero-copy .note,.part-head .note{margin-top:20px}
 
 /* Sections */
 .sec{max-width:none;margin:0;padding:96px 0 0}
@@ -746,6 +747,7 @@ td,th{padding:9px 16px 9px 0;border-top:1px solid var(--line);text-align:left;ve
  * the plan-view-data island, and the tackle-base and tackle-base-theme marker pairs.
  */
   var view = { doc: doc, root: root, data: data, all: all, one: one, setHash: setHash };
+  if (/[/]\.archive[/][^/]+[/][^/]+$/.test(location.pathname)) { all('.path a').forEach(function (link) { link.setAttribute('href', link.getAttribute('href').replace('../../roadmap-view/', '../../../roadmap-view/')); }); }
 
   function escapeText(text) {
     return String(text).replace(/[&<>"']/g, function (mark) { return '&#' + mark.charCodeAt(0) + ';'; });

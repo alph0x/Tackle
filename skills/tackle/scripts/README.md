@@ -12,8 +12,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [adversary_checkpoints.py](adversary_checkpoints.py) | `8be44a5b646ad3aabf179bbf899f4e80c3d34382ce5b636c9eadb26e5d0a92dd` |
 | [initiative.py](initiative.py) | `6f54144186bdf4e3683f7b8932e87fa85835b1c07f5253740ef7105fe3c4b073` |
 | [roadmap.py](roadmap.py) | `02f2e1460fa7bacaf7f999d0ed24d60a9dc3444024fd949206aa40625a35f1e9` |
-| [roadmap_view.py](roadmap_view.py) | `8d205f9e679be57b139c319ebfe3910c6d540d3c4bf5ff85241855c1ce46ebb1` |
-| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |
+| [roadmap_view.py](roadmap_view.py) | `23b233c752a4667e48ee1c393ca11b84e1fb61f6ac1072059ca3c89ce34b34ba` |
+| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |
 | [plan_costs.py](plan_costs.py) | `01b17c066b7bc5082859d80f808ed887b7d2cd4b9a1cf3fe622ac7e5c1363da3` |
 | [plan_diagram.py](plan_diagram.py) | `35e885d8fe172d4b9b2a7aac46241ac6fb22b4cd904858a8ca9daa3c47546513` |
 | [plan_page.py](plan_page.py) | `1f3ae96cac15bd295bc1a6b87d3e7d9b251d24cb6f81f4166d05a3adcca07eb1` |
