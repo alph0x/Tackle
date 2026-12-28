@@ -9,8 +9,8 @@ import sys
 import tempfile
 import unittest
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-SCRIPT = os.path.join(ROOT, 'skills', 'tackle', 'scripts', 'hook_event.py')
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', '..'))
+SCRIPT = os.path.join(ROOT, 'maintaining', 'hook_event.py')
 BINDING = os.path.join(ROOT, 'skills', 'tackle', 'scripts', 'binding.py')
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 ADAPTER = os.path.join(FIXTURES, 'codex.py')
@@ -445,7 +445,7 @@ class ContractKitTests(KitCase):
         with open(broken, 'w', encoding='utf-8') as handle:
             handle.write('raise ImportError("no")\n')
         self.assertEqual(he.kit(broken, REGISTRY, PAYLOADS), {'schema': 'tackle-hook-kit/1', 'adapter': None, 'fixtures': 0,
-                                                              'passed': False, 'findings': ['adapter-import: ImportError']})
+                                                              'passed': False, 'findings': ['adapter-error: import: ImportError']})
         registry = copy.deepcopy(REGISTRY)
         registry['entries'][0]['adapter'] = None
         self.assertEqual(self.variant(registry=registry)['findings'], ['entry-adapter-differs'])
@@ -506,6 +506,32 @@ class ContractKitTests(KitCase):
         report = self.variant(("return {'exit': 0, 'stdout': json.dumps(output), 'stderr': ''}",
                                "return {'exit': 2, 'stdout': '', 'stderr': 'refused'}"))
         self.assertEqual(report['findings'], ['pre_tool.json respond deny: deny does not block'])
+
+    def test_an_adapter_with_effects_at_import_stops_the_kit_before_any_call(self):
+        marker = os.path.join(self.tmp.name, 'written')
+        head = "CONTRACT = "
+        for effect, event in (('open(%r, "w").close()' % marker, 'open'), ('os.system("touch %s")' % marker, 'os.system'),
+                              ('os.mkdir(%r)' % marker, 'os.mkdir'),
+                              ('import socket; socket.create_connection(("127.0.0.1", 9))', 'socket.connect'),
+                              ('import subprocess; subprocess.Popen(["touch", %r])' % marker, 'subprocess.Popen')):
+            for source in (effect, 'try:\n    %s\nexcept Exception:\n    pass' % effect):
+                with self.subTest(source=source):
+                    report = self.variant((head, source + '\n' + head))
+                    self.assertEqual(report, {'schema': 'tackle-hook-kit/1', 'adapter': None, 'fixtures': 0, 'passed': False,
+                                              'findings': ['forbidden-effect: import: ' + event]})
+                    self.assertFalse(os.path.exists(marker))
+        self.assertEqual(self.variant((head, 'open(os.devnull).close()\n' + head))['findings'], [])
+
+    def test_loading_an_adapter_leaves_no_bytecode_behind(self):
+        folder = os.path.join(self.tmp.name, 'fresh')
+        os.mkdir(folder)
+        path = os.path.join(folder, 'codex.py')
+        with open(path, 'w', encoding='utf-8') as handle:
+            handle.write(ADAPTER_SOURCE)
+        done = subprocess.run([sys.executable, '-I', SCRIPT, 'kit', '--adapter', path, '--registry',
+                               os.path.join(FIXTURES, 'registry.json'), '--fixtures', os.path.join(FIXTURES, 'codex')],
+                              capture_output=True, text=True)
+        self.assertEqual((done.returncode, json.loads(done.stdout)['findings'], os.listdir(folder)), (0, [], ['codex.py']))
 
     def test_adapter_calls_with_effects_fail_the_kit(self):
         marker = os.path.join(self.tmp.name, 'written')

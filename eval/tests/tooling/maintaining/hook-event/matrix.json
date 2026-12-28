@@ -1,9 +1,9 @@
 {
   "schema": "tackle-hook-matrix/1",
   "groups": ["claude_format", "codex", "copilot", "opencode_kilo", "omp_pi", "gemini", "cursor_grok", "antigravity", "kiro", "devin_windsurf", "cline", "goose", "amp", "instruction_only"],
-  "registry": "eval/tests/product/hooks/fixtures/registry.json",
+  "registry": "eval/tests/tooling/maintaining/hook-event/fixtures/registry.json",
   "adapters": [
-    {"id": "codex", "module": "eval/tests/product/hooks/fixtures/codex.py", "fixtures": "eval/tests/product/hooks/fixtures/codex", "probes": null, "group": "codex"}
+    {"id": "codex", "module": "eval/tests/tooling/maintaining/hook-event/fixtures/codex.py", "fixtures": "eval/tests/tooling/maintaining/hook-event/fixtures/codex", "probes": null, "group": "codex"}
   ],
   "rows": [
     {"id": "session_start", "capability": "session_start", "event": "session_start", "binding": "session", "path_class": "any", "policy_row": null, "expected_mode": null, "harness_group": "any", "sender": "native", "layers": {"core": "planned", "contract": "kit", "translation": "fixture", "configuration": "targets", "real": "probe", "continuity": "planned"}},

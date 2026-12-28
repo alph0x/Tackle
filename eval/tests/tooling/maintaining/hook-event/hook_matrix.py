@@ -1,7 +1,7 @@
 """The shared case matrix every harness adapter is tested against, and the real-integration probe record.
 
-A helper of the hooks test family, not a shipped script. Standard library only. It imports the shipped
-hook_event.py of the same checkout and uses only that module's fixed Python API (kit, make_envelope,
+A helper of the hook event test family. Standard library only. It imports maintaining/hook_event.py of
+the same checkout and uses only that module's fixed Python API (kit, make_envelope,
 load_adapter, validate_registry, validate_fixture, CAPABILITIES, EVENTS and CONTENT); the field, version and
 extension rules below repeat that module's rules with the same problem codes. Adapter code runs first inside
 the kit's guard; an adapter the kit stopped on, or caught with a forbidden effect or an error, is not called
@@ -89,12 +89,13 @@ import json
 import os
 import re
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', '..'))
 SPEC = importlib.util.spec_from_file_location(
-    'hook_event_for_matrix', os.path.join(ROOT, 'skills', 'tackle', 'scripts', 'hook_event.py'))
+    'hook_event_for_matrix', os.path.join(ROOT, 'maintaining', 'hook_event.py'))
 he = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(he)
 
+FAMILY = ('eval', 'tests', 'tooling', 'maintaining', 'hook-event')
 MATRIX = 'tackle-hook-matrix/1'
 PROBE = 'tackle-hook-probe/1'
 CLAIMS = 'tackle-hook-claims/1'
@@ -125,7 +126,7 @@ HEX = re.compile(r'[0-9a-f]{64}')
 TIME = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z')
 EXT = re.compile(r'x-[a-z0-9][a-z0-9-]{0,62}')
 SCHEMA = re.compile(r'(tackle-[a-z-]+)/([0-9]+)')
-STOPS = ('adapter-import: ', 'missing-attribute: ', 'bad-attribute: ', 'version-mismatch: ', 'bad-schema: ',
+STOPS = ('missing-attribute: ', 'bad-attribute: ', 'version-mismatch: ', 'bad-schema: ',
          'unknown-capability: ', 'registry: ', 'no-entry', 'forbidden-effect: ', 'adapter-error: ')
 
 
@@ -502,7 +503,7 @@ def json_files(directory):
 
 def claims(adapter_id, root=ROOT, matrix=None):
     """Assess one indexed adapter from the files the matrix names, relative to root."""
-    matrix = read_json(os.path.join(root, 'eval', 'tests', 'product', 'hooks', 'matrix.json')) if matrix is None else matrix
+    matrix = read_json(os.path.join(root, *FAMILY, 'matrix.json')) if matrix is None else matrix
     if validate_matrix(matrix):
         return assess(matrix, adapter_id, None, None, [], [])
     index = {a['id']: a for a in matrix['adapters']}.get(adapter_id)

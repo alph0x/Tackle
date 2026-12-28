@@ -13,7 +13,7 @@ SPEC = importlib.util.spec_from_file_location('hook_matrix_under_test', os.path.
 hm = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(hm)
 ROOT = hm.ROOT
-FAMILY = 'eval/tests/product/hooks'
+FAMILY = 'eval/tests/tooling/maintaining/hook-event'
 
 
 def load(path):

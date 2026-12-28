@@ -1,15 +1,20 @@
 """Harness hook events in one shared format, and the minimum contract of a harness adapter.
 
-Usage: python3 -I <skill>/scripts/hook_event.py <command> ...   (every path argument is absolute)
+Usage: python3 -I maintaining/hook_event.py <command> ...   (every path argument is absolute)
 
   validate  --kind envelope|registry|fixture --file <json file>
   kit       --adapter <adapter .py file> --registry <registry json file> --fixtures <directory>
+
+It is a repository tool for whoever writes an adapter; the installed skill does not carry it.
 
 validate prints {"valid": true or false, "problems": [...]}; exit 0 when valid, 1 when not. kit imports
 the named adapter module in this process, replays every *.json fixture of the directory through it and
 prints {"schema": "tackle-hook-kit/1", "adapter", "fixtures", "findings", "passed"}; exit 0 when there
 is no finding, 1 otherwise. Usage errors and unreadable or non-JSON input exit 2. The script starts no
-child process, opens no network connection and writes no file. Standard library only, Python 3.10+.
+child process, opens no network connection and writes no file. The kit installs its guard before it
+imports the adapter, so an effect at import is a finding too. The guard finds mistakes in an adapter; it
+does not confine hostile code, so run the kit only on an adapter you trust. Standard library only,
+Python 3.10+.
 
 Envelope tackle-hook-event/1: one JSON object whose keys are exactly FIELDS, all required (a value
 may be null where stated). harness: the adapter that parsed the payload. sender: the harness that
@@ -434,6 +439,8 @@ def adapter_problems(adapter, stem):
 
 
 def load_adapter(path):
+    # Importing must not write a bytecode cache: the kit writes no file and its guard refuses the write.
+    sys.dont_write_bytecode = True
     stem = os.path.splitext(os.path.basename(path))[0]
     spec = importlib.util.spec_from_file_location(stem, path)
     module = importlib.util.module_from_spec(spec)
@@ -510,10 +517,11 @@ def outcome(adapter, fixtures, findings):
 
 def kit(adapter_path, registry, fixtures):
     """Check one adapter module against its registry entry and its recorded native payloads."""
-    try:
-        adapter, stem = load_adapter(adapter_path)
-    except Exception as error:
-        return outcome(None, 0, ['adapter-import: %s' % type(error).__name__])
+    findings = []
+    loaded = guarded('read', 'import', findings, load_adapter, adapter_path)
+    if loaded is None:
+        return outcome(None, 0, findings)
+    adapter, stem = loaded
     findings = adapter_problems(adapter, stem) + ['registry: ' + p for p in validate_registry(registry)]
     if findings:
         return outcome(stem, 0, findings)
