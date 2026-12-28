@@ -344,6 +344,54 @@ class RoadmapViewTest(RoadmapViewFixture):
         self.write(".gitignore", "docs/plans/\ndocs/roadmap/\ndocs/roadmap-view/\n")
         self.assertEqual(self.run_view().stderr, "")
 
+    def archive(self, slug):
+        shelf = self.repo / "docs/plans/.archive"
+        shelf.mkdir(exist_ok=True)
+        (self.repo / "docs/plans" / slug).rename(shelf / slug)
+
+    def test_an_archived_plan_keeps_its_link_and_its_progress(self):
+        self.version("1.0.0")
+        self.plan("plan-0001", "1.0.0", "Complete", "Draft")
+        self.item("F-0001", "1.0.0", plan="plan-0001")
+        self.write("docs/plans/plan-0001/plan-view.html", "plan page")
+        before = self.items(self.model())["F-0001"]
+        self.assertEqual(before["plan_href"], "../plans/plan-0001/plan-view.html")
+        self.archive("plan-0001")
+        self.assertIn("view stale: page plan-0001, ", self.run_view("--check", expected=1).stdout)
+        model = self.model()
+        after = self.items(model)["F-0001"]
+        self.assertEqual(after, dict(before, plan_href="../plans/.archive/plan-0001/plan-view.html"))
+        self.assertEqual(model["versions"][0]["plan_href"], after["plan_href"])
+        self.assertEqual(self.run_view("--check").stdout, "view current\n")
+        self.write("docs/plans/.archive/plan-0001/task-board.md",
+                   (self.repo / "docs/plans/.archive/plan-0001/task-board.md").read_text().replace("Draft", "Skipped"))
+        self.run_view("--check", expected=1)
+        self.write(".gitignore", "docs/plans/\n")
+        self.assertIn("private plans: plan-0001\n", self.run_view().stderr)
+
+    def test_an_active_plan_wins_over_an_archived_copy(self):
+        self.version("1.0.0")
+        self.plan("plan-0001", "1.0.0", "Complete", "Complete")
+        self.item("F-0001", "1.0.0", plan="plan-0001")
+        self.archive("plan-0001")
+        self.board("plan-0001", "Draft")
+        self.assertEqual(self.items(self.model())["F-0001"]["tasks"], {"done": 0, "total": 1})
+
+    def test_a_plan_and_its_parts_are_found_apart(self):
+        self.version("1.0.0")
+        self.plan("plan-0001", "1.0.0", "Draft")
+        self.board("part-0001", "Complete", "In progress")
+        self.write("docs/plans/plan-0001/initiative.json", json.dumps(
+            {"schema": "tackle-initiative/1", "children": {"part-0001": {}}}))
+        self.item("F-0001", "1.0.0", plan="plan-0001")
+        self.view["items"]["F-0001"]["plan"]["member"] = "part-0001"
+        for slug in (None, "part-0001", "plan-0001"):
+            with self.subTest(archived=slug):
+                if slug:
+                    self.archive(slug)
+                entry = self.items(self.model())["F-0001"]
+                self.assertEqual((entry["tasks"], entry["state"]), ({"done": 1, "total": 2}, "in_progress"))
+
     def test_input_errors(self):
         self.version("1.0.0")
         self.run_view(expected=2, save=False)
@@ -1038,7 +1086,7 @@ class RoadmapViewTest(RoadmapViewFixture):
         self.write("docs/plans/plan-0001/plan-view.html", "plan page")
         self.model()
         self.assertEqual((record()["inputs"]["compare"], record()["inputs"]["page plan-0001"]),
-                         ("none", "present"))
+                         ("none", "docs/plans/plan-0001/plan-view.html"))
         (folder / ".index.html.partial").symlink_to(self.repo / "elsewhere")
         result = self.process([sys.executable, str(SCRIPTS / "roadmap_view.py")])
         self.assertNotEqual(result.returncode, 0)

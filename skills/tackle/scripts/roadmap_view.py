@@ -25,6 +25,7 @@ OUTPUT = VIEW_DIR / "index.html"
 STAMP = VIEW_DIR / "index.stamp.js"
 TEMPLATE = HERE.parent / "references" / "roadmap-view.template.md"
 BASE_TEMPLATE = HERE.parent / "references" / "plan-view.template.md"
+ARCHIVE = ".archive"
 UNSTARTED = {"Draft", "Ready to run", "Skipped"}
 ELIGIBLE = {"planned", "scheduled", "proposed"}
 EVIDENCE_KEYS = ("kind", "ref", "commit", "version", "repository", "source", "checked_at")
@@ -169,6 +170,21 @@ def semver(name):
     return tuple(map(int, name.split(".")))
 
 
+def plan_folder(slug):
+    """Where the plan is: the active folder, else its archived copy, else None."""
+    return next((folder for folder in (roadmap.PLANS / slug, roadmap.PLANS / ARCHIVE / slug) if folder.is_dir()), None)
+
+
+class Shelves(initiative.Bundle):
+    """Plan files by plan name, wherever the plan is."""
+
+    def read(self, member, rel, tracked=True):
+        folder = plan_folder(member)
+        if folder and folder.parent.name == ARCHIVE:
+            member, rel = ARCHIVE, member + "/" + rel
+        return super().read(member, rel, tracked)
+
+
 class Plans:
     """Read linked plans and remember what was read."""
 
@@ -178,12 +194,12 @@ class Plans:
         self.boards = {}
 
     def require_plan(self, plan_id, path):
-        need((roadmap.PLANS / plan_id).is_dir(), f"{path}: linked plan is missing: {plan_id}")
+        need(plan_folder(plan_id), f"{path}: linked plan is missing: {plan_id}")
 
     def href(self, slug):
-        page = roadmap.PLANS / slug / "plan-view.html"
+        page = (plan_folder(slug) or roadmap.PLANS / slug) / "plan-view.html"
         present = page.is_file()
-        self.inputs["page " + slug] = "present" if present else "absent"
+        self.inputs["page " + slug] = page.as_posix() if present else "absent"
         if not present:
             return None
         return plan_view.quote_path(os.path.relpath(page, VIEW_DIR).replace(os.sep, "/"))
@@ -191,9 +207,9 @@ class Plans:
     def member(self, plan_id, member, path):
         self.require_plan(plan_id, path + ".plan_id")
         if self.bundle is None:
-            self.bundle = initiative.Bundle(Path.cwd() / roadmap.PLANS)
+            self.bundle = Shelves(Path.cwd() / roadmap.PLANS)
         children = {}
-        if (roadmap.PLANS / plan_id / "initiative.json").exists():
+        if (plan_folder(plan_id) / "initiative.json").exists():
             children = self.bundle.obj(plan_id, "initiative.json").get("children", {})
             need(isinstance(children, dict), path + ": invalid initiative children")
         else:
@@ -1595,7 +1611,7 @@ def write_page(page, record):
 def private_plans(view):
     """The plans the page takes progress from whose boards Git ignores."""
     names = sorted({item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]})
-    boards = {str(roadmap.PLANS / name / "task-board.md"): name for name in names}
+    boards = {str(plan_folder(name) / "task-board.md"): name for name in names}
     hidden = roadmap.ignored(list(boards)) if boards else ()
     return [name for board, name in boards.items() if board in hidden]
 

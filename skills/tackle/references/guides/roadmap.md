@@ -66,6 +66,8 @@ Successful operations exit **0**. Caught validation, Git, filesystem, JSON, and 
 
 The roadmap view is a local page built from the roadmap, linked plans and `docs/roadmap-view/view.json`. Create it only when the owner asks.
 
+An archived plan keeps its link and its progress. Archiving or restoring a linked plan makes the page stale, so build it again. The archived page's own link back to the roadmap does not work.
+
 If `view.json` has no `language`, ask the owner which one to use: `en` or `es`. Never infer it.
 
 The agent writes the texts in that language from recorded facts. The owner corrects them. All fields below are required unless marked optional.
