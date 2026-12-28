@@ -477,7 +477,8 @@ class UsageErrors(ClosureCheckCase):
         cases = {
             'bad slug': dict(slug='Bad Slug'),
             'no task': dict(task=None),
-            'no results': dict(results=None),
+            'changed without results': dict(results=None, extra=('--changed', SOURCE)),
+            'empty results name': dict(results=None, extra=('--results', '')),
             'parent path': dict(extra=('--changed', '../outside')),
             'absolute path': dict(extra=('--changed', str(self.root / SOURCE))),
             'unknown task': dict(task=OTHER.replace('11', '99')),
@@ -496,6 +497,18 @@ class UsageErrors(ClosureCheckCase):
         with self.subTest('no board'):
             (self.ws / 'task-board.md').unlink()
             self.assert_usage(self.run_check('--changed', SOURCE))
+
+    def test_without_results_a_ready_task_says_they_were_not_checked(self):
+        child = self.run_check(results=None)
+        self.assert_ready(child)
+        self.assertEqual([code for code, _ in self.notes(child)], ['no-results'])
+
+    def test_without_results_a_missing_report_is_still_refused(self):
+        (self.ws / ('reports/%s-report.md' % TASK)).unlink()
+        child = self.run_check(results=None)
+        self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
+        self.assertEqual(self.codes(child)[0], 'no-report')
+        self.assertIn('no-results', [code for code, _ in self.notes(child)])
 
     def test_the_slug_may_come_first_and_the_changed_paths_last(self):
         self.write_results()

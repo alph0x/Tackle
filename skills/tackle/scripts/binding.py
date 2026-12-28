@@ -16,8 +16,9 @@ is read by its Task, Brief and Status headers outside fenced blocks; a table row
 Standard output is one JSON object (a list for `list`) on one line:
   bind     {"state": "bound", "reason": null, "binding": {...}}; exit 0. Refusals write nothing:
            {"error": "conflict", "holder": <session>} exit 5 when another session holds a bound
-           binding for the same task and role (a stale or unknown binding never blocks; the same
-           session may rebind; different roles coexist); {"error": <reason>} exit 6 for
+           binding for the same plan, task and role (a plan is its workspace's resolved path; a stale
+           or unknown binding never blocks; the same session may rebind; different plans and roles
+           coexist); {"error": <reason>} exit 6 for
            task-closed, task-missing, brief-outside-workspace, board-unreadable, brief-unreadable,
            invalid-binding, write-failed or linked-input (a link in the store, board or brief path).
   resolve  {"state", "reason", "binding"}; writes nothing. Exit 0 for bound or unbound, 3 for
@@ -350,7 +351,7 @@ def cmd_bind(args, cfd, checkout, identity):
             if other == args.session:
                 continue
             state, _, held = evaluate(checkout, identity, other, bindings, name, now)
-            if state == 'bound' and held['task'] == args.task and held['role'] == args.role:
+            if state == 'bound' and (held['workspace'], held['task'], held['role']) == (workspace, args.task, args.role):
                 return emit({'error': 'conflict', 'holder': other}, 5)
         bound = now
         binding = {'schema': SCHEMA, 'session': args.session, 'checkout': checkout, 'checkout_id': identity,

@@ -44,8 +44,8 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [attempts_over_budget.py](attempts_over_budget.py) | `b4e22922b00d537bf940d4749b26503a89c6231a1cddc94b8455f8d29aa78fd9` |
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
 | [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
-| [binding.py](binding.py) | `f06c71d96c212203f63dea4718c862dda426a251a536c6948907bab0c34af7d6` |
-| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |
+| [binding.py](binding.py) | `41a5622e8c95fe1109f46b2e1e6b44767f493d1d12baba7e60bcb35ad4d5001b` |
+| [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [footprint.py](footprint.py) | `6a3624cd17c10d31be1d9f3400ecdf0abb3378497f05fc08d1a414ef7149449a` |
 

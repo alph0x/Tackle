@@ -168,7 +168,7 @@
       "rule_id": "R-RUN-61",
       "statement": "Archive safely or say how: keep links inert wherever they point, compress read-only folders and return their modes, and use the verified archive for recovery after interrupted record removal. When an operation is unsafe, refuse with exit 4 and name the next step that loses nothing.",
       "statement_sha256": "d0f7960ebb093cdb8c017f5a3c735ec60189d20466c77414889cd887dd0d2dca",
-      "home": "references/guides/run.md:459",
+      "home": "references/guides/run.md:489",
       "home_fragment": "`compress` and `expand` refuse",
       "units": [],
       "mirrors": [],
@@ -1183,8 +1183,8 @@
       "rule_id": "R-RUN-07",
       "statement": "Task, related regression and affected merged-tree integration checks pass before a task becomes Complete, and deliverable acceptance precedes initiative completion.",
       "statement_sha256": "d3301a1f5ebbba1c848bc0b74aecc74ef0aa2bbce18ca99a6a237e8064424f42",
-      "home": "references/guides/run-card.md:66",
-      "home_fragment": "deliverable acceptance precedes initiative completion",
+      "home": "references/guides/run-card.md:65",
+      "home_fragment": "Deliverable acceptance precedes initiative completion",
       "units": [],
       "mirrors": [
         "references/guides/run-card.md:25"
@@ -1252,7 +1252,7 @@
       "home_fragment": "Write the shared premise in one journal line",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:52"
+        "references/guides/run-card.md:51"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3029,7 +3029,7 @@
       ],
       "mirrors": [
         "references/guides/run-card.md:10",
-        "references/guides/run-card.md:40"
+        "references/guides/run-card.md:39"
       ],
       "class": "behavioral",
       "hot_path": true,
@@ -3746,8 +3746,8 @@
       "home_fragment": "Run calls an independent adversarial review at three moments",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:57",
-        "references/guides/run-card-compact.md:56"
+        "references/guides/run-card.md:56",
+        "references/guides/run-card-compact.md:55"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3822,7 +3822,7 @@
       "mirrors": [
         "references/guides/plan-view.md:35",
         "references/guides/plan-view.md:135",
-        "references/guides/run-card.md:64",
+        "references/guides/run-card.md:63",
         "references/guides/plan-view.md:16",
         "references/guides/plan-card.md:102"
       ],
@@ -3849,7 +3849,7 @@
       "home_fragment": "only the owner's request or a confirmed closure fold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:70"
+        "references/guides/run-card.md:69"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -3953,7 +3953,7 @@
       "home_fragment": "Before an initiative is declared closed, and at every cold",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:68",
+        "references/guides/run-card.md:67",
         "references/guides/status.md:86"
       ],
       "class": "behavioral",
@@ -4757,7 +4757,7 @@
       "rule_id": "R-RUN-25",
       "statement": "Closing a Complete task sets its map delta changes to done before any view rebuild.",
       "statement_sha256": "63123fa9f2c6cd6a7386247812b9f677fa94a2a95b651238865145ad81f2076c",
-      "home": "references/guides/run-card.md:60",
+      "home": "references/guides/run-card.md:59",
       "home_fragment": "Set a Complete task's `map-delta.json` changes to `done`",
       "units": [],
       "mirrors": [
@@ -6413,7 +6413,7 @@
       "rule_id": "R-RUN-35",
       "statement": "At task close record the role’s observed finish clock as `finishAt` with its Run ID; when either is unavailable use `n/a` with the reason, and never substitute validation end time.",
       "statement_sha256": "f149794a131d150f921d25f5da586911e4b98b55db3516ef26e81f2f96cec4dd",
-      "home": "references/guides/run-card.md:71",
+      "home": "references/guides/run-card.md:70",
       "home_fragment": "Capture the role's observed finish clock",
       "units": [],
       "mirrors": [
@@ -6933,7 +6933,7 @@
       "home_fragment": "a declared repair corridor is one budget across roles",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:44",
+        "references/guides/run-card.md:43",
         "references/task.tmpl.md:22",
         "references/guides/communication.md:40"
       ],
@@ -8031,7 +8031,7 @@
       "rule_id": "R-EVID-28",
       "statement": "At each role's finish the coordinator writes the finish row with its usage record, holding exact token metrics when the harness exposes them for that Run ID and empty metrics with provenance `n/a: <reason>` otherwise.",
       "statement_sha256": "54923af9cdd5d59f8c0eed0751cb1a8e7867406f8d7399dc3806b4d4786bd889",
-      "home": "references/guides/run-card.md:73",
+      "home": "references/guides/run-card.md:72",
       "home_fragment": "At role finish, coordinator records finish/usage rows",
       "units": [],
       "mirrors": [],
@@ -8680,8 +8680,8 @@
       "home_fragment": "counts as restored capability, never as product progress",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:51",
-        "references/guides/run-card-compact.md:51"
+        "references/guides/run-card.md:50",
+        "references/guides/run-card-compact.md:50"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -9011,12 +9011,12 @@
       "rule_id": "R-RUN-55",
       "statement": "Scratch is deleted only from the workspace's scratch record, never by elimination from a shared root: a path the record does not hold is refused, and removal never follows a link, crosses into another filesystem, or reads or enters a reserved tree, which stays in place as counted residue.",
       "statement_sha256": "6e86538db035240713ffe0481baa248a9fb7716d71ef671552722809c0347e5d",
-      "home": "references/guides/run.md:449",
+      "home": "references/guides/run.md:479",
       "home_fragment": "Delete scratch only from that record, never by elimination",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:75",
-        "references/guides/run-card-compact.md:74"
+        "references/guides/run-card.md:74",
+        "references/guides/run-card-compact.md:73"
       ],
       "class": "safety-invariant",
       "hot_path": false,
@@ -9037,7 +9037,7 @@
       "rule_id": "R-RUN-56",
       "statement": "Before a recorded scratch path is removed, every file the workspace cites from it is copied into the workspace or the record names the command that regenerates it; a removal that would lose cited evidence is refused.",
       "statement_sha256": "11238fb6762146315151bfdeea223617a0b5f09ccaabcb4103dc8212949c945b",
-      "home": "references/guides/run.md:450",
+      "home": "references/guides/run.md:480",
       "home_fragment": "Before a recorded path goes, every file the workspace cites",
       "units": [],
       "mirrors": [],
@@ -9060,7 +9060,7 @@
       "rule_id": "R-RUN-57",
       "statement": "Tackle deletes scratch as it goes: each scratch path is recorded when it is created, with its owning task and role, its lifetime and what it keeps.",
       "statement_sha256": "a5af129a9511c3729e1e0ee922f0535f83103d87d97e90f433ecb2851b850930",
-      "home": "references/guides/run.md:447",
+      "home": "references/guides/run.md:477",
       "home_fragment": "Tackle deletes scratch as it goes",
       "units": [],
       "mirrors": [],
@@ -9083,14 +9083,14 @@
       "rule_id": "R-RUN-58",
       "statement": "Each role removes its role scratch when it finishes and the task's role and task scratch goes at task close; the closure check refuses Complete while the record shows any of it on disk.",
       "statement_sha256": "a76cb848292e63d288b6223e6f0e632b4c48ac62149b62d788633aaa29d264f1",
-      "home": "references/guides/run.md:451",
+      "home": "references/guides/run.md:481",
       "home_fragment": "Each role removes its role scratch when it finishes",
       "units": [],
       "mirrors": [
-        "references/guides/run-card.md:75",
-        "references/guides/run-card.md:84",
-        "references/guides/run-card-compact.md:74",
-        "references/guides/run-card-compact.md:83"
+        "references/guides/run-card.md:74",
+        "references/guides/run-card.md:82",
+        "references/guides/run-card-compact.md:73",
+        "references/guides/run-card-compact.md:81"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -9111,7 +9111,7 @@
       "rule_id": "R-RUN-59",
       "statement": "Before a long run, free space is checked against the floor its brief states, and the run stops before it starts when free space is below the floor.",
       "statement_sha256": "c67f18e38d0416730cb1f5b0b4690a0c54893490a40f798d908b2d914cf56e63",
-      "home": "references/guides/run.md:452",
+      "home": "references/guides/run.md:482",
       "home_fragment": "Before a long run, such as a full registry",
       "units": [],
       "mirrors": [],
@@ -9134,7 +9134,7 @@
       "rule_id": "R-RUN-60",
       "statement": "At initiative close the plan's scratch is removed and its footprint reported; reversible compression of archived verification records runs only on the owner's yes and removes originals only after an extracted copy equals the archive catalog's inventory, keeping the texts and the catalog readable.",
       "statement_sha256": "ba53b60d1ad9deb3c33a973d2808040694efaa4d9ed8c3499efb60ab92477592",
-      "home": "references/guides/run.md:453",
+      "home": "references/guides/run.md:483",
       "home_fragment": "At initiative close, remove the plan's scratch",
       "units": [],
       "mirrors": [
@@ -9315,6 +9315,34 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-12-19"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-RUN-63",
+      "statement": "RUN claims a task through the session binding before working on it, never takes a task another live session holds, releases the claim on close or drop, and marks a task Complete only after the closure check accepts it; without script consent it makes the same checks by hand and says so.",
+      "statement_sha256": "b308b925bb8b07c87ada61f51bc4409eb5cde094f7001e971f15772ff36d8919",
+      "home": "references/guides/run-card.md:13",
+      "home_fragment": "Claim with `binding.py`",
+      "units": [],
+      "mirrors": [
+        "references/guides/run-card.md:60",
+        "references/guides/run-card-compact.md:13",
+        "references/guides/run-card-compact.md:59",
+        "references/guides/run.md:445"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "unknown",
+        "trigger": "Owner request: RUN uses the shipped binding and closure scripts, which no card named; no changelog entry names it yet.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-28"
       },
       "historical": []
     }

@@ -3501,7 +3501,7 @@
       "unit_sha256": "cb269e25e21408a5310f5f63e49f05c32e635e5c01eeaec7edcae5069b8d6e2d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "When no task remains, deliverable acceptance precedes initiative completion.",
+      "note": "Deliverable acceptance precedes initiative completion.",
       "destination_unit_sha256": null
     },
     {
@@ -3510,7 +3510,7 @@
       "unit_sha256": "4346b31ef82efc87f0a51ef049c3168b4f72c375437221988fa407bc74d41fed",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "note": "Two identical no-progress observations stop the task immediately.",
       "destination_unit_sha256": null
     },
     {
@@ -3867,7 +3867,7 @@
       "unit_sha256": "8f44113ad5a35a7e258782a0113c991381054e6fe571d2c387371fc4bb50b7b7",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "RUN starts only after explicit execution intent, including a scoped PLAN+RUN request.",
+      "note": "RUN starts only after explicit execution intent.",
       "destination_unit_sha256": null
     },
     {
@@ -3894,7 +3894,7 @@
       "unit_sha256": "152729361ef05dc0b17cb5c3891a406b58b7dea2e16c12d489a010074d49baf3",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Stale inputs return to Draft or Blocked.",
+      "note": "| Ready to run, In progress | Draft | Stale input | |",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -4189,7 +4189,7 @@
       "unit_sha256": "da31fe1fa89c628e71489e99dc8173211d07857aa8f19fc51f0a7661b3e893c2",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "note": "Two identical no-progress observations stop the task immediately.",
       "destination_unit_sha256": null
     },
     {
@@ -4198,7 +4198,7 @@
       "unit_sha256": "15f8654c4f515464abd9e475a234d475f56a91a1f2c8470de7f2c83b729b451b",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Unowned integration.** One pool of two cycles per initiative, shared by all unowned integration faults.",
+      "note": "**Unowned integration.** One pool of two cycles per initiative.",
       "destination_unit_sha256": null
     },
     {
@@ -7016,7 +7016,7 @@
       "unit_sha256": "a28cfd18c2ecd798fd1623a7410825ca3a0530c58294b68cc86af20e6544e772",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[waiting-on-owner](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -7808,7 +7808,7 @@
       "unit_sha256": "4e42a512e365d8ed9ca1e8fb6c946fff14d1087cab190ce49e78bd7385d94f9f",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture),\n[failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),\n[lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py),\n[independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand),\n[acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),\n[run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),\n[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage), [claim and close](run.md#claim-and-close), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -18255,7 +18255,7 @@
       "unit_sha256": "8fef3ce888346f92c61172b5af588911bd00e9c5181a2208fd37d9f5734cc8ae",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Otherwise set In progress; append the start row with Run ID.",
+      "note": "Otherwise set In progress; append the start row with Run ID, claim id.",
       "destination_unit_sha256": null
     },
     {
@@ -20254,7 +20254,7 @@
       "unit_sha256": "73e72b17efd0fd16aad39e0dc1bc0ccce693ec37e79d70d2999a873be6186a01",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage), [claim and close](run.md#claim-and-close), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -22340,7 +22340,7 @@
       "unit_sha256": "65005e3c3331724aa8b08870d9c2a9d5398bd507651b2727b31516d47d6f42f2",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Two identical no-progress observations stop the task immediately, even with fewer than three cycles spent.",
+      "note": "Two identical no-progress observations stop the task immediately.",
       "destination_unit_sha256": null
     },
     {
@@ -23084,7 +23084,7 @@
       "unit_sha256": "1506210e51f760ba38a3b14067b80605c424f6d39e80e73066e79b20c8763fac",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "note": "RUN starts only after explicit execution intent. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
       "destination_unit_sha256": null
     },
     {
@@ -23135,7 +23135,7 @@
       "unit_sha256": "1506210e51f760ba38a3b14067b80605c424f6d39e80e73066e79b20c8763fac",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "RUN starts only after explicit execution intent, including a scoped PLAN+RUN request. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "note": "RUN starts only after explicit execution intent. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
       "destination_unit_sha256": null
     },
     {
@@ -23375,7 +23375,7 @@
       "unit_sha256": "7d9b028850d800a3c48cc0d8e1b6c9348b37f07fa20c04834e09a26259f1364d",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Otherwise set In progress; append the start row with Run ID.",
+      "note": "Otherwise set In progress; append the start row with Run ID, claim id.",
       "destination_unit_sha256": null
     },
     {
@@ -23408,7 +23408,7 @@
       "unit_sha256": "b5694034605878905b69baf9f82f57e177622cff4157c660e750c90bd2ada115",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Stale inputs return to Draft or Blocked.",
+      "note": "| Ready to run, In progress | Draft | Stale input | |",
       "destination_unit_sha256": null
     },
     {
@@ -23459,7 +23459,7 @@
       "unit_sha256": "7d9b028850d800a3c48cc0d8e1b6c9348b37f07fa20c04834e09a26259f1364d",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Otherwise set In progress; append the start row with Run ID.",
+      "note": "Otherwise set In progress; append the start row with Run ID, claim id.",
       "destination_unit_sha256": null
     },
     {
@@ -23492,7 +23492,7 @@
       "unit_sha256": "b5694034605878905b69baf9f82f57e177622cff4157c660e750c90bd2ada115",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Stale inputs return to Draft or Blocked.",
+      "note": "Stale input: return to Draft.",
       "destination_unit_sha256": null
     },
     {
@@ -23850,7 +23850,7 @@
       "unit_sha256": "92b69287296256a549c3b485ea2ae7ce4676b146b0698b4defdcc4f5164526d0",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "For map or requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
+      "note": "For map or requirements delta, also offer the owner its fold (Closure fold).",
       "destination_unit_sha256": null
     },
     {
@@ -23904,7 +23904,7 @@
       "unit_sha256": "92b69287296256a549c3b485ea2ae7ce4676b146b0698b4defdcc4f5164526d0",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "For map or requirements delta, also offer the owner its fold (`architecture-map.md` or `requirements-base.md`, Closure fold).",
+      "note": "For map or requirements delta, also offer the owner its fold (Closure fold).",
       "destination_unit_sha256": null
     },
     {
@@ -23982,7 +23982,7 @@
       "unit_sha256": "619098eba6a0a4f456896d97309112a85d1c26d9bdf3858fd737c449c40f590a",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture),\n[failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery),\n[lineage](run.md#correction-lineage) and [script](../../scripts/correction_lineage.py),\n[independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand),\n[acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating),\n[run record](run.md#run-record), [testing](testing.md), [limits](run.md#tier-dispatch-and-escalation-limits),\n[waiting-on-owner citation](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage), [claim and close](run.md#claim-and-close), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner](status.md#queries), [resume](status.md#cold-resume-read-order).",
       "destination_unit_sha256": null
     },
     {
@@ -24432,7 +24432,7 @@
       "unit_sha256": "2fec95ab2416fd03ecbf8fe6b7a7de9553400503a509e5ade4bf38e7ed4b5a77",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |",
+      "note": "| [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |",
       "destination_unit_sha256": null
     },
     {
@@ -24585,7 +24585,7 @@
       "unit_sha256": "f3f2b86b2ce7417519843d33e084683172be32a3a474e4575ee95b483f5bcbc0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [closure_check.py](closure_check.py) | `498b3468eae3bd93ad46b605825697acbeb641cb84e59e100602f413411c1ffb` |",
+      "note": "| [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |",
       "destination_unit_sha256": null
     },
     {
@@ -25601,6 +25601,362 @@
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 13,
+      "unit_sha256": "02b3aaa55e33f8384bcde0df25ff01b4321e576739fd57f8937c4a15d09f75f0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Otherwise set In progress; append the start row with Run ID, claim id.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 38,
+      "unit_sha256": "949cb68d56a08e1204672d405f117cc5b5b4a16600e0a7ddfa93b6d9b3d91d18",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "**Unowned integration.** One pool of two cycles per initiative.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "all", "reason": "one pool per initiative already covers every unowned integration fault"},
+        {"token": "shared", "reason": "a single pool per initiative is shared by definition"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 49,
+      "unit_sha256": "5766b6da869a9a144b00e03b5bcb11ca0c3ec5b587b968f2fcb54f7c47ab5b4b",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Two identical no-progress observations stop the task immediately.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "3", "reason": "an immediate stop applies whatever the spent cycle count"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 61,
+      "unit_sha256": "a44b2e9f0f8781a4e02a197678349311ccfc33e473f1be47aa7394f53d3d086c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "[Update the board](run.md#close-lint) with hash-before-write.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 66,
+      "unit_sha256": "46449788c17c7b2ea65fa0637d319c08f0c9f09e983fb6679d1d1fab4378a7e1",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Deliverable acceptance precedes initiative completion.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "no", "reason": "initiative completion already follows the last task"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 70,
+      "unit_sha256": "db0d9675eea06b0ca453dbcb5e45e7cc1e76fa413205f633fc634e34146a9d90",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "For map or requirements delta, also offer the owner its fold (Closure fold).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 75,
+      "unit_sha256": "8f17ac5789345bfa427e618bf672cacce9b06d0411b309642d0e0dc57852d3f0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Remove role and task scratch only from its scratch record, never by elimination from a shared root.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 77,
+      "unit_sha256": "97e0f7a15b6f014de1d53e777cb362dfacbadd3efd2eeff62b84068c8e66ffbe",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "A task is Complete only after they pass.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 78,
+      "unit_sha256": "2d149fcda8f18b9034a2cd6868607df4249771e977834cf4dfddc5696da83e3a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Pools within limits.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "no", "reason": "the self-check names every pool without listing them"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 79,
+      "unit_sha256": "eeb718bce9d9922e160e9b0b2407cfe72c7268001447f9be429d61505742a25d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Receipt written.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 80,
+      "unit_sha256": "79988c881c1dee0cc50a7185e66fdf21cb299d709cb216f85c597aeb76c28b5b",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "`map-delta.json` reads `done`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 83,
+      "unit_sha256": "74f5add6ae98834d1b8d03776681859b1f86e80820a30cbc9aeb2732f53dc042",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "`finishAt` recorded.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "each", "reason": "the close step records the finish clock of every role"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 84,
+      "unit_sha256": "d6eb336ea1c9eeac7de3f6bc788008fa4e81e350dc80c9cd2dbe8c9cd531e5fd",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Scratch removed.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 3,
+      "unit_sha256": "6d47ddfd14e783187506bf5b3226e6a2aae797f2013823a9444666344b44672c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "RUN starts only after explicit execution intent. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 3,
+      "unit_sha256": "6d47ddfd14e783187506bf5b3226e6a2aae797f2013823a9444666344b44672c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "RUN starts only after explicit execution intent. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 17,
+      "unit_sha256": "65db984696db3883682c46aca50d78b54f0234051dc3069afc882f4327c098fc",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "| Ready to run, In progress | Draft | Stale input | |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 18,
+      "unit_sha256": "65db984696db3883682c46aca50d78b54f0234051dc3069afc882f4327c098fc",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Stale input: return to Draft.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 105,
+      "unit_sha256": "5b65a62c42bec0acb088194ee99900c33b90a72afbf4844e92f1d107df8b98e3",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "| Blocked | Draft, In progress | Recorded decision or fix removes the cause | |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 82,
+      "unit_sha256": "5146edf6041d01f3313e4fb3604bc513cd044fe11fe959c86f1104d3a448dd8f",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Plan view rebuilt.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 81,
+      "unit_sha256": "5146edf6041d01f3313e4fb3604bc513cd044fe11fe959c86f1104d3a448dd8f",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Plan view rebuilt.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 115,
+      "unit_sha256": "a0381dcf04a3c18347c5fe58d00385a9739f586aa596730bfd4120e069706719",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "[Record fields](run.md#verification-record-fields), [capture](run.md#capture), [failure/recovery packet](run.md#failure-classification-and-escalation-packet), [recovery](run.md#operational-recovery), [lineage](run.md#correction-lineage), [claim and close](run.md#claim-and-close), [independence](run.md#independence-and-historical-grades), [correction](run.md#correction-writer-custody-on-demand), [acceptance](run.md#integration-and-deliverable-acceptance), [release gating](run.md#release-gating), [run record](run.md#run-record), [limits](run.md#tier-dispatch-and-escalation-limits), [waiting-on-owner](status.md#queries), [resume](status.md#cold-resume-read-order).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 13,
+      "unit_sha256": "02b3aaa55e33f8384bcde0df25ff01b4321e576739fd57f8937c4a15d09f75f0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Otherwise set In progress; append the start row with Run ID, claim id.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 38,
+      "unit_sha256": "949cb68d56a08e1204672d405f117cc5b5b4a16600e0a7ddfa93b6d9b3d91d18",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "**Unowned integration.** One pool of two cycles per initiative.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "all", "reason": "one pool per initiative already covers every unowned integration fault"},
+        {"token": "shared", "reason": "a single pool per initiative is shared by definition"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 49,
+      "unit_sha256": "5766b6da869a9a144b00e03b5bcb11ca0c3ec5b587b968f2fcb54f7c47ab5b4b",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Two identical no-progress observations stop the task immediately.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "3", "reason": "an immediate stop applies whatever the spent cycle count"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 60,
+      "unit_sha256": "a44b2e9f0f8781a4e02a197678349311ccfc33e473f1be47aa7394f53d3d086c",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "[Update the board](run.md#close-lint) with hash-before-write.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 65,
+      "unit_sha256": "46449788c17c7b2ea65fa0637d319c08f0c9f09e983fb6679d1d1fab4378a7e1",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Deliverable acceptance precedes initiative completion.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "no", "reason": "initiative completion already follows the last task"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 69,
+      "unit_sha256": "db0d9675eea06b0ca453dbcb5e45e7cc1e76fa413205f633fc634e34146a9d90",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "For map or requirements delta, also offer the owner its fold (Closure fold).",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 74,
+      "unit_sha256": "8f17ac5789345bfa427e618bf672cacce9b06d0411b309642d0e0dc57852d3f0",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Remove role and task scratch only from its scratch record, never by elimination from a shared root.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 76,
+      "unit_sha256": "97e0f7a15b6f014de1d53e777cb362dfacbadd3efd2eeff62b84068c8e66ffbe",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "A task is Complete only after they pass.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 77,
+      "unit_sha256": "2d149fcda8f18b9034a2cd6868607df4249771e977834cf4dfddc5696da83e3a",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Pools within limits.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "no", "reason": "the self-check names every pool without listing them"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 78,
+      "unit_sha256": "eeb718bce9d9922e160e9b0b2407cfe72c7268001447f9be429d61505742a25d",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Receipt written.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 79,
+      "unit_sha256": "79988c881c1dee0cc50a7185e66fdf21cb299d709cb216f85c597aeb76c28b5b",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "`map-delta.json` reads `done`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 82,
+      "unit_sha256": "74f5add6ae98834d1b8d03776681859b1f86e80820a30cbc9aeb2732f53dc042",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "`finishAt` recorded.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {"token": "each", "reason": "the close step records the finish clock of every role"}
+      ]
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 83,
+      "unit_sha256": "d6eb336ea1c9eeac7de3f6bc788008fa4e81e350dc80c9cd2dbe8c9cd531e5fd",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Scratch removed.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 46,
+      "unit_sha256": "f7f507add3199ad784057cadb3783751fe9933adfcc02aefcc9f161f16a320bb",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [binding.py](binding.py) | `41a5622e8c95fe1109f46b2e1e6b44767f493d1d12baba7e60bcb35ad4d5001b` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 47,
+      "unit_sha256": "9704227a23141be90fdc92ffa6b7df393f3b0927a3fac82579290f9e62166994",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |",
       "destination_unit_sha256": null
     }
   ]

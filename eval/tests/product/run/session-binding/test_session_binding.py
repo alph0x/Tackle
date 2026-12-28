@@ -189,6 +189,35 @@ class Contract(Base):
         self.assertEqual((code, got), (0, [('coord-1', 'bound', tid(1)), ('exec-1', 'bound', tid(1)),
                                            ('exec-2', 'bound', tid(2))]))
 
+    def other_plan(self):
+        """A second plan of the same repository, with its own brief for the first task."""
+        other = self.workspace.parent / 'other'
+        (other / 'tasks').mkdir(parents=True)
+        (other / 'tasks' / (tid(1) + '.md')).write_text('# Other plan\n', encoding='utf-8')
+        (other / 'task-board.md').write_text(HEADER + ROW % (tid(1), tid(1), tid(1), 'In progress'), encoding='utf-8')
+        return other
+
+    def test_two_plans_with_the_same_task_id_do_not_block_each_other(self):
+        self.state(self.bind('exec-1', tid(1)), 0, 'bound')
+        self.state(self.bind('exec-2', tid(1), workspace=self.other_plan()), 0, 'bound')
+        self.state(self.resolve('exec-1'), 0, 'bound')
+        self.state(self.resolve('exec-2'), 0, 'bound')
+
+    def test_the_same_plan_through_a_link_conflicts(self):
+        link = self.root / 'linked-plan'
+        link.symlink_to(self.workspace)
+        for first, second, task in ((self.workspace, link, tid(1)), (link, self.workspace, tid(2))):
+            holder = 'first-' + task
+            self.state(self.bind(holder, task, workspace=first), 0, 'bound')
+            self.assertEqual(self.bind('second-' + task, task, workspace=second)[:2],
+                             (5, {'error': 'conflict', 'holder': holder}))
+
+    def test_an_expired_claim_never_blocks(self):
+        self.state(self.bind('exec-1', tid(1), ttl=60), 0, 'bound')
+        self.rewrite('exec-1', bound_at='2020-01-01T00:00:00Z', expires_at='2020-01-01T00:01:00Z')
+        self.state(self.bind('exec-2', tid(1)), 0, 'bound')
+        self.state(self.resolve('exec-1'), 3, 'stale', 'expired')
+
     def test_brief_changed(self):
         self.state(self.bind('exec-1', tid(1)), 0, 'bound')
         self.state(self.bind('exec-2', tid(2)), 0, 'bound')

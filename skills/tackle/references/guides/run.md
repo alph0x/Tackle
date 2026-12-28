@@ -441,6 +441,36 @@ Match the observed patch author to the assigned writer and the returned revision
 
 An explicitly authorized Codex app-server route can perform this handoff in an existing isolated environment; see [Codex RUN](codex-run.md).
 
+<a id="claim-and-close"></a>
+## Claim and close
+
+Run these from `<root>`, the folder that holds `docs/plans`, with absolute paths. They need [script consent](../../scripts/README.md#consent).
+
+```sh
+python3 -I <skill>/scripts/binding.py bind --checkout <root> --session <claim-id> --workspace <root>/docs/plans/<slug> --task <task> --role executor --ttl-seconds 86400
+python3 -I <skill>/scripts/closure_check.py --task <task> <slug>
+python3 -I <skill>/scripts/binding.py release --checkout <root> --session <claim-id>
+```
+
+**Claim.** `<claim-id>` is new and unique for each claim, such as a random UUID; never the Run ID, which repeats. The coordinator claims, and notes the id in its start row's `Source`. Every claim uses the role `executor`, so two sessions collide. The claim lasts one day: repeat the command with the same id before then to renew it. A resumed run takes the id from its start row. `bind` exits:
+
+- 0: claimed.
+- 5: another live session holds this plan's task. Do not claim it.
+- 6 with `task-closed` or `task-missing`: re-read the board.
+- 6 with any other error, or a failure to run: claim by hand and say so.
+- 2: the command is wrong; fix it.
+
+An expired claim never blocks. `release` exits 0; run it when the task closes or you stop working on it, including Blocked or Waiting on owner. A dispatched role works under its coordinator's claim and makes none.
+
+**Close.** First finish the report, with its receipt and brief hash; copy any obligation it leaves `Open` to the board and State snapshot; remove the task's scratch. Then run the check, before the board marks the task Complete. With a test results file, add `--results <results.json>` and `--changed <paths>`. It exits:
+
+- 0: ready. With the note `no-results`, confirm the test results in the task's records.
+- 1: refused. Each `refused` line names what is missing; the task stays open until it is fixed.
+- 2: the command or board is wrong; fix it.
+- Any failure to run, or exit 1 without a `refused` line: check by hand and say so.
+
+Without script consent, do both by hand and say so. To claim, read `<root>/.tackle/bindings/`: an unexpired record for this plan, task and role under another id, with the task open and its brief unchanged, holds the task. To close, confirm the report's receipt and brief hash, the test results, lint rows 14 and 17 and that no recorded scratch of the task remains.
+
 <a id="disk-footprint"></a>
 ## Disk footprint
 

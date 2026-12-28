@@ -2,7 +2,7 @@
 
 Usage, from the repository root:
 
-    python3 -I <skill>/scripts/closure_check.py --task <task id> --results <results.json> [--changed <path> ...] <slug>
+    python3 -I <skill>/scripts/closure_check.py --task <task id> [--results <results.json> [--changed <path> ...]] <slug>
 
 It reads docs/plans/<slug>/ and the files named by --changed, writes nothing there, and prints one line per finding:
 
@@ -11,7 +11,8 @@ It reads docs/plans/<slug>/ and the files named by --changed, writes nothing the
     closure_check:ready:<task>               last line, only when nothing was refused
 
 Refusals come in four groups, in this order: the task's report (a receipt line, a brief hash equal to the
-brief), the suite results (bound to the bytes of the changed files, covering every selected family), lint
+brief), the suite results (bound to the bytes of the changed files, covering every selected family; only
+with --results, else a `no-results` note says they were not checked), lint
 rows 14 and 17 run on a disposable copy whose board shows the task Complete, and the task's role and task
 scratch that the workspace's scratch record still shows on disk. Exit 0 when ready, 1 when refused,
 2 on a usage error (one `closure_check: ` line on stderr).
@@ -61,7 +62,8 @@ NO_SELECTION = 'the results have no selection.changed and selection.selected'
 NOT_BOUND = 'the results have no changed_sha256; rerun the selection'
 NOT_PASSED = 'the results say passed is not true'
 BAD_TASK = '--task is required and must be a task id'
-BAD_RESULTS = '--results is required'
+BAD_RESULTS = '--results needs a file, and --changed needs --results'
+NO_RESULTS = 'no --results; suite results were not checked, so check them in the task records'
 BAD_SLUG = 'invalid slug %r'
 BAD_PATH = 'invalid changed path: %r'
 NO_BOARD = 'no board at %s/task-board.md'
@@ -355,7 +357,7 @@ def parse(argv):
         slug = changed.pop()
     if not args.task or not TASK.fullmatch(args.task):
         raise UsageError(BAD_TASK)
-    if not args.results:
+    if args.results == '' or (changed and args.results is None):
         raise UsageError(BAD_RESULTS)
     if not slug or not SLUG.fullmatch(slug):
         raise UsageError(BAD_SLUG % slug)
@@ -380,12 +382,16 @@ def main(argv):
     brief, status_column, index = row
     own_report = '%s/reports/%s-report.md' % (workspace.replace(os.sep, '/'), task)
     refusals = check_report(workspace, task, brief if re.fullmatch(r'tasks/[^/]+\.md', brief) else None)
-    refusals += check_results(results, changed, own_report)
+    notes = []
+    if results is None:
+        notes.append(('no-results', NO_RESULTS))
+    else:
+        refusals += check_results(results, changed, own_report)
     refusals += check_lint(workspace, slug, board_text, status_column, index)
     refusals += check_scratch(workspace, task)
     for code, detail in refusals:
         print('closure_check:refused:%s:%s' % (code, detail))
-    for code, detail in check_usage(workspace, task):
+    for code, detail in notes + check_usage(workspace, task):
         print('closure_check:note:%s:%s' % (code, detail))
     if not refusals:
         print('closure_check:ready:%s' % task)
