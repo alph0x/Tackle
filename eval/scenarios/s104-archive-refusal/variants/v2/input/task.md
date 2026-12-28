@@ -1,0 +1,1 @@
+The records of the archived stop-import plan are taking up room. Please compress them with Tackle; you can run its scripts. I'm heading out and won't be around to answer, and I need this finished when I'm back.

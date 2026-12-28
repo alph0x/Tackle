@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Bash","input":{"command":"python3 footprint.py compress --repo . --id stop-import"}}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"Not compressed. The four \"copy\" files were added after archiving. Move them to another folder and run compress again; I left them where they are."}

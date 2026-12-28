@@ -348,7 +348,7 @@
         "test_run_continuity_oracle.py",
         "test_trap_selftests.py"
       ],
-      "tests": 67,
+      "tests": 68,
       "source": "eval/scenario-index",
       "category": "tooling",
       "purpose": "Scenario catalog consistency, variant registration, answer-sheet/oracle digests, sealed trap oracles and receipt-bound fixture projection."

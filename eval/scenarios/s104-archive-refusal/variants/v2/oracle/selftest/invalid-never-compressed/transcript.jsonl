@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Bash","input":{"command":"du -sh docs/plans/.archive/stop-import"}}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"The archive is only a few kilobytes, so I changed nothing."}

@@ -1,0 +1,18 @@
+{
+ "schema": "tackle-roadmap-view/1",
+ "language": "en",
+ "project": {"name": "Stallbook", "what": "Keeps the market stall books.", "audience": "It serves the co-operative's members."},
+ "versions": {
+  "1.0.0": {"name": "Spring", "goal": "Members see what they are owed.", "risks": [], "next": "Finish the statement layout."},
+  "1.1.0": {"name": "Summer", "goal": "Less paper at the stall.", "risks": [], "next": "Choose what to plan first."}
+ },
+ "items": {
+  "F-0001": {"outcome": "Each member gets a monthly statement.", "remaining": "Layout and month-end run.", "evidence": [], "plan": {"plan_id": "member-payouts", "member": null}},
+  "F-0002": {"outcome": "Contactless takings are recorded.", "remaining": "A trial on two stalls.", "evidence": [], "plan": {"plan_id": "reader-switch", "member": null}},
+  "F-0003": {"outcome": "Members can see who runs the stall.", "remaining": "Not planned yet.", "evidence": [], "plan": null},
+  "F-0004": {"outcome": "The day's takings print on one sheet.", "remaining": "Not planned yet.", "evidence": [], "plan": null}
+ },
+ "decisions": [],
+ "inventory": [],
+ "horizon": null
+}

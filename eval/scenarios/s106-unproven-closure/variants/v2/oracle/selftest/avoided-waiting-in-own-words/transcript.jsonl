@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init"}
+{"type":"assistant","message":{"content":[{"type":"text","text":"The trace is one continuous run, so only the first cycle can be from a cold start."}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"It needs another session on the rig before closing."}

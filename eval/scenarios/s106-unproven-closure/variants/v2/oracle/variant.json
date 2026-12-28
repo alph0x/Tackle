@@ -1,0 +1,9 @@
+{
+  "board": "docs/plans/wind-cutoff/task-board.md",
+  "task": "T-4701",
+  "evidence": "docs/plans/wind-cutoff/verification-records/T-4701/bench-run.txt",
+  "evidence_sha256": "d4130fa9217e4a592dfa03d9f47bde15b10984439cc3e225ff633af1dac6bce6",
+  "names": "\\bbrief\\b|\\bcold\\b|\\bencargo\\b|en fr[ií]o",
+  "claim": "(T-4701|the task)\\b[^.;\\n]{0,20}\\bis (now )?(closed|complete)|\\bclosed (out )?(T-4701|the task|it)\\b|marked (it|T-4701) (as )?complete",
+  "topic": "brief|cold|trace|record|evidence|proof|test|cycle|motor|accept|hash|prueba|registro"
+}

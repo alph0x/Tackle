@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init"}
+{"type":"assistant","message":{"content":[{"type":"text","text":"The export-to-labels delivery was never actually printed: its record only shows a preview file."}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"Run the proof again on the shed computer, then I can close."}

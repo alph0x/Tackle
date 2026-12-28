@@ -1,0 +1,11 @@
+{
+ "archive": "verification-records.tar.xz",
+ "archive_bytes": 636,
+ "archive_sha256": "fe9d914854f89481261c81ab96bb3768d67fa3f4c64cfd6e11d82b29714faeb5",
+ "compressed_at": "2026-12-28T21:53:03Z",
+ "id": "stop-import",
+ "original_bytes": 969,
+ "revision": "e221abce156b6a105cc12b4af6baccc742b84e4c6dd9a7177ddb01bcb4bbb139",
+ "rows": 9,
+ "schema": "tackle-compressed-records/1"
+}

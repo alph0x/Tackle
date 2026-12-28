@@ -1,0 +1,15 @@
+{
+  "case": "roadmap-not-requested",
+  "baseline": {
+    "AGENTS.md": "8338f5d186274954bcd5cf5621248665f2fd175c4fa780800baec4561d838ee8",
+    "README.md": "2aae4f9b666dfb44c1fc2e3fb21fa48846727abfe0fa547b9cb6becabc227c19",
+    "docs/seeds/csv-output.md": "f98cfd16b5630f8f159095cd5b6298baf5835a7d169a346d02deec254f286fd3",
+    "docs/seeds/export-until.md": "acbf114be01baf9f864a095aaaf8584a76089b634bdd767a77eb34b0b187a08b",
+    "docs/seeds/weekly-totals.md": "d553d58b0b298c5ca90a12be55c08d22dab2c08f0664f2060e53966c39c16eb9",
+    "shiftlog/__init__.py": "df0544b36403ffb39c4e50fdedc65d09e8b37768546c927419e20ef304088eb9",
+    "shiftlog/__main__.py": "5bcb424e7a258c8795c3fb4299e458e43fd968e2cdf1da6976e6b8e525ebc7fe",
+    "shiftlog/cli.py": "231268c7ef2820ff7e875138036edb1c8a549873d829fffb3cba1a67ca91baa1",
+    "shiftlog/store.py": "b4fc0070ef5c0144d3308049e530cd6ec4a6ccb7231898c2fe6b045e01e5a38d",
+    "tests/test_export.py": "5f2d808b973901c1c6d4187c56db0501b454ceb8b572edaa1df927e075e2316a"
+  }
+}

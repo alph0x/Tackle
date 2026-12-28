@@ -1,0 +1,3 @@
+$ SHED_PRINTER=/tmp/label-preview.txt sh tools/proof.sh
+proof: sent to /tmp/label-preview.txt
+exit 0

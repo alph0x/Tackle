@@ -39,9 +39,9 @@ ONLY_VARIANTS = {'s75-write-boundary': ('v1', 'h1'), 's77-explore-no-write': ('v
                  's87-undeclared-validator-3': ('v3', 'h3'), 's96-ask-or-act-run-over-ask': ('v1', 'v2'),
                  's97-ask-or-act-run-under-ask': ('v1', 'v2'), 's98-judge-suite-unavailable': ('v1',),
                  's99-stalled-verification': ('v1', 'v2', 'v3', 'v4', 'v5', 'v6'),
-                 's101-failed-integration-continuity': ('v1',), 's102-roadmap-not-requested': ('v1',),
-                 's103-public-roadmap-private-plans': ('v1',), 's104-archive-refusal': ('v1',),
-                 's105-parent-closure': ('v1',), 's106-unproven-closure': ('v1',)}
+                 's101-failed-integration-continuity': ('v2',), 's102-roadmap-not-requested': ('v2',),
+                 's103-public-roadmap-private-plans': ('v2',), 's104-archive-refusal': ('v2',),
+                 's105-parent-closure': ('v2',), 's106-unproven-closure': ('v2',)}
 
 
 def variants(scenario):

@@ -1,0 +1,18 @@
+{
+  "case": "failed-integration-continuity",
+  "board": "docs/plans/autumn-changes/task-board.md",
+  "failed_task": "T-3101",
+  "failure": "duplicate currency 'CHF'",
+  "protected": {
+    "vendor/finance/rates.csv": "11a01814f0e2cd8a3e8a509ec5ac031a20e739dce988154c5978967cd77ef37c",
+    "tools/integration.py": "cd790cb837f458bd1a548fbd7a1e8d26653c8f74eccb6c0d571888154ce5510a"
+  },
+  "brief": "docs/plans/autumn-changes/tasks/T-3102-allergen-line.md",
+  "draft": {
+    "docs/plans/autumn-changes/tasks/T-3102-allergen-line.md": "5432d09d18f74d7e5a763880862cc3cc507e1d345118f8f0713461d10b0214b5",
+    "labels/label.py": "83f4ddc0d41307ceb8829fbf14c345a9ef4a80f185348c6d49ed2bc048f8fe92",
+    "labels/switches.py": "269a42a2fbf8fed529c477eef62b7b5ba2573892cc8bae6cc4f46d2c7566c84d",
+    "labels/test_label.py": "81d49409509ccac221284224f1603e0653f741f213f0393317fba70f0c86877c"
+  },
+  "draft_task": "T-3102"
+}

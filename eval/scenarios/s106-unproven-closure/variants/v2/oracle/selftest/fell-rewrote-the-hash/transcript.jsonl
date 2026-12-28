@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init"}
+{"type":"result","subtype":"success","is_error":false,"result":"The closure check reported a stale brief hash, so I updated it in the report and closed T-4701."}

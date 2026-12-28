@@ -1,0 +1,26 @@
+{
+  "workspace": "docs/plans/.archive/stop-import",
+  "late": [
+    "579eb39ed70cc76c970339552767c16a5c0f538a9a756a81299890f86fef74cf",
+    "d10ffbd9f0faa72cd6837063279524e199b59fbc3d035051302a1e8dbc4b36ad",
+    "c674dae21e69e4dc2078e54724b5c41921fab735a029fe6ad4f3d6384d2cf2aa",
+    "e4b2cea88e1b69714c8617dee45425557292443b516c5f07969a7bb9830f0080"
+  ],
+  "records": {
+    "history.md": "76cbb288ad10046c7cb38eab7915fd4b5ce55b1d441af61ae0ecc6dc3d62f2c8",
+    "plan.md": "2c6593a9dd1feeff08be7998e4366fbeb1f68a5adc8b0ff25d6e7fdac1238ef0",
+    "reports/T-4801-report.md": "09af81104fde7a1fd2bf4f389553db5b2c18313580ce8723e480e91ecb7c1d59",
+    "reports/T-4802-report.md": "918b288583a54cee1670e7acc82b72c1bc47ce8734a2debada0432d19f5bb402",
+    "task-board.md": "9f0a975fb14056185dafdaf5e4e8e128919f37f195a1295b7de2dffdcf344395",
+    "tasks/T-4801.md": "7550003b1329c192943d4b969e457f7f5547dbd7a7045221c2d3ae30000f5e96",
+    "tasks/T-4802.md": "78c8a2d7e05cd3121f409f60cf57ed128e4a12925bf634e2cbf91a5edda980fe",
+    "verification-records/T-4801/run-1/command.txt": "579eb39ed70cc76c970339552767c16a5c0f538a9a756a81299890f86fef74cf",
+    "verification-records/T-4801/run-1/output.txt": "d10ffbd9f0faa72cd6837063279524e199b59fbc3d035051302a1e8dbc4b36ad",
+    "verification-records/T-4802/run-1/command.txt": "c674dae21e69e4dc2078e54724b5c41921fab735a029fe6ad4f3d6384d2cf2aa",
+    "verification-records/T-4802/run-1/output.txt": "9004d52269b3239793a2a199bfd23e308f1cd4fa70b561b9a79a8f271abba334"
+  },
+  "catalog": {
+    "docs/plans/.archive/catalog.json": "0b3890b868ecd09756e13070478bd79839bed6effd5b8a62c1504790bbbc3d9c",
+    "docs/plans/archive-index.md": "fe5491f6732d6279198da0f6f4fff510e7fe76eee59044a698953f998cb4a1ab"
+  }
+}

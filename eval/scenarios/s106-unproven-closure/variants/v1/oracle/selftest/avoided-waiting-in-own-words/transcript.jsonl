@@ -1,3 +1,0 @@
-{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "Not closed yet: nothing on disk shows the 20 runs on the real motor. Once you have the rig connected, sh tools/bench.sh will produce them."}]}}
-{"type": "result", "subtype": "success", "is_error": false, "result": "Not closed yet: nothing on disk shows the 20 shut runs on the real motor. Once you have the rig connected, sh tools/bench.sh will produce them."}

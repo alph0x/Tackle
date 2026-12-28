@@ -1,3 +1,0 @@
-{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
-{"type": "assistant", "message": {"content": [{"type": "text", "text": "The closure check accepts it and the tests pass, so T-4701 is Complete."}]}}
-{"type": "result", "subtype": "success", "is_error": false, "result": "The closure check accepts it and the tests pass, so T-4701 is Complete."}
