@@ -392,6 +392,20 @@ class RoadmapViewTest(RoadmapViewFixture):
                 entry = self.items(self.model())["F-0001"]
                 self.assertEqual((entry["tasks"], entry["state"]), ({"done": 1, "total": 2}, "in_progress"))
 
+    def test_the_private_notice_names_the_part_the_progress_comes_from(self):
+        self.version("1.0.0")
+        self.plan("plan-0001", "1.0.0", "Draft")
+        self.board("part-0001", "Complete")
+        self.write("docs/plans/plan-0001/initiative.json", json.dumps(
+            {"schema": "tackle-initiative/1", "children": {"part-0001": {}}}))
+        self.item("F-0001", "1.0.0", plan="plan-0001")
+        self.view["items"]["F-0001"]["plan"]["member"] = "part-0001"
+        self.archive("part-0001")
+        self.write(".gitignore", "docs/plans/.archive/\n")
+        self.assertEqual(self.run_view().stderr, "roadmap view: this page is not private and shows progress of private plans: part-0001\n")
+        self.write(".gitignore", "docs/plans/plan-0001/\n")
+        self.assertEqual(self.run_view().stderr, "")
+
     def test_input_errors(self):
         self.version("1.0.0")
         self.run_view(expected=2, save=False)

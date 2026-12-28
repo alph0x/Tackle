@@ -1609,8 +1609,8 @@ def write_page(page, record):
 
 
 def private_plans(view):
-    """The plans the page takes progress from whose boards Git ignores."""
-    names = sorted({item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]})
+    """The plans or parts the page takes progress from whose boards Git ignores."""
+    names = sorted({item["plan"]["member"] or item["plan"]["plan_id"] for item in view["items"].values() if item["plan"]})
     boards = {str(plan_folder(name) / "task-board.md"): name for name in names}
     hidden = roadmap.ignored(list(boards)) if boards else ()
     return [name for board, name in boards.items() if board in hidden]
