@@ -170,7 +170,7 @@ At each task's acceptance, apply the [redundancy review](skills/tackle/reference
 
 At every task close, run `python3 -I -B maintaining/ci_mechanical.py --repo .`.
 Write records with `python3 -I skills/tackle/scripts/record.py --workspace PATH --spec RELATIVE_JSON`.
-A task that changes a Python function and its tests runs `python3 -I -B maintaining/mutation_check.py --repo . --base <task base>` in its acceptance. Its reviewer accepts only a complete run whose every mutant is killed or justified as equivalent. The check is not a release gate.
+A task that changes a Python function and its tests runs `python3 -I -B maintaining/mutation_check.py --repo . --base <task base> --scope lines` in its acceptance. Its reviewer accepts only a complete run whose every mutant is killed or justified as equivalent. The check is not a release gate. That scope mutates changed statements, neighbours of deleted, added or moved ones, and whole new functions. Run the full mode, `--scope functions`, as a periodic review of older code. It never blocks a delivery.
 
 ## Release procedure
 

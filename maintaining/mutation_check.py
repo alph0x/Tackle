@@ -7,6 +7,15 @@ A mutant is killed, survived, justified, timed out or errored. A capped, sampled
 stage-2-blind run is reported incomplete, never green.
 The standard library only. Held-out directories are never opened.
 
+--scope functions, the default, runs every mutant of a changed function. --scope lines compares the statements of a
+function with those of its base version, in order, and runs a mutant only when its innermost statement changed. A
+block counts by its header; each case and except has its own. A statement changes with its content, or when
+another block or branch holds it; comments, format and docstrings do not count. Where statements are deleted, added
+or moved, the nearest statement before and after also run. An edit in place takes no neighbour: statements replaced
+one for one by others of the same type and branch, none of them found in another changed place. A new function
+runs whole. Identifiers, digests, verdicts and journals are the same in both scopes, and the report adds a scope
+line with the selected and total counts.
+
 Stage 1 selects the test modules that name the changed file by stem. When another tracked file has the same name
 and other bytes, a module must also hold the path, the first directory name that no such file shares, an import
 of the file or a from-import of its package; byte-identical copies never narrow each other.
@@ -52,6 +61,7 @@ import argparse
 import ast
 import collections
 import copy
+import difflib
 import hashlib
 import importlib.util
 import io
@@ -115,8 +125,14 @@ GUARD = (
     '    os.kill(os.getpid(), -code)\n'
     'sys.exit(code)\n')
 
-Site = collections.namedtuple('Site', 'key operator line start end replacement')
-Mutant = collections.namedtuple('Mutant', 'id source path qualname operator line digest start end replacement')
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+DOCUMENTED = (ast.ClassDef,) + FUNCTIONS
+UNITS = (ast.stmt, ast.excepthandler, getattr(ast, 'match_case', ()))
+BODIES = ('body', 'orelse', 'finalbody', 'handlers', 'cases')
+
+Site = collections.namedtuple('Site', 'key operator line start end replacement unit')
+Mutant = collections.namedtuple('Mutant', 'id source path qualname operator line digest start end replacement unit',
+                                defaults=(None,))
 Outcome = collections.namedtuple('Outcome', 'status stage by')
 Child = collections.namedtuple('Child', 'kind first_failure')
 
@@ -224,6 +240,7 @@ class SiteCollector:
         self.sites = []
         self.counter = 0
         self.docstrings = set()
+        self.unit = None
 
     def collect(self):
         self.mark_docstring(self.root.body)
@@ -239,6 +256,9 @@ class SiteCollector:
     def visit(self, node):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.JoinedStr)):
             return
+        outer = self.unit
+        if isinstance(node, UNITS):
+            self.unit = node
         if isinstance(node, ast.ClassDef):
             self.mark_docstring(node.body)
         handler = getattr(self, 'site_' + type(node).__name__, None)
@@ -253,6 +273,7 @@ class SiteCollector:
             children = list(ast.iter_child_nodes(node))
         for child in children:
             self.visit(child)
+        self.unit = outer
 
     def add(self, operator, node, text, statement=False, order=0):
         start = self.source.offset(node.lineno, node.col_offset)
@@ -261,7 +282,7 @@ class SiteCollector:
             return
         self.counter += 1
         key = (node.lineno, node.col_offset, order, self.counter)
-        self.sites.append(Site(key, operator, node.lineno, start, end, text.encode('utf-8')))
+        self.sites.append(Site(key, operator, node.lineno, start, end, text.encode('utf-8'), self.unit))
 
     def site_Return(self, node):
         value = node.value
@@ -355,8 +376,82 @@ def build_mutants(source, changes):
             counts[site.operator] += 1
             name = '%s::%s::%s::%d' % (change.path, change.qualname, site.operator, counts[site.operator])
             found.append(Mutant(name, source, change.path, change.qualname, site.operator, site.line, digest,
-                                site.start, site.end, site.replacement))
+                                site.start, site.end, site.replacement, site.unit))
     return found
+
+
+def units(function):
+    """Return [(fingerprint, node, parent)] of the statements and headers of one function, in document order.
+
+    A fingerprint is the chain of block types and branches that hold the node, its type and its content without
+    their statement lists. The parent is the position of the holding unit, or None for the function itself.
+    A nested function is one unit, and a docstring is none."""
+    found = []
+
+    def walk(node, chain, parent):
+        for name, value in ast.iter_fields(node):
+            if name not in BODIES:
+                continue
+            if name == 'body' and isinstance(node, DOCUMENTED) and ast.get_docstring(node) is not None:
+                value = value[1:]
+            link = chain + ((type(node), name),)
+            for child in value:
+                header = type(child)(**{key: [] if key in BODIES else item for key, item in ast.iter_fields(child)})
+                found.append(((link, type(child), ast.dump(header)), child, parent))
+                if not isinstance(child, FUNCTIONS):
+                    walk(child, link, len(found) - 1)
+
+    walk(function, (), None)
+    return found
+
+
+def nearest(found, positions):
+    """Return the first of the positions whose unit is no nested function, or None."""
+    return next((at for at in positions if not isinstance(found[at][1], FUNCTIONS)), None)
+
+
+def changed_units(before, after):
+    """Return the nodes of function after that differ from before; before is None for a new function."""
+    old, new = units(before) if before else [], units(after)
+    old_keys, new_keys = [key for key, _, _ in old], [key for key, _, _ in new]
+    opcodes = difflib.SequenceMatcher(None, old_keys, new_keys, autojunk=False).get_opcodes()
+    changed = [opcode for opcode in opcodes if opcode[0] != 'equal']
+    # content without the branch, so that a swap between branches is seen as a move
+    gone = {key[2] for _, i1, i2, _, _ in changed for key in old_keys[i1:i2]}
+    came = {key[2] for _, _, _, j1, j2 in changed for key in new_keys[j1:j2]}
+    partner, chosen, moved = {None: None}, set(), []
+    for tag, i1, i2, j1, j2 in opcodes:
+        if tag != 'equal':
+            was, now = old_keys[i1:i2], new_keys[j1:j2]
+            in_place = ([key[:2] for key in was] == [key[:2] for key in now]
+                        and came.isdisjoint(key[2] for key in was) and gone.isdisjoint(key[2] for key in now))
+            if not in_place:
+                moved.append((j1, j2))
+                continue
+            chosen.update(range(j1, j2))
+        partner.update(zip(range(j1, j2), range(i1, i2)))
+    # a unit that another block holds now has moved, although the sequences match it
+    shifted = set()
+    for j, (_, _, parent) in enumerate(new):
+        # parents come first, so a move reaches every descendant
+        if j in partner and (parent in shifted or parent not in partner or partner[parent] != old[partner[j]][2]):
+            shifted.add(j)
+    moved.extend((j, j + 1) for j in shifted)
+    for start, end in moved:
+        chosen.update(range(start, end))
+        chosen.update((nearest(new, range(start - 1, -1, -1)), nearest(new, range(end, len(new)))))
+    return [new[j][1] for j in chosen if j is not None]
+
+
+def line_scope(repo, commit, groups, sources, mutants):
+    """Return the mutants of the statements that differ from the base at commit."""
+    chosen = set()
+    for path, source in sources.items():
+        before = helper.base_functions(repo, commit, path) or {}
+        after = dict(helper.iter_functions(source.tree))
+        for change in groups[path]:
+            chosen.update(map(id, changed_units(before.get(change.qualname), after[change.qualname])))
+    return [item for item in mutants if id(item.unit) in chosen]
 
 
 def neutral(data):
@@ -1380,6 +1475,7 @@ def parser():
     result.add_argument('--repo', required=True)
     result.add_argument('--base', required=True)
     result.add_argument('--justifications')
+    result.add_argument('--scope', choices=('functions', 'lines'))
     result.add_argument('--timeout', type=positive_number, default=120)
     result.add_argument('--stage2-timeout', type=positive_number, default=STAGE2_TIMEOUT)
     result.add_argument('--workers', type=positive_integer, default=1)
@@ -1522,6 +1618,10 @@ def plan_and_run(args, registry, workers, logs, started):
                 mutants.extend(found)
     mutants.sort(key=lambda item: item.id)
     everything = {item.id: item for item in mutants}
+    scope_note = []
+    if args.scope == 'lines':
+        mutants = line_scope(repo, commit, groups, sources, mutants)
+        scope_note = ['scope lines selected=%d of=%d' % (len(mutants), len(everything))]
     reasons = []
     if args.max_mutants:
         mutants = mutants[:args.max_mutants]
@@ -1560,7 +1660,7 @@ def plan_and_run(args, registry, workers, logs, started):
     result = report(args, repo, commit, workers, reserved, skipped, context, mutants, results,
                     everything, justifications, reasons)
     note_phase(timing, 'total', started)
-    return with_notes(result, report_notes(context, context.watch))
+    return with_notes(result, scope_note + report_notes(context, context.watch))
 
 
 def report(args, repo, commit, workers, reserved, skipped, context, mutants, results, everything,

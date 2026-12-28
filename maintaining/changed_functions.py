@@ -157,8 +157,8 @@ def _name_status(repo, commit):
     return result
 
 
-def _base_digests(repo, commit, path):
-    """Return {qualname: digest} of the base version of path, or None when absent or unparsed."""
+def _functions_at(repo, commit, path):
+    """Return {qualname: node} of path at commit, or None when absent, reserved or unparsed."""
     if is_reserved(path):
         return None
     try:
@@ -168,7 +168,18 @@ def _base_digests(repo, commit, path):
     tree, _ = parse_source(data)
     if tree is None:
         return None
-    return {name: function_digest(node) for name, node in iter_functions(tree)}
+    return dict(iter_functions(tree))
+
+
+def base_functions(repo, commit, path):
+    """Return the functions of the base version of a changed file, read at its old path when it was renamed."""
+    return _functions_at(repo, commit, _name_status(repo, commit)[path][1] or path)
+
+
+def _base_digests(repo, commit, path):
+    """Return {qualname: digest} of path at commit, or None when it has no functions to read."""
+    nodes = _functions_at(repo, commit, path)
+    return None if nodes is None else {name: function_digest(node) for name, node in nodes.items()}
 
 
 def changed_functions(repo, base):
