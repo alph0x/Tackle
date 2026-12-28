@@ -216,6 +216,30 @@ class UndrawnAgreementTests(unittest.TestCase):
                                          'Agreement with a part that has no board, from T-0005 (api) to “Second step” (siblings). api: no board to show.', **options)
         self.assertEqual(self.drawing(after)[0].count('aria-label="api'), 1)
 
+    def test_a_wait_of_the_row_on_another_task_of_that_part_does_not_hide_the_agreement(self):
+        agents = AGENTS_HEAD + ('## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
+                                '| api | docs/plans/bare | api split |\n')
+        page = self.page([('bare:T-0005', 'alpha:T-0002')], agents=agents, second_deps='T-0001, T-0009 [api]')
+        needed = cards(page)['T-0002']['needed']
+        self.assertIn(('T-0009', None), needed)
+        self.assertIn(('T-0005', None), needed)
+
+    def test_a_sibling_row_named_like_a_part_keeps_its_box_beside_the_agreement(self):
+        # The part beta calls another plan by the name of the part bare.
+        declared = AGENTS_HEAD + ('## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n'
+                                  '| bare | docs/plans/delta | another plan |\n')
+        options = dict(part_files={'AGENTS.md': declared, '../delta/task-board.md': BETA_BOARD},
+                       beta=BETA_BOARD.replace('| none | In progress |', '| T-0007 [bare] | In progress |'))
+        # Crossed agreements make the page detail every task.
+        crossed = [('beta:T-0007', 'alpha:T-0001'), ('alpha:T-0002', 'beta:T-0009')]
+        before, after = self.page(crossed, **options), self.page(crossed + [('bare:T-0007', 'beta:T-0007')], **options)
+        self.assertIn('aria-label="Ship the client · bare · In progress"', self.drawing(before)[0])
+        self.assertEqual(self.drawing(after), self.drawing(before))
+
+    def test_a_task_title_is_named_without_its_backticks(self):
+        page = self.page([('beta:T-0007', 'bare:T-0005')], beta=BETA_BOARD.replace('Ship the client', 'Ship the `client`'))
+        self.assertIn(' from “Ship the client” (beta) to ', self.notes(page)[0])
+
     def test_an_end_that_a_readable_board_does_not_have_is_refused_beside_a_missing_board(self):
         for contract in (('alpha:T-0099', 'bare:T-0001'), ('bare:T-0001', 'beta:T-0099')):
             with self.subTest(contract=contract), tempfile.TemporaryDirectory() as tmp:

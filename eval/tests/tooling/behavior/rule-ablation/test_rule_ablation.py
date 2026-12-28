@@ -112,7 +112,7 @@ class CopyTest(unittest.TestCase):
 
 class RefusalTest(unittest.TestCase):
     def refused(self, edit):
-        item = spec('R-RUN-62')['substitutions'][-1]
+        item = max(spec('R-RUN-62')['substitutions'], key=lambda entry: len(entry['find']))
         with tempfile.TemporaryDirectory() as directory:
             install, out = Path(directory) / 'install', Path(directory) / 'out'
             shutil.copytree(INSTALL, install, ignore=shutil.ignore_patterns('__pycache__'))
@@ -121,6 +121,7 @@ class RefusalTest(unittest.TestCase):
             result = ablate(install, 'R-RUN-62', out)
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn(item['file'], result.stderr)
+            self.assertIn(repr(item['find']), result.stderr)
             self.assertFalse(out.exists())
 
     def test_missing_sentence_is_refused(self):
@@ -128,6 +129,31 @@ class RefusalTest(unittest.TestCase):
 
     def test_repeated_sentence_is_refused(self):
         self.refused(lambda text, find: text + '\n' + find)
+
+
+class CommandTest(unittest.TestCase):
+    def test_a_missing_option_is_a_usage_error(self):
+        result = subprocess.run([sys.executable, '-I', '-B', str(ABLATION / 'ablate.py'), '--install', str(INSTALL),
+                                 '--rule', 'R-RUN-62'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('required: --out', result.stderr)
+
+    def test_missing_parent_folders_of_the_copy_are_made(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / 'runs' / 'copy'
+            result = ablate(INSTALL, 'R-RUN-62', out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((out / 'SKILL.md').is_file())
+
+    def test_bytecode_caches_are_not_copied(self):
+        with tempfile.TemporaryDirectory() as directory:
+            install, out = Path(directory) / 'install', Path(directory) / 'out'
+            shutil.copytree(INSTALL, install)
+            (install / 'scripts' / '__pycache__').mkdir(exist_ok=True)
+            (install / 'scripts' / '__pycache__' / 'stale.pyc').write_bytes(b'stale')
+            result = ablate(install, 'R-RUN-62', out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list(out.rglob('__pycache__')), [])
 
 
 if __name__ == '__main__':

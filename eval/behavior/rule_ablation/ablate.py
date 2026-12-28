@@ -17,7 +17,7 @@ def rewritten(install, substitutions):
         if name not in texts:
             texts[name] = (install / name).read_bytes().decode('utf-8')
         if texts[name].count(find) != 1:
-            raise SystemExit('ablate: %s: expected once, found %d: %r' % (name, texts[name].count(find), find[:80]))
+            raise SystemExit('ablate: %s: expected once, found %d: %r' % (name, texts[name].count(find), find))
         texts[name] = texts[name].replace(find, item['replace'])
     return texts
 
