@@ -12,9 +12,9 @@ the named adapter module in this process, replays every *.json fixture of the di
 prints {"schema": "tackle-hook-kit/1", "adapter", "fixtures", "findings", "passed"}; exit 0 when there
 is no finding, 1 otherwise. Usage errors and unreadable or non-JSON input exit 2. The script starts no
 child process, opens no network connection and writes no file. The kit installs its guard before it
-imports the adapter, so an effect at import is a finding too. Any SQLite connection counts as a write. The guard finds mistakes in an adapter; it
-does not confine hostile code, so run the kit only on an adapter you trust. Standard library only,
-Python 3.10+.
+imports the adapter, so an effect at import is a finding too. Any SQLite connection counts as a write.
+The guard finds mistakes in an adapter; it does not confine hostile code, so run the kit only on an
+adapter you trust. Standard library only, Python 3.10+.
 
 Envelope tackle-hook-event/1: one JSON object whose keys are exactly FIELDS, all required (a value
 may be null where stated). harness: the adapter that parsed the payload. sender: the harness that
@@ -107,7 +107,8 @@ SCHEMA = re.compile(r'(tackle-[a-z-]+)/([0-9]+)')
 REASON = 'tackle contract kit refusal'
 SPAWN = ('subprocess.Popen', 'os.system', 'os.exec', 'os.spawn', 'os.posix_spawn', 'os.fork', 'os.forkpty',
          'pty.spawn', 'socket.connect', 'socket.bind', 'socket.send', 'socket.getaddrinfo', 'socket.gethostby',
-         'socket.getnameinfo', 'sqlite3.connect', 'os.remove', 'os.rename', 'os.rmdir', 'os.mkdir', 'os.chmod', 'os.symlink', 'os.link', 'os.truncate', 'os.utime', 'shutil.')
+         'socket.getnameinfo', 'sqlite3.connect', 'os.remove', 'os.rename', 'os.rmdir', 'os.mkdir', 'os.chmod',
+         'os.symlink', 'os.link', 'os.truncate', 'os.utime', 'shutil.')
 WRITES = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 GUARD = {'mode': None, 'seen': []}
 HOOKED = []
