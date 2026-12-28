@@ -512,7 +512,13 @@ class ContractKitTests(KitCase):
         head = "CONTRACT = "
         for effect, event in (('open(%r, "w").close()' % marker, 'open'), ('os.system("touch %s")' % marker, 'os.system'),
                               ('os.mkdir(%r)' % marker, 'os.mkdir'),
-                              ('import socket; socket.create_connection(("127.0.0.1", 9))', 'socket.connect'),
+                              ('import socket; socket.socket().connect(("127.0.0.1", 9))', 'socket.connect'),
+                              ('import socket; socket.socket().bind(("127.0.0.1", 0))', 'socket.bind'),
+                              ('import socket; socket.socket(type=socket.SOCK_DGRAM).sendto(b"x", ("127.0.0.1", 9))', 'socket.sendto'),
+                              ('import socket; socket.socket(type=socket.SOCK_DGRAM).sendmsg([b"x"], [], 0, ("127.0.0.1", 9))', 'socket.sendmsg'),
+                              ('import socket; socket.getaddrinfo("localhost", 9)', 'socket.getaddrinfo'),
+                              ('import socket; socket.gethostbyname("localhost")', 'socket.gethostbyname'),
+                              ('import sqlite3; sqlite3.connect(%r)' % marker, 'sqlite3.connect'),
                               ('import subprocess; subprocess.Popen(["touch", %r])' % marker, 'subprocess.Popen')):
             for source in (effect, 'try:\n    %s\nexcept Exception:\n    pass' % effect):
                 with self.subTest(source=source):
@@ -521,6 +527,19 @@ class ContractKitTests(KitCase):
                                               'findings': ['forbidden-effect: import: ' + event]})
                     self.assertFalse(os.path.exists(marker))
         self.assertEqual(self.variant((head, 'open(os.devnull).close()\n' + head))['findings'], [])
+
+    def test_an_adapter_that_exits_while_loading_or_running_is_reported(self):
+        head = "CONTRACT = "
+        marker = os.path.join(self.tmp.name, 'written')
+        quiet = 'try:\n    open(%r, "w")\nexcept Exception:\n    pass\n' % marker
+        for source, finding in (('raise SystemExit(0)\n', 'adapter-error: import: SystemExit'),
+                                (quiet + 'raise SystemExit(0)\n', 'forbidden-effect: import: open')):
+            with self.subTest(source=source):
+                self.assertEqual(self.variant((head, source + head))['findings'], [finding])
+        report = self.variant(("def detect(home, project):\n", "def detect(home, project):\n    raise SystemExit(0)\n"))
+        self.assertEqual(report['findings'], ['adapter-error: detect: SystemExit'])
+        with self.assertRaises(KeyboardInterrupt):
+            self.variant((head, 'raise KeyboardInterrupt\n' + head))
 
     def test_loading_an_adapter_leaves_no_bytecode_behind(self):
         folder = os.path.join(self.tmp.name, 'fresh')

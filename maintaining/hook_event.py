@@ -106,8 +106,8 @@ HEX = re.compile(r'[0-9a-f]{64}')
 SCHEMA = re.compile(r'(tackle-[a-z-]+)/([0-9]+)')
 REASON = 'tackle contract kit refusal'
 SPAWN = ('subprocess.Popen', 'os.system', 'os.exec', 'os.spawn', 'os.posix_spawn', 'os.fork', 'os.forkpty',
-         'pty.spawn', 'socket.connect', 'socket.bind', 'os.remove', 'os.rename', 'os.rmdir', 'os.mkdir', 'os.chmod',
-         'os.symlink', 'os.link', 'os.truncate', 'os.utime', 'shutil.')
+         'pty.spawn', 'socket.connect', 'socket.bind', 'socket.send', 'socket.get', 'sqlite3.connect', 'os.remove',
+         'os.rename', 'os.rmdir', 'os.mkdir', 'os.chmod', 'os.symlink', 'os.link', 'os.truncate', 'os.utime', 'shutil.')
 WRITES = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 GUARD = {'mode': None, 'seen': []}
 HOOKED = []
@@ -402,7 +402,7 @@ def guarded(mode, where, findings, call, *args):
     GUARD['mode'], GUARD['seen'] = mode, []
     try:
         result = call(*args)
-    except Exception as error:
+    except (Exception, SystemExit) as error:
         result, failure = None, type(error).__name__
     else:
         failure = None
