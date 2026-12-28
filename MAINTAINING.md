@@ -175,7 +175,7 @@ A task that changes a Python function and its tests runs `python3 -I -B maintain
 ## Release procedure
 
 Use the standing tools under `maintaining/release/`, driven by a per-release `tackle-release/1` configuration kept in the release workspace.
-Rehearse the release on a disposable clone.
+Rehearse the release on a disposable clone. Before every full registry run, run `python3 -I -B maintaining/quick_checks.py --repo . --base <base> --workspace <plan workspace>` on the exact commit that run will check, and fix each failure first; it replaces no registry run and no gate.
 During PLAN, rehearse every standing phase of `maintaining/release/steps.py`, `candidate-rows` and the sweep included, on a disposable main copy that carries copies of the real `docs/plans` and `docs/seeds` trees and on a separate disposable candidate clone, and record each incompatibility before any brief locks.
 Pin every brief citation of a line the release changes to the base revision, as `path@<rev>:NN`.
 Before the parts, bring the README's installable-file count and scripts inventory up to date with the candidate's tracked `skills/tackle/` tree in a separate title-only commit; the `readme` part then changes the version tokens and refuses a README whose count or scripts table differs from that tree, leaving HEAD and index unchanged.

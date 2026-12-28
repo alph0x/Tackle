@@ -607,6 +607,14 @@
       "purpose": "Mechanical workflow block execution and failure attribution on synthetic repositories."
     },
     {
+      "path": "eval/tests/tooling/maintaining/quick-checks",
+      "files": ["test_quick_checks.py"],
+      "tests": 17,
+      "source": "maintaining/quick_checks.py",
+      "category": "tooling",
+      "purpose": "Quick checks of a clean commit on synthetic repositories: every check runs and failures show, refusals to start, no repository effects, the declared commands and the parallel registry runs of the workflow."
+    },
+    {
       "path": "eval/tests/product/run/record-tool",
       "files": [
         "test_record_tool.py"

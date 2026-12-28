@@ -32,10 +32,10 @@ agent quality or cost savings.
 Run from the repository root. Each output directory must be new.
 
 ```sh
-# Default: every registered family. This is also the unchanged CI command.
+# Default: every registered family, one at a time.
 python3 eval/run_suites.py --output /tmp/tackle-full-results
 
-# Run up to three families at once; results and order are the same, and serial families still run alone.
+# The CI command: up to three families at once; results and order are the same, and serial families still run alone.
 python3 eval/run_suites.py --jobs 3 --output /tmp/tackle-full-results-jobs
 
 # Explain affected families; no tests execute.
@@ -114,6 +114,9 @@ integrated tree; rerun an affected check after its inputs change. Integration an
 release phases always select every family. Release also retains all existing
 requirements in [MAINTAINING.md](../MAINTAINING.md); selection adds no exemptions.
 CI remains full on push and pull request.
+
+Before a full run, `maintaining/quick_checks.py` checks the clean commit with the checks that take seconds;
+[MAINTAINING.md](../MAINTAINING.md) gives the command. It does not replace the full registry.
 
 ## Maintaining coverage
 

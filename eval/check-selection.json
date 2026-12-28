@@ -44,6 +44,7 @@
     "eval/tests/tooling/effects",
     "eval/tests/tooling/behavior/review-convergence",
     "eval/tests/tooling/maintaining/ci-mechanical",
+    "eval/tests/tooling/maintaining/quick-checks",
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
     "eval/tests/product/run/disk-footprint",
@@ -1147,6 +1148,12 @@
       ],
       "exclude": [],
       "reason": "Mechanical workflow block execution and failure attribution on synthetic repositories."
+    },
+    {
+      "patterns": ["maintaining/quick_checks.py", "eval/tests/tooling/maintaining/quick-checks/**", ".github/workflows/ci.yml"],
+      "families": ["eval/tests/tooling/maintaining/quick-checks"],
+      "exclude": [],
+      "reason": "The quick checks command and the workflow's registry commands that its family reads."
     },
     {
       "patterns": [

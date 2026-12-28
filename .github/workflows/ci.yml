@@ -40,7 +40,7 @@ jobs:
           for a in gawk mawk original-awk busybox; do command -v "$a" >/dev/null || { echo "missing awk: $a"; exit 1; }; done
           busybox awk 'BEGIN { exit 0 }' || { echo "busybox has no awk applet"; exit 1; }
       - name: Run every registered deterministic suite with strict discovery (verifies fixtures and harnesses, not agent behavior)
-        run: python3 eval/run_suites.py --output "$RUNNER_TEMP/tackle-suite-results"
+        run: python3 eval/run_suites.py --jobs 3 --output "$RUNNER_TEMP/tackle-suite-results"
       - name: Check evidence-record currency (verifies records and claims, not agent behavior)
         run: python3 eval/records/check_currency.py --repo .
       - name: Run the change gate, structural-only (no release cohort to cite from CI)
@@ -75,7 +75,7 @@ jobs:
         run: |
           set -eu
           python3 -c 'import sys; assert sys.version_info[:2] == (3, 10), sys.version'
-          python3 eval/run_suites.py --output "$RUNNER_TEMP/tackle-suite-results-floor"
+          python3 eval/run_suites.py --jobs 3 --output "$RUNNER_TEMP/tackle-suite-results-floor"
       - name: Preserve deterministic outcomes and raw command streams
         if: always()
         uses: actions/upload-artifact@v7
