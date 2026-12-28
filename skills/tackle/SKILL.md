@@ -5,7 +5,7 @@ description: "Use for durable planning and explicit task execution of multi-sess
 
 # Tackle
 
-**Tackle 10.10.0** is a model-agnostic planning and execution method. Install: `SKILL.md`, `references/` and `scripts/` (Markdown guides plus standard-library Python).
+**Tackle 10.10.1** is a model-agnostic planning and execution method. Install: `SKILL.md`, `references/` and `scripts/` (Markdown guides plus standard-library Python).
 
 ## Public surface
 
