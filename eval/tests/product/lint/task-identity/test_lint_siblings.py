@@ -1,5 +1,9 @@
 from pathlib import Path
+import os
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +20,25 @@ HEAD = "| Task | What | Brief | Depends on | Status | Verification |\n|---|---|-
 SECTION = ("## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n"
            "| beta | docs/plans/beta | shares the release |\n")
 BOARD = "Schema: tackle-workspace/5\n\n"
+AWKS = {}
+MARKS = {}
+
+
+def setUpModule():
+    temporary = tempfile.TemporaryDirectory(prefix="tackle-awk-variants-")
+    unittest.addModuleCleanup(temporary.cleanup)
+    for name, command in (("system", ["awk"]), ("gawk", ["gawk"]), ("mawk", ["mawk"]),
+                          ("original-awk", ["original-awk"]), ("busybox", ["busybox", "awk"])):
+        path = shutil.which(command[0])
+        if not path or subprocess.run([path, *command[1:], "BEGIN{}"], capture_output=True).returncode:
+            continue
+        wrapper = Path(temporary.name) / name / "awk"
+        wrapper.parent.mkdir()
+        MARKS[name] = wrapper.parent / "ran"
+        wrapper.write_text('#!/bin/sh\n: > %s\nexec %s "$@"\n' % (
+            shlex.quote(str(MARKS[name])), " ".join(map(shlex.quote, [path, *command[1:]]))))
+        wrapper.chmod(0o755)
+        AWKS[name] = str(wrapper.parent) + os.pathsep + os.environ["PATH"]
 
 
 def undeclared(owner, ref, slug="beta"):
@@ -61,10 +84,41 @@ class LintSiblingWorkspaceTests(unittest.TestCase):
     def beta_board(self, ids=("T-0007",), schema=BOARD.strip()):
         self.board_at(self.beta, ids, schema)
 
+    def row_two(self):
+        """(code, stdout, stderr) of row 2, the same under every installed AWK."""
+        results = {}
+        for name, path in AWKS.items():
+            result = run_lint_row(self.root, 2, slug="alpha", source=SOURCE, script=True,
+                                  env=dict(os.environ, PATH=path))
+            results[name] = (result.returncode, result.stdout, result.stderr)
+        for name, found in results.items():
+            with self.subTest(awk=name):
+                self.assertEqual(found, results["system"])
+        return results["system"]
+
     def output(self):
-        result = run_lint_row(self.root, 2, slug="alpha", source=SOURCE, script=True)
-        self.assertEqual((result.returncode, result.stderr), (0, b""))
-        return result.stdout.decode("utf-8")
+        code, stdout, stderr = self.row_two()
+        self.assertEqual((code, stderr), (0, b""))
+        return stdout.decode("utf-8")
+
+    def test_every_installed_awk_runs_row_two(self):
+        self.workspace([("T-0001", "tasks/T-0001.md", "none")])
+        for mark in MARKS.values():
+            mark.unlink(missing_ok=True)
+        self.output()
+        for name, mark in MARKS.items():
+            with self.subTest(awk=name):
+                self.assertTrue(mark.exists())
+        print("\nAWK used: " + " ".join(name for name, mark in MARKS.items() if mark.exists()),
+              file=sys.stderr, flush=True)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads any file")
+    def test_unreadable_agents_file_is_an_error(self):
+        self.workspace([("T-0001", "tasks/T-0001.md", "none")], agents="# Agents\n\n" + SECTION)
+        (self.alpha / "AGENTS.md").chmod(0)
+        code, stdout, stderr = self.row_two()
+        self.assertEqual((code, stdout), (2, b""))
+        self.assertIn(b"row2: cannot read docs/plans/alpha/AGENTS.md\n", stderr)
 
     def test_resolved_sibling_reference_passes(self):
         self.workspace([("T-0001", "tasks/T-0001.md", "none"),
@@ -237,4 +291,118 @@ class LintSiblingWorkspaceTests(unittest.TestCase):
         self.workspace([("T-0002", "tasks/T-0002.md", "none")])
         baseline = self.output()
         self.workspace([("T-0002", "tasks/T-0002.md", "none")], agents=(ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.output(), baseline)
+
+    def assert_refused(self, path):
+        self.assertEqual(self.row_two(), (2, b"", ("linked board refused: %s\n" % path).encode()))
+
+    def skipped_board(self, folder):
+        write_files(folder, {"task-board.md": BOARD + HEAD +
+                    "| T-0007 | Work | tasks/T-0007.md | none | Skipped | reports/T-0007-report.md |\n"})
+
+    def link_folder(self, name="beta"):
+        """docs/plans/<name> becomes a link to a plan outside the plans folder, whose T-0007 is Skipped."""
+        target = self.root / "elsewhere" / name
+        self.skipped_board(target)
+        (self.root / "docs/plans").mkdir(parents=True, exist_ok=True)
+        os.symlink(target, self.root / "docs/plans" / name)
+        return target
+
+    def declared(self, depends="T-0007 [beta]", section=SECTION):
+        self.workspace([("T-0002", "tasks/T-0002.md", depends)], agents="# Agents\n\n" + section)
+
+    def test_linked_sibling_board_is_refused(self):
+        self.declared()
+        self.beta.mkdir(parents=True)
+        self.skipped_board(self.root / "elsewhere")
+        for label, target in (("valid", self.root / "elsewhere/task-board.md"), ("broken", self.root / "nowhere")):
+            with self.subTest(link=label):
+                link = self.beta / "task-board.md"
+                os.symlink(target, link)
+                self.assert_refused("docs/plans/beta/task-board.md")
+                link.unlink()
+
+    def test_linked_sibling_folder_is_refused(self):
+        self.declared()
+        self.link_folder()
+        self.assert_refused("docs/plans/beta")
+
+    def test_linked_sibling_nothing_depends_on_is_refused(self):
+        self.declared(depends="none")
+        self.link_folder()
+        self.assert_refused("docs/plans/beta")
+
+    def test_repeated_name_with_one_linked_folder_is_refused(self):
+        real, linked = "| beta | docs/plans/beta | x |\n", "| beta | docs/plans/gamma | y |\n"
+        head = "## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n"
+        self.beta_board()
+        self.link_folder("gamma")
+        for label, rows in (("real first", real + linked), ("linked first", linked + real)):
+            with self.subTest(order=label):
+                self.declared(section=head + rows)
+                self.assert_refused("docs/plans/gamma")
+
+    def test_declaration_only_one_program_reads_is_refused(self):
+        head = "## Sibling workspaces\n\n| Sibling | Path | Relation |\n|---|---|---|\n"
+        row = "| beta | docs/plans/beta | x |\n"
+        self.link_folder()
+        cases = {
+            "no header row": "## Sibling workspaces\n\n" + row,
+            "second section": head + "\n## Notes\n\n" + head + row,
+            "longer heading": "## Sibling workspaces (old)\n\n" + row,
+            "indented table": "## Sibling workspaces\n\n" + "".join(
+                "  " + line + "\n" for line in (head.split("\n")[2], "|---|---|---|", row.strip())),
+        }
+        for label, section in cases.items():
+            with self.subTest(shape=label):
+                self.declared(section=section)
+                self.assert_refused("docs/plans/beta")
+
+    def test_refusal_comes_before_every_other_finding(self):
+        self.declared()
+        (self.alpha / "history.md").unlink()
+        self.link_folder()
+        self.assert_refused("docs/plans/beta")
+
+    def test_brief_of_a_linked_sibling_is_not_read(self):
+        self.workspace([("T-0002", "tasks/T-0002.md", "none"),
+                        ("T-0003", "../beta/tasks/T-0003-x.md", "none")], agents="# Agents\n\n" + SECTION)
+        target = self.link_folder()
+        write_files(target, {"tasks/T-0003-x.md": "# Task T-0004 — x\n"})
+        (target / "tasks/T-0003-x.md").chmod(0)
+        self.assert_refused("docs/plans/beta")
+
+    def test_commented_or_fenced_declaration_is_neither_refused_nor_read(self):
+        cases = {
+            "comment": "<!--\n" + SECTION + "-->\n",
+            "comment on one line": "## Sibling workspaces\n\n<!-- | beta | docs/plans/beta | x | -->\n",
+            "comment inside the table": SECTION.replace("| beta |", "<!--\n| beta |") + "-->\n",
+            "fence": "```\n" + SECTION + "```\n",
+            "indented fence": "  ```\n" + SECTION + "  ```\n",
+        }
+        for linked in (True, False):
+            if linked:
+                target = self.link_folder()
+            else:
+                self.beta.unlink()
+                self.skipped_board(self.beta)
+                target = self.beta
+            (target / "task-board.md").chmod(0)
+            for label, section in cases.items():
+                with self.subTest(declaration=label, linked=linked):
+                    self.declared(section=section)
+                    self.assertEqual(self.output(), undeclared("T-0002", "T-0007"))
+                    self.declared(depends="none", section=section)
+                    self.assertEqual(self.output(), "")
+
+    def test_healthy_sibling_keeps_its_findings(self):
+        self.declared()
+        self.skipped_board(self.beta)
+        self.assertEqual(self.output(), "dependency on skipped: T-0002 on T-0007 [beta]\n")
+
+    def test_link_of_an_undeclared_plan_changes_nothing(self):
+        self.declared()
+        self.skipped_board(self.beta)
+        baseline = self.output()
+        self.link_folder("gamma")
         self.assertEqual(self.output(), baseline)
