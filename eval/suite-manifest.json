@@ -35,7 +35,7 @@
       "files": [
         "test_roadmap_view.py"
       ],
-      "tests": 42,
+      "tests": 43,
       "source": "skills/tackle/scripts/roadmap_view.py",
       "category": "product",
       "purpose": "Roadmap View states, evidence, ordering, capacity, freshness, comparison, page structure in both languages and the link back from Plan View."
@@ -643,7 +643,7 @@
         "test_hook_event.py",
         "test_case_matrix.py"
       ],
-      "tests": 55,
+      "tests": 56,
       "source": "maintaining/hook_event.py",
       "category": "tooling",
       "purpose": "Harness events in one shared format: envelope fields, versions and unknown fields, sender identification, the harness registry entry and the adapter contract kit replaying recorded native payloads."

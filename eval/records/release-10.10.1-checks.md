@@ -4,7 +4,7 @@
 
 Paths: `maintaining/hook_event.py`, `skills/tackle/scripts/README.md`, `README.md`
 
-The tests load adapters that write a file, make a folder, start a process or open a connection while they are imported, both openly and with the error swallowed. Each is reported, and nothing else of the adapter runs. An adapter that only reads at import still passes, and loading one leaves no bytecode file.
+The tests load adapters that write a file, make a folder, start a process or open a connection while they are imported, both openly and with the error swallowed. Each is reported, and no function of the adapter is called afterwards. An adapter that exits while it loads is reported too. An adapter that only reads at import still passes, and loading one leaves no bytecode file.
 
 The guard finds mistakes in an adapter. It does not confine hostile code. The scanner's own verdict can only be read after publication.
 
@@ -12,7 +12,7 @@ The guard finds mistakes in an adapter. It does not confine hostile code. The sc
 
 Paths: `skills/tackle/scripts/roadmap_view.py`, `skills/tackle/references/guides/roadmap.md`
 
-The tests archive a linked plan, one part of a split plan and then the plan itself, and keep an active plan beside an archived copy. They check the progress, the link, the stale notice after the move and the notice about private plans.
+The tests archive a linked plan, one part of a split plan and then the plan itself, and keep an active plan beside an archived copy. They check the progress, the link and the stale notice after the move. The notice about private plans names the part when the progress comes from a part.
 
 An archived plan's own page keeps its old link back to the roadmap, and that link does not work. Archives keep their exact bytes, so it is not rewritten.
 
