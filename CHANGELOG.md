@@ -1,5 +1,12 @@
 # Tackle changelog
 
+## Tackle 10.10.1
+
+- **Adapter test kit out of the install.** The tool that tests harness adapters imports the adapter file it is given, and a skill scanner flagged it. No installed file used it, so it now lives only in the repository. Its guard now covers the import too: an adapter that writes, starts a process or opens a connection while it loads is reported and never called. The install has 105 files. [Checks](eval/records/release-10.10.1-checks.md#adapter-test-kit-out-of-the-install)
+- **Roadmap view with archived plans.** The roadmap page stopped building once a linked plan was archived. It now finds the plan or each of its parts in the archive, keeps their progress and links to the archived page. An active plan wins over an archived copy. [Checks](eval/records/release-10.10.1-checks.md#roadmap-view-with-archived-plans)
+- **Version stamp and migration catalog.** The version stamp, the migration catalog target and the migration guide move to 10.10.1. The catalog revision rises from 12 to 13. [Checks](eval/records/release-10.10.1-checks.md#version-stamp-and-migration-catalog)
+- **Rule ledger accounting.** Against 10.10.0 the ledger adds, changes and deletes no rule. [Checks](eval/records/release-10.10.1-checks.md#rule-ledger-accounting)
+
 ## Tackle 10.10.0
 
 - **Versioned roadmap.** A new script keeps versions, proposals, dependencies and capacity in local revisions that are never rewritten. Going over capacity, or scheduling work without an estimate, needs a new decision from the owner. The roadmap can be public while the plans are private, or the other way round. Planning and execution never create a roadmap. [Checks](eval/records/release-10.10.0-checks.md#versioned-roadmap)
