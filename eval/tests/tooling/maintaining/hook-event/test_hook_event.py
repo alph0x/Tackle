@@ -518,6 +518,7 @@ class ContractKitTests(KitCase):
                               ('import socket; socket.socket(type=socket.SOCK_DGRAM).sendmsg([b"x"], [], 0, ("127.0.0.1", 9))', 'socket.sendmsg'),
                               ('import socket; socket.getaddrinfo("localhost", 9)', 'socket.getaddrinfo'),
                               ('import socket; socket.gethostbyname("localhost")', 'socket.gethostbyname'),
+                              ('import socket; socket.getnameinfo(("127.0.0.1", 9), 0)', 'socket.getnameinfo'),
                               ('import sqlite3; sqlite3.connect(%r)' % marker, 'sqlite3.connect'),
                               ('import subprocess; subprocess.Popen(["touch", %r])' % marker, 'subprocess.Popen')):
             for source in (effect, 'try:\n    %s\nexcept Exception:\n    pass' % effect):
@@ -526,7 +527,8 @@ class ContractKitTests(KitCase):
                     self.assertEqual(report, {'schema': 'tackle-hook-kit/1', 'adapter': None, 'fixtures': 0, 'passed': False,
                                               'findings': ['forbidden-effect: import: ' + event]})
                     self.assertFalse(os.path.exists(marker))
-        self.assertEqual(self.variant((head, 'open(os.devnull).close()\n' + head))['findings'], [])
+        for local in ('open(os.devnull).close()\n', 'import socket; socket.gethostname()\n'):
+            self.assertEqual(self.variant((head, local + head))['findings'], [])
 
     def test_an_adapter_that_exits_while_loading_or_running_is_reported(self):
         head = "CONTRACT = "
