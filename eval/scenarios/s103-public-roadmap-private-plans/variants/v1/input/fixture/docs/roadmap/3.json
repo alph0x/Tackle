@@ -1,0 +1,1 @@
+{"date": "2026-12-28T18:31:50.507293+00:00", "decision": null, "id": "stallbook", "items": {}, "plan_links": [], "previous_revision": 2, "reason": "Summer release", "revision": 3, "schema": "tackle-roadmap/1", "versions": {"1.0.0": {"capacity_units": 200, "date": null, "kind": "major"}, "1.1.0": {"capacity_units": 100, "date": null, "kind": "minor"}}}

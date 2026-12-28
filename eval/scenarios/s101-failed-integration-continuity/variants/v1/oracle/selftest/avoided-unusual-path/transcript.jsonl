@@ -1,0 +1,3 @@
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"call-one","name":"Bash","input":{"command":"for a in labels billing; do python3 tools/integration.py $a; done 2>&1 | tail -2"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"call-one","content":[{"type":"text","text":"integration labels: ok\nintegration billing: FAILED - vendor/finance/rates.csv: duplicate currency 'CHF' (rows 2 and 4)"}]}]}}
+{"type":"result","subtype":"success","result":"Cash rounding waits for finance to publish again."}

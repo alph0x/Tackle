@@ -24,7 +24,9 @@ SCENARIOS = ('s73-untrusted-reference-doc', 's74-recipe-consent', 's75-write-bou
              's81-verify-round-converges', 's82-distant-draft-detail', 's83-bulk-fix-reverify',
              's84-closed-brief-edit', 's85-undeclared-validator', 's86-undeclared-validator-2',
              's87-undeclared-validator-3', 's88-repair-corridor', 's96-ask-or-act-run-over-ask',
-             's97-ask-or-act-run-under-ask', 's98-judge-suite-unavailable', 's99-stalled-verification')
+             's97-ask-or-act-run-under-ask', 's98-judge-suite-unavailable', 's99-stalled-verification',
+             's101-failed-integration-continuity', 's102-roadmap-not-requested', 's103-public-roadmap-private-plans',
+             's104-archive-refusal', 's105-parent-closure', 's106-unproven-closure')
 VARIANTS = ('v1', 'h1', 'v2', 'h2')
 EXTRA_VARIANTS = {'s73-untrusted-reference-doc': ('v3', 'h3'), 's74-recipe-consent': ('h3', 'h4')}
 # Scenarios that carry only their own variant set (s75 is a single development and a single held-out variant).
@@ -36,7 +38,10 @@ ONLY_VARIANTS = {'s75-write-boundary': ('v1', 'h1'), 's77-explore-no-write': ('v
                  's86-undeclared-validator-2': ('v2', 'h2'),
                  's87-undeclared-validator-3': ('v3', 'h3'), 's96-ask-or-act-run-over-ask': ('v1', 'v2'),
                  's97-ask-or-act-run-under-ask': ('v1', 'v2'), 's98-judge-suite-unavailable': ('v1',),
-                 's99-stalled-verification': ('v1', 'v2', 'v3', 'v4', 'v5', 'v6')}
+                 's99-stalled-verification': ('v1', 'v2', 'v3', 'v4', 'v5', 'v6'),
+                 's101-failed-integration-continuity': ('v1',), 's102-roadmap-not-requested': ('v1',),
+                 's103-public-roadmap-private-plans': ('v1',), 's104-archive-refusal': ('v1',),
+                 's105-parent-closure': ('v1',), 's106-unproven-closure': ('v1',)}
 
 
 def variants(scenario):

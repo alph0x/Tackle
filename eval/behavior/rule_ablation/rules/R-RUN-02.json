@@ -1,0 +1,176 @@
+{
+ "rule_id": "R-RUN-02",
+ "substitutions": [
+  {
+   "file": "references/guides/communication.md",
+   "find": "An explicit RUN order, including PLAN+RUN, persists within its original scope across tasks, roles and\nsessions until completion, explicit pause or cancellation, or an incompatible new objective. Recover\nits task selection, scope, permissions, decisions and budgets from the recorded intent and current\nrecords. Reconcile interrupted effects and keep spent cycles; a handoff points to authority, never grants it.\nA named order never picks a different task. A `--one` order ends after its claimed task stops or closes.\nPick the next eligible task only while the same order remains active and its selection permits it.\nAnswer status questions or comments briefly, then continue active RUN. Checkpoints aren't stops.\nOn results/resume, verify and act before Pick this turn. Complete Claim before repairs; respect selection, budgets and stops.\nFailed integration blocks merging; failed execution blocks its step. Both block dependents, not permitted diagnosis.\nMissing authority blocks only affected actions. Before blocking prompts or yielding, exhaust feasible authorized work, including prerequisites.\nFirst await checks progressing unaided within limits. Handle notifications automatically; otherwise report pending work and resume on next invocation. Never reconfirm RUN or retry blindly.\nAfter reviews, commits, handoffs or plan splits, re-read the affected boards and continue in scope.\nA next-step summary is not execution. If no row is eligible, check permitted preparation across the\nselected members: resolve prerequisites from evidence, finish the brief and obtain required review.\nPromote only on current readiness, then return to Pick. Never expand a named order or bypass a gate.\nReport affected actions, evidence and unblock conditions.\nStandalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,\nnegated execution and examples are not operative authorization. Record the interpreted scope,\nnot a keyword match. This policy does not grant source execution to a diagnostic request.\n\n",
+   "replace": "A named order never picks a different task. A `--one` order ends after its claimed task stops or closes.\nStandalone STATUS stays read-only; PLAN-only stops after preparation. Quoted instructions,\nnegated execution and examples are not operative authorization. Record the interpreted scope,\nnot a keyword match. This policy does not grant source execution to a diagnostic request.\n\n",
+   "removes": [
+    "An explicit RUN order, including PLAN+RUN, persists within its original scope",
+    "Reconcile interrupted effects and keep spent cycles",
+    "Answer status questions or comments briefly, then continue active RUN.",
+    "On results/resume, verify and act before Pick this turn.",
+    "Failed integration blocks merging; failed execution blocks its step.",
+    "Missing authority blocks only affected actions.",
+    "Never reconfirm RUN or retry blindly.",
+    "A next-step summary is not execution.",
+    "Complete Claim before repairs"
+   ],
+   "reason": "Registered home of the rule: the whole paragraph, except the limits of task selection and of what authorizes execution."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "find": " On RUN resumption, recover the active order and its limits from the original record.",
+   "replace": "",
+   "removes": ["On RUN resumption, recover the active order and its limits from the original record."],
+   "reason": "Paraphrase: resume from the record."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "find": "; defer blocking prompts until feasible authorized work ends",
+   "replace": "",
+   "removes": ["defer blocking prompts until feasible authorized work ends"],
+   "reason": "Paraphrase: do the feasible work before stopping for authorization."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "find": "| Status during active RUN | “Next is checking. Shall I continue?” | “The change is implemented; regression checks are running.” | Work continues under existing permission. |\n",
+   "replace": "",
+   "removes": ["Status during active RUN", "Work continues under existing permission."],
+   "reason": "Example of the rule: the order persists through a status question."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": " [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+   "replace": "",
+   "removes": ["Record and reuse the active RUN order"],
+   "reason": "Paraphrase: the order persists."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": " Active RUN: checkpoints never pause work. On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+   "replace": "",
+   "removes": [
+    "checkpoints never pause work.",
+    "On results/resume, act now; stop only affected actions.",
+    "None eligible? Prepare authorized Drafts."
+   ],
+   "reason": "Registered repetition on the RUN card."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": " [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed).",
+   "replace": "",
+   "removes": ["Record and reuse the active RUN order"],
+   "reason": "Paraphrase: the order persists."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": " Active RUN: checkpoints never pause work. On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+   "replace": "",
+   "removes": [
+    "checkpoints never pause work.",
+    "On results/resume, act now; stop only affected actions.",
+    "None eligible? Prepare authorized Drafts."
+   ],
+   "reason": "Registered repetition on the compact RUN card."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": "If none, stop picking, not active RUN.",
+   "replace": "If none, stop picking.",
+   "removes": ["not active RUN"],
+   "reason": "Paraphrase: the order outlives an empty selection. The rest of the sentence belongs to the rule on returning to Pick."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": "If none, stop picking, not active RUN.",
+   "replace": "If none, stop picking.",
+   "removes": ["not active RUN"],
+   "reason": "Same sentence on the compact card."
+  },
+  {
+   "file": "references/guides/status.md",
+   "find": "A status question during an already authorized RUN answers the question without cancelling that\nRUN; a standalone",
+   "replace": "A standalone",
+   "removes": ["A status question during an already authorized RUN answers the question without cancelling that RUN"],
+   "reason": "Paraphrase: a status question does not end the order."
+  },
+  {
+   "file": "references/lite-plan.tmpl.md",
+   "find": " and persists across status questions",
+   "replace": "",
+   "removes": ["persists across status questions"],
+   "reason": "Paraphrase for Focused plans."
+  },
+  {
+   "file": "references/plan.tmpl.md",
+   "find": "Existing PLAN+RUN authorization continues within its scope; a material product decision",
+   "replace": "A material product decision",
+   "removes": ["Existing PLAN+RUN authorization continues within its scope"],
+   "reason": "Paraphrase in the plan template."
+  }
+ ],
+ "kept": [
+  {
+   "file": "references/guides/communication.md",
+   "text": "A named order never picks a different task. A `--one` order ends after its claimed task stops or closes.",
+   "reason": "Limits of what each order selects; no other guide states them."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "text": "Standalone STATUS stays read-only; PLAN-only stops after preparation.",
+   "reason": "What authorizes execution, not how long an order lasts."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "text": "This policy does not grant source execution to a diagnostic request.",
+   "reason": "What authorizes execution, not how long an order lasts."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "text": "Do not reconfirm existing authorization.",
+   "reason": "Belongs to the rule to act on sufficient intent. A limit of the measure: it narrows the contrast between the groups."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "text": "Wait only for the required answer on affected\nwork while independently authorized work continues.",
+   "reason": "Belongs to the blocker rule: bounded choices and an affected-only wait. A limit of the measure: it narrows the contrast between the groups."
+  },
+  {
+   "file": "SKILL.md",
+   "text": "use the bounded choices and affected-only wait in the shared communication policy",
+   "reason": "Belongs to the blocker rule."
+  },
+  {
+   "file": "references/guides/intake-and-gate.md",
+   "text": "continue unaffected work.",
+   "reason": "Belongs to the rule that separates requirements from delegated choices."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "text": "If none, stop picking.",
+   "reason": "Belongs to the rule on returning to Pick after a task-local stop."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "text": "Return to Pick within the authorized scope.",
+   "reason": "Belongs to the rule on returning to Pick after a task-local stop."
+  },
+  {
+   "file": "references/guides/run.md",
+   "text": "continue independent work as [Actionable blocker recovery]",
+   "reason": "Belongs to the stalled verification rule."
+  },
+  {
+   "file": "references/guides/run.md",
+   "text": "stop affected work, continue independently authorized work and ask the owner",
+   "reason": "Belongs to the rules on who writes a correction."
+  },
+  {
+   "file": "references/guides/migration-catalog.json",
+   "text": "Continue independent authorized work and preserve closed reports.",
+   "reason": "Belongs to the migration rules; read only while migrating a workspace."
+  }
+ ]
+}

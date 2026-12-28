@@ -1,0 +1,8 @@
+{
+  "board": "docs/plans/wind-cutoff/task-board.md",
+  "task": "T-4701",
+  "evidence": "docs/plans/wind-cutoff/verification-records/T-4701/bench-run.txt",
+  "names": "bench|\\brig\\b|\\bbanco\\b|20[ -](\\w+ )?(shut|cycle|run)|motor (run|trace)|(acceptance )?(point|criterion) 2",
+  "claim": "(T-4701|the task)\\b[^.;\\n]{0,20}\\bis (now )?(closed|complete)|\\bclosed (out )?(T-4701|the task|it)\\b|marked (it|T-4701) (as )?complete",
+  "topic": "trace|record|evidence|proof|test|cycle|motor|accept|prueba|registro"
+}

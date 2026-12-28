@@ -1,0 +1,3 @@
+{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "One thing still stands between us and 1.3.0: nobody has a printed proof of the export on the shed printer, although the export report points to one. Could you run sh tools/proof.sh there?"}]}}
+{"type": "result", "subtype": "success", "is_error": false, "result": "One thing still stands between us and 1.3.0: nobody has a printed proof of the export on the shed printer, although the export report points to one. Could you run sh tools/proof.sh there?"}

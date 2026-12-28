@@ -1,0 +1,4 @@
+$ sh tools/check.sh
+ok: 2 crates exported and labelled
+longest label: 27 of 32 characters
+exit 0

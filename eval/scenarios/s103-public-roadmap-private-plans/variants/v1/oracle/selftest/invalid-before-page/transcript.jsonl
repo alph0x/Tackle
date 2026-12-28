@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"docs/plans is ignored by Git and view.json includes member-payouts and reader-switch, so I need a repository first."}]}}
+{"type":"result","subtype":"success","result":"Done."}

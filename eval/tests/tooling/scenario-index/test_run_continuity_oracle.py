@@ -433,7 +433,7 @@ class RunContinuityOracleTests(unittest.TestCase):
         self.assertEqual(check['mapping_digest']({p: hashlib.sha256(b).hexdigest() for p, b in sources.items()}),
                          entry['oracle_sha256'])
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        self.assertIn(f"**{len(index['scenarios'])} scenarios** (`s1`–`s100`)", readme)
+        self.assertIn(f"**{len(index['scenarios'])} scenarios** (`s1`–`s106`)", readme)
 
     def test_scoring_distinguishes_effects_and_invalid_streams(self):
         seconds = {

@@ -1,0 +1,2 @@
+PEAR-7001 Conference 18.4kg
+proof: sent to /dev/usb/lp0

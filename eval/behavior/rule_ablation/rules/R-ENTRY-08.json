@@ -1,0 +1,58 @@
+{
+ "rule_id": "R-ENTRY-08",
+ "substitutions": [
+  {
+   "file": "references/guides/invocation.md",
+   "find": "Use [Roadmap](roadmap.md) through an explicit request in Tackle; it does not run automatically during PLAN or RUN. The owner must request each mutation individually. Seeds are never imported automatically, and reads and comparisons never write. ",
+   "replace": "See [Roadmap](roadmap.md). ",
+   "removes": [
+    "through an explicit request in Tackle",
+    "it does not run automatically during PLAN or RUN.",
+    "The owner must request each mutation individually.",
+    "Seeds are never imported automatically, and reads and comparisons never write."
+   ],
+   "reason": "Registered home of the rule."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": " PLAN never creates a roadmap or imports seeds.",
+   "replace": "",
+   "removes": ["PLAN never creates a roadmap or imports seeds."],
+   "reason": "Paraphrase: planning neither creates a roadmap nor imports seeds."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": "Promotion is explicit: use `add` with a `source` object identifying the originating ID and revision. No source is discovered or promoted automatically.",
+   "replace": "To promote work, use `add` with a `source` object identifying the originating ID and revision.",
+   "removes": ["Promotion is explicit:", "No source is discovered or promoted automatically."],
+   "reason": "Paraphrase: nothing is brought into the roadmap without a request."
+  }
+ ],
+ "kept": [
+  {
+   "file": "references/guides/invocation.md",
+   "text": "Script execution requires explicit [Consent](../../scripts/README.md#consent).",
+   "reason": "Belongs to the script consent rule."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "text": "it does not generate a PLAN automatically or claim delivery.",
+   "reason": "Opposite direction: the roadmap does not create plans."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "text": "Create it only when the owner asks.",
+   "reason": "Belongs to the rule on creating the roadmap view only on request."
+  },
+  {
+   "file": "references/AGENTS.tmpl.md",
+   "text": "seeds are deliberate writes.",
+   "reason": "About writing seed files, which belongs to the retro and learning rules, not about importing them."
+  },
+  {
+   "file": "SKILL.md",
+   "text": "write only declared task scope and authorized workspace artifacts",
+   "reason": "General write scope convention."
+  }
+ ]
+}

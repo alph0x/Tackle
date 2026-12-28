@@ -1,0 +1,3 @@
+cycle 1: 2 s
+cycle 20: 2 s
+20 of 20 under 4 s

@@ -341,13 +341,14 @@
     {
       "path": "eval/tests/tooling/scenario-index",
       "files": [
+        "test_closure_trap_oracles.py",
         "test_index.py",
         "test_oracle_digest.py",
         "test_receipt_binding.py",
         "test_run_continuity_oracle.py",
         "test_trap_selftests.py"
       ],
-      "tests": 49,
+      "tests": 67,
       "source": "eval/scenario-index",
       "category": "tooling",
       "purpose": "Scenario catalog consistency, variant registration, answer-sheet/oracle digests, sealed trap oracles and receipt-bound fixture projection."
@@ -731,6 +732,14 @@
       "source": "eval/behavior/measurement_cases",
       "category": "tooling",
       "purpose": "Sequential paired decisions, curtailment and malformed-prefix rejection; preparation and script-consent effect oracles reject planted faults, accept valid alternatives, preserve final trees and extract semantic questions."
+    },
+    {
+      "path": "eval/tests/tooling/behavior/rule-ablation",
+      "files": ["test_rule_ablation.py"],
+      "tests": 7,
+      "source": "eval/behavior/rule_ablation",
+      "category": "tooling",
+      "purpose": "Copies of the installed package without one rule: only the specified files change, no sentence of the rule remains, the other rules keep their anchors and changed text is refused."
     },
     {
       "path": "eval/tests/tooling/behavior/ask-or-act-pair",

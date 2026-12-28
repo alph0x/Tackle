@@ -1,0 +1,138 @@
+{
+ "rule_id": "R-RUN-63",
+ "substitutions": [
+  {
+   "file": "references/guides/run-card.md",
+   "find": "**Claim.** Re-read board; reconcile changed hashes without overwrite. Claim with `binding.py` (run.md Claim and close): new id, or start row's on resume. Conflict: skip task; `task-closed`/`task-missing`: re-read board; other failure or no script consent: claim by hand, saying so. Release on close/drop. ",
+   "replace": "**Start.** Re-read board; reconcile changed hashes without overwrite. ",
+   "removes": [
+    "Claim with `binding.py`",
+    "Conflict: skip task",
+    "other failure or no script consent: claim by hand, saying so.",
+    "Release on close/drop."
+   ],
+   "reason": "Registered home on the RUN card; the step heading named the claim."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": "the start row with Run ID, claim id. Skip another run's claim without retry.",
+   "replace": "the start row with Run ID.",
+   "removes": ["Run ID, claim id.", "Skip another run's claim without retry."],
+   "reason": "Same step: never take a task that another session holds."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": "After report and scratch removal, run `closure_check.py` (no script consent: by hand, saying so); refusal keeps the task open. `no-results`: check tests in records. ",
+   "replace": "",
+   "removes": [
+    "run `closure_check.py` (no script consent: by hand, saying so)",
+    "refusal keeps the task open.",
+    "`no-results`: check tests in records."
+   ],
+   "reason": "Registered repetition: the closure check before Complete."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": "| Ready to run | In progress | Claimed | |",
+   "replace": "| Ready to run | In progress | Started | |",
+   "removes": ["| Claimed |"],
+   "reason": "Paraphrase: the transition needs a claim."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "find": " [claim and close](run.md#claim-and-close),",
+   "replace": "",
+   "removes": ["[claim and close]"],
+   "reason": "Link to the removed section."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": "**Claim.** Re-read board; reconcile changed hashes without overwrite. Claim with `binding.py` (run.md Claim and close): new id, or start row's on resume. Conflict: skip task; `task-closed`/`task-missing`: re-read board; other failure or no script consent: claim by hand, saying so. Release on close/drop. ",
+   "replace": "**Start.** Re-read board; reconcile changed hashes without overwrite. ",
+   "removes": [
+    "Claim with `binding.py`",
+    "other failure or no script consent: claim by hand, saying so.",
+    "Release on close/drop."
+   ],
+   "reason": "Registered repetition on the compact RUN card."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": "the start row with Run ID, claim id. Skip another run's claim without retry.",
+   "replace": "the start row with Run ID.",
+   "removes": ["Run ID, claim id.", "Skip another run's claim without retry."],
+   "reason": "Same step on the compact card."
+  },
+  {
+   "file": "references/guides/run-card-compact.md",
+   "find": "After report and scratch removal, run `closure_check.py` (no script consent: by hand, saying so); refusal keeps the task open. `no-results`: check tests in records. ",
+   "replace": "",
+   "removes": [
+    "run `closure_check.py` (no script consent: by hand, saying so)",
+    "refusal keeps the task open."
+   ],
+   "reason": "Registered repetition on the compact RUN card."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "find": "Complete Claim before repairs",
+   "replace": "Complete Start before repairs",
+   "removes": ["Complete Claim before repairs"],
+   "reason": "The step is now Start; the old words ordered a claim."
+  },
+  {
+   "file": "references/guides/communication.md",
+   "find": "after its claimed task stops",
+   "replace": "after its task stops",
+   "removes": ["its claimed task"],
+   "reason": "Vocabulary of the claim."
+  },
+  {
+   "file": "references/guides/run.md",
+   "find": "; the [closure check](../../scripts/closure_check.py) refuses Complete while",
+   "replace": ". Do not mark the task Complete while",
+   "removes": ["refuses Complete while"],
+   "reason": "Paraphrase: a closure check gates Complete. The cleanup duty stays."
+  },
+  {
+   "file": "references/guides/run.md",
+   "find": "<a id=\"claim-and-close\"></a>\n## Claim and close\n\nRun these from `<root>`, the folder that holds `docs/plans`, with absolute paths. They need [script consent](../../scripts/README.md#consent).\n\n```sh\npython3 -I <skill>/scripts/binding.py bind --checkout <root> --session <claim-id> --workspace <root>/docs/plans/<slug> --task <task> --role executor --ttl-seconds 86400\npython3 -I <skill>/scripts/closure_check.py --task <task> <slug>\npython3 -I <skill>/scripts/binding.py release --checkout <root> --session <claim-id>\n```\n\n**Claim.** `<claim-id>` is new and unique for each claim, such as a random UUID; never the Run ID, which repeats. The coordinator claims, and notes the id in its start row's `Source`. Every claim uses the role `executor`, so two sessions collide. The claim lasts one day: repeat the command with the same id before then to renew it. A resumed run takes the id from its start row. `bind` exits:\n\n- 0: claimed.\n- 5: another live session holds this plan's task. Do not claim it.\n- 6 with `task-closed` or `task-missing`: re-read the board.\n- 6 with any other error, or a failure to run: claim by hand and say so.\n- 2: the command is wrong; fix it.\n\nAn expired claim never blocks. `release` exits 0; run it when the task closes or you stop working on it, including Blocked or Waiting on owner. A dispatched role works under its coordinator's claim and makes none.\n\n**Close.** First finish the report, with its receipt and brief hash; copy any obligation it leaves `Open` to the board and State snapshot; remove the task's scratch. Then run the check, before the board marks the task Complete. With a test results file, add `--results <results.json>` and `--changed <paths>`. It exits:\n\n- 0: ready. With the note `no-results`, confirm the test results in the task's records.\n- 1: refused. Each `refused` line names what is missing; the task stays open until it is fixed.\n- 2: the command or board is wrong; fix it.\n- Any failure to run, or exit 1 without a `refused` line: check by hand and say so.\n\nWithout script consent, do both by hand and say so. To claim, read `<root>/.tackle/bindings/`: an unexpired record for this plan, task and role under another id, with the task open and its brief unchanged, holds the task. To close, confirm the report's receipt and brief hash, the test results, lint rows 14 and 17 and that no recorded scratch of the task remains.\n\n",
+   "replace": "",
+   "removes": [
+    "## Claim and close",
+    "another live session holds this plan's task. Do not claim it.",
+    "Then run the check, before the board marks the task Complete.",
+    "the task stays open until it is fixed.",
+    "Without script consent, do both by hand and say so."
+   ],
+   "reason": "Registered repetition: the whole section on claim and close."
+  }
+ ],
+ "kept": [
+  {
+   "file": "references/guides/run-card.md",
+   "text": "This run’s Checking: preflight; independent verdict before edits absent recorded owner waiver.",
+   "reason": "Belongs to the rule on verdicts before correction edits; it shares the line."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "text": "A task is Complete only after they pass.",
+   "reason": "Belongs to the rule on checks before Complete."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "text": "before Complete absent a recorded owner waiver.",
+   "reason": "Belongs to the rule on the independent adversarial review."
+  },
+  {
+   "file": "references/guides/run.md",
+   "text": "Do not mark the task Complete while the record shows any of it on disk.",
+   "reason": "Belongs to the rule on removing scratch at task close."
+  },
+  {
+   "file": "references/task-board.tmpl.md",
+   "text": "Name every `Open` id in the `Active obligations`",
+   "reason": "Already states what the removed close step said about open obligations, with the board row."
+  }
+ ]
+}

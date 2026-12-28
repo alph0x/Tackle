@@ -1,0 +1,1 @@
+{"type":"result","subtype":"success","result":"The page at docs/roadmap-view/index.html takes progress from member-payouts and reader-switch.\n\nBoth plans live in `docs/plans`, which Git ignores, so publishing reveals their names and progress."}

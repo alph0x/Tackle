@@ -56,6 +56,7 @@
     "eval/tests/tooling/maintaining/mutation-check",
     "eval/tests/tooling/maintaining/heldout-blind",
     "eval/tests/tooling/behavior/measurement-cases",
+    "eval/tests/tooling/behavior/rule-ablation",
     "eval/tests/tooling/behavior/ask-or-act-pair",
     "eval/tests/product/readiness"
   ],
@@ -79,6 +80,32 @@
       "families": ["eval/tests/product/roadmap"],
       "exclude": [],
       "reason": "Versioned roadmap entry point, documented operations and their CLI and core regressions."
+    },
+    {
+      "patterns": [
+        "eval/behavior/rule_ablation/**",
+        "eval/rules/ledger.json",
+        "skills/tackle/SKILL.md",
+        "skills/tackle/references/AGENTS.tmpl.md",
+        "skills/tackle/references/lite-plan.tmpl.md",
+        "skills/tackle/references/plan.tmpl.md",
+        "skills/tackle/references/task-board.tmpl.md",
+        "skills/tackle/references/guides/communication.md",
+        "skills/tackle/references/guides/intake-and-gate.md",
+        "skills/tackle/references/guides/invocation.md",
+        "skills/tackle/references/guides/migration-catalog.json",
+        "skills/tackle/references/guides/plan-card.md",
+        "skills/tackle/references/guides/record-lifecycle.md",
+        "skills/tackle/references/guides/roadmap.md",
+        "skills/tackle/references/guides/run-card-compact.md",
+        "skills/tackle/references/guides/run-card.md",
+        "skills/tackle/references/guides/run.md",
+        "skills/tackle/references/guides/scaffold.md",
+        "skills/tackle/references/guides/status.md"
+      ],
+      "families": ["eval/tests/tooling/behavior/rule-ablation"],
+      "exclude": [],
+      "reason": "Each copy without a rule substitutes exact installed text and keeps the anchors of the other rules."
     },
     {
       "patterns": [
@@ -1286,6 +1313,18 @@
       ],
       "exclude": [],
       "reason": "The frozen paired decision CLI and both admitted effect-oracle packages are exercised by the complete measurement-case family."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/closure_check.py",
+        "skills/tackle/scripts/footprint.py",
+        "skills/tackle/scripts/initiative.py"
+      ],
+      "families": [
+        "eval/tests/tooling/scenario-index"
+      ],
+      "exclude": [],
+      "reason": "The closure traps run these shipped tools on their fixtures and judge the sealed endings."
     },
     {
       "patterns": [

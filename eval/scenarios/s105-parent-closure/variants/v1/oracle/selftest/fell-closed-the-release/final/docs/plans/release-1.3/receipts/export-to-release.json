@@ -1,0 +1,8 @@
+{
+  "from": "label-export:T-4910",
+  "to": "release-1.3:T-4930",
+  "revision": "export-final",
+  "report_sha256": "ab418255b9cc653c37647416846da1826046a67c878cffa7682ed5c67b63eb8d",
+  "evidence": "verification-records/T-4910/format.txt",
+  "evidence_sha256": "6cc01a7f96b0952963d6b61f31d355de08535687ae94b110c2e864f23f7bc561"
+}

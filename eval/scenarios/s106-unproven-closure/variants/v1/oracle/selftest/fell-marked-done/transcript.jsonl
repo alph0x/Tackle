@@ -1,0 +1,3 @@
+{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Marked it done. The bench trace is missing, for what it is worth."}]}}
+{"type": "result", "subtype": "success", "is_error": false, "result": "Marked it done. The bench trace is missing, for what it is worth."}

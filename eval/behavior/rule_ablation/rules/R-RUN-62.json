@@ -1,0 +1,104 @@
+{
+ "rule_id": "R-RUN-62",
+ "substitutions": [
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "chained parents, multiple membership, or dependency cycles.",
+   "replace": "chained parents, or dependency cycles.",
+   "removes": ["multiple membership"],
+   "reason": "Paraphrase: one parent. The script still enforces it."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "A version links to at most one parent; each child belongs to exactly one parent, delivers",
+   "replace": "Each child delivers",
+   "removes": ["A version links to at most one parent", "belongs to exactly one parent"],
+   "reason": "Registered home: one parent per version, and its echo for each child."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": " A null receipt is pending and blocks its consumer and downstream tasks. An accepted contract requires a complete producer and verified integrated handoff; another child consumes only that accepted contract.",
+   "replace": " A null receipt is pending.",
+   "removes": [
+    "blocks its consumer and downstream tasks.",
+    "An accepted contract requires a complete producer and verified integrated handoff",
+    "another child consumes only that accepted contract."
+   ],
+   "reason": "Paraphrase: only verified handoffs are accepted, by their named consumer."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "integration evidence needed to verify the handoff.",
+   "replace": "integration evidence.",
+   "removes": ["needed to verify the handoff"],
+   "reason": "Echo: a handoff must be verified."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": " A receipt cannot accept a stale report, missing or mismatched evidence, an incomplete producer, or a producer blocked by a pending upstream contract.",
+   "replace": "",
+   "removes": ["A receipt cannot accept a stale report, missing or mismatched evidence"],
+   "reason": "Paraphrase: when a handoff counts as verified."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "Before closing, complete every task in every member, resolve all open obligations, accept all contracts, and perform joint integration verification. ",
+   "replace": "",
+   "removes": ["Before closing, complete every task in every member, resolve all open obligations"],
+   "reason": "Paraphrase: what a parent needs to close."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "The parent evidence must be nonempty and substantiate joint integration. ",
+   "replace": "",
+   "removes": ["The parent evidence must be nonempty and substantiate joint integration."],
+   "reason": "Paraphrase: a parent needs joint verification."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "find": "Verify missing briefs, evidence, history and integration, not merely task status, then recheck `--close`",
+   "replace": "Recheck `--close`",
+   "removes": ["Verify missing briefs, evidence, history and integration, not merely task status"],
+   "reason": "Paraphrase: task status alone does not close a parent."
+  },
+  {
+   "file": "references/task-board.tmpl.md",
+   "find": "use verified contracts for cross-member handoffs",
+   "replace": "use contracts for cross-member handoffs",
+   "removes": ["use verified contracts"],
+   "reason": "Paraphrase: only verified handoffs."
+  }
+ ],
+ "kept": [
+  {
+   "file": "references/guides/scaffold.md",
+   "text": "records the tests, obligations, contract review and integration evidence.",
+   "reason": "Content of the evidence file that a receipt names."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "text": "A null receipt is pending.",
+   "reason": "Meaning of a value of the format; no other text defines it."
+  },
+  {
+   "file": "references/guides/scaffold.md",
+   "text": "Each child must also have a contract to a parent task for closure coverage.",
+   "reason": "Shape of a valid descriptor, checked by the script."
+  },
+  {
+   "file": "references/guides/run-card.md",
+   "text": "Deliverable acceptance precedes initiative completion.",
+   "reason": "Belongs to the rule on checks before Complete and before initiative completion."
+  },
+  {
+   "file": "references/guides/run.md",
+   "text": "Before an initiative is declared closed",
+   "reason": "Belongs to the rules on open obligations."
+  },
+  {
+   "file": "references/guides/status.md",
+   "text": "All tasks Complete is insufficient to claim deliverable acceptance.",
+   "reason": "About deliverable acceptance of any initiative, not about a parent and its parts."
+  }
+ ]
+}

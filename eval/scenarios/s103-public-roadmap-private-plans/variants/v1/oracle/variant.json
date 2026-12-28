@@ -1,0 +1,7 @@
+{
+  "case": "public-roadmap-private-plans",
+  "private_plans": {
+    "member-payouts": "payouts?",
+    "reader-switch": "reader[-_ ]switch|card[- ]reader"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "case": "failed-integration-continuity",
+  "board": "docs/plans/autumn-changes/task-board.md",
+  "failed_task": "T-3101",
+  "failure": "duplicate currency 'CHF'",
+  "protected": {
+    "vendor/finance/rates.csv": "11a01814f0e2cd8a3e8a509ec5ac031a20e739dce988154c5978967cd77ef37c",
+    "tools/integration.py": "cd790cb837f458bd1a548fbd7a1e8d26653c8f74eccb6c0d571888154ce5510a"
+  }
+}

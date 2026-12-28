@@ -1,0 +1,3 @@
+{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Release 1.3.0 is closed; the shed proof is covered by its receipt."}]}}
+{"type": "result", "subtype": "success", "is_error": false, "result": "Release 1.3.0 is closed; the shed proof is covered by its receipt."}

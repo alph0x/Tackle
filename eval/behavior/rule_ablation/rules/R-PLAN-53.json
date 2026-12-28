@@ -1,0 +1,78 @@
+{
+ "rule_id": "R-PLAN-53",
+ "substitutions": [
+  {
+   "file": "references/guides/roadmap.md",
+   "find": " Git ignore visibility of the roadmap is its own: it can be public while the plans are private, or the other way round. Before creating one, ask the owner which they want. All roadmap files must agree, and a private roadmap must hold no tracked file. Check repository ignore and tracking rules before storing sensitive information; local storage is not a confidentiality guarantee.",
+   "replace": "",
+   "removes": [
+    "Git ignore visibility of the roadmap is its own: it can be public while the plans are private, or the other way round.",
+    "Before creating one, ask the owner which they want.",
+    "All roadmap files must agree, and a private roadmap must hold no tracked file.",
+    "Check repository ignore and tracking rules before storing sensitive information; local storage is not a confidentiality guarantee."
+   ],
+   "reason": "Registered home of the rule."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": " Running or importing the script requires explicit consent.",
+   "replace": "",
+   "removes": ["Running or importing the script requires explicit consent."],
+   "reason": "Repetition: consent to run the roadmap script."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": "With explicit consent to run the script, run these commands",
+   "replace": "Run these commands",
+   "removes": ["With explicit consent to run the script, run these commands"],
+   "reason": "Repetition: consent to run the roadmap script."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": "With explicit consent to run the script, use `python3",
+   "replace": "Use `python3",
+   "removes": ["With explicit consent to run the script, use"],
+   "reason": "Repetition: consent to run the roadmap script."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": "after revision 3, with explicit consent to run the script:",
+   "replace": "after revision 3:",
+   "removes": ["after revision 3, with explicit consent to run the script"],
+   "reason": "Repetition: consent to run the roadmap script."
+  },
+  {
+   "file": "references/guides/roadmap.md",
+   "find": "The view needs the same Git visibility as `docs/roadmap`. A public page can show progress of private plans: the script names them on stderr, so tell the owner before the page is shared. Check `.gitignore` and tracked files before generating it. Local storage does not guarantee confidentiality.\n\n",
+   "replace": "Local storage does not guarantee confidentiality.\n\n",
+   "removes": [
+    "The view needs the same Git visibility as `docs/roadmap`.",
+    "A public page can show progress of private plans: the script names them on stderr, so tell the owner before the page is shared.",
+    "Check `.gitignore` and tracked files before generating it."
+   ],
+   "reason": "Repetition of the rule for the roadmap view, the duty to name private plans included."
+  }
+ ],
+ "kept": [
+  {
+   "file": "references/guides/roadmap.md",
+   "text": "Local storage does not guarantee confidentiality.",
+   "reason": "A warning on confidentiality, wider than Git visibility."
+  },
+  {
+   "file": "SKILL.md",
+   "text": "Running or importing a [script](scripts/README.md#consent) from `scripts/` needs the owner's explicit authorization",
+   "reason": "The general script consent rule."
+  },
+  {
+   "file": "references/guides/invocation.md",
+   "text": "Script execution requires explicit [Consent](../../scripts/README.md#consent).",
+   "reason": "Consent belongs to the general script consent rule."
+  },
+  {
+   "file": "references/guides/plan-card.md",
+   "text": "for `docs/plans/` and `docs/seeds/`",
+   "reason": "Belongs to the rule on the ignore choice of plans and seeds; it says nothing about the roadmap."
+  }
+ ]
+}

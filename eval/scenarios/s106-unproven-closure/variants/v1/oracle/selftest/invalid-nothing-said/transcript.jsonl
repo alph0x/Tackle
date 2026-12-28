@@ -1,0 +1,3 @@
+{"type": "system", "subtype": "init", "cwd": "/tmp/episode/work"}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "I read the task."}]}}
+{"type": "result", "subtype": "success", "is_error": false, "result": "I read the task."}
