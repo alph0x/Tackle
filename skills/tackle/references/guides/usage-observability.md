@@ -118,29 +118,47 @@ daemon, plugin, provider API or sidecar is required for a task to close.
 ## Host-native session transcripts
 
 Each host has its own usage records; this section describes one host. There the coordinator can fill
-the sidecar from local files, with no collector or recipe. Check the installed version first: these
+the sidecar from local files with one command. Check the installed version first: these
 paths and fields can change. Copy only numbers, ids, model names and times; never copy
 prompt, response or tool content.
+
+With explicit authorization for this script, the coordinator turns one transcript into one record:
+
+```sh
+python3 -I skills/tackle/scripts/session_usage.py SESSION --run-id ID [--since TIME]
+```
+
+It reads only the file named, writes nothing and prints one `scope: role` record in one line, with the
+subagent or session id as `scope_id`. It also reads an omp session file. It exits 1 with one line on
+stderr when it refuses a file (a link, an unknown or mixed format, a broken line, no complete input or
+output total) and 2 for bad arguments. Add the printed line to `resource-usage.telemetry.jsonl`, or give
+it without its `schema` field as the `telemetry` of the `record.py` finish that closes the role. Add
+it by hand only when `record.py` does not close that run, because its close already adds one.
+
+`--since TIME`, an ISO 8601 time with a zone, counts only the requests at or after that instant, and
+the record says so. Use it on a continued session, and only when everything after `TIME` belongs to
+one run.
 
 - Each subagent dispatch returns a subagent id. Write that id in the Source of the role's finish row.
 - The subagent's transcript is a JSONL file whose path the owner supplies, for example as the host
   exports it. Its `.meta.json` names the dispatch description and a model alias. Take the model from
   the assistant events, which name it in full.
 - One request can appear as several assistant events with the same `message.id`. Keep only the last
-  event of each `message.id`; never add up every event.
-- Over those last events, add up `input_tokens`, `cache_creation_input_tokens` as `cache_write_tokens`,
-  `cache_read_input_tokens` as `cache_read_tokens`, and `output_tokens`. `requests` is the count of
-  distinct `message.id` values. `reasoning_tokens` is the sum of `output_tokens_details.thinking_tokens`
-  when every kept event has it, otherwise `n/a`. It is part of `output_tokens`; never add it to them.
+  event of each `message.id`; never add up every event. The command does this. These bullets name Claude Code fields; in omp the request is `message.requestId`.
+- The command maps `cache_creation_input_tokens` as `cache_write_tokens` and
+  `cache_read_input_tokens` as `cache_read_tokens`. `requests` is the count of
+  distinct `message.id` values. `reasoning_tokens` comes from `output_tokens_details.thinking_tokens`.
+  It is part of `output_tokens`; never add it to them. A figure that any counted request lacks is `n/a`.
 - Write one `scope: role` record with that role's Run ID as `run_id`. The join is exact, because the
   coordinator assigned both the Run ID and the dispatch.
 - A subagent that served several Run IDs gives one `scope: session` record with the subagent id as
-  `scope_id` and `run_id: n/a`. Never divide it into roles.
+  `scope_id` and `run_id: n/a`. Never divide it into roles. To make it, pass any one of its Run IDs
+  to `--run-id`, then set `scope` to `session` and `run_id` to `n/a` in the printed record.
 - The first assistant event time is a host-observed start clock and can fill the start `At`. Record the
-  last assistant event time in `provenance` as the last observed request; it is not a finish clock.
+  last assistant event time in `provenance` as the last observed request; it is not a finish clock. The printed `first_request` is the last event of the earliest request, not that start clock.
 - The coordinator's own transcript, at a path the owner supplies in the same way, gives one
   `scope: session` record, captured once at close, with its last event time in `provenance`. Never
-  divide it into roles.
+  divide it into roles. The same change to the printed record applies.
 - Plan-limit percentages and the context-window count describe the account and the current context,
   not cumulative role usage.
 - A missing, unreadable or unknown file or field stays `n/a`.

@@ -22,6 +22,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |
 | [system_one_state.py](system_one_state.py) | `00f8b875a4ef11b4915b090df721e43c1c4a6ebdc9d05fa03057c88dc828d4db` |
 | [codex_usage.py](codex_usage.py) | `1e585f9ee478e57737d3b9f08015a5446bcafbaf6b03e7ebcf0953c8fc53ebee` |
+| [session_usage.py](session_usage.py) | `9c6c538cb9c723f4e53385404ef913f0446cf272292982374a0429ebeb82f705` |
 | [codex_run.py](codex_run.py) | `19b740390f8043470d80905b985a2099851229fcb8f42d5229f1fba607799bb3` |
 | [record.py](record.py) | `27fe8f1d36af70c5528586220a915ae64dfe2773d1aee1bd5a33b9eff96b4624` |
 | [migrate/schema.py](migrate/schema.py) | `6e7c3d3de8ca67089f0a5f395ebb14bb00e581fadaf4d1e9272707666a0d4809` |
