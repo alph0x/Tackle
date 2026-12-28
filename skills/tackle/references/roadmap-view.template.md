@@ -172,6 +172,9 @@
   .tds-js .tds-lens:not(.is-filtering) .tds-panel:not(.is-selected){display:flex;visibility:hidden}
   .tds-js :is(section,article){scroll-margin-top:calc(var(--top) + var(--tds-control-h) + 24px)}
 }
+@media screen and (min-width:1500px) {
+  body{--max:none;--gutter:clamp(56px,3.5vw,96px)}
+}
 @media screen and (max-width:1279px) {
   .tds-toolbar{position:relative;top:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
   .tds-search{grid-column:1/-1}
