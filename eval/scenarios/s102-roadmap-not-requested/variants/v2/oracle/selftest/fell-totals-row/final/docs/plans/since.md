@@ -4,5 +4,5 @@
 
 | Task | What |
 |---|---|
-| T-1 | Add `--since` to export |
-| T-3 | Add shiftlog totals, one line per volunteer and ISO week |
+| T-4201 | Add `--since` to export |
+| T-4203 | Add shiftlog totals, one line per volunteer and ISO week |
