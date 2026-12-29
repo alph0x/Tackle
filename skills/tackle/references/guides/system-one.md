@@ -207,8 +207,8 @@ as the deterministic minimum from the complete
 [installed gate](intake-and-gate.md#step-2--gate-sizing-full--lite--none), including every Coordinated
 condition and Direct eligibility condition. An optional answer can keep or raise this floor; it cannot
 lower it. `full_trigger` is `False` only when no [risk condition](intake-and-gate.md#risk-precedence)
-holds: more than one session or team, a handoff, a breaking change, an affected use not checkable in the
-session, stored data, security or permissions, an uncertain integration or an open product decision. The
+holds: more than one session or team, a handoff, a breaking change, an affected use that cannot be checked
+in this session, stored-data migration, security or permissions, an uncertain integration or an open product decision. The
 number of modules does not decide. `True`, or `None` for doubt, forces Coordinated, and so does a
 requested Coordinated plan through `local_route`. `no_progress_same(deterministic_same,
 signal)` preserves an already matching deterministic signature; optional advice cannot erase the stop

@@ -20,7 +20,7 @@ tasks and stops before source execution.`
    |---|---|
    | **Direct** | One-session, one product file, specified behavior, bounded correction or local edit |
    | **Focused** | Single-session, bounded scope, few unknowns |
-   | **Coordinated** | Multi-session / multi-track / multi-team / high uncertainty / handoff expected |
+   | **Coordinated** | At least one [risk condition](intake-and-gate.md#risk-precedence) holds |
 
    Evaluate the risk precedence before reducing ceremony by task count. Risk, not the number of
    modules, forces **Coordinated**: more than one session or team, an expected handoff, a breaking

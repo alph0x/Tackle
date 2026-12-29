@@ -75,24 +75,40 @@ class RiskRoute(unittest.TestCase):
     def test_an_unchecked_use_stops_the_edit_and_upgrades_or_asks(self):
         self.assert_phrases(
             self.step(),
-            'Do not edit the product when any of these is true: an affected use cannot be checked in this session',
-            'Upgrade to a Coordinated plan that leaves the unchecked use open under its owner',
-            'or ask the owner of this work and wait',
-            'A general request to plan and run does not answer that question',
-            'a warning after the edit does not replace it')
+            'Do not edit the product when: an affected use cannot be checked in this session',
+            'the change breaks something others use',
+            'it migrates stored data, or touches security or permissions',
+            'it spans sessions or teams, or expects a handoff between people or agents',
+            'an integration is uncertain or a product choice is open',
+            'upgrade to a Coordinated plan that keeps an unchecked use open under its owner',
+            'or ask the owner of this work')
+
+    def test_the_affected_work_waits_for_an_answer_on_either_path(self):
+        for text in (self.step(), normalized(INTAKE)):
+            self.assert_phrases(
+                text,
+                'On either path the affected work waits for the answer: upgrading does not authorize the edit, '
+                'and a later warning is too late',
+                'A general request to plan and run is no answer; one that names the affected use and says how '
+                'to treat it is')
+
+    def test_the_run_step_does_not_override_the_risk_step(self):
+        self.assert_phrases(
+            normalized(LITE),
+            'When no step 1 condition holds, explicit PLAN+RUN consent suffices',
+            'Ask only for a step 1 condition or a material product choice')
 
     def test_ordinary_work_stays_focused(self):
         self.assert_phrases(
             self.step(),
-            'Touching several modules, or adding something compatible to a public API, stays Focused when '
-            'every affected use is checked',
-            'Changing a function together with all its callers breaks nothing for others')
+            'Several modules, or a compatible public API addition, stay Focused when every affected use is '
+            'checked here',
+            'changing a function with all its callers breaks nothing for others')
 
     def test_a_condition_found_midway_stops_and_keeps_the_work(self):
         self.assert_phrases(
             self.step(),
-            'If a condition appears later, stop before the affected work, keep the work, evidence and history, '
-            'and do the same',
+            'A condition found later stops the affected work the same way; keep work, evidence and history',
             'When in doubt, upgrade')
 
     def test_the_guide_states_every_condition(self):
@@ -106,6 +122,23 @@ class RiskRoute(unittest.TestCase):
             'it migrates stored data, or touches security or permissions',
             'it has an uncertain integration or open product decisions',
             'When in doubt')
+
+    def test_each_summary_names_every_condition_and_rejects_module_count(self):
+        summaries = {
+            'references/guides/plan-card.md': ('Evaluate the risk precedence', 'Among what stays eligible',
+                                               'Risk, not the number of modules'),
+            'references/guides/decompose-and-lint.md': ('Re-apply the **risk precedence**', 'removed condition',
+                                                        'The number of modules does not decide'),
+            'references/terminology.md': ('is **Full**:', 'Those conditions apply', 'whatever its module count'),
+            'references/guides/system-one.md': ('`full_trigger` is `False`', '`no_progress_same',
+                                                'The number of modules does not decide'),
+        }
+        for relative, (start, end, modules) in summaries.items():
+            with self.subTest(file=relative):
+                summary = normalized(relative).split(start, 1)[1].split(end, 1)[0]
+                self.assert_phrases(summary, modules, 'session', 'team', 'handoff', 'breaking change',
+                                    'cannot be checked in this session', 'stored-data migration',
+                                    'security or permissions', 'uncertain integration', 'open product decision')
 
     def test_no_place_keeps_the_size_rule(self):
         for relative in OLD_RULE:

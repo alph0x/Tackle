@@ -9,19 +9,19 @@ risks upgrade to Full. An explicit request for a Coordinated plan is always hono
 
 ## Procedure
 
-1. **Check the risk, not the size.** While you read, find each use this change affects, meaning one where
-   the change can alter what it receives or obtains: callers, programs that read a file or format, other
-   teams, stored data. Record each one in plan.md, once Prepare creates it, with its check in this session;
-   if you find none, record where you looked. Touching several modules, or adding something compatible to a
-   public API, stays Focused when every affected use is checked here. Changing a function together with all
-   its callers breaks nothing for others.
-   Do not edit the product when any of these is true: an affected use cannot be checked in this session;
-   the change breaks something others use; it migrates stored data, or touches security or permissions; it
-   spans sessions or teams, or expects a handoff between people or agents; an integration is uncertain or a
-   product choice is open. Upgrade to a Coordinated plan that leaves the unchecked use open under its
-   owner's name, or ask the owner of this work and wait. A general request to plan and run does not answer
-   that question, and a warning after the edit does not replace it. If a condition appears later, stop
-   before the affected work, keep the work, evidence and history, and do the same. When in doubt, upgrade.
+1. **Check the risk, not the size.** While you read, find each affected use (the change can alter what it
+   receives or obtains): callers, readers of a file or format, other teams, stored data. Once Prepare
+   creates plan.md, record each with its check in this session, or where you looked if none. Several
+   modules, or a compatible public API addition, stay Focused when every affected use is checked here;
+   changing a function with all its callers breaks nothing for others.
+   Do not edit the product when: an affected use cannot be checked in this session; the change breaks
+   something others use; it migrates stored data, or touches security or permissions; it spans sessions or
+   teams, or expects a handoff between people or agents; an integration is uncertain or a product choice is
+   open. Then upgrade to a Coordinated plan that keeps an unchecked use open under its owner's name, or ask
+   the owner of this work. On either path the affected work waits for the answer:
+   upgrading does not authorize the edit, and a later warning is too late. A general request to plan and
+   run is no answer; one that names the affected use and says how to treat it is. A condition found later
+   stops the affected work the same way; keep work, evidence and history. When in doubt, upgrade.
 2. **Prepare.** Read the named spec, source and tests, relevant repository instructions and the existing
    Lite plan, history, resource usage and decisions. Before any write, stop with `migrate first`
    (forward only: `references/guides/migrate.md#forward-only`) if the workspace still holds `log.md`, `log-archive.md` or
@@ -45,7 +45,7 @@ risks upgrade to Full. An explicit request for a Coordinated plan is always hono
    the real consumer as the sole new test, require it for a feasible complex flow, and name the replay
    artifact. If a required failure needs isolation, record why E2E cannot cover it and all identified
    applicable failure modes with expected outcomes before implementing.
-4. **Run when authorized.** Explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a material product choice; delegated technical choices proceed.
+4. **Run when authorized.** When no step 1 condition holds, explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a step 1 condition or a material product choice; delegated technical choices proceed.
    Verify current inputs/dependencies/environment and protected fingerprints before editing. Change only
    declared source and authorized artifacts. Test-first is the default for non-trivial executable work;
    existing red tests suffice. Never add a unit test after implementing the

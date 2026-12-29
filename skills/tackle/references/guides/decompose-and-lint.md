@@ -64,9 +64,9 @@ single-task plan.
 - Re-apply the **risk precedence** from `intake-and-gate.md` before right-sizing: the plan stays
   **Full**, even when Tasks merge into a small count, while any
   [risk condition](intake-and-gate.md#risk-precedence) holds (more than one session or team, a handoff,
-  a breaking change, an unchecked affected use, stored data, security or permissions, an uncertain
-  integration or an open product decision). The number of modules does not decide. Only an actually
-  removed condition permits re-sizing.
+  a breaking change, an affected use that cannot be checked in this session, stored-data migration,
+  security or permissions, an uncertain integration or an open product decision). The number of modules
+  does not decide. Only an actually removed condition permits re-sizing.
 - If no Full trigger applies, a one-session, one-product-file correction first checks the bounded
   **None** route; otherwise prefer **Lite** for a small coherent slice and drop Full ceremony.
 - If the initiative has ≤4 Tasks and no multi-track uncertainty, default to Lite only after the

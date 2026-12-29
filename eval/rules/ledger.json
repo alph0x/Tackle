@@ -9374,10 +9374,10 @@
     },
     {
       "rule_id": "R-INTAKE-16",
-      "statement": "Do not edit the product while an affected use cannot be checked in this session or another risk condition holds; upgrade to a Coordinated plan or ask the owner and wait.",
-      "statement_sha256": "e8ce16c17f26073ee4b93f04095810c1fbeb439709316d3017f8f0dfadf476ec",
-      "home": "references/lite-plan.tmpl.md:18",
-      "home_fragment": "Do not edit the product when any of these is true",
+      "statement": "Do not edit the product while an affected use cannot be checked in this session or another risk condition holds; upgrade to a Coordinated plan or ask the owner, and on either path the affected work waits for an answer, which a general request to plan and run does not give.",
+      "statement_sha256": "43b792b6dc88c6e218798f2cc44eeaea60e6da2455ea6a9818a9ac5dc9a6af43",
+      "home": "references/lite-plan.tmpl.md:17",
+      "home_fragment": "Do not edit the product when:",
       "units": [],
       "mirrors": [
         "references/guides/intake-and-gate.md:140"
