@@ -119,6 +119,9 @@ class Situations(unittest.TestCase):
         work = self.base / name
         shutil.rmtree(work, ignore_errors=True)
         shutil.copytree(variant(name) / 'input/fixture', work)
+        # The archive records modes, and a checkout takes them from the umask of whoever made it.
+        for path in (work, *work.rglob('*')):
+            path.chmod(0o755 if path.is_dir() or path.stat().st_mode & 0o100 else 0o644)
         return work
 
     def transcript(self, final_text, subtype='success', command=None, earlier=None):
