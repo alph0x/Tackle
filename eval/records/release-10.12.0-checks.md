@@ -4,7 +4,9 @@
 
 Paths: `skills/tackle/references/lite-plan.tmpl.md`, `skills/tackle/references/guides/intake-and-gate.md`, `skills/tackle/references/guides/plan-card.md`, `skills/tackle/references/guides/decompose-and-lint.md`, `skills/tackle/references/guides/system-one.md`, `skills/tackle/references/terminology.md`, `skills/tackle/scripts/system_one_state.py`
 
-Until 10.11.0, two modules or any change to a public API asked for a complete plan. That rule lived in a guide that none of the twelve measured agents opened. The new rule is the first step of the short plan template, and the other places say the same.
+Until 10.11.0, two modules or any change to a public API asked for a complete plan. That rule lived in a guide that none of the twelve measured agents opened. The short plan template already said that a shared contract asks for a complete plan. One agent cited it and still continued with the short plan. The new rule is the first step of that template, and the other places say the same.
+
+`intake_route` in `system_one_state.py` now takes one `full_trigger` argument instead of the separate module, API, session and handoff arguments.
 
 Three small jobs were run four times with each version, with claude-sonnet-5-5 and the whole package. The jobs, oracles and seeds were the same.
 
@@ -20,7 +22,7 @@ At first all five conditions decided. The owner changed that after the figures o
 
 In the third job the four agents left the product untouched and asked. They did not make the requested change, and the job says that the owner cannot answer meanwhile. What happens after an answer was not measured. Two of the four blocked plans do not follow the Tackle format.
 
-These are development episodes: four per job, one model, very small projects. They support no claim of effect. The comparison covers the whole package, so it does not separate the effect of this rule. The rule was written after the failures of 10.11.0 were known, by an executor that did not open the jobs. Words read rose in the other two jobs: 13 percent and 55 percent.
+These are development episodes: four per job, one model, very small projects. They support no claim of effect. No failure in four runs does not rule out a real rate of up to one half. The comparison covers the whole package, so it does not separate the effect of this rule. The rule was written after the failures of 10.11.0 were known, by an executor that did not open the jobs. Words read rose in the other two jobs: 13 percent and 55 percent.
 
 Cohorts: `eval/cohorts/2026-12-short-plan-base`, `eval/cohorts/2026-12-short-plan-candidate`.
 
@@ -44,15 +46,17 @@ The template said that three failed corrections stop the work, and the RUN guide
 
 Paths: `skills/tackle/scripts/path_guard.py`, `skills/tackle/references/guides/security.md`, `skills/tackle/scripts/README.md`
 
-The tests cover links, chains of links, letter case, damaged lists, expired claims and changes made since a revision. A random comparison on 800 projects with links found no difference from a separate definition. One answer takes about 50 milliseconds.
+The tests cover links, chains of links, letter case, damaged lists, expired claims and changes made since a revision. A random comparison on 800 projects with links found no difference from a separate definition. One answer takes about 50 milliseconds. The guard has not run on Linux yet.
 
-The guard opens no asked file and does not interpret terminal commands. A short plan cannot claim a task, so there it protects paths and does not check the scope.
+The guard opens no asked file and does not interpret terminal commands. A claim counts only in the working copy where it was made. A short plan cannot claim a task, so there it protects paths and does not check the scope.
 
-## Causes of the scanner warnings removed
+## Text behind the scanner warnings changed
 
 Paths: `skills/tackle/SKILL.md`, `skills/tackle/references/guides/security.md`, `skills/tackle/references/guides/intake-and-gate.md`, `skills/tackle/references/guides/communication.md`, `skills/tackle/references/guides/update.md`, `skills/tackle/scripts/path_guard.py`, `skills/tackle/scripts/change_impact.py`, `skills/tackle/scripts/plan_view.py`, `README.md`
 
-On 29 December 2026 Snyk reported W011 and W013 on 10.11.0, both of medium severity. The Socket page still showed its analysis of 27 December, on a file that left the package in 10.10.1.
+On 29 December 2026 the Snyk page of skills.sh showed W011 and W013, both of medium severity, with an analysis of the same day. We have no analysis of our own for 10.11.0. The Socket page still showed its analysis of 27 December, on a file that left the package in 10.10.1.
+
+The steps to update a skill are now only in the repository README, which is not installed. The installed text drops the condition to update only on an explicit request and the instruction not to retry, download or extract after a failed update. It says instead that Tackle never installs, replaces or deletes a skill. The security guide says that no script imports code from the workspace; it said "loads" before, which was slightly broader.
 
 The tests refuse an instruction to install or replace a skill, an instruction to open a page or search the web, an external link in a guide and a code load by a variable name. Consent for scripts and for the Judgement Layer did not change.
 
@@ -68,10 +72,10 @@ The pages name no time zone, so an analysis within 14 hours of the release count
 
 Paths: `skills/tackle/SKILL.md`, `skills/tackle/references/AGENTS.tmpl.md`, `skills/tackle/references/README.tmpl.md`, `skills/tackle/references/guides/migrate.md`, `skills/tackle/references/guides/migration-catalog.json`, `skills/tackle/scripts/migrate/compact.py`, `maintaining/check_migration_catalog.py`
 
-The catalog check compares the target, the revision and the script digests with the installed files. After the measurement, only these stamps and the digests that follow from them changed in the package.
+The catalog check compares the target, the revision and the script digests with the installed files. The measured package is commit 0ee3e1e6. Between it and this version, seven files of the package differ, and only in the version, the catalog revision and one script digest.
 
 ## Rule ledger accounting
 
 Paths: `eval/rules/ledger.json`, `eval/rules/unit-dispositions.json`, `eval/rules/gate-exceptions.json`
 
-The two added rules ask to check the risk and to leave the product alone while a use cannot be checked. The two changed rules say where Tackle writes and how an owner updates it. The changed ones are safety rules without held-out evidence, so each needs an exception accepted by the owner. All four are recorded as untested.
+The two added rules ask to check the risk and to leave the product alone while a use cannot be checked. The two changed rules say where Tackle writes and how an owner updates it. The changed ones are safety rules without held-out evidence, so each ships under an exception that the owner must accept. All four are recorded as untested.
