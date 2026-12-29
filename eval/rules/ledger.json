@@ -9402,7 +9402,7 @@
   ],
   "non_normative": [
     {
-      "unit": "Tackle requests no web pages or searches.",
+      "unit": "Tackle requests no web pages or web searches.",
       "reason": "Describes what the guides ask of the agent; the data rule of the same convention carries the obligation."
     },
     {
