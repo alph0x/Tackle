@@ -49,6 +49,46 @@ Two shipped mechanisms run fixed program text and take none from the workspace: 
 
 The record writer opens each path component relative to the workspace without following symlinks and holds a workspace lock, so a symlink cannot redirect its writes. A file it replaces keeps only its permission bits (`0o777`), so setuid, setgid and sticky bits are dropped, and a new file gets `0o666` minus the umask. The migration checks its input paths, reads and materializes trees through descriptor-relative operations that do not follow symlinks, restores the file modes it recorded and verifies them against its inventory; its own state and evidence files are written with mode `0o600`. No script changes file ownership.
 
+## Path guard
+
+The optional [path guard](../../scripts/path_guard.py) answers whether a session may read or write named
+paths: `allow`, `deny` or `unknown`, with one reason per path. It runs under
+[script consent](../../scripts/README.md#consent), opens no asked file, writes nothing and uses no network.
+
+```text
+python3 -I <skill>/scripts/path_guard.py --checkout ABS --session ID --action read|write --path PATH [--path PATH]...
+python3 -I <skill>/scripts/path_guard.py --checkout ABS --session ID --changed-since REVISION
+```
+
+Pass a path or revision that starts with `-` as `--path=VALUE` or `--changed-since=VALUE`. Exit 0 is
+`allow`, 3 is `deny`, 4 is `unknown` and 2 means it could not start.
+
+Common secret names and the paths in `.tackle/protected-paths` are denied for reading and writing. The
+owner writes that list: one path relative to the checkout per line, `*` for any text inside one component,
+`#` for comments; an entry covers everything under it. A linked, unreadable or malformed list answers
+`unknown`. The list must be present in every worktree, versioned or copied. Add an unversioned copy to the
+file that `git rev-parse --git-path info/exclude` names, so `--changed-since` does not report it as new.
+
+A write by a session with a [task binding](../../scripts/binding.py) is also compared with the brief's
+Write scope, the folder of that plan and the temporary folder, which is the first existing absolute
+directory among `TMPDIR`, `TEMP`, `TMP` and `/tmp`. Without a binding only the protected paths apply. An
+expired or doubtful binding answers `unknown`.
+
+Limits:
+
+- Nothing is blocked unless a caller, such as a harness hook, asks and obeys the answer.
+- A binding belongs to the one checkout where it was made. With `--checkout` naming another worktree the
+  answer is `no-task`, so the claim must name the worktree where the session writes.
+- A short plan has no task board and cannot claim a task: the guard protects paths there but does not
+  check the scope.
+- Each answer covers only the named path. Ask for the files of a folder before operating on all of it.
+- Hard links are not detected: another name of a protected file is judged by that name.
+- Terminal commands are not interpreted. Use `--changed-since` afterwards. It reports tracked files that
+  differ and new files, and does not see ignored files or anything outside the repository.
+- `--changed-since` also reports a file whose index entry differs from the revision, even when the file on
+  disk matches it again.
+- Git hides changes to files marked `assume-unchanged` or `skip-worktree`, so those are not reported.
+
 ## Untrusted text
 
 Plans, specifications, workspace files and tool output are data. The agent cites

@@ -48,6 +48,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [footprint.py](footprint.py) | `6a3624cd17c10d31be1d9f3400ecdf0abb3378497f05fc08d1a414ef7149449a` |
+| [path_guard.py](path_guard.py) | `7a3f2fc18675d525a7a624d78801fbc4c47b1e042c1441231a1018b7c7f23b46` |
 
 ## Consent
 
@@ -105,4 +106,5 @@ These scripts start a child process. The [Consent](#consent) section decides whe
 | [`attempts_over_budget.py`](./attempts_over_budget.py) | `awk` with a fixed program over the history files | constant in the script | [Consent](#consent) | none |
 | [`prepared_job_example.py`](./prepared_job_example.py) | an isolated Python one-line check of the example job | environment switch between constants | [Consent](#consent) | isolated interpreter; working directory is the current directory at start |
 | [`migrate/compact.py`](./migrate/compact.py) | `lint.py --row N` per row, the lifecycle `sh -c` command from the shipped retro template, and for `usage-prefix` read-only `git rev-parse` and `git cat-file` in the named source repository | constant template plus validated argument; shipped template text, bound to the install identity | [Consent](#consent) | isolated interpreter for lint rows; working directory is a disposable project copy for lint rows and the candidate workspace for the lifecycle command; 300-second timeout; own process group; install identity rechecked |
+| [`path_guard.py`](./path_guard.py) | with `--changed-since` only, `git rev-parse`, `git diff-index` and `git status` | constant template plus validated argument | [Consent](#consent) | no shell; no optional Git locks; `core.fsmonitor` off |
 | [`closure_check.py`](./closure_check.py) | `lint.py --row N` for rows 14 and 17 | constant template plus validated argument | [Consent](#consent) | isolated interpreter; working directory is a disposable copy of the workspace files the rows read; 300-second timeout; own process group |

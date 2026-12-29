@@ -81,10 +81,10 @@ cp -R skills/tackle/scripts ~/.claude/skills/tackle/
 
 For Cursor, use `~/.cursor/skills/tackle/`. Other agents use their own skill directory. Tackle follows the [Agent Skills](https://github.com/anthropics/skills) format.
 
-The install contains only `SKILL.md`, `references/` and `scripts/`, with 106 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
+The install contains only `SKILL.md`, `references/` and `scripts/`, with 107 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
 The checkout copy commands above copy those files into the selected directory and leave any other files already there.
 
-Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 106 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.11.0. To pin a release, install by tag:
+Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 107 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.11.0. To pin a release, install by tag:
 
 ```sh
 npx --yes skills@1.7.0 add 'https://github.com/alph0x/Tackle.git#v10.11.0' --skill tackle -a claude-code codex -y -g
@@ -167,6 +167,7 @@ The [`scripts/`](skills/tackle/scripts/README.md) folder holds the programs the 
 | Evaluation rounds | `evaluation_rounds.py` |
 | Prepared job example (interrupted apply-and-check recovery) | `prepared_job_example.py` |
 | Session binding (checkout, task, role and brief digest) | `binding.py` |
+| Path guard (may a session read or write these paths, and why) | `path_guard.py` |
 | Closure check (refuses Complete without the closure receipt, brief hash and fresh green suites) | `closure_check.py` |
 | Project inventory (read-only map of how a project builds, tests and runs) | `project_inventory.py` |
 | Disk footprint (scratch record, removal only from it, free-space floor, reversible compression of archived records) | `footprint.py` |

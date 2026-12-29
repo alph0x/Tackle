@@ -47,6 +47,7 @@
     "eval/tests/tooling/maintaining/quick-checks",
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
+    "eval/tests/product/run/path-guard",
     "eval/tests/product/run/disk-footprint",
     "eval/tests/tooling/maintaining/hook-event",
     "eval/tests/tooling/maintaining/release",
@@ -1226,6 +1227,19 @@
       ],
       "exclude": [],
       "reason": "Session binding writes, conflicts and resolution through the shipped script."
+    },
+    {
+      "patterns": [
+        "skills/tackle/scripts/path_guard.py",
+        "skills/tackle/scripts/binding.py",
+        "skills/tackle/scripts/decompose_check.py",
+        "eval/tests/product/run/path-guard/**"
+      ],
+      "families": [
+        "eval/tests/product/run/path-guard"
+      ],
+      "exclude": [],
+      "reason": "The path guard runs through its real command line and imports the binding resolution and the brief field reader."
     },
     {
       "patterns": [

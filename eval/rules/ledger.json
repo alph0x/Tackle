@@ -3428,8 +3428,8 @@
         "Running or importing a [script](scripts/README.m"
       ],
       "mirrors": [
-        "skills/tackle/scripts/README.md:54",
-        "skills/tackle/scripts/README.md:59",
+        "skills/tackle/scripts/README.md:55",
+        "skills/tackle/scripts/README.md:60",
         "references/guides/full-checks.md:4",
         "references/guides/full-checks.md:49",
         "references/guides/full-checks.md:59",
@@ -7939,7 +7939,7 @@
       "rule_id": "R-REL-39",
       "statement": "The scripts README lists every shipped script that starts a child process, with what decides its command, its consent and its confinement.",
       "statement_sha256": "feff9474bd01a1058cebfefcd401d3a6cec11c90968706b08798ba38c2272b3e",
-      "home": "skills/tackle/scripts/README.md:93",
+      "home": "skills/tackle/scripts/README.md:94",
       "home_fragment": "## Execution surfaces",
       "units": [],
       "mirrors": [],

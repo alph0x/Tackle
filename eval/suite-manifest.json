@@ -640,6 +640,16 @@
       "purpose": "Per-session task bindings: unbound planning, stale versus unknown resolution, conflicts by task and role, linked-store refusal, a self-ignoring store and 50 simultaneous binds."
     },
     {
+      "path": "eval/tests/product/run/path-guard",
+      "files": [
+        "test_path_guard.py"
+      ],
+      "tests": 47,
+      "source": "skills/tackle/scripts/path_guard.py",
+      "category": "product",
+      "purpose": "Path guard answers: protected names and listed paths, writes against the claimed task's scope, links and circular chains, doubtful bindings, changes since a revision, and no opening or writing of asked paths."
+    },
+    {
       "path": "eval/tests/product/run/disk-footprint",
       "files": [
         "test_footprint.py",
