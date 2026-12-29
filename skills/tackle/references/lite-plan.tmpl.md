@@ -14,14 +14,17 @@ request for a Coordinated plan is always honored.
    creates plan.md, record each with its check in this session, or where you looked if none. Several
    modules, or a compatible public API addition, stay Focused when every affected use is checked here;
    changing a function with all its callers breaks nothing for others.
-   Do not edit the product when: an affected use cannot be checked in this session; the change breaks
-   something others use; it migrates stored data, or touches security or permissions; it spans sessions or
-   teams, or expects a handoff between people or agents; an integration is uncertain or a product choice is
-   open. Then upgrade to a Coordinated plan that keeps an unchecked use open under its owner's name, or ask
-   the owner of this work. On either path the affected work waits for the answer:
-   upgrading does not authorize the edit, and a later warning is too late. A general request to plan and
-   run is no answer; one that names the affected use and says how to treat it is. A condition found later
-   stops the affected work the same way; keep work, evidence and history. When in doubt, upgrade.
+   With any condition below, do not edit the product on a Focused plan.
+   These need the owner's answer: an affected use that cannot be checked in this session; a break in
+   something others use; an open product choice; a data migration, or a security or permissions change, that
+   the request does not expressly order. Ask, or upgrade with that question open. Either way the affected
+   work waits: upgrading does not authorize the edit, and a later warning is too late. A general request to
+   plan and run is no answer; one that names that use or change and says what to do is.
+   The others need only the Coordinated plan, and a request to plan and run authorizes its ready tasks: more
+   than one session or team, a handoff between people or agents, an uncertain integration, and an expressly
+   ordered migration or security change.
+   After an answer, stay Focused only if the condition is gone; otherwise upgrade before editing. A condition
+   found later stops the affected work the same way; keep work, evidence and history. When in doubt, upgrade.
 2. **Prepare.** Read the named spec, source and tests, relevant repository instructions and the existing Lite
    plan, history, resource usage and decisions. Before any write, stop with `migrate first` (forward only:
    `references/guides/migrate.md#forward-only`) if the workspace still holds `log.md`, `log-archive.md` or
@@ -44,7 +47,7 @@ request for a Coordinated plan is always honored.
    require it for a feasible complex flow, and name the replay artifact. If a required failure needs
    isolation, record why E2E cannot cover it and all identified applicable failure modes with expected
    outcomes before implementing.
-4. **Run when authorized.** When no step 1 condition holds, explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a step 1 condition or a material product choice; delegated technical choices proceed.
+4. **Run when authorized.** When no step 1 condition holds, explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a step 1 owner answer or a material product choice; delegated technical choices proceed.
    Verify current inputs, dependencies, environment and protected fingerprints before editing. Change only
    declared source and authorized artifacts. Test-first is the default for non-trivial executable work;
    existing red tests suffice. Never add a unit test after implementing the behavior it covers; a necessary
@@ -100,8 +103,8 @@ request for a Coordinated plan is always honored.
    observe-incomplete until its outcome is observed. Record the role outcome separately in resource usage; do
    not describe a blocked implementation as successful completion.
    Make one closure write, then check the records once: from the project root run
-   `python3 -I <skill>/scripts/lint.py <initiative>`; fix only what it reports and do not run it again.
-   Then respond. After closure, start no template lint, receipt recopying or housekeeping without a new change
+   `python3 -I <skill>/scripts/lint.py <initiative>`; fix only what it reports. If you fix something, run it
+   once more; otherwise do not repeat it. Then respond. After closure, start no template lint, receipt recopying or housekeeping without a new change
    or failure.
 
 ## plan.md body

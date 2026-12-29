@@ -34,6 +34,29 @@ def normalized(relative):
 LITE = 'references/lite-plan.tmpl.md'
 INTAKE = 'references/guides/intake-and-gate.md'
 
+# The part of each shorter place that restates the conditions, and its sentence against counting modules.
+SUMMARIES = {
+    'references/guides/plan-card.md': ('Evaluate the risk precedence', 'Among what stays eligible',
+                                       'Risk, not the number of modules'),
+    'references/guides/decompose-and-lint.md': ('Re-apply the **risk precedence**', 'If no Full trigger applies',
+                                                'The number of modules does not decide'),
+    'references/terminology.md': ('is **Full**:', 'Those conditions apply', 'whatever its module count'),
+    'references/guides/system-one.md': ('`full_trigger` is `False`', '`no_progress_same',
+                                        'The number of modules does not decide'),
+}
+OWNER_QUESTIONS = (
+    "These need the owner's answer: an affected use that cannot be checked in this session; a break in something "
+    'others use; an open product choice; a data migration, or a security or permissions change, that the request '
+    'does not expressly order',
+    'Ask, or upgrade with that question open. Either way the affected work waits: upgrading does not authorize '
+    'the edit, and a later warning is too late',
+    'A general request to plan and run is no answer; one that names that use or change and says what to do is')
+PLAN_SETTLES = (
+    'The others need only the Coordinated plan, and a request to plan and run authorizes its ready tasks: more '
+    'than one session or team, a handoff between people or agents, an uncertain integration, and an expressly '
+    'ordered migration or security change')
+AFTER_ANSWER = 'After an answer, stay Focused only if the condition is gone; otherwise upgrade before editing'
+
 # The sentence of the size rule that each place used to state.
 OLD_RULE = {
     INTAKE: 'Write scope ≥2 modules OR changes public API',
@@ -59,7 +82,7 @@ class ShortPlanClosure(unittest.TestCase):
         self.assert_phrases(
             'Make one closure write',
             'then check the records once: from the project root run `python3 -I <skill>/scripts/lint.py <initiative>`',
-            'fix only what it reports and do not run it again')
+            'fix only what it reports. If you fix something, run it once more; otherwise do not repeat it')
 
     def test_three_corrections_inform_and_only_named_things_stop(self):
         self.assert_phrases(
@@ -102,28 +125,37 @@ class RiskRoute(unittest.TestCase):
     def test_an_unchecked_use_stops_the_edit_and_upgrades_or_asks(self):
         self.assert_phrases(
             self.step(),
-            'Do not edit the product when: an affected use cannot be checked in this session',
-            'the change breaks something others use',
-            'it migrates stored data, or touches security or permissions',
-            'it spans sessions or teams, or expects a handoff between people or agents',
-            'an integration is uncertain or a product choice is open',
-            'upgrade to a Coordinated plan that keeps an unchecked use open under its owner',
-            'or ask the owner of this work')
+            'With any condition below, do not edit the product on a Focused plan')
 
-    def test_the_affected_work_waits_for_an_answer_on_either_path(self):
+    def test_only_the_owner_questions_wait_for_an_answer(self):
         for text in (self.step(), normalized(INTAKE)):
-            self.assert_phrases(
-                text,
-                'On either path the affected work waits for the answer: upgrading does not authorize the edit, '
-                'and a later warning is too late',
-                'A general request to plan and run is no answer; one that names the affected use and says how '
-                'to treat it is')
+            self.assert_phrases(text, *OWNER_QUESTIONS, PLAN_SETTLES)
+
+    def test_the_plan_stays_focused_only_when_the_answer_removes_the_condition(self):
+        for text in (self.step(), normalized(INTAKE)):
+            self.assert_phrases(text, AFTER_ANSWER)
+        self.assert_phrases(
+            normalized('references/guides/decompose-and-lint.md'),
+            "Only an actually removed condition permits re-sizing; an owner's answer that leaves it in place does not")
+
+    def test_the_shorter_places_do_not_make_every_condition_wait(self):
+        for relative, (start, end, _) in SUMMARIES.items():
+            with self.subTest(file=relative):
+                self.assertNotIn('waits', normalized(relative).split(start, 1)[1].split(end, 1)[0])
+
+    def test_the_direct_route_applies_the_risk_rule(self):
+        direct = normalized(INTAKE).split('## Bounded Direct route', 1)[1].split('After explicit execution', 1)[0]
+        self.assert_phrases(direct, 'and no [risk condition](#risk-precedence) holds',
+                            'a focused search for the callers of what changes')
+
+    def test_the_coordinated_example_is_a_risk_condition(self):
+        self.assert_phrases(normalized(INTAKE), 'change a file format that another team reads |')
 
     def test_the_run_step_does_not_override_the_risk_step(self):
         self.assert_phrases(
             normalized(LITE),
             'When no step 1 condition holds, explicit PLAN+RUN consent suffices',
-            'Ask only for a step 1 condition or a material product choice')
+            'Ask only for a step 1 owner answer or a material product choice')
 
     def test_ordinary_work_stays_focused(self):
         self.assert_phrases(
@@ -151,16 +183,7 @@ class RiskRoute(unittest.TestCase):
             'When in doubt')
 
     def test_each_summary_names_every_condition_and_rejects_module_count(self):
-        summaries = {
-            'references/guides/plan-card.md': ('Evaluate the risk precedence', 'Among what stays eligible',
-                                               'Risk, not the number of modules'),
-            'references/guides/decompose-and-lint.md': ('Re-apply the **risk precedence**', 'removed condition',
-                                                        'The number of modules does not decide'),
-            'references/terminology.md': ('is **Full**:', 'Those conditions apply', 'whatever its module count'),
-            'references/guides/system-one.md': ('`full_trigger` is `False`', '`no_progress_same',
-                                                'The number of modules does not decide'),
-        }
-        for relative, (start, end, modules) in summaries.items():
+        for relative, (start, end, modules) in SUMMARIES.items():
             with self.subTest(file=relative):
                 summary = normalized(relative).split(start, 1)[1].split(end, 1)[0]
                 self.assert_phrases(summary, modules, 'session', 'team', 'handoff', 'breaking change',

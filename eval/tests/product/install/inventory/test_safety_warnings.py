@@ -170,6 +170,16 @@ class UpdateGuarantees(unittest.TestCase):
                 self.assertIn(guarantee, section)
 
 
+class MigrationWrites(unittest.TestCase):
+    """Case: the list of writes names what a migration leaves outside the project."""
+
+    def test_the_security_guide_names_the_kept_migration_files(self):
+        guide = (INSTALL / 'references/guides/security.md').read_text(encoding='utf-8')
+        section = ' '.join(guide.split('\n## File writes\n', 1)[1].split('\n## ', 1)[0].split())
+        self.assertIn('The migration also writes its manifest, lint preflight and job directory at the absolute '
+                      'paths the owner names; these are kept for restore.', section)
+
+
 DECOYS = ('binding', 'decompose_check', 'plan_view', 'plan_page', 'plan_costs', 'architecture_map')
 # Runs a script as a caller that did not put its folder on the import path: the current folder and
 # PYTHONPATH come first.

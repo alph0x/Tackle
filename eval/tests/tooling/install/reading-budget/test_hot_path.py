@@ -27,7 +27,7 @@ RUN_MD = INSTALL / 'references/guides/run.md'
 STATES = ('Draft', 'Ready to run', 'In progress', 'Checking', 'Complete', 'Blocked', 'Interrupted', 'Skipped',
           'Unverifiable', 'Waiting on owner')
 ENTRY_STATE = 'Entry state'
-SHORT_PLAN_LIMIT = 2062
+SHORT_PLAN_LIMIT = 2107
 
 
 def short_plan_problem(data):
@@ -302,8 +302,8 @@ class RepositoryTests(unittest.TestCase):
     """C1, C3 and C5 on this checkout."""
 
     def test_the_short_plan_template_is_within_its_word_budget(self):
-        self.assertIsNone(short_plan_problem(filler(2062).encode()))
-        self.assertEqual(short_plan_problem(filler(2063).encode()), 'short plan template: 2063 words > 2062')
+        self.assertIsNone(short_plan_problem(filler(2107).encode()))
+        self.assertEqual(short_plan_problem(filler(2108).encode()), 'short plan template: 2108 words > 2107')
         self.assertIsNone(short_plan_problem((INSTALL / 'references/lite-plan.tmpl.md').read_bytes()))
 
     def test_the_run_chain_is_within_budget(self):

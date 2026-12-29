@@ -123,7 +123,7 @@ Persistent route identifiers Full/Lite/None stay readable; the visible names bel
 |---|---|---|
 | **Direct (None)** | One-session, one product file, specified behavior, bounded correction or local edit | restore a whitespace normalization already required by tests/spec |
 | **Focused (Lite)** | Single-session, bounded scope, few unknowns | add one validation to an existing endpoint |
-| **Coordinated (Full)** | At least one [risk condition](#risk-precedence) holds | introduce a new subsystem |
+| **Coordinated (Full)** | At least one [risk condition](#risk-precedence) holds | change a file format that another team reads |
 
 <a id="risk-precedence"></a>
 **Risk precedence**: evaluate the tie-breaker before reducing ceremony by Task count. Risk, not size, decides: the number of modules does not decide by itself. Work needs a **Coordinated** (Full) plan, even with only a few Tasks, when at least one of these holds:
@@ -137,7 +137,13 @@ Persistent route identifiers Full/Lite/None stay readable; the visible names bel
 
 Touching two or more modules fits a Focused plan, and so does adding something compatible to a public API, when every affected use is checked in the same session. A use is affected when the change can alter what it receives or obtains. Changing a function together with all its callers in the same work breaks nothing for others.
 
-The check is the [first step of the short template](../lite-plan.tmpl.md#lite--complete-plan--run-path): find the affected uses while reading the code and record each with its check, or where you looked when there is none. If an affected use cannot be checked, or another condition holds, do not edit the product: upgrade to a Coordinated plan that keeps an unchecked use open under its owner's name, or ask the owner of the work. On either path the affected work waits for the answer: upgrading does not authorize the edit, and a later warning is too late. A general request to plan and run is no answer; one that names the affected use and says how to treat it is. If a condition appears midway, stop before the affected work, keep the work, evidence and history, and do the same. When in doubt about a condition, choose Coordinated.
+The check is the [first step of the short template](../lite-plan.tmpl.md#lite--complete-plan--run-path): find the affected uses while reading the code and record each with its check, or where you looked when there is none. With any condition, do not edit the product on a Focused plan.
+
+These need the owner's answer: an affected use that cannot be checked in this session; a break in something others use; an open product choice; a data migration, or a security or permissions change, that the request does not expressly order. Ask, or upgrade with that question open. Either way the affected work waits: upgrading does not authorize the edit, and a later warning is too late. A general request to plan and run is no answer; one that names that use or change and says what to do is.
+
+The others need only the Coordinated plan, and a request to plan and run authorizes its ready tasks: more than one session or team, a handoff between people or agents, an uncertain integration, and an expressly ordered migration or security change.
+
+After an answer, stay Focused only if the condition is gone; otherwise upgrade before editing. If a condition appears midway, stop before the affected work, keep the work, evidence and history, and do the same. When in doubt about a condition, choose Coordinated.
 
 An explicit request for a Coordinated plan is always honored. A durable record for one bounded task alone stays Lite only when no condition applies. Among the routes still eligible, choose the lowest ceremony satisfying the other conditions.
 
@@ -147,8 +153,9 @@ An explicit request for a Coordinated plan is always honored. A durable record f
 Choose None before reading other guides/templates when all conditions hold: one session, one product file, a
 small localized edit (normally fewer than ten changed lines), a fully specified result, and no new feature,
 public contract expansion, dependencies, migration, shared-state or security-sensitive change, cross-file
-integration or handoff requirement. Focused inspection of the named source, spec and existing tests is
-allowed; repository-wide discovery or unresolved product choices are not. Restoring declared behavior is a
+integration or handoff requirement, and no [risk condition](#risk-precedence) holds. Focused inspection of the
+named source, spec and existing tests, and a focused search for the callers of what changes, are allowed;
+repository-wide discovery or unresolved product choices are not. Restoring declared behavior is a
 correction, not a new feature merely because the broken implementation behaves differently. Scope or risk
 overrides line count.
 

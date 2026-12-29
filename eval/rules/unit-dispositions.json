@@ -12458,7 +12458,7 @@
       "unit_sha256": "1f2a1c64fb76ff5852b2ac531b594821881e52b823ae1389fc755c39cd94a913",
       "disposition": "reworded",
       "destination": "references/guides/decompose-and-lint.md",
-      "note": "Re-apply the **risk precedence** from `intake-and-gate.md` before right-sizing: the plan stays **Full**, even when Tasks merge into a small count, while any [risk condition](intake-and-gate.md#risk-precedence) holds (more than one session or team, a handoff, a breaking change, an affected use that cannot be checked in this session, stored-data migration, security or permissions, an uncertain integration or an open product decision). The number of modules does not decide. Only an actually removed condition permits re-sizing.",
+      "note": "Re-apply the **risk precedence** from `intake-and-gate.md` before right-sizing: the plan stays **Full**, even when Tasks merge into a small count, while any [risk condition](intake-and-gate.md#risk-precedence) holds (more than one session or team, a handoff, a breaking change, an affected use that cannot be checked in this session, stored-data migration, security or permissions, an uncertain integration or an open product decision). The number of modules does not decide. Only an actually removed condition permits re-sizing; an owner's answer that leaves it in place does not.",
       "destination_unit_sha256": null
     },
     {
@@ -12791,7 +12791,7 @@
       "unit_sha256": "87a379b0e287529565662af8892096bb06868c69530d784daf1dfe4a91a6bd42",
       "disposition": "reworded",
       "destination": "references/guides/intake-and-gate.md",
-      "note": "Choose None before reading other guides/templates when all conditions hold: one session, one product file, a small localized edit (normally fewer than ten changed lines), a fully specified result, and no new feature, public contract expansion, dependencies, migration, shared-state or security-sensitive change, cross-file integration or handoff requirement.",
+      "note": "Choose None before reading other guides/templates when all conditions hold: one session, one product file, a small localized edit (normally fewer than ten changed lines), a fully specified result, and no new feature, public contract expansion, dependencies, migration, shared-state or security-sensitive change, cross-file integration or handoff requirement, and no [risk condition](#risk-precedence) holds.",
       "destination_unit_sha256": null
     },
     {
@@ -12800,7 +12800,7 @@
       "unit_sha256": "dc86df4413ffac41ea0ab32b4cf2c8c86c23d7c811db01c6133d6ee1a4231d24",
       "disposition": "reworded",
       "destination": "references/guides/intake-and-gate.md",
-      "note": "Focused inspection of the named source, spec and existing tests is allowed; repository-wide discovery or unresolved product choices are not.",
+      "note": "Focused inspection of the named source, spec and existing tests, and a focused search for the callers of what changes, are allowed; repository-wide discovery or unresolved product choices are not.",
       "destination_unit_sha256": null
     },
     {
@@ -26448,7 +26448,7 @@
       "unit_sha256": "7af983cbda0ab59ff5ddbf9cb3ca91439de6f022bb6e4f220a5bc2f148486ea0",
       "disposition": "reworded",
       "destination": "references/guides/decompose-and-lint.md",
-      "note": "Only an actually removed condition permits re-sizing.",
+      "note": "Only an actually removed condition permits re-sizing; an owner's answer that leaves it in place does not.",
       "destination_unit_sha256": null
     },
     {
@@ -26740,7 +26740,7 @@
       "unit_sha256": "d5238436ae5bf775919ed388b7e09501a008f41a2ae1cfe1a3eb2580dbc2fc0c",
       "disposition": "reworded",
       "destination": "references/lite-plan.tmpl.md",
-      "note": "Ask only for a step 1 condition or a material product choice; delegated technical choices proceed.",
+      "note": "Ask only for a step 1 owner answer or a material product choice; delegated technical choices proceed.",
       "destination_unit_sha256": null
     },
     {
@@ -26785,7 +26785,7 @@
       "unit_sha256": "a834645dc41ac98c62fb390d8ae22d8cedbe33ac625ba7c758e808c1fe5b1573",
       "disposition": "reworded",
       "destination": "references/lite-plan.tmpl.md",
-      "note": "Make one closure write, then check the records once: from the project root run `python3 -I <skill>/scripts/lint.py <initiative>`; fix only what it reports and do not run it again. Then respond.",
+      "note": "Make one closure write, then check the records once: from the project root run `python3 -I <skill>/scripts/lint.py <initiative>`; fix only what it reports. If you fix something, run it once more; otherwise do not repeat it. Then respond.",
       "destination_unit_sha256": null
     },
     {
@@ -27089,6 +27089,24 @@
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [migrate/compact.py](migrate/compact.py) | `cda1c740e174b3f0f0c4529d6f51bec0441418678bfc558da861f2f7e6befa6a` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/intake-and-gate.md",
+      "line": 133,
+      "unit_sha256": "5a14669c73ce0c245f8cd7da107ea8033b368ecbe459679b3b1403f4fcf5c877",
+      "disposition": "reworded",
+      "destination": "references/guides/intake-and-gate.md",
+      "note": "Choose None before reading other guides/templates when all conditions hold: one session, one product file, a small localized edit (normally fewer than ten changed lines), a fully specified result, and no new feature, public contract expansion, dependencies, migration, shared-state or security-sensitive change, cross-file integration or handoff requirement, and no [risk condition](#risk-precedence) holds.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/intake-and-gate.md",
+      "line": 136,
+      "unit_sha256": "d1c2580c4a16c4f3cf426c0fec6e037da5873d04c7032473103893c33034a1fe",
+      "disposition": "reworded",
+      "destination": "references/guides/intake-and-gate.md",
+      "note": "Focused inspection of the named source, spec and existing tests, and a focused search for the callers of what changes, are allowed; repository-wide discovery or unresolved product choices are not.",
       "destination_unit_sha256": null
     }
   ]

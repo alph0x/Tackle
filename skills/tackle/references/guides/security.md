@@ -53,7 +53,9 @@ Two shipped mechanisms run fixed program text and take none from the workspace: 
 Tackle writes in the project, in the scope the owner authorized, and in the profiles and reference plans
 the owner confirms, including those under `~/.tackle/`. The exception is temporary work outside the
 project: lint row 8 writes one file, `tackle-row08.*`, under `$TMPDIR` or `/tmp` and removes it, and the
-closure check and the migration work on copies in temporary folders of the system that they remove.
+closure check and the migration work on copies in temporary folders of the system that they remove. The
+migration also writes its manifest, lint preflight and job directory at the absolute paths the owner names;
+these are kept for restore.
 
 The record writer opens each path component relative to the workspace without following symlinks and holds a workspace lock, so a symlink cannot redirect its writes. A file it replaces keeps only its permission bits (`0o777`), so setuid, setgid and sticky bits are dropped, and a new file gets `0o666` minus the umask. The migration checks its input paths, reads and materializes trees through descriptor-relative operations that do not follow symlinks, restores the file modes it recorded and verifies them against its inventory; its own state and evidence files are written with mode `0o600`. No script changes file ownership.
 
