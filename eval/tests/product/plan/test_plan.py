@@ -149,7 +149,7 @@ class RiskRoute(unittest.TestCase):
                             'a focused search for the callers of what changes')
 
     def test_the_coordinated_example_is_a_risk_condition(self):
-        self.assert_phrases(normalized(INTAKE), 'change a file format that another team reads |')
+        self.assert_phrases(normalized(INTAKE), 'break a file format that another team reads |')
 
     def test_the_run_step_does_not_override_the_risk_step(self):
         self.assert_phrases(

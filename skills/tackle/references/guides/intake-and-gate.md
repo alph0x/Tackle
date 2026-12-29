@@ -123,7 +123,7 @@ Persistent route identifiers Full/Lite/None stay readable; the visible names bel
 |---|---|---|
 | **Direct (None)** | One-session, one product file, specified behavior, bounded correction or local edit | restore a whitespace normalization already required by tests/spec |
 | **Focused (Lite)** | Single-session, bounded scope, few unknowns | add one validation to an existing endpoint |
-| **Coordinated (Full)** | At least one [risk condition](#risk-precedence) holds | change a file format that another team reads |
+| **Coordinated (Full)** | At least one [risk condition](#risk-precedence) holds | break a file format that another team reads |
 
 <a id="risk-precedence"></a>
 **Risk precedence**: evaluate the tie-breaker before reducing ceremony by Task count. Risk, not size, decides: the number of modules does not decide by itself. Work needs a **Coordinated** (Full) plan, even with only a few Tasks, when at least one of these holds:
