@@ -4,7 +4,7 @@
 
 Paths: `skills/tackle/references/guides/run-card.md`, `skills/tackle/references/guides/run-card-compact.md`, `skills/tackle/references/guides/run.md`, `skills/tackle/scripts/binding.py`, `skills/tackle/scripts/closure_check.py`
 
-The tests of both scripts cover the refusals that the cards name: a task held by another session, a closed or missing task, a brief hash that differs, a missing receipt and failing lint rows. The suite results are optional, and the output says when they were not given. The reading limits of the RUN cards did not rise.
+The tests of both scripts cover these refusals: a task held by another session, a closed or missing task, a brief hash that differs, a missing receipt and failing lint rows. The suite results are optional, and the output says when they were not given. The reading limits of the RUN cards did not rise.
 
 The scripts are tested. The behavior of an agent that follows the rule is not, so the rule is recorded as untested. The closure check does not open every record that a report cites: it can answer `ready` when a cited record is missing.
 
@@ -38,13 +38,13 @@ A page generated and archived by an earlier version keeps its old link, which do
 
 Paths: `skills/tackle/scripts/session_usage.py`, `skills/tackle/references/guides/usage-observability.md`, `skills/tackle/scripts/README.md`
 
-The tests cover each supported session format, repeated records, resumed sessions and damaged files. Seven real sessions matched an independent count. The script reads only the file it is given and prints no message text.
+The tests cover each supported session format, repeated records, resumed sessions and damaged files. Seven real sessions matched an independent count. The script reads only the file it is given and prints no message text. A session that served several tasks is not divided among them.
 
-## Same lint result on every system
+## Same lint result with four awk versions
 
 Paths: `skills/tackle/scripts/lint.py`, `skills/tackle/scripts/lint_runner.py`, `skills/tackle/references/guides/lint-spec.md`
 
-The row tests passed in a Debian 12 container with mawk 1.3.4 20200120, gawk, original-awk and busybox. Before the change, two of them failed there. Row 2 can still read briefs through a sibling plan whose `tasks/` folder is itself a link.
+The row tests passed in a Debian 12 container with mawk 1.3.4 20200120, gawk, original-awk and busybox. Before the change, two tests failed there. Row 2 can still read briefs through a sibling plan whose `tasks/` folder is itself a link.
 
 ## Rules measured with agents
 
@@ -67,7 +67,7 @@ An exercise that never makes the agent fail without the rule cannot show what th
 
 Paths: `maintaining/quick_checks.py`, `maintaining/mutation_check.py`, `maintaining/changed_functions.py`, `.github/workflows/ci.yml`, `MAINTAINING.md`
 
-The mutation check was run on itself: 162 variants, 160 killed and 2 justified as equivalent. A random comparison of 38,147 edits against a separate definition of a changed statement found no missed statement. On the change from 10.10.0 to 10.10.1 it selects 75 of 987 variants. A change to a function signature alone selects nothing.
+The mutation check was run on itself: 162 variants, 160 killed and 2 justified as equivalent. A random comparison of 38,147 edits against a separate definition of a changed statement found 22 differences, all function headers edited in place. On the change from 10.10.0 to 10.10.1 it selects 75 of 987 variants. A change to a function signature alone selects nothing.
 
 The parallel CI run has not been observed yet. Its totals are compared with the local registry when the branch is pushed.
 
