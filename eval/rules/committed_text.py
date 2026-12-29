@@ -45,6 +45,8 @@ _STATIC_LINE_HASHES = {
         '180f5c30220847b68d24ae3f8ef40b220367e02f0de4f93841a2c6eb9dacbc76'},
 }
 _SEALED_LINE_HASH = 'e49ff8f5adecd24af51e5ce4ea91c045726b19f7cd141d57773ea9cf09f5cf7b'
+# The name of two sealed and observed cohorts, the second round of the short plan jobs.
+_SEALED_COHORT_NAME = re.compile(r'(?<![A-Za-z0-9_-])2026-12-short-plan-candidate-(r[2])(?![A-Za-z0-9_])')
 
 
 class CommittedTextScanError(RuntimeError):
@@ -1610,6 +1612,7 @@ def scan_committed_text(repo, base_revision, initiative_slug):
         if any(line.path == coverage_path for line in additions) else ((), {}))
     for line in additions:
         typed_spans = _typed_id_spans(line.path, line.text)
+        typed_spans.extend(match.span(1) for match in _SEALED_COHORT_NAME.finditer(line.text))
         if line.path == build_path:
             typed_spans.extend(_build_gate_spans_for_added_line(
                 line, build_source_lines, build_typed_spans))

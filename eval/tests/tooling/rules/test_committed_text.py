@@ -955,6 +955,16 @@ class CommittedTextTests(unittest.TestCase):
                     for relative in changes:
                         (root / relative).write_text(originals[relative], encoding='utf-8')
 
+    def test_only_the_exact_name_of_the_second_round_cohorts_is_admitted(self):
+        root, base = self.repository()
+        name, token = '2026-12-short-plan-candidate-', 'r' + '2'
+        admitted = [name + token, name + token + '-rest', '`eval/cohorts/%s%s`, next' % (name, token)]
+        refused = [token, 'other-candidate-' + token, 'x-' + name + token, name + 'r' + '3', name + token + ' and ' + token]
+        self.write(root, 'notes/names.txt', ''.join(line + '\n' for line in admitted + refused))
+        self.git(root, 'add', '-A')
+        found = [(item.line, item.kind) for item in self.scan(root, base)]
+        self.assertEqual(found, [(len(admitted) + index, 'workspace-id') for index in range(1, len(refused) + 1)])
+
 
 if __name__ == '__main__':
     unittest.main()

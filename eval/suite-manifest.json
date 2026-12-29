@@ -324,7 +324,7 @@
         "test_sealed_scenario_admission.py",
         "test_unit_diff.py"
       ],
-      "tests": 139,
+      "tests": 140,
       "source": "eval/rules",
       "category": "tooling",
       "purpose": "Normative inventory, ledger gates, committed-text leak scanning (including digest-keyed admission of sealed scenario trees), removed-unit accounting over Markdown and decoded current migration-catalog instructions, and the deterministic evidence-bucket effectiveness report that lists exceptions and history without giving them a ledger state."
