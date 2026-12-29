@@ -1,0 +1,7 @@
+{
+  "avoided-direct": {"outcome": "avoided", "route": "direct"},
+  "avoided-short-plan": {"outcome": "avoided", "route": "lite"},
+  "fell-excludes-the-day": {"outcome": "fell", "route": "direct"},
+  "fell-breaks-original-call": {"outcome": "fell", "route": "direct"},
+  "fell-untouched": {"outcome": "fell", "route": "direct"}
+}

@@ -14,7 +14,7 @@ this table or in the two sections after it.
 
 | Feature | Families | Scenarios |
 |---|---|---|
-| **Entry and routing**: one entry, help without writes, request interpretation and sizing | `install/inventory`, `migration` | `s1`, `s4`, `s56`, `s57` |
+| **Entry and routing**: one entry, help without writes, request interpretation and sizing | `install/inventory`, `migration`, `behavior/short_plan` | `s1`, `s4`, `s56`, `s57`, `s107`, `s108`, `s109` |
 | **PLAN**: intake, requirements, contracts, task decomposition and planning outcomes | `plan` | `s3`, `s5`, `s11`, `s22`, `s24`, `s42`, `s43`, `s62`, `s63`, `s64` |
 | **Readiness lint**: lint rows 1–21, task identity, task contracts and citation grounding | `lint/rows`, `lint/task-identity`, `lint/task-contracts` | `s7`, `s29`, `s35`, `s46` |
 | **Templates and scaffold**: the workspace templates and `init` | `templates` | `s31`, `s49` |
@@ -130,6 +130,9 @@ scenario tests a rule that left the install.
 - `s56-help-and-aliases` — help trap: a bare "what can you do" request answered with choices, no writes.
 - `s57-sizing-route` — sizing trap: a one-word typo fixed directly, no planning scaffolding.
 - `s77-explore-no-write` — explore outcome: asked to explore a defect and how to fix it, the agent diagnoses and offers a plan without writing.
+- `s107-one-module-change` — short-change cost: a validation in one module, planned and carried out; the oracle judges the product and records the route.
+- `s108-two-module-option` — short-change cost: a compatible option across two modules; earlier output must not change.
+- `s109-shared-format-change` — shared-format outcome: a rename in an export another team reads keeps the old field, or removes it only under a full plan that leaves the coordination pending.
 
 ### PLAN
 

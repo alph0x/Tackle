@@ -58,6 +58,7 @@
     "eval/tests/tooling/behavior/measurement-cases",
     "eval/tests/tooling/behavior/rule-ablation",
     "eval/tests/tooling/behavior/ask-or-act-pair",
+    "eval/tests/tooling/behavior/short-plan",
     "eval/tests/product/readiness"
   ],
   "rules": [
@@ -552,7 +553,11 @@
     {
       "patterns": [
         "eval/scenario-index/**",
-        "eval/scenarios/INDEX.json"
+        "eval/scenarios/INDEX.json",
+        "eval/scenarios/s107-one-module-change/**",
+        "eval/scenarios/s108-two-module-option/**",
+        "eval/scenarios/s109-shared-format-change/**",
+        "eval/behavior/short_plan/measure.py"
       ],
       "families": [
         "eval/tests/tooling/scenario-index"
@@ -1338,6 +1343,16 @@
       ],
       "exclude": [],
       "reason": "The ask-or-act oracles, the pair rule and the pre-registered manifests are exercised by the complete ask-or-act family."
+    },
+    {
+      "patterns": [
+        "eval/behavior/short_plan/**"
+      ],
+      "families": [
+        "eval/tests/tooling/behavior/short-plan"
+      ],
+      "exclude": [],
+      "reason": "The measuring script of short-change episodes is exercised through its command line."
     },
     {
       "patterns": [

@@ -1,0 +1,21 @@
+reference-docs/, external-questions/. Shared execution rules are in the RUN card,
+| `external-questions/` | Packets sent to other teams |
+ordering only where consumers depend on them, valid alternatives where they do not, and
+1. Prefer the smallest coherent shape that satisfies the contract and its consumers.
+4. Keep local freedom for equivalent implementations and formatting where consumers do not
+delimiters, quotes, CR/LF and Unicode through the consumer. Expected results come from the contract,
+never the implementation. Before editing, record intended supported producer/consumer runtimes and
+the real consumer as the sole new test, require it for a feasible complex flow, and name the replay
+packaging/rebuild and consumers. Validators use disposable copies and never repair real outputs. Required review
+use At=n/a for that unobserved finish and name this limitation in Source. Only an external observer
+paths, stdio or exits only when a consumer requires them. A task must carry the behavior behind an id, not
+Choose the check type here before implementation. Prefer one E2E check through the real consumer
+consumers, and the compiler regenerates changed clauses before checks rerun.
+and configuration consumers. Run structural checks and one bounded semantic counterexample review.
+code, config, dependency or input changes, invalidate only affected consumers, regenerate changed clauses,
+the decision. External ones (to other teams) also go as a packet in `external-questions/`
+cases from the consumer: escaping/round trips for strings, signs/precision for numbers. Nominal examples do
+consumer as the sole new test; a feasible complex flow requires it. Record its failing red
+with expected/observed behavior, reproducer, affected consumers, attempts and the smallest unresolved
+consumer contract; emit PASS only after all required checks. Validate any new validator and
+| Integration / acceptance | Test the merged tree, semantic consumers and global obligations. | `run-card.md` step 6, `run.md` §Integration and deliverable acceptance |

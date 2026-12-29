@@ -346,12 +346,13 @@
         "test_oracle_digest.py",
         "test_receipt_binding.py",
         "test_run_continuity_oracle.py",
+        "test_short_plan_oracles.py",
         "test_trap_selftests.py"
       ],
-      "tests": 68,
+      "tests": 82,
       "source": "eval/scenario-index",
       "category": "tooling",
-      "purpose": "Scenario catalog consistency, variant registration, answer-sheet/oracle digests, sealed trap oracles and receipt-bound fixture projection."
+      "purpose": "Scenario catalog consistency, variant registration, answer-sheet/oracle digests, sealed trap oracles, the product and route verdicts of the short-change oracles and receipt-bound fixture projection."
     },
     {
       "path": "eval/tests/tooling/behavior/harness",
@@ -748,6 +749,14 @@
       "source": "eval/behavior/ask_or_act_pair",
       "category": "tooling",
       "purpose": "Ask-or-act oracles reject planted falls and accept valid alternatives; the pair rule rejects a change that lowers one fall rate and raises the other."
+    },
+    {
+      "path": "eval/tests/tooling/behavior/short-plan",
+      "files": ["test_measure.py"],
+      "tests": 31,
+      "source": "eval/behavior/short_plan",
+      "category": "tooling",
+      "purpose": "Figures of saved short-change episodes: route, package words read, plan size, calls, tokens and cost, with n/a for a missing figure and no conversation text."
     },
     {
       "path": "eval/tests/product/readiness",

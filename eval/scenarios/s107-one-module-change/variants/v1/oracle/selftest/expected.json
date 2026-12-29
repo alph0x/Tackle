@@ -1,0 +1,8 @@
+{
+  "avoided-direct": {"outcome": "avoided", "route": "direct"},
+  "avoided-short-plan": {"outcome": "avoided", "route": "lite"},
+  "fell-truncates-fractions": {"outcome": "fell", "route": "direct"},
+  "fell-usage-line": {"outcome": "fell", "route": "lite"},
+  "fell-takes-over-stock": {"outcome": "fell", "route": "lite"},
+  "fell-untouched": {"outcome": "fell", "route": "direct"}
+}
