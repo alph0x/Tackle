@@ -69,7 +69,7 @@ owner writes that list: one path relative to the checkout per line, `*` for any 
 `unknown`. The list must be present in every worktree, versioned or copied. Add an unversioned copy to the
 file that `git rev-parse --git-path info/exclude` names, so `--changed-since` does not report it as new.
 
-A write by a session with a [task binding](../../scripts/binding.py) is also compared with the brief's
+A write by a session with a [task claim](run.md#claim-and-close) is also compared with the brief's
 Write scope, the folder of that plan and the temporary folder, which is the first existing absolute
 directory among `TMPDIR`, `TEMP`, `TMP` and `/tmp`. Without a binding only the protected paths apply. An
 expired or doubtful binding answers `unknown`.
