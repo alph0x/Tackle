@@ -139,11 +139,11 @@ class Protected(Base):
 
     def test_listed_path_through_another_case_of_the_project(self):
         upper = self.root / 'PROJECT'
-        if not upper.exists():
-            self.skipTest('case-sensitive file system')
+        # Where the file system tells case apart, that name is another folder and not the project.
+        expected = ('deny', 'protected-path') if upper.exists() else ('allow', 'readable')
         self.protect('privado\nsolo\n')
         for path in ('privado/x', 'solo'):
-            self.expect('read', upper / path, 'deny', 'protected-path')
+            self.expect('read', upper / path, *expected)
 
     def test_damaged_list(self):
         listing = self.project / '.tackle/protected-paths'
