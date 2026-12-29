@@ -213,11 +213,8 @@ class InstallInventoryTests(unittest.TestCase):
     def test_maintaining_files_exist_and_do_not_ship(self):
         self.assertTrue((ROOT / 'MAINTAINING.md').is_file())
         self.assertTrue((ROOT / 'maintaining/migrations.md').is_file())
-        # Confirms the install artifact boundary is unaffected: update.md's own gate 6 scope is
-        # exactly SKILL.md, references/ and scripts/, never repo-root MAINTAINING.md or maintaining/.
-        manifest = (INSTALL / 'references/guides/update.md').read_text(encoding='utf-8')
-        self.assertNotIn('MAINTAINING.md', manifest)
-        self.assertNotIn('maintaining/', manifest)
+        self.assertFalse((INSTALL / 'MAINTAINING.md').exists())
+        self.assertFalse((INSTALL / 'maintaining').exists())
 
     def test_archetypes_directory_holds_only_the_format_readme(self):
         """The three self-development example files leave the install; only the format/mechanism

@@ -112,7 +112,7 @@ only when an answer or action is needed. Keep digests short enough to scan; a le
 removes a blocker, consequence, failed check or authorization boundary. Implementation finished,
 checking, blocked work and accepted delivery must agree with the task board and actual records.
 
-Editorial reference: [no-ai-slop](https://github.com/petergyang/no-ai-slop). Use concrete language,
+Editorial reference: no-ai-slop. Use concrete language,
 preserve meaning and uncertainty, remove repeated narration. This guidance incorporates no
 literal source material, dependency, installation requirement, word blacklist or per-message model call.
 The [controlled-writing](controlled-writing.md) guide holds the checked sentences and word list for owner

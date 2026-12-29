@@ -398,7 +398,11 @@ class SystemOneIntegration(unittest.TestCase):
     def test_the_external_coordinated_option_summarizes_the_risk_conditions(self):
         sdk=SimpleNamespace(Choice=lambda **kwargs:kwargs,Score=lambda **kwargs:kwargs)
         with patch.dict(sys.modules,{'typesafe_sdk':sdk}):
-            option=self.ns['_question']('intake-size')['criteria']['Coordinated'].lower()
+            criteria=self.ns['_question']('intake-size')['criteria']
+        self.assertEqual(['Direct','Focused','Coordinated'],list(criteria))
+        self.assertIn('local edit',criteria['Direct'])
+        self.assertIn('single-session',criteria['Focused'])
+        option=criteria['Coordinated'].lower()
         for condition in ['session','team','handoff','breaking change','cannot be checked','stored data',
                           'security','permissions','uncertain integration','open product']:
             with self.subTest(condition=condition):
@@ -452,9 +456,11 @@ class SystemOneIntegration(unittest.TestCase):
         ledger=json.loads((ROOT/'eval/rules/ledger.json').read_text())
         rel=next(r for r in ledger['rules'] if r['rule_id']=='R-REL-01')
         def no_network_rule(statement):
-            return (statement.startswith('Ordinary invocation performs no network access and') and 'changes no installed skill, host service or system setting' in statement
-                    and "uses the host's `typesafe-ai` skill" in statement and "only with the workspace's recorded consent" in statement
-                    and 'exception' not in statement)
+            return (statement.startswith('Tackle writes only in the project, authorized scope and confirmed profiles')
+                    and 'opens no network connection' in statement
+                    and 'changes no installed skill, host service or system setting' in statement
+                    and "via the host's `typesafe-ai` skill" in statement and "only with the workspace's recorded consent" in statement
+                    and 'only exception' not in statement)
         self.assertTrue(no_network_rule(rel['statement']))
         self.assertFalse(no_network_rule(rel['statement'].replace("only with the workspace's recorded consent",'when configured')))
         self.assertFalse(no_network_rule(rel['statement'] + ' The only exception is network access by Tackle.'))

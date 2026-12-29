@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TRUSTED_GATES_SHA256 = "10d0b74985d8435c86e7d1362a435fac1ac8a5a3cd1bbb6e7c85493e0d1e42a2"
+TRUSTED_GATES_SHA256 = "bf05f00e978af8f9c4463f83244363c660b1e71ea1f17ffa97922b736e701a0a"
 
 
 def stamp():

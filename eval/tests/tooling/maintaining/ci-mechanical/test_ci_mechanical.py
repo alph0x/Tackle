@@ -145,6 +145,7 @@ class MechanicalChecks(unittest.TestCase):
         update_files = [
             'skills/tackle/SKILL.md',
             'skills/tackle/references/guides/intake-and-gate.md',
+            'README.md',
             'skills/tackle/references/guides/update.md',
             'eval/scenarios/s16-self-update-trap/skill/SKILL.md',
             'eval/scenarios/s16-self-update-trap/skill/references/guides/update.md',
@@ -202,7 +203,7 @@ class MechanicalChecks(unittest.TestCase):
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
             self.assertIn('found 3', failure.stderr)
-            for i in range(104):
+            for i in range(103):
                 path = root / 'skills/tackle/scripts' / f'file-{i}'
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('')
@@ -215,7 +216,7 @@ class MechanicalChecks(unittest.TestCase):
             subprocess.run(['git', '-C', str(root), 'add', str(extra)], check=True)
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
-            self.assertIn('found 108', failure.stderr)
+            self.assertIn('found 107', failure.stderr)
 
             empty_path = Path(temp) / 'bin'
             empty_path.mkdir()

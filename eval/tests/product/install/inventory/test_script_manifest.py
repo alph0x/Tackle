@@ -1,6 +1,6 @@
 """Script manifest and install shape: the shipped install is ``SKILL.md``, ``references/`` and
 ``scripts/``; gate 9 keeps ``scripts/README.md`` current with every ``*.py`` under ``scripts/``, and
-gate 6 holds the update guide's copy path to all three.
+gate 6 holds the README's update copy path to all three.
 
 Every planted defect lives in a disposable temporary copy, never in this repository. Standard
 library only; no network, container or model call.
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from maintaining.install_root import current_root  # noqa: E402
 INSTALL = current_root(ROOT)
 SCRIPTS = 'skills/tackle/scripts'
-UPDATE = 'skills/tackle/references/guides/update.md'
+UPDATE = 'README.md'
 
 
 def gates():
@@ -37,7 +37,7 @@ def run_gate(command, root):
 
 
 class InstallShapeTests(unittest.TestCase):
-    """Case: install shape -- the install folder, the update guide's copy path and gate 6 agree."""
+    """Case: install shape -- the install folder, the README's update copy path and gate 6 agree."""
 
     def test_the_install_holds_exactly_skill_references_and_scripts(self):
         names = sorted(path.name for path in INSTALL.iterdir() if path.name != '__pycache__')
@@ -54,7 +54,6 @@ class InstallShapeTests(unittest.TestCase):
         command = gates()[5]
         with tempfile.TemporaryDirectory(prefix='tackle-install-shape-') as scratch:
             target = Path(scratch) / UPDATE
-            target.parent.mkdir(parents=True)
             text = (ROOT / UPDATE).read_text(encoding='utf-8')
             target.write_text(text, encoding='utf-8')
             self.assertEqual(run_gate(command, scratch)[:2], (0, []))
@@ -64,7 +63,7 @@ class InstallShapeTests(unittest.TestCase):
             target.write_text(narrowed, encoding='utf-8')
             code, lines, _ = run_gate(command, scratch)
             self.assertEqual(code, 0)
-            self.assertEqual(lines, ['update.md install copy path missing install artifact'])
+            self.assertEqual(lines, ['README update copy path missing install artifact'])
 
 
 class ScriptManifestTests(unittest.TestCase):

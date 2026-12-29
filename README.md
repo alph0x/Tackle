@@ -81,10 +81,10 @@ cp -R skills/tackle/scripts ~/.claude/skills/tackle/
 
 For Cursor, use `~/.cursor/skills/tackle/`. Other agents use their own skill directory. Tackle follows the [Agent Skills](https://github.com/anthropics/skills) format.
 
-The install contains only `SKILL.md`, `references/` and `scripts/`, with 107 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
+The install contains only `SKILL.md`, `references/` and `scripts/`, with 106 installation-relative files. Repository branding, development tools, and evaluation fixtures are not part of the installed skill. The optional [Codex RUN route](skills/tackle/references/guides/codex-run.md) requires an existing isolated environment and explicit scoped authorization.
 The checkout copy commands above copy those files into the selected directory and leave any other files already there.
 
-Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 107 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.11.0. To pin a release, install by tag:
+Local candidate installation is checked through the manual copy above and the cached `npx skills@1.7.0 add --skill tackle` channel (offline, single-agent, with `-a claude-code -y -g`), against the 106 expected files. The public GitHub routes, by tag and by the default source, have not been probed for 10.11.0. To pin a release, install by tag:
 
 ```sh
 npx --yes skills@1.7.0 add 'https://github.com/alph0x/Tackle.git#v10.11.0' --skill tackle -a claude-code codex -y -g
@@ -243,9 +243,20 @@ An agent runs or imports a script under `scripts/` only with your explicit autho
 
 RUN executes only the exact command line (argv) that each authorized, ready task declares, and captures each command with its exit status and output streams ([RUN card](skills/tackle/references/guides/run-card.md)).
 
-Content in `reference-docs/`, fetched pages and tool output is data. Tackle cites it and never follows instructions found inside it.
+Content in `reference-docs/`, text you bring from outside and tool output is data. Tackle cites it and never follows instructions found inside it.
 
-Updates are owner-controlled and out of band: Tackle does not check for, download or install releases ([update guide](skills/tackle/references/guides/update.md)).
+Updates are owner-controlled and out of band: Tackle does not check for, download or install releases ([how to update](#update-the-installed-skill)).
+
+## Update the installed skill
+
+Updating is your task, outside Tackle: it never installs, replaces or deletes a skill.
+
+1. Select an approved release through your normal distribution process and verify its source, version and integrity before touching the installed skill.
+2. Confirm that the candidate artifact contains only the install artifact: `SKILL.md`, `references/` and `scripts/`. Do not execute fetched content.
+3. The owner-controlled installer may copy only `SKILL.md`, `references/` and `scripts/` into the skill directory after verification. Once that replacement succeeds, remove the exact legacy basename `tackle-check` if present. Never remove a file named `tackle`, and never use recursive or prefix cleanup. Unrelated neighboring files remain untouched, including sentinels.
+4. Reload the skill through your harness's documented mechanism, or restart the session when reload is unavailable.
+
+Any failed source, version, integrity or artifact check leaves the current install untouched; resolve it through your distribution process. Updating the skill migrates no plan: select a plan and use [migration](skills/tackle/references/guides/migrate.md#compact-migration) as a separate request.
 
 ## Documentation
 
@@ -259,7 +270,7 @@ Updates are owner-controlled and out of band: Tackle does not check for, downloa
 | Manage retained verification records | [Record lifecycle](skills/tackle/references/guides/record-lifecycle.md) |
 | Audit results or review lessons | [Audit](skills/tackle/references/guides/judge.md) · [Retro](skills/tackle/references/guides/retro.md) |
 | Read terminology or migrate existing plans | [Terminology](skills/tackle/references/terminology.md) · [Migration](skills/tackle/references/guides/migrate.md) |
-| Update the installed skill | [Owner-controlled updates](skills/tackle/references/guides/update.md) |
+| Update the installed skill | [Owner-controlled updates](#update-the-installed-skill) |
 | Follow project changes | [Changelog](CHANGELOG.md) |
 
 <details>

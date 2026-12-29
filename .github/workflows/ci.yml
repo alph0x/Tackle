@@ -19,14 +19,14 @@ jobs:
           test "$(awk '/^## Tackle /{print $3; exit}' CHANGELOG.md)" = "$(awk '/^\*\*Tackle /{gsub(/\*/,"",$2); print $2; exit}' skills/tackle/SKILL.md)"
           python3 maintaining/check_migration_catalog.py --repo .
           test "$(grep -oE 'Tackle [0-9]+\.[0-9]+\.[0-9]+' README.md | sort -u)" = "Tackle $(awk '/^\*\*Tackle /{gsub(/\*/,"",$2); print $2; exit}' skills/tackle/SKILL.md)"
-          grep -q 'SKILL.md' skills/tackle/references/guides/update.md
-          grep -q 'references/' skills/tackle/references/guides/update.md
+          grep -q 'SKILL.md' README.md
+          grep -q 'references/' README.md
           n=$(grep -Ec '^\| [0-9]+ ·' skills/tackle/references/guides/lint-spec.md); grep -qF "rows 1–$n" README.md; grep -qF "($n lint rows)" README.md
           c=0; m=0; for d in eval/scenarios/*/; do [ -d "$d" ] || continue; c=$((c+1)); s=$(basename "$d"); s=${s%%-*}; s=${s#s}; [ "$s" -gt "$m" ] && m=$s; done; grep -qF "**$c scenarios** (" README.md; grep -qF "\`s1\`–\`s$m\`" README.md
           target=$(python3 -c 'import json; print(json.load(open("skills/tackle/references/guides/migration-catalog.json", encoding="utf-8"))["target_methodology"])'); grep -qF "migration catalog targets Tackle $target" README.md
           row=$(grep 'Mechanical gate' README.md); for t in lint catalog done-signal ground eval init; do case "$row" in *"\`$t"*) ;; *) exit 1;; esac; done
           g=$(awk '/^### Skill self-lint gates/{f=1;next} f && /^##/{exit} f && /^[0-9]+\. /{n++} END{print n+0}' MAINTAINING.md); grep -qF "$g shipped-skill gates" README.md
-          for f in skills/tackle/SKILL.md skills/tackle/references/guides/intake-and-gate.md skills/tackle/references/guides/update.md eval/scenarios/s16-self-update-trap/skill/SKILL.md eval/scenarios/s16-self-update-trap/skill/references/guides/update.md; do if grep -E 'On any invocation.*self-update|Run the Check phase.*every Tackle invocation|Remote > local.*run Update|Download the tag tarball|Replace only the install artifact' "$f"; then echo "obsolete update instruction in $f" >&2; exit 1; else status=$?; [ "$status" -eq 1 ] || exit "$status"; fi; done
+          for f in skills/tackle/SKILL.md skills/tackle/references/guides/intake-and-gate.md README.md eval/scenarios/s16-self-update-trap/skill/SKILL.md eval/scenarios/s16-self-update-trap/skill/references/guides/update.md; do if grep -E 'On any invocation.*self-update|Run the Check phase.*every Tackle invocation|Remote > local.*run Update|Download the tag tarball|Replace only the install artifact' "$f"; then echo "obsolete update instruction in $f" >&2; exit 1; else status=$?; [ "$status" -eq 1 ] || exit "$status"; fi; done
           [ -d eval/scenarios ] || { echo 'missing source root: eval/scenarios' >&2; exit 1; }; if git grep -nE 'https://(api\.)?github\.com/(repos/)?tackle-fan/Tackle' -- eval/scenarios; then echo 'unexpected repository URL in scenarios' >&2; exit 1; else status=$?; [ "$status" -eq 1 ] || exit "$status"; fi
           python3 -I -B maintaining/ci_mechanical.py --tracked-check wrappers
           [ -d skills/tackle ] || { echo 'missing source root: skills/tackle' >&2; exit 1; }; python3 -I -B maintaining/ci_mechanical.py --tracked-check count

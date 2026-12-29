@@ -662,16 +662,13 @@ class InProcess(Base):
         """(exit code, answer) of one write of src/a with `patched` in place."""
         spec = importlib.util.spec_from_file_location('path_guard_under_test', SCRIPT)
         module = importlib.util.module_from_spec(spec)
-        with patch.object(sys, 'dont_write_bytecode', True):
-            spec.loader.exec_module(module)
-        binding = module.load('binding')
         out, err = io.StringIO(), io.StringIO()
-        with patched(module, binding), patch.object(module, 'load', lambda name: binding if name == 'binding'
-                                                    else importlib.import_module(name)):
-            with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
-                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                    code = module.main(['--checkout', str(self.project), '--session', 'exec', '--action', 'write',
-                                        '--path', 'src/a'])
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]), patch.object(sys, 'dont_write_bytecode', True):
+            spec.loader.exec_module(module)
+            binding = importlib.import_module('binding')
+            with patched(module, binding), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = module.main(['--checkout', str(self.project), '--session', 'exec', '--action', 'write',
+                                    '--path', 'src/a'])
         return code, json.loads(out.getvalue())
 
     def test_brief_changed_after_the_binding_was_resolved(self):

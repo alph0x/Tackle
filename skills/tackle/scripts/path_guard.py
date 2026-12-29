@@ -32,7 +32,6 @@ the revision and checks it as writes; it does not see ignored files. Python 3.10
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -41,6 +40,8 @@ import subprocess
 import sys
 import time
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 SCHEMA = 'tackle-path-guard/1'
 RANK = {'allow': 0, 'unknown': 1, 'deny': 2}
@@ -55,16 +56,6 @@ MAX_LINKS = 40
 
 class Unstartable(Exception):
     pass
-
-
-def load(name):
-    sys.dont_write_bytecode = True
-    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                                    name + '.py'))
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def fold(text):
@@ -204,7 +195,9 @@ def scope_of(binding, record, project):
     if hashlib.sha256(data).hexdigest() != record['brief_sha256']:
         return None, 'brief-changed'
     try:
-        field = load('decompose_check').task_fields(data.decode('utf-8')).get('Write scope', '')
+        sys.dont_write_bytecode = True
+        import decompose_check
+        field = decompose_check.task_fields(data.decode('utf-8')).get('Write scope', '')
     except ValueError:
         return None, 'scope-unresolved'
     if not re.fullmatch(r'`[^`]+`(\s*,\s*`[^`]+`)*', field):
@@ -371,7 +364,8 @@ def report(decision, task, paths):
 
 
 def run(argv):
-    binding = load('binding')
+    sys.dont_write_bytecode = True
+    import binding
     args = parser(binding).parse_args(argv)
     if args.changed_since is None:
         if args.action is None or args.path is None:

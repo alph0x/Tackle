@@ -6,15 +6,16 @@ DIR is a workspace folder <repository>/docs/plans/<name>. The answer lists, per 
 relation to the change, the state (repeat, unchanged or por revisar), the check to repeat and the cited source. It
 reads the board, the briefs the board names, the briefs of declared siblings and the bytes of FILE. It writes
 nothing, starts no process and never opens a report, a history file or a record folder. The two readers it
-imports, plan_view.py and decompose_check.py, are loaded by file path from this folder.
+imports, plan_view.py and decompose_check.py, are imported by name from this folder.
 """
 import hashlib
-import importlib.util
 import os
 import re
 import stat
 import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 USAGE = 'usage: change_impact.py --workspace DIR (--path FILE | --artifact NAME)'
 RESERVED = re.compile(r'(?:eval/scenarios/[^/]+/variants/h[^/]*|docs/plans/[^/]+/heldout)(?:/|$)', re.IGNORECASE)
@@ -34,15 +35,6 @@ DC = None
 
 class Refusal(Exception):
     pass
-
-
-def load(name):
-    sys.dont_write_bytecode = True
-    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py'))
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def parse(argv):
@@ -370,7 +362,10 @@ def answer(argv):
     if ws.parent.name != 'plans' or ws.parent.parent.name != 'docs' or not ws.is_dir():
         raise Refusal('the workspace must be a folder docs/plans/<name> of a repository')
     root = ws.parents[2]
-    PV, DC = load('plan_view'), load('decompose_check')
+    sys.dont_write_bytecode = True
+    import plan_view
+    import decompose_check
+    PV, DC = plan_view, decompose_check
     path, data, artifact = None, None, values.get('--artifact')
     token = artifact
     if artifact is None:

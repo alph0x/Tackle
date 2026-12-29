@@ -1,5 +1,11 @@
 [
   {
+    "rule_id": "R-REL-03",
+    "statement_sha256": "ae93a93bae6ead3f461e6051c9c1bca6e282d6474df47e619c1566b6baeadfd3",
+    "reason": "Proposed, pending the owner's acceptance. Changed in 10.12: the update procedure left the package for the repository README, so no shipped file tells anyone to replace or delete files of an installed skill. The statement now carries the update guarantees: verification before any change, no fetched content run, only the exact legacy name removed, neighbors untouched, a failed check leaving the install as it was and no plan migration. The README checks cover the text only; behavior remains unmeasured and evidence untested with no cohort.",
+    "accepted": "2026-12-29"
+  },
+  {
     "rule_id": "R-STATE-01",
     "statement_sha256": "e68637537f6cd1a459cf676007a709f0606ca77f1e045061552f188c97e27a96",
     "reason": "The changed statement refuses a workspace below the current layout. That refusal is mechanical: planted lint fixtures and the migration's own tests prove it, and the release cohort measures planning outcomes, not the refusal, so its traps cannot give it honest evidence.",
@@ -211,9 +217,9 @@
   },
   {
     "rule_id": "R-REL-01",
-    "statement_sha256": "cbf286251c4c043895c5f2ef57f2c33f1028ea7beb207a043fb42db6775b3c0a",
-    "reason": "Changed in 10.9: the statement adds that ordinary invocation changes no installed skill, host service or system setting, and the security guide names the commands a project configures as outside that claim. The static system-change scan shows only that the shipped scripts' own code holds no service, startup-file, privilege or install action; it is a code check and measures no agent behavior. The network, consent and installed-skill parts were to be measured by reruns of s16-self-update-trap and s72-system-one-consent on both arms; neither ran in 10.9 (s16 has no protocol v2 cohort, and s72's oracle failed score-domain admission), so those reruns are carried to 10.10 under obligation O-25. The added host-service and system-setting clause has no held-out case: obligation O-24, carried to 10.10. Its behavior remains unmeasured.",
-    "accepted": "2026-12-17"
+    "statement_sha256": "075217d86d6953a63db74b471d040e8a6d1cf4190640d58476e08df857c1c4bf",
+    "reason": "Proposed, pending the owner's acceptance. Changed in 10.12 to say exactly what Tackle does: where it writes, with the temporary-file exception, that it opens no network connection, that authorized project commands have their own effects and that the optional Judgement Layer sends public fragments only with recorded consent. Consent is unchanged and no file of the package tells anyone to install or replace a skill. The install inventory checks the package text, which is not a measure of agent behavior. Behavior remains unmeasured and evidence untested with no cohort.",
+    "accepted": "2026-12-29"
   },
   {
     "rule_id": "R-MIGRATE-24",

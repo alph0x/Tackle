@@ -45,6 +45,7 @@
     "eval/tests/tooling/behavior/review-convergence",
     "eval/tests/tooling/maintaining/ci-mechanical",
     "eval/tests/tooling/maintaining/quick-checks",
+    "eval/tests/tooling/maintaining/registry-audits",
     "eval/tests/product/run/record-tool",
     "eval/tests/product/run/session-binding",
     "eval/tests/product/run/path-guard",
@@ -610,7 +611,7 @@
         "skills/tackle/references/guides/invocation.md",
         "skills/tackle/references/guides/lint-spec.md",
         "skills/tackle/references/guides/migrate.md",
-        "skills/tackle/references/guides/update.md",
+        "README.md",
         "skills/tackle/scripts/lint.py",
         "maintaining/migrations.md"
       ],
@@ -1190,6 +1191,12 @@
       ],
       "exclude": [],
       "reason": "Mechanical workflow block execution and failure attribution on synthetic repositories."
+    },
+    {
+      "patterns": ["maintaining/registry_audits.py", "eval/tests/tooling/maintaining/registry-audits/**"],
+      "families": ["eval/tests/tooling/maintaining/registry-audits"],
+      "exclude": [],
+      "reason": "Audit page states and exit codes on minimal local pages and a planted curl."
     },
     {
       "patterns": ["maintaining/quick_checks.py", "eval/tests/tooling/maintaining/quick-checks/**", ".github/workflows/ci.yml"],

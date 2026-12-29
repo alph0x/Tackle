@@ -386,9 +386,10 @@
         "test_script_manifest.py",
         "test_no_network_surface.py",
         "test_execution_surfaces.py",
-        "test_system_change_scan.py"
+        "test_system_change_scan.py",
+        "test_safety_warnings.py"
       ],
-      "tests": 122,
+      "tests": 129,
       "source": "eval/install/inventory",
       "category": "product",
       "purpose": "Installed artifact inventory, links, root resolution, the absence of network clients, endpoints and home lookups, and the scripts README table of scripts that start a child process, and the static scan finding no system-level action in the scripts' own code."
@@ -611,6 +612,16 @@
       "source": "maintaining/ci_mechanical.py",
       "category": "tooling",
       "purpose": "Mechanical workflow block execution and failure attribution on synthetic repositories."
+    },
+    {
+      "path": "eval/tests/tooling/maintaining/registry-audits",
+      "files": [
+        "test_registry_audits.py"
+      ],
+      "tests": 16,
+      "source": "maintaining/registry_audits.py",
+      "category": "tooling",
+      "purpose": "State and exit code of each skills.sh audit page: findings, clean, stale, within the time margin and unreadable, with no network."
     },
     {
       "path": "eval/tests/tooling/maintaining/quick-checks",

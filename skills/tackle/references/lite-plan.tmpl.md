@@ -154,7 +154,7 @@ or observe-incomplete(incomplete) when an interruption is observed: exactly one 
 event. Use a stable unique Run ID and the same Task/Role. New ledgers contain this v2 table only. Unknown
 fields are n/a, never guessed. Tier is the observed model binding (fast/standard/frontier), not Lite/Full; an
 unavailable binding is n/a.
-Attempts is `n/a` unless you link a failed correction or an authorized escalation. It counts failed implementation
+Attempts is `n/a` unless you link a failed correction, an authorized escalation or an observed absence. It counts failed implementation
 correction-validation cycles (step 6), shared across actors/resumptions: initial validation, dispatches and
 repeated tests do not count. One
 task-authorized declared capability escalation counts once, including on first validation. Each link is a

@@ -13,7 +13,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [initiative.py](initiative.py) | `6f54144186bdf4e3683f7b8932e87fa85835b1c07f5253740ef7105fe3c4b073` |
 | [roadmap.py](roadmap.py) | `02f2e1460fa7bacaf7f999d0ed24d60a9dc3444024fd949206aa40625a35f1e9` |
 | [roadmap_view.py](roadmap_view.py) | `23b233c752a4667e48ee1c393ca11b84e1fb61f6ac1072059ca3c89ce34b34ba` |
-| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |
+| [plan_view.py](plan_view.py) | `8fd2ef24261546f2c3ed4dd0bad802e64865b9e611ed3427ef8a44ffd96a4f21` |
 | [plan_costs.py](plan_costs.py) | `01b17c066b7bc5082859d80f808ed887b7d2cd4b9a1cf3fe622ac7e5c1363da3` |
 | [plan_diagram.py](plan_diagram.py) | `35e885d8fe172d4b9b2a7aac46241ac6fb22b4cd904858a8ca9daa3c47546513` |
 | [plan_page.py](plan_page.py) | `1f3ae96cac15bd295bc1a6b87d3e7d9b251d24cb6f81f4166d05a3adcca07eb1` |
@@ -43,12 +43,12 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [retro_confidence.py](retro_confidence.py) | `532d64b51b3c7f9b59c9e7edafb30c3d082cc0e1fa2051a200e0b48357d9c46f` |
 | [attempts_over_budget.py](attempts_over_budget.py) | `b4e22922b00d537bf940d4749b26503a89c6231a1cddc94b8455f8d29aa78fd9` |
 | [fluency_metrics.py](fluency_metrics.py) | `71a690b125021bae9f37a6484e2818c5634d24a8e73da25cd00e5903475a7d9d` |
-| [change_impact.py](change_impact.py) | `6e08224aab968620d791059e93fddf815d30d569031a138f86c1e324878172cb` |
+| [change_impact.py](change_impact.py) | `cd0dbabc88c81d548d18b69ee1c409c6b9876c1d70e4220ed27fd70b58f6c654` |
 | [binding.py](binding.py) | `41a5622e8c95fe1109f46b2e1e6b44767f493d1d12baba7e60bcb35ad4d5001b` |
 | [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |
 | [project_inventory.py](project_inventory.py) | `4622dafd6a8eed2564f8477dfcb8592a9530044d34df8af14086bb056930ed62` |
 | [footprint.py](footprint.py) | `6a3624cd17c10d31be1d9f3400ecdf0abb3378497f05fc08d1a414ef7149449a` |
-| [path_guard.py](path_guard.py) | `7a3f2fc18675d525a7a624d78801fbc4c47b1e042c1441231a1018b7c7f23b46` |
+| [path_guard.py](path_guard.py) | `578855d220e68c5420622bbe775f007c8e8f6eb1c0bfb5c51fd5cb33f5c4b804` |
 
 ## Consent
 

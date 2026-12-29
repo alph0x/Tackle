@@ -7,9 +7,9 @@ material).
 
 ## Update boundary (explicit user control)
 
-Planning or execution never initiates updating; an owner may use the documented external/manual workflow
-in [update.md](update.md), which also states the network-access and installation-tree boundary, only after
-explicitly requesting it. Tackle guides that workflow but never performs it.
+Tackle never installs, replaces or deletes a skill. Updating the installed skill is the owner's task, outside
+Tackle; planning or execution never initiates it. An update migrates no workspace:
+[migration](migrate.md#compact-migration) is a separate explicit request.
 
 # Step 1 — Intake (infer first, then ask)
 

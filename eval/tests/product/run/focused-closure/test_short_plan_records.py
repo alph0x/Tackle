@@ -107,7 +107,7 @@ class ShortPlanRecordTests(unittest.TestCase):
 
     def test_the_template_says_when_to_write_each_attempts_value(self):
         template = ' '.join(TEMPLATE.split())
-        for phrase in ['Attempts is `n/a` unless you link a failed correction or an authorized escalation',
+        for phrase in ['Attempts is `n/a` unless you link a failed correction, an authorized escalation or an observed absence',
                        'Zero only when you observed that none happened, never for missing history',
                        '`### Event <id>`', '`Task ID:`', '`Fault:`', '`Observed:`', '`Repair:`', '`Check:`',
                        '`Result: exit <n>`', '`Kind: declared-capability-escalation`',

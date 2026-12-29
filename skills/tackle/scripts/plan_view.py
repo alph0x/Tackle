@@ -4,7 +4,6 @@ import datetime
 import functools
 import hashlib
 import html
-import importlib
 import io
 import itertools
 import json
@@ -15,15 +14,23 @@ import sys
 from pathlib import Path
 
 
+# The scripts beside this one come first, also when Python runs isolated.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
 def beside(name):
-    """Import a module that sits beside this script, also when Python runs isolated, and write no bytecode there."""
-    folder = str(Path(__file__).resolve().parent)
-    if folder not in sys.path:
-        sys.path.append(folder)
+    """plan_page, plan_costs or architecture_map, each imported by its written name, with no bytecode written."""
     before = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:
-        return importlib.import_module(name)
+        if name == 'plan_page':
+            import plan_page
+            return plan_page
+        if name == 'plan_costs':
+            import plan_costs
+            return plan_costs
+        import architecture_map
+        return architecture_map
     finally:
         sys.dont_write_bytecode = before
 

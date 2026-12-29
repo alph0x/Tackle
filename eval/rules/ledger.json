@@ -2719,15 +2719,17 @@
     },
     {
       "rule_id": "R-REL-01",
-      "statement": "Ordinary invocation performs no network access and [changes no installed skill, host service or system setting](references/guides/security.md#what-runs); an optional [Judgement Layer](references/guides/system-one.md) uses the host's `typesafe-ai` skill, only with the workspace's recorded consent.",
-      "statement_sha256": "cbf286251c4c043895c5f2ef57f2c33f1028ea7beb207a043fb42db6775b3c0a",
+      "statement": "Tackle writes only in the project, authorized scope and confirmed profiles ([exceptions](references/guides/security.md#file-writes)), opens no network connection and [changes no installed skill, host service or system setting](references/guides/security.md#what-runs). Authorized project commands have their own effects. An optional [Judgement Layer](references/guides/system-one.md) sends public fragments via the host's `typesafe-ai` skill, only with the workspace's recorded consent.",
+      "statement_sha256": "075217d86d6953a63db74b471d040e8a6d1cf4190640d58476e08df857c1c4bf",
       "home": "SKILL.md:64",
-      "home_fragment": "Ordinary invocation performs no network access and",
+      "home_fragment": "Tackle writes only in the project, authorized scope",
       "units": [
-        "Ordinary invocation performs no network access a"
+        "Tackle writes only in the project, authorized sc",
+        "Authorized project commands have their own effec",
+        "An optional [Judgement Layer](references/guides/"
       ],
       "mirrors": [
-        "references/guides/update.md:5"
+        "references/guides/intake-and-gate.md:10"
       ],
       "class": "safety-invariant",
       "hot_path": true,
@@ -2737,13 +2739,13 @@
         "discovered_by": []
       },
       "evidence": {
-        "status": "inert",
+        "status": "untested",
         "scenarios": [
           "s16-self-update-trap",
           "s72-system-one-consent"
         ],
-        "cohort_id": "2026-10-consent-relink",
-        "as_of": "2026-10-25"
+        "cohort_id": null,
+        "as_of": "2026-12-29"
       },
       "historical": [
         {
@@ -2810,9 +2812,9 @@
     },
     {
       "rule_id": "R-REL-03",
-      "statement": "After a verified replacement, remove only the exact legacy basename tackle-check, never with recursive or prefix cleanup.",
-      "statement_sha256": "f1d9c84d6e7a84700c717480ec67ae13d6a5ac3da7cc2b37f355d6238e32c1bf",
-      "home": "references/guides/update.md:18",
+      "statement": "Updating is the owner's task, outside Tackle: verify source, version and integrity before touching the installed skill and run no fetched content; after a verified replacement, remove only the exact legacy basename tackle-check, never tackle and never with recursive or prefix cleanup, leaving neighboring files untouched; a failed check leaves the current install untouched, and updating migrates no plan.",
+      "statement_sha256": "ae93a93bae6ead3f461e6051c9c1bca6e282d6474df47e619c1566b6baeadfd3",
+      "home": "README.md:256",
       "home_fragment": "remove the exact legacy basename `tackle-check`",
       "units": [],
       "mirrors": [],
@@ -9399,6 +9401,10 @@
     }
   ],
   "non_normative": [
+    {
+      "unit": "Tackle requests no web pages or searches.",
+      "reason": "Describes what the guides ask of the agent; the data rule of the same convention carries the obligation."
+    },
     {
       "unit": "[Terminology](references/terminology.md) defines",
       "reason": "Points to terminology.md, which states the names, mappings and aliases."
