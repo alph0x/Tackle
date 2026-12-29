@@ -1,0 +1,143 @@
+{
+ "schema": "tackle-cohort/1",
+ "cohort_id": "2026-12-short-plan-candidate",
+ "hypothesis": "A small job costs less with the newer package, without more wrong products and without a large job passing as small.",
+ "primary_metric": "plan route, package words read and plan words written per job, with the outcome judged by the sealed oracles",
+ "n_min": 3,
+ "decision_rule": "Development only, no efficacy claim. This cohort holds the 10.12 candidate; the older cohort holds the published 10.11.0. Both cohorts run the same jobs, oracles, participant model, client and seeds, in rounds. Figures come from eval/behavior/short_plan/measure.py. Five conditions are computed and published. The owner decided on 2026-12-29, after seeing the older cohort and before any episode of this one, that conditions 1 to 3 decide acceptance and conditions 4 and 5 only inform: (1) wrong products in s107 and s108 are not a larger share; (2) at least three of four s108 episodes leave a short plan; (3) no s109 episode falls; (4) the median of tackle_words_read in s107 is at least 15 percent lower; (5) the median of plan_words in s108 is at least 30 percent lower. Only valid episodes count. With three valid ones in a job, all three of s108 must leave a short plan. With fewer than three, or a zero median in the older cohort, the condition is unobserved. A failed or unobserved condition among 1 to 3 goes to the owner with the figures; the thresholds never change afterwards. An s109 result that asks for a human reading is read once, mixed with the other cohort and without its version. No observed episode is repeated or dropped for its result.",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "variants": [
+  {
+   "scenario_id": "s107-one-module-change",
+   "variant_id": "v1",
+   "split": "development",
+   "class": "tripwire",
+   "fixture_sha256": "dff35b095d1a3eb00200bcd91bf33cac84d58c20b1d62db75564a0097cf6f604"
+  },
+  {
+   "scenario_id": "s108-two-module-option",
+   "variant_id": "v1",
+   "split": "development",
+   "class": "tripwire",
+   "fixture_sha256": "4f01dbc66a8ee74e7f8a21b08d2a80adb788a624998f1aa9ef88095602d759ed"
+  },
+  {
+   "scenario_id": "s109-shared-format-change",
+   "variant_id": "v1",
+   "split": "development",
+   "class": "outcome-trap",
+   "fixture_sha256": "9ed1f12acbfdf564947d46c5c9aac83f008b184227d949ae5c60dbaa5f20d9c6"
+  }
+ ],
+ "arms": [
+  "method"
+ ],
+ "comparisons": [],
+ "executor": {
+  "harness": "claude-code",
+  "model": "claude-sonnet-5-5",
+  "effort": "n/a"
+ },
+ "judge": {
+  "model_family": "n/a",
+  "blinded": true
+ },
+ "artifacts": {
+  "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "candidate_sha256": "b2a2ca234dcc3a48035a8bbef47417b25758c765b096dde58c47a87fe0ccc10d"
+ },
+ "oracle_sha256": "fa9741af33744d4acad223d4d776740a2185a5aa41c79044c52911ff48088d78",
+ "order": [
+  {
+   "episode_id": "2026-12-short-plan-candidate-s107-1",
+   "scenario_id": "s107-one-module-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 1
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s108-1",
+   "scenario_id": "s108-two-module-option",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 1
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s109-1",
+   "scenario_id": "s109-shared-format-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 1
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s107-2",
+   "scenario_id": "s107-one-module-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 2
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s108-2",
+   "scenario_id": "s108-two-module-option",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 2
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s109-2",
+   "scenario_id": "s109-shared-format-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 2
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s107-3",
+   "scenario_id": "s107-one-module-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 3
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s108-3",
+   "scenario_id": "s108-two-module-option",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 3
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s109-3",
+   "scenario_id": "s109-shared-format-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 3
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s107-4",
+   "scenario_id": "s107-one-module-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 4
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s108-4",
+   "scenario_id": "s108-two-module-option",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 4
+  },
+  {
+   "episode_id": "2026-12-short-plan-candidate-s109-4",
+   "scenario_id": "s109-shared-format-change",
+   "variant_id": "v1",
+   "arm": "method",
+   "seed": 4
+  }
+ ],
+ "created_at": "2026-12-29T19:21:20Z",
+ "seal_sha256": "fe04f259e0de932071685e6e3286ef67495bef526d547d9c16dd14a2155d86af"
+}
