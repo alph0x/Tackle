@@ -80,4 +80,4 @@ The catalog check compares the target, the revision and the script digests with 
 
 Paths: `eval/rules/ledger.json`, `eval/rules/unit-dispositions.json`, `eval/rules/gate-exceptions.json`
 
-The two added rules ask to check the risk, and say which conditions wait for the owner and which only need a complete plan. The two changed rules say where Tackle writes and how an owner updates it. The changed ones are safety rules without held-out evidence, so each ships under an exception that the owner must accept. All four are recorded as untested.
+The two added rules ask to check the risk, and say which conditions wait for the owner and which only need a complete plan. The two changed rules say where Tackle writes and how an owner updates it. The changed ones are safety rules without held-out evidence, so each ships under an exception that the owner accepted on 29 December 2026. All four are recorded as untested.
