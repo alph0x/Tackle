@@ -46,7 +46,7 @@ class RunProtocol(unittest.TestCase):
         self.assertLess(refusal, card.index("3. **Claim.**"))
         focused = " ".join((references / "lite-plan.tmpl.md").read_text().split())
         stop = focused.index("Before any write, stop with `migrate first`")
-        self.assertLess(focused.index("1. **Prepare.**"), stop)
+        self.assertLess(focused.index("2. **Prepare.**"), stop)
         self.assertLess(stop, focused.index("create plan.md, history.md and resource-usage.md"))
         status = " ".join((references / "guides/status.md").read_text().split())
         self.assertIn("On a workspace that reads `migrate first`, the handoff writes nothing", status)

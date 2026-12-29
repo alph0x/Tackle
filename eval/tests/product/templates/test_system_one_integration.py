@@ -377,22 +377,35 @@ class SystemOneIntegration(unittest.TestCase):
     def test_route_and_no_progress_consumers_preserve_mandatory_precedence(self):
         route=self.ns['intake_route']
         signal={'judgment':'Direct','source':'jev','reason':'accepted','model':'jev-1.13.0','confidence':0.8}
-        for flags in [(2,False,False,False),(1,True,False,False),(1,False,True,False),(1,False,False,True)]:
-            self.assertEqual(route('Focused',signal,*flags),'Coordinated')
-        self.assertEqual(route('Coordinated',signal,1,False,False,False),'Coordinated',
-                         'High uncertainty/multiple tracks can require Full without the four flags')
-        self.assertEqual(route('Focused',signal,1,False,False,False),'Focused',
-                         'Security-sensitive scope is not eligible for Direct')
-        self.assertEqual(route('Direct',signal,1,False,False,False),'Direct')
-        self.assertEqual(route('Direct',dict(signal,judgment='Focused'),1,False,False,False),'Focused')
-        self.assertEqual(route('Focused',{'judgment':'Direct','source':'local'},1,False,False,False),'Focused')
+        for local in ('Direct','Focused','Coordinated'):
+            for trigger in (True,None):
+                for advice in (signal,dict(signal,judgment='Focused'),{'judgment':'Direct','source':'local'}):
+                    self.assertEqual(route(local,advice,trigger),'Coordinated')
+        self.assertEqual(route('Coordinated',signal,False),'Coordinated','A signal never lowers the route')
+        self.assertEqual(route('Focused',signal,False),'Focused')
+        self.assertEqual(route('Direct',signal,False),'Direct')
+        self.assertEqual(route('Direct',dict(signal,judgment='Focused'),False),'Focused')
+        self.assertEqual(route('Direct',dict(signal,judgment='Coordinated'),False),'Coordinated')
+        self.assertEqual(route('Focused',{'judgment':'Direct','source':'local'},False),'Focused')
         self.assertTrue(self.ns['no_progress_same'](True,dict(signal,judgment=False)))
         self.assertTrue(self.ns['no_progress_same'](False,dict(signal,judgment=True)))
         self.assertFalse(self.ns['no_progress_same'](False,{'judgment':True,'source':'local'}))
         for patch_value in [{'confidence':0.79},{'confidence':True},{'model':'other'},{'reason':'malformed-response'}]:
             invalid=dict(signal,**patch_value)
-            self.assertEqual(route('Focused',invalid,1,False,False,False),'Focused')
+            self.assertEqual(route('Focused',invalid,False),'Focused')
             self.assertFalse(self.ns['no_progress_same'](False,dict(invalid,judgment=True)))
+
+    def test_the_external_coordinated_option_summarizes_the_risk_conditions(self):
+        sdk=SimpleNamespace(Choice=lambda **kwargs:kwargs,Score=lambda **kwargs:kwargs)
+        with patch.dict(sys.modules,{'typesafe_sdk':sdk}):
+            option=self.ns['_question']('intake-size')['criteria']['Coordinated'].lower()
+        for condition in ['session','team','handoff','breaking change','cannot be checked','stored data',
+                          'security','permissions','uncertain integration','open product']:
+            with self.subTest(condition=condition):
+                self.assertIn(condition,option)
+        for size in ['module','api']:
+            with self.subTest(size=size):
+                self.assertNotIn(size,option)
 
     def test_intake_checks_for_a_signal_on_every_route_before_sizing(self):
         intake=' '.join((ROOT/'skills/tackle/references/guides/intake-and-gate.md').read_text().split())

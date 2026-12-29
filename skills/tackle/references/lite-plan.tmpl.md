@@ -4,12 +4,25 @@
 After intake selects Focused (persistent route Lite), this page is the procedure and briefing template, with
 the required PLAN, RUN and closure steps; do not traverse the Full guide map or copy Full templates. Read
 another guide only for an actual missing capability, such as capturing unavailable tool exports. The core
-conventions in SKILL.md still apply. A durable receipt for this bounded task is Lite; multi-team/session
-coordination, uncertain integration or a shared public contract upgrades to Full.
+conventions in SKILL.md still apply. A durable receipt for this bounded task is Lite; step 1 says which
+risks upgrade to Full. An explicit request for a Coordinated plan is always honored.
 
 ## Procedure
 
-1. **Prepare.** Read the named spec, source and tests, relevant repository instructions and the existing
+1. **Check the risk, not the size.** While you read, find each use this change affects, meaning one where
+   the change can alter what it receives or obtains: callers, programs that read a file or format, other
+   teams, stored data. Record each one in plan.md, once Prepare creates it, with its check in this session;
+   if you find none, record where you looked. Touching several modules, or adding something compatible to a
+   public API, stays Focused when every affected use is checked here. Changing a function together with all
+   its callers breaks nothing for others.
+   Do not edit the product when any of these is true: an affected use cannot be checked in this session;
+   the change breaks something others use; it migrates stored data, or touches security or permissions; it
+   spans sessions or teams, or expects a handoff between people or agents; an integration is uncertain or a
+   product choice is open. Upgrade to a Coordinated plan that leaves the unchecked use open under its
+   owner's name, or ask the owner of this work and wait. A general request to plan and run does not answer
+   that question, and a warning after the edit does not replace it. If a condition appears later, stop
+   before the affected work, keep the work, evidence and history, and do the same. When in doubt, upgrade.
+2. **Prepare.** Read the named spec, source and tests, relevant repository instructions and the existing
    Lite plan, history, resource usage and decisions. Before any write, stop with `migrate first`
    (forward only: `references/guides/migrate.md#forward-only`) if the workspace still holds `log.md`, `log-archive.md` or
    `usage.md`. Honor user > contract > protected tests > implementation. Confirm purpose, non-goals and
@@ -21,7 +34,7 @@ coordination, uncertain integration or a shared public contract upgrades to Full
    and additive tests included, from that root and confirm it stays inside the authorized Write scope or
    workspace before writing. Use the minimal bodies below directly; history.tmpl.md and
    resource-usage.tmpl.md are not prerequisites.
-2. **Make ready.** Fill the plan body with verified file:line grounding, allowed writes, stable
+3. **Make ready.** Fill the plan body with verified file:line grounding, allowed writes, stable
    requirements, cases and runnable checks (or a named review rubric). Specify inputs, outputs, errors and
    invariants; exact bytes/order/paths/exits only when required. Map each requirement to a case/check.
    Derive valid adversarial cases from the domain, separately from invalid inputs: serializers round-trip
@@ -32,7 +45,7 @@ coordination, uncertain integration or a shared public contract upgrades to Full
    the real consumer as the sole new test, require it for a feasible complex flow, and name the replay
    artifact. If a required failure needs isolation, record why E2E cannot cover it and all identified
    applicable failure modes with expected outcomes before implementing.
-3. **Run when authorized.** Explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a material product choice; delegated technical choices proceed.
+4. **Run when authorized.** Explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a material product choice; delegated technical choices proceed.
    Verify current inputs/dependencies/environment and protected fingerprints before editing. Change only
    declared source and authorized artifacts. Test-first is the default for non-trivial executable work;
    existing red tests suffice. Never add a unit test after implementing the
@@ -43,7 +56,7 @@ coordination, uncertain integration or a shared public contract upgrades to Full
    belong on public surfaces only; put the why in commits/docs. Review smells, redundancy, SOLID
    and naming; an internal explanatory comment is a finding to fix by clarifying the code. A changed
    contract needs a prior superseding decision; changed inputs invalidate only dependent checks.
-4. **Validate once per revision.** Use direct test commands or a checked script containing the
+5. **Validate once per revision.** Use direct test commands or a checked script containing the
    complete compound validation. Every required assertion must propagate failure through a checked
    subprocess or explicit failure exit; `set -u`, `pipefail` or a final PASS alone is insufficient.
    Capture exact argv/script, cwd, observed runtime, input hashes before/after, output, child
@@ -61,7 +74,7 @@ coordination, uncertain integration or a shared public contract upgrades to Full
    packaging/rebuild and consumers. Validators use disposable copies and never repair real outputs. Required review
    stays required; self-observation is not independent review. Unavailable isolation is unavailable
    evidence. An output PASS cannot override failure, and counts need no extra regex wrapper.
-5. **Recover or close.** Consume retained failed observations on resume; diagnose from their command,
+6. **Recover or close.** Consume retained failed observations on resume; diagnose from their command,
    output and relevant input fingerprints before another check. Repeat the failed acceptance check
    only after a recorded relevant input or environment change, or justified permitted operational
    recovery below. Narrower diagnostics remain allowed; diagnosis alone does not justify repetition.
@@ -96,6 +109,8 @@ Gate: Lite
 - Purpose / requirements: {{observable result and stable ids}}
 - Scope / non-goals / preserved files: {{allowed writes and exclusions}}
 - References / current inputs: {{verified file:line facts and fingerprints}}
+- Affected uses → checks here: {{each affected caller, reader, team or stored data with its check in this
+  session; if none, where you looked}}
 - Contract: {{consumes, produces, errors, invariants and allowed semantic alternatives}}
 - Compatibility: {{required supported targets; observed available producer/consumer environments}}
 - Cases → checks: {{normal, valid adversarial and applicable invalid cases mapped to requirements}}

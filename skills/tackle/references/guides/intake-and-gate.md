@@ -125,7 +125,21 @@ Persistent route identifiers Full/Lite/None stay readable; the visible names bel
 | **Focused (Lite)** | Single-session, bounded scope, few unknowns | add one validation to an existing endpoint |
 | **Coordinated (Full)** | Multi-session / multi-track / multi-team / high uncertainty / coordination handoff expected | introduce a new subsystem |
 
-**Risk precedence**: evaluate the tie-breaker before reducing ceremony by Task count. Write scope ≥2 modules OR changes public API OR spans sessions/teams OR coordination handoff expected → **Full**, even when the initiative has only a few Tasks. A durable record for one bounded task alone stays Lite only when no Full trigger applies. Among the routes still eligible, choose the lowest ceremony satisfying the other conditions.
+<a id="risk-precedence"></a>
+**Risk precedence**: evaluate the tie-breaker before reducing ceremony by Task count. Risk, not size, decides: the number of modules does not decide by itself. Work needs a **Coordinated** (Full) plan, even with only a few Tasks, when at least one of these holds:
+
+- it lasts more than one session or spreads work across teams;
+- it expects a handoff between people or agents;
+- it breaks compatibility of something others use;
+- it affects a use that cannot be checked in this session;
+- it migrates stored data, or touches security or permissions;
+- it has an uncertain integration or open product decisions.
+
+Touching two or more modules fits a Focused plan, and so does adding something compatible to a public API, when every affected use is checked in the same session. A use is affected when the change can alter what it receives or obtains. Changing a function together with all its callers in the same work breaks nothing for others.
+
+The check is the [first step of the short template](../lite-plan.tmpl.md#lite--complete-plan--run-path): find the affected uses while reading the code and record each with its check, or where you looked when there is none. If an affected use cannot be checked, or another condition holds, do not edit the product: upgrade to a Coordinated plan that leaves that use open under its owner's name, or ask the owner of the work. A later warning is not enough, and a general request to plan and run does not answer that question. If a condition appears midway, stop before the affected work, keep the work, evidence and history, and do the same. When in doubt about a condition, choose Coordinated.
+
+An explicit request for a Coordinated plan is always honored. A durable record for one bounded task alone stays Lite only when no condition applies. Among the routes still eligible, choose the lowest ceremony satisfying the other conditions.
 
 <a id="bounded-none-route"></a>
 ## Bounded Direct route

@@ -195,5 +195,17 @@ class FocusedWorkspaceTests(ShapeCase):
                 self.assert_blocked(16)
 
 
+class EarlierFocusedPlanTests(ShapeCase):
+    def test_a_focused_plan_without_the_affected_uses_field_passes_every_row(self):
+        self.focused()
+        fields = ['Purpose / requirements', 'Scope / non-goals / preserved files', 'References / current inputs',
+                  'Contract', 'Compatibility', 'Cases → checks', 'Approach', 'Validation', 'Recovery', 'Reversal']
+        self.write('plan.md', 'Gate: Lite\n# Task\n\n' + ''.join('- %s: recorded\n' % field for field in fields)
+                   + '- State: complete\n')
+        for number in published_row_ids():
+            with self.subTest(row=number):
+                self.assert_pass(number)
+
+
 if __name__ == '__main__':
     unittest.main()

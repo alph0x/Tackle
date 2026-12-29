@@ -20,7 +20,7 @@ a script adds or updates its row. The manifest hashes every byte of each file. T
 | [architecture_map.py](architecture_map.py) | `e3a82e160b486413e366c7d4eaee8561144555947b40a6ef329bfa44d03f532c` |
 | [prepared_job_example.py](prepared_job_example.py) | `afd30fa7071b734f0bc34b3735696989158da5aa68f941971b53e1fe00ef0b96` |
 | [system_one_decide.py](system_one_decide.py) | `3307da7275085ac410423f24736a27e62edf28a58017a5ff22588784b4569f84` |
-| [system_one_state.py](system_one_state.py) | `00f8b875a4ef11b4915b090df721e43c1c4a6ebdc9d05fa03057c88dc828d4db` |
+| [system_one_state.py](system_one_state.py) | `e2c2e46d4f1b29e855e4eb18e3ccb8cd0a37902b9a99cc69687b881199e0bcbe` |
 | [codex_usage.py](codex_usage.py) | `1e585f9ee478e57737d3b9f08015a5446bcafbaf6b03e7ebcf0953c8fc53ebee` |
 | [session_usage.py](session_usage.py) | `9c6c538cb9c723f4e53385404ef913f0446cf272292982374a0429ebeb82f705` |
 | [codex_run.py](codex_run.py) | `19b740390f8043470d80905b985a2099851229fcb8f42d5229f1fba607799bb3` |

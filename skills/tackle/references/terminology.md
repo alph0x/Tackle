@@ -49,8 +49,10 @@ requires another agent nor proves independence.
 
 **Direct** is the visible name for **None**: the existing bounded one-file correction without a
 workspace. **Focused** is **Lite**: bounded durable work with plan, history and usage. **Coordinated**
-is **Full**: cross-module/API, multi-session/team, uncertainty or handoff needs. All existing risk
-triggers apply before task count. Persistent `Gate: Lite` stays exact for compatibility; visible
+is **Full**: work that meets a [risk condition](guides/intake-and-gate.md#risk-precedence) (more than
+one session or team, a handoff, a breaking change, an affected use not checkable in the session, stored
+data, security or permissions, an uncertain integration or an open product decision), whatever its
+module count. Those conditions apply before task count. Persistent `Gate: Lite` stays exact for compatibility; visible
 headings may say Focused. Renaming a route never lowers its obligations.
 
 Use action verbs: **plan, run, show status, validate the plan, audit the result, review lessons**.

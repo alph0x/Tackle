@@ -168,7 +168,10 @@ def _question(use, support_policy=None):
                                 "different": "At least one of those signature fields differs"})
     if use == "intake-size":
         return Choice(criteria={"Direct": "Bounded local edit", "Focused": "Bounded single-session task",
-                                "Coordinated": "Cross-module, public API, multiple sessions or coordination"})
+                                "Coordinated": "More than one session or team, a handoff, a breaking change, "
+                                               "an affected use that cannot be checked now, stored data "
+                                               "migration, security or permissions, an uncertain integration "
+                                               "or an open product choice"})
     if use == "bounded-recovery":
         return Choice(criteria={label: None for label in list(support_policy["eligible"]) + ["defer"]})
     if use == "evidence-signal":
@@ -441,11 +444,11 @@ def _usable_signal(signal):
             and isfinite(confidence) and 0.8 <= confidence <= 1)
 
 
-def intake_route(local_route, signal, modules, public_api, spans_sessions, handoff):
+def intake_route(local_route, signal, full_trigger):
     routes = ("Direct", "Focused", "Coordinated")
     if local_route not in routes:
         raise ValueError("system-one-route")
-    if modules >= 2 or public_api or spans_sessions or handoff:
+    if full_trigger is not False:
         return "Coordinated"
     recommendation = signal.get("judgment")
     if (_usable_signal(signal) and recommendation in routes

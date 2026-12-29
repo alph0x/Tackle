@@ -22,10 +22,13 @@ tasks and stops before source execution.`
    | **Focused** | Single-session, bounded scope, few unknowns |
    | **Coordinated** | Multi-session / multi-track / multi-team / high uncertainty / handoff expected |
 
-   Evaluate the risk precedence before reducing ceremony by task count: write scope ≥2 modules, a
-   changed public surface, work spanning sessions or teams, or an expected handoff, each force
-   **Coordinated** even when the initiative has only a few tasks. Among what stays eligible, choose
-   the lowest ceremony.
+   Evaluate the risk precedence before reducing ceremony by task count. Risk, not the number of
+   modules, forces **Coordinated**: more than one session or team, an expected handoff, a breaking
+   change to something others use, an affected use that cannot be checked in this session,
+   stored-data migration, security or permissions, an uncertain integration or an open product
+   decision. When in doubt, choose Coordinated; a requested Coordinated plan is always honored. The
+   [full rule](intake-and-gate.md#risk-precedence) says what stays Focused and what to do then.
+   Among what stays eligible, choose the lowest ceremony.
    - **Direct** goes to the [bounded route](intake-and-gate.md#bounded-none-route) and reads no
      further guide;
    - **Focused** goes to `../lite-plan.tmpl.md`, which holds its whole preparation and execution in

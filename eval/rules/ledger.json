@@ -347,7 +347,7 @@
       "home_fragment": "During 8.x, documented legacy aliases forward with",
       "units": [],
       "mirrors": [
-        "references/terminology.md:60"
+        "references/terminology.md:62"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -798,7 +798,7 @@
       "rule_id": "R-PLAN-06",
       "statement": "PLAN validates coverage, dependencies, interfaces and semantic counterexamples.",
       "statement_sha256": "a46fb72de469b3c53649cac3eaf84fcc223ce869b64948a3bcb7499c0b2ef663",
-      "home": "references/guides/plan-card.md:82",
+      "home": "references/guides/plan-card.md:85",
       "home_fragment": "Readiness validation",
       "units": [],
       "mirrors": [],
@@ -850,7 +850,7 @@
       "rule_id": "R-PLAN-07",
       "statement": "A workspace PLAN verifies its scaffold files and runs all 21 lint rows with `scripts/lint.py`, and reports and fixes failures before handoff.",
       "statement_sha256": "02bf96dfee09e2dafcff8ecedb324200131cc674a69d3d29904149d70570d239",
-      "home": "references/guides/plan-card.md:71",
+      "home": "references/guides/plan-card.md:74",
       "home_fragment": "with [`scripts/lint.py`](../../scripts/lint.py)",
       "units": [],
       "mirrors": [],
@@ -909,7 +909,7 @@
       "rule_id": "R-PLAN-09",
       "statement": "Long initiatives may prepare milestones; every requirement keeps an owner, and deferred tasks stay Draft until verified Ready.",
       "statement_sha256": "69a94acb2074238280e8a2ac7a65098bcad79386d4384fc83f55ce0c84a13d05",
-      "home": "references/guides/decompose-and-lint.md:127",
+      "home": "references/guides/decompose-and-lint.md:130",
       "home_fragment": "Long initiatives may use optional milestones",
       "units": [],
       "mirrors": [],
@@ -1008,7 +1008,7 @@
       "rule_id": "R-PLAN-12",
       "statement": "Planning always runs on a more capable tier than the Executor's whenever more than one suitable tier binds; a one-tier harness records its limitation. These are role proposals, not claims that a host binding occurred.",
       "statement_sha256": "f2516914cd7def40bbf47bf3973d6b24cd128e5ac88a7d378b148c84cc53d2ff",
-      "home": "references/guides/decompose-and-lint.md:180",
+      "home": "references/guides/decompose-and-lint.md:183",
       "home_fragment": "Planning always runs on a more capable tier",
       "units": [],
       "mirrors": [],
@@ -2069,7 +2069,7 @@
       "rule_id": "R-STATE-02",
       "statement": "Validated boards may use Draft, Ready to run, In progress, Checking and Complete, while Blocked, Interrupted, Skipped and Unverifiable remain distinct.",
       "statement_sha256": "b983422187771d885ee4fa0f56c355ed1596a38f1e9d14b3eb0ae9106bbe179b",
-      "home": "references/terminology.md:80",
+      "home": "references/terminology.md:82",
       "home_fragment": "Draft → Ready to run → In progress",
       "units": [],
       "mirrors": [],
@@ -2972,7 +2972,7 @@
       "rule_id": "R-COMM-05",
       "statement": "Reuse the gitignore choice of authorized plans or seeds; otherwise ask once.",
       "statement_sha256": "89b3ae53e8eaa9f7af4d3daecabb42db1eefd303a7a8d1eb79de63d00e685f74",
-      "home": "references/guides/plan-card.md:39",
+      "home": "references/guides/plan-card.md:42",
       "home_fragment": "docs/plans/` and `docs/seeds/`",
       "units": [],
       "mirrors": [],
@@ -3436,7 +3436,7 @@
         "references/guides/full-checks.md:109",
         "references/guides/full-checks.md:111",
         "references/guides/evidence-capture.md:22",
-        "references/guides/decompose-and-lint.md:130",
+        "references/guides/decompose-and-lint.md:133",
         "references/guides/context-lifecycle.md:86",
         "references/guides/record-lifecycle.md:67",
         "references/guides/codex-native-usage.md:10",
@@ -3449,7 +3449,7 @@
         "references/guides/context-lifecycle.md:77",
         "references/guides/evidence-capture.md:62",
         "references/guides/plan-view.md:16",
-        "references/guides/plan-card.md:102",
+        "references/guides/plan-card.md:105",
         "references/guides/architecture-map.md:60"
       ],
       "class": "safety-invariant",
@@ -3824,7 +3824,7 @@
         "references/guides/plan-view.md:135",
         "references/guides/run-card.md:63",
         "references/guides/plan-view.md:16",
-        "references/guides/plan-card.md:102"
+        "references/guides/plan-card.md:105"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -4242,7 +4242,7 @@
       "home_fragment": "readiness fixtures call it with the acceptance script's",
       "units": [],
       "mirrors": [
-        "references/guides/decompose-and-lint.md:93"
+        "references/guides/decompose-and-lint.md:96"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -4286,7 +4286,7 @@
       "rule_id": "R-PLAN-15",
       "statement": "Before Ready, when tasks touch shared guards, PLAN applies placeholder or plausible outputs of those tasks to a disposable copy and runs the project's full regression suite, every failing consumer gets an owner task or a recorded expected-red decision, and the rehearsal is readiness evidence, not source execution.",
       "statement_sha256": "970013aa53d9dbaefc0d96c82f11f2e76573aa868a08c3b53f8f326f780d150f",
-      "home": "references/guides/decompose-and-lint.md:103",
+      "home": "references/guides/decompose-and-lint.md:106",
       "home_fragment": "Before Ready, when tasks touch shared guards",
       "units": [],
       "mirrors": [],
@@ -4437,7 +4437,7 @@
       "units": [],
       "mirrors": [
         "references/guides/plan-view.md:67",
-        "references/guides/plan-card.md:104"
+        "references/guides/plan-card.md:107"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -4782,7 +4782,7 @@
       "rule_id": "R-PLAN-16",
       "statement": "Each subagent role targets the cheapest available model that fits its tier in the team table. Before the first dispatch, show the owner the concrete role-to-model table for every subagent role and get an explicit confirmation. A run intent is not a model confirmation. Any later model change for a role, an escalation included, needs a new confirmation before that dispatch. Without that confirmation, the affected task waits on the owner.",
       "statement_sha256": "9e1444771bd9b09f8349106d55d032baef3862449540e6d91dd19af142217542",
-      "home": "references/guides/decompose-and-lint.md:189",
+      "home": "references/guides/decompose-and-lint.md:192",
       "home_fragment": "Each subagent role targets the cheapest",
       "units": [],
       "mirrors": [],
@@ -4805,7 +4805,7 @@
       "rule_id": "R-PLAN-17",
       "statement": "When a task looks too hard for the cheapest bindable tier, strengthen its brief before any Tier deviation. Add the missing context, split the work into smaller steps, and give exact commands with their expected results. The planner, on a more capable tier, writes the brief so that the Executor makes no design decision. A brief that leaves one to the Executor is not ready. When an Executor cannot finish, the planner strengthens the brief first; an escalation is the exception. A Tier deviation is the last resort, and its `**Tier reason**` says why a stronger brief is not enough. For lock or completion review, recommend one tier above the Executor; use the observed owner-confirmed binding and record any limitation. Independence depends on separate authorship and session, not model rank. An audit runs at the Auditor's tier in the team table.",
       "statement_sha256": "b504188cd9f22ca3fe6652e1ffa930a94e5a095d5de8ae3aff159cd731f8e786",
-      "home": "references/guides/decompose-and-lint.md:195",
+      "home": "references/guides/decompose-and-lint.md:198",
       "home_fragment": "When a task looks too hard for the cheapest",
       "units": [],
       "mirrors": [],
@@ -4874,11 +4874,11 @@
       "rule_id": "R-PLAN-20",
       "statement": "Every WHEN/THEN scenario names its Check: a command with its pass condition, or a named rubric and reviewer role; TBD, a cross-reference or prose is not a Check.",
       "statement_sha256": "fcc964a41bc5951d41d9513fd633693d5d5e5604a8d7404bd8dca28765b70990",
-      "home": "references/guides/decompose-and-lint.md:91",
+      "home": "references/guides/decompose-and-lint.md:94",
       "home_fragment": "every WHEN/THEN scenario names its Check",
       "units": [],
       "mirrors": [
-        "references/guides/plan-card.md:85",
+        "references/guides/plan-card.md:88",
         "references/task.tmpl.md:104"
       ],
       "class": "behavioral",
@@ -4948,7 +4948,7 @@
       "rule_id": "R-PLAN-23",
       "statement": "every brief command, extracted by its label and not by position, and every worked example has run as written against the brief's own rule, with a record; a command that needs state only available after RUN is recorded as a fixture observation; the standing gates its write scope triggers, such as the unit-disposition gate for a manifest-tracked file, have run on a scratch application of the edit;",
       "statement_sha256": "a00097117575978975678c142b5a84dcc783abfc48db27f593d536bc470d97c9",
-      "home": "references/guides/decompose-and-lint.md:96",
+      "home": "references/guides/decompose-and-lint.md:99",
       "home_fragment": "every brief command, extracted by its label and not",
       "units": [],
       "mirrors": [],
@@ -5310,7 +5310,7 @@
         "references/guides/full-checks.md:130",
         "references/guides/evidence-capture.md:46",
         "references/guides/context-lifecycle.md:106",
-        "references/guides/decompose-and-lint.md:145",
+        "references/guides/decompose-and-lint.md:148",
         "references/guides/system-one.md:8"
       ],
       "class": "behavioral",
@@ -5780,7 +5780,7 @@
       "units": [],
       "mirrors": [
         "references/resource-usage.tmpl.md:4",
-        "references/lite-plan.tmpl.md:147"
+        "references/lite-plan.tmpl.md:162"
       ],
       "class": "format",
       "hot_path": false,
@@ -6070,7 +6070,7 @@
       "mirrors": [
         "references/guides/verify.md:191",
         "references/guides/verify.md:198",
-        "references/guides/plan-card.md:107"
+        "references/guides/plan-card.md:110"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -6254,11 +6254,11 @@
       "rule_id": "R-PLAN-35",
       "statement": "PLAN fixes internal detail only in next-wave briefs and keeps later tasks at interface detail; an interface brief is never Ready to run.",
       "statement_sha256": "34691b74d26d68963981c613d735d548708f7a1e2907a82f3f5c398c78acda44",
-      "home": "references/guides/decompose-and-lint.md:129",
+      "home": "references/guides/decompose-and-lint.md:132",
       "home_fragment": "Fix internal detail, such as exact type, case or",
       "units": [],
       "mirrors": [
-        "references/guides/plan-card.md:69"
+        "references/guides/plan-card.md:72"
       ],
       "class": "behavioral",
       "hot_path": false,
@@ -7004,7 +7004,7 @@
       "rule_id": "R-PLAN-43",
       "statement": "Before PLAN prepares later tasks beyond the next wave on an owner instruction, it asks the owner with the estimated cost and the horizon alternative, then follows the answer.",
       "statement_sha256": "c9cffd7fb2db781f116334b3f9ac2d69e203526797eeb0ab0e474922aba53b85",
-      "home": "references/guides/decompose-and-lint.md:133",
+      "home": "references/guides/decompose-and-lint.md:136",
       "home_fragment": "An owner instruction can ask PLAN to prepare",
       "units": [],
       "mirrors": [],
@@ -7027,7 +7027,7 @@
       "rule_id": "R-PLAN-44",
       "statement": "A PLAN probe names the decision it unlocks, records an observed fact rather than a repaired patch, is not a correction-validation cycle, stops at an answer or an inconclusive result, and hands an inconclusive implementation question to a RUN step or a discovery task.",
       "statement_sha256": "5749caabef06a621114bf7c60fd539cca3e8f08f017ce1e8292af1ef30632458",
-      "home": "references/guides/decompose-and-lint.md:133",
+      "home": "references/guides/decompose-and-lint.md:136",
       "home_fragment": "A probe names the decision that it unlocks",
       "units": [],
       "mirrors": [],
@@ -7406,7 +7406,7 @@
       "rule_id": "R-PLAN-46",
       "statement": "Before lock, the coordinator probes each declared role capability in the role's own sandbox, and a phase that needs a missing one moves to the coordinator.",
       "statement_sha256": "c91a785cf6589a27ab4e151ef02f62258bc521172cb541ebea067b96f4fbc565",
-      "home": "references/guides/decompose-and-lint.md:187",
+      "home": "references/guides/decompose-and-lint.md:190",
       "home_fragment": "Before lock, the coordinator probes each declared role",
       "units": [],
       "mirrors": [],
@@ -9343,6 +9343,57 @@
         "scenarios": [],
         "cohort_id": null,
         "as_of": "2026-12-28"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-INTAKE-15",
+      "statement": "Check the risk, not the size: while reading, record each use the change affects with its check in this session, or where you looked when there is none.",
+      "statement_sha256": "cb264805997821b428bb17d6411cba4ed233e31d9fb59643a2752e9ab3d12381",
+      "home": "references/lite-plan.tmpl.md:12",
+      "home_fragment": "**Check the risk, not the size.**",
+      "units": [],
+      "mirrors": [
+        "references/guides/intake-and-gate.md:140",
+        "references/guides/plan-card.md:25"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.12.0",
+        "trigger": "Owner request: risk, not size, decides when work needs a complete plan.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-29"
+      },
+      "historical": []
+    },
+    {
+      "rule_id": "R-INTAKE-16",
+      "statement": "Do not edit the product while an affected use cannot be checked in this session or another risk condition holds; upgrade to a Coordinated plan or ask the owner and wait.",
+      "statement_sha256": "e8ce16c17f26073ee4b93f04095810c1fbeb439709316d3017f8f0dfadf476ec",
+      "home": "references/lite-plan.tmpl.md:18",
+      "home_fragment": "Do not edit the product when any of these is true",
+      "units": [],
+      "mirrors": [
+        "references/guides/intake-and-gate.md:140"
+      ],
+      "class": "behavioral",
+      "hot_path": false,
+      "origin": {
+        "added_in": "10.12.0",
+        "trigger": "Owner request: an affected use that cannot be checked stops the product edit.",
+        "discovered_by": []
+      },
+      "evidence": {
+        "status": "untested",
+        "scenarios": [],
+        "cohort_id": null,
+        "as_of": "2026-12-29"
       },
       "historical": []
     }

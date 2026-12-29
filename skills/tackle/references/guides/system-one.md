@@ -202,11 +202,15 @@ fragment/sensitivity and the agent's local score. Counts and open obligations by
 visible. Report every returned signal's use, actual model/confidence, adopted decision or local reason;
 optional classifications do not create evidence, consent or authority.
 
-`intake_route(local_route, signal, modules, public_api, spans_sessions, handoff)` receives `local_route`
+`intake_route(local_route, signal, full_trigger)` receives `local_route`
 as the deterministic minimum from the complete
 [installed gate](intake-and-gate.md#step-2--gate-sizing-full--lite--none), including every Coordinated
-trigger and Direct eligibility condition. An optional answer can keep or raise this floor; it cannot
-lower it. The four explicit Full triggers still force Coordinated. `no_progress_same(deterministic_same,
+condition and Direct eligibility condition. An optional answer can keep or raise this floor; it cannot
+lower it. `full_trigger` is `False` only when no [risk condition](intake-and-gate.md#risk-precedence)
+holds: more than one session or team, a handoff, a breaking change, an affected use not checkable in the
+session, stored data, security or permissions, an uncertain integration or an open product decision. The
+number of modules does not decide. `True`, or `None` for doubt, forces Coordinated, and so does a
+requested Coordinated plan through `local_route`. `no_progress_same(deterministic_same,
 signal)` preserves an already matching deterministic signature; optional advice cannot erase the stop
 or change/reset any counter. Failure-class choices are exactly the RUN card's classes and never assign
 blame.
