@@ -44,7 +44,10 @@ Observed: every check passed on its first validation
 
 
 def section(name, following):
-    return TEMPLATE.split('## %s body\n' % name, 1)[1].split(following, 1)[0]
+    body, found, _ = TEMPLATE.split('## %s body\n' % name, 1)[1].partition(following)
+    if not found:
+        raise ValueError('template delimiter missing: %r' % following)
+    return body
 
 
 def plan():
@@ -53,15 +56,16 @@ def plan():
 
 
 def history(records=''):
-    head = section('history.md', '\nAppend ').strip()
+    head = section('history.md', '\nAppend one short').strip()
     return head + '\n\n## 2026-01-01 kickoff\n\n- Planned.\n\n## 2026-01-01 closure\n\n- Complete.\n' + records
 
 
-def ledger(attempts='n/a', source='history.md#log'):
+def ledger(attempts='n/a', link='n/a'):
+    """A start and a finish; the finish carries the link and, in Source, the unobserved end the template asks for."""
     head = section('resource-usage.md', '\n\nAppend start').strip()
     start = '| run-one | start | greeting | Executor | demo | n/a | n/a | n/a | n/a | running | n/a | n/a | n/a | n/a |'
-    finish = ('| run-one | finish | greeting | Executor | demo | n/a | n/a | n/a | n/a | success | %s | n/a | n/a | %s |'
-              % (attempts, source))
+    finish = ('| run-one | finish | greeting | Executor | demo | n/a | n/a | n/a | n/a | success | %s | n/a | %s '
+              '| At=n/a: own termination unobserved |' % (attempts, link))
     return '\n'.join([head, start, finish]) + '\n'
 
 
@@ -76,28 +80,28 @@ class ShortPlanRecordTests(unittest.TestCase):
                                    cwd=directory, capture_output=True, text=True, timeout=120)
         return child.returncode, child.stdout, child.stderr
 
-    def row_16(self, record, attempts, source):
-        files = {'plan.md': plan(), 'history.md': history(record), 'resource-usage.md': ledger(attempts, source),
-                 'tasks/greeting.md': '# Task greeting\n\n- **Escalation**: declared\n'}
-        return self.lint(files, '--row', '16')
+    def short_plan(self, record='', attempts='n/a', link='n/a'):
+        return {'plan.md': plan(), 'history.md': history(record), 'resource-usage.md': ledger(attempts, link)}
 
-    def test_a_closed_plan_with_no_correction_passes_every_row(self):
-        code, out, err = self.lint({'plan.md': plan(), 'history.md': history(), 'resource-usage.md': ledger()})
-        self.assertEqual((code, err), (0, ''), out)
-        self.assertIn('lint: 21/21 rows silent', out)
+    def test_a_closed_short_plan_passes_every_row(self):
+        for record, attempts, link in [('', 'n/a', 'n/a'),
+                                       (CORRECTION, '1', 'history.md#cycle-one'),
+                                       (ABSENCE, '0', 'history.md#none-one')]:
+            with self.subTest(attempts=attempts):
+                code, out, err = self.lint(self.short_plan(record, attempts, link))
+                self.assertEqual((code, err), (0, ''), out)
+                self.assertIn('lint: 21/21 rows silent', out)
 
-    def test_row_16_accepts_each_linked_attempts_record(self):
-        for record, attempts, source in [(CORRECTION, '1', 'history.md#cycle-one'),
-                                         (ESCALATION, '1', 'history.md#raise-one'),
-                                         (ABSENCE, '0', 'history.md#none-one')]:
-            with self.subTest(source=source):
-                self.assertEqual(self.row_16(record, attempts, source), (0, '', ''))
+    def test_row_16_accepts_an_escalation_of_a_coordinated_plan(self):
+        files = self.short_plan(ESCALATION, '1', 'history.md#raise-one')
+        files['tasks/greeting.md'] = '# Task greeting\n\n- **Escalation**: declared\n'
+        self.assertEqual(self.lint(files, '--row', '16'), (0, '', ''))
 
     def test_row_16_refuses_a_count_without_its_record(self):
         for attempts, finding in [('0', 'zero Attempts lacks observed absence'),
                                   ('1', 'Attempts lacks task-linked failed correction')]:
             with self.subTest(attempts=attempts):
-                code, out, _ = self.row_16('', attempts, 'history.md#log')
+                code, out, _ = self.lint(self.short_plan('', attempts, 'history.md#log'), '--row', '16')
                 self.assertEqual(code, 1)
                 self.assertIn(finding, out)
 
@@ -108,7 +112,8 @@ class ShortPlanRecordTests(unittest.TestCase):
                        '`### Event <id>`', '`Task ID:`', '`Fault:`', '`Observed:`', '`Repair:`', '`Check:`',
                        '`Result: exit <n>`', '`Kind: declared-capability-escalation`',
                        '`Authorization: tasks/<brief>.md`', '`Kind: observed-absence`', '`Run ID:`',
-                       '`history.md#<id>`']:
+                       'put `history.md#<id>` in Verification, so Source stays free for the At limitation',
+                       'a short plan records none; upgrade to a Coordinated plan first']:
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, template)
 

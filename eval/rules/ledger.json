@@ -5780,7 +5780,7 @@
       "units": [],
       "mirrors": [
         "references/resource-usage.tmpl.md:4",
-        "references/lite-plan.tmpl.md:149"
+        "references/lite-plan.tmpl.md:174"
       ],
       "class": "format",
       "hot_path": false,
@@ -9350,7 +9350,7 @@
       "rule_id": "R-INTAKE-15",
       "statement": "Check the risk, not the size: while reading, record each use the change affects with its check in this session, or where you looked when there is none.",
       "statement_sha256": "cb264805997821b428bb17d6411cba4ed233e31d9fb59643a2752e9ab3d12381",
-      "home": "references/lite-plan.tmpl.md:11",
+      "home": "references/lite-plan.tmpl.md:12",
       "home_fragment": "**Check the risk, not the size.**",
       "units": [],
       "mirrors": [
@@ -9376,7 +9376,7 @@
       "rule_id": "R-INTAKE-16",
       "statement": "Do not edit the product while an affected use cannot be checked in this session or another risk condition holds; upgrade to a Coordinated plan or ask the owner, and on either path the affected work waits for an answer, which a general request to plan and run does not give.",
       "statement_sha256": "43b792b6dc88c6e218798f2cc44eeaea60e6da2455ea6a9818a9ac5dc9a6af43",
-      "home": "references/lite-plan.tmpl.md:16",
+      "home": "references/lite-plan.tmpl.md:17",
       "home_fragment": "Do not edit the product when:",
       "units": [],
       "mirrors": [
