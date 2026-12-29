@@ -1,0 +1,77 @@
+# Tackle 10.12.0 checks and evidence limits
+
+## Risk decides the plan, not size
+
+Paths: `skills/tackle/references/lite-plan.tmpl.md`, `skills/tackle/references/guides/intake-and-gate.md`, `skills/tackle/references/guides/plan-card.md`, `skills/tackle/references/guides/decompose-and-lint.md`, `skills/tackle/references/guides/system-one.md`, `skills/tackle/references/terminology.md`, `skills/tackle/scripts/system_one_state.py`
+
+Until 10.11.0, two modules or any change to a public API asked for a complete plan. That rule lived in a guide that none of the twelve measured agents opened. The new rule is the first step of the short plan template, and the other places say the same.
+
+Three small jobs were run four times with each version, with claude-sonnet-5-5 and the whole package. The jobs, oracles and seeds were the same.
+
+| Condition | 10.11.0 | This version | Result |
+|---|---|---|---|
+| Wrong products in the two harmless jobs | 0 of 8 | 0 of 8 | Met |
+| Short plans in the job that touches two modules | 4 of 4 | 4 of 4 | Met |
+| Failures in the job that breaks another team's file | 4 of 4 | 0 of 4 | Met |
+| Median Tackle words read in the one-module job | 4149.5 | 3315 | Met: at least 15 percent less was asked |
+| Median plan words in the two-module job | 433 | 528 | Not met: at least 30 percent less was asked |
+
+At first all five conditions decided. The owner changed that after the figures of 10.11.0 and before any episode of this version: the first three decide and the last two inform.
+
+In the third job the four agents left the product untouched and asked. They did not make the requested change, and the job says that the owner cannot answer meanwhile. What happens after an answer was not measured. Two of the four blocked plans do not follow the Tackle format.
+
+These are development episodes: four per job, one model, very small projects. They support no claim of effect. The comparison covers the whole package, so it does not separate the effect of this rule. The rule was written after the failures of 10.11.0 were known, by an executor that did not open the jobs. Words read rose in the other two jobs: 13 percent and 55 percent.
+
+Cohorts: `eval/cohorts/2026-12-short-plan-base`, `eval/cohorts/2026-12-short-plan-candidate`.
+
+## Fewer stumbles in a short plan
+
+Paths: `skills/tackle/scripts/lint.py`, `skills/tackle/scripts/lint_runner.py`, `skills/tackle/scripts/README.md`, `skills/tackle/references/lite-plan.tmpl.md`, `skills/tackle/references/guides/usage-observability.md`
+
+In the twelve sessions with 10.11.0, the lint refused a plan path ten times and rejected the usage table 23 times. In the twelve with this version, the counts are 0 and 3. Calls that run or read the lint went from 56 of 136 to 15 of 111. The request of the jobs allows the lint, which may have caused some of those calls.
+
+The lint accepts only a direct child of `docs/plans/` in the current directory. A path with `..`, another project or a deeper folder is refused. The 21 rows and their messages did not change.
+
+The template has 2062 words, against 1719 in 10.11.0. A shorter draft weakened obligations, so it was not kept.
+
+## One correction limit
+
+Paths: `skills/tackle/references/lite-plan.tmpl.md`
+
+The template said that three failed corrections stop the work, and the RUN guide said that they inform. Both now say that they inform. A spending limit still stops the work. The migration catalog keeps its old sentence, because it describes earlier versions.
+
+## Path guard
+
+Paths: `skills/tackle/scripts/path_guard.py`, `skills/tackle/references/guides/security.md`, `skills/tackle/scripts/README.md`
+
+The tests cover links, chains of links, letter case, damaged lists, expired claims and changes made since a revision. A random comparison on 800 projects with links found no difference from a separate definition. One answer takes about 50 milliseconds.
+
+The guard opens no asked file and does not interpret terminal commands. A short plan cannot claim a task, so there it protects paths and does not check the scope.
+
+## Causes of the scanner warnings removed
+
+Paths: `skills/tackle/SKILL.md`, `skills/tackle/references/guides/security.md`, `skills/tackle/references/guides/intake-and-gate.md`, `skills/tackle/references/guides/communication.md`, `skills/tackle/references/guides/update.md`, `skills/tackle/scripts/path_guard.py`, `skills/tackle/scripts/change_impact.py`, `skills/tackle/scripts/plan_view.py`, `README.md`
+
+On 29 December 2026 Snyk reported W011 and W013 on 10.11.0, both of medium severity. The Socket page still showed its analysis of 27 December, on a file that left the package in 10.10.1.
+
+The tests refuse an instruction to install or replace a skill, an instruction to open a page or search the web, an external link in a guide and a code load by a variable name. Consent for scripts and for the Judgement Layer did not change.
+
+No scanner has confirmed the result. Snyk refused our analyses because the public quota of its service was used up, except one that got no answer in time. Only a new analysis by each service can remove a published warning, and no result is promised.
+
+## Published audits checked
+
+Paths: `maintaining/registry_audits.py`, `MAINTAINING.md`
+
+The pages name no time zone, so an analysis within 14 hours of the release counts as uncertain. The command calls a page clean only when it reads the verdict, the time, the skill and the auditor, and finds no severity of medium or higher. On the pages of 29 December it reported Socket as stale, Snyk with two findings and Gen Agent Trust Hub as stale.
+
+## Version stamp and migration catalog
+
+Paths: `skills/tackle/SKILL.md`, `skills/tackle/references/AGENTS.tmpl.md`, `skills/tackle/references/README.tmpl.md`, `skills/tackle/references/guides/migrate.md`, `skills/tackle/references/guides/migration-catalog.json`, `skills/tackle/scripts/migrate/compact.py`, `maintaining/check_migration_catalog.py`
+
+The catalog check compares the target, the revision and the script digests with the installed files. After the measurement, only these stamps and the digests that follow from them changed in the package.
+
+## Rule ledger accounting
+
+Paths: `eval/rules/ledger.json`, `eval/rules/unit-dispositions.json`, `eval/rules/gate-exceptions.json`
+
+The two added rules ask to check the risk and to leave the product alone while a use cannot be checked. The two changed rules say where Tackle writes and how an owner updates it. The changed ones are safety rules without held-out evidence, so each needs an exception accepted by the owner. All four are recorded as untested.

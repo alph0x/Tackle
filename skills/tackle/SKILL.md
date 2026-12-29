@@ -5,7 +5,7 @@ description: "Use for durable planning and explicit task execution of multi-sess
 
 # Tackle
 
-**Tackle 10.11.0** is a model-agnostic planning and execution method.
+**Tackle 10.12.0** is a model-agnostic planning and execution method.
 
 ## Public surface
 

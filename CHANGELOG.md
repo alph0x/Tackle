@@ -1,5 +1,16 @@
 # Tackle changelog
 
+## Tackle 10.12.0
+
+- **Risk decides the plan, not size.** A short plan now starts by finding who else uses what will change. When one of those uses cannot be checked in the session, the agent leaves the product alone and waits for an answer. Work that touches several modules stays in a short plan when every use is checked. In development exercises with 10.11.0, four of four agents broke a file format that another team reads. With this version none of four did: they asked first. [Checks](eval/records/release-10.12.0-checks.md#risk-decides-the-plan-not-size)
+- **Fewer stumbles in a short plan.** The lint accepts the path of a plan folder, prints its usage and has `--help`. The template names the command and says how to write the attempts column. In the same exercises, calls that involve the lint fell from 56 to 15. The template itself grew by 343 words. [Checks](eval/records/release-10.12.0-checks.md#fewer-stumbles-in-a-short-plan)
+- **One correction limit.** Three failed corrections now inform and do not stop a short plan by themselves, as in every other route. Two identical observations without progress still stop it. [Checks](eval/records/release-10.12.0-checks.md#one-correction-limit)
+- **Path guard.** A new script says whether a session may read or write a path: common secret names and the paths your project lists are protected, and a claimed task is held to its write scope. It blocks nothing by itself, because no harness hook ships yet. [Checks](eval/records/release-10.12.0-checks.md#path-guard)
+- **Causes of the scanner warnings removed.** The package no longer explains how to replace an installed skill: that text moved to the README. It says where Tackle writes and that it requests no web pages, and no script loads code by a variable name or path. The install has 106 files. [Checks](eval/records/release-10.12.0-checks.md#causes-of-the-scanner-warnings-removed)
+- **Published audits checked.** After a release, a maintainer command reads the three audit pages of skills.sh and tells a current warning from an analysis older than the release. [Checks](eval/records/release-10.12.0-checks.md#published-audits-checked)
+- **Version stamp and migration catalog.** The version stamp, the migration catalog target and the migration guide move to 10.12.0. The catalog revision rises from 14 to 15. [Checks](eval/records/release-10.12.0-checks.md#version-stamp-and-migration-catalog)
+- **Rule ledger accounting.** Against 10.11.0 the ledger adds two rules, changes two and deletes none. No rule gains held-out evidence. [Checks](eval/records/release-10.12.0-checks.md#rule-ledger-accounting)
+
 ## Tackle 10.11.0
 
 - **Run claims and closes with checks.** Before work starts, the run claims the task with the session binding script, and a task held by another live session is skipped. Before a task closes, the run uses the closure check, and a refusal keeps the task open. Without consent for scripts, the agent makes the same checks by hand and says so. No agent evaluation supports this rule yet. [Checks](eval/records/release-10.11.0-checks.md#run-claims-and-closes-with-checks)
