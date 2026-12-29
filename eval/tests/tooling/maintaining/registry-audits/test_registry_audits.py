@@ -106,11 +106,23 @@ class Audits(unittest.TestCase):
                 self.assertEqual(self.state(text), (3, 'unreadable'))
 
     def test_a_pass_naming_a_severity_in_an_unknown_shape_is_never_clean(self):
-        for body in ('<span>Severity: <!-- -->HIGH</span>', '<p>One high severity issue</p>', '<p>[DATA_EXPOSURE] (MEDIUM): reads a file.</p>',
-                     '<span>Medium risk</span>'):
+        for body in ('<span>Severity: <!-- -->HIGH</span>', '<p>One high severity issue</p>',
+                     '<p>[DATA_EXPOSURE] (MEDIUM): reads a file.</p>', '<span>Medium risk</span>',
+                     '<span>Medium&nbsp;risk</span>', '<p>Medium\n risk</p>', '<p>Severity level: high</p>'):
             with self.subTest(body):
                 self.assertEqual(self.state(page('snyk', body=body)), (3, 'unreadable'))
                 self.assertEqual(self.state(page('snyk', 'Warn', body=body)), (1, 'finding'))
+
+    def test_a_severity_outside_a_listed_finding_is_reported_as_unlisted(self):
+        _, entries = self.audit({'snyk': page('snyk', body='<p>Risk Level: <!-- -->HIGH</p>')})
+        self.assertEqual((entries['snyk']['status'], entries['snyk']['findings']),
+                         ('finding', [{'name': 'unlisted', 'severity': 'HIGH'}]))
+
+    def test_a_page_with_invalid_bytes_is_still_judged(self):
+        for name in PAGES:
+            (self.folder / (name + '.html')).write_bytes(page(name, body='<p>~</p>').encode().replace(b'~', b'\xff'))
+        done = self.run_tool('--published', PUBLISHED, '--from-dir', str(self.folder), '--json')
+        self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_what_was_read_is_printed_for_an_unreadable_page(self):
         _, entries = self.audit({'snyk': page('snyk', 'Warn', None, body=issue('W011', 'MEDIUM'))})
@@ -144,6 +156,7 @@ class Audits(unittest.TestCase):
             with self.subTest(value):
                 done = self.run_tool('--published', value, '--from-dir', str(self.folder))
                 self.assertEqual((done.returncode, done.stdout), (2, ''), done.stderr)
+        self.assertEqual(self.run_tool('--from-dir', str(self.folder)).returncode, 2)
 
     def test_a_finding_wins_over_unreadable_and_unreadable_over_stale(self):
         old = page('socket', analyzed='Mar 8, 2026, 09:00 AM')
@@ -169,8 +182,9 @@ class Audits(unittest.TestCase):
     def test_curl_reads_the_three_audit_pages(self):
         for name in PAGES:
             (self.folder / (name + '.html')).write_text(page(name), encoding='utf-8')
-        curl = ('for last; do :; done\ncase "$last" in https://www.skills.sh/alph0x/tackle/tackle/security/*) ;; '
-                '*) exit 2;; esac\nIFS= read -r line < "%s/${last##*/}.html" || :\nprintf %%s "$line"\n' % self.folder)
+        curl = ('[ "$1 $2 $3 $#" = "-fsSL --max-time 30 4" ] || exit 2\nfor last; do :; done\n'
+                'case "$last" in https://www.skills.sh/alph0x/tackle/tackle/security/*) ;; '
+                '*) exit 2;; esac\nIFS= read -r line < "%s/${last##*/}.html" || :\nprintf %%s "$line"\nprintf "\\377"\n' % self.folder)
         self.assertEqual(self.fetch(curl), (0, ['clean'] * 3))
 
 

@@ -618,7 +618,7 @@
       "files": [
         "test_registry_audits.py"
       ],
-      "tests": 17,
+      "tests": 19,
       "source": "maintaining/registry_audits.py",
       "category": "tooling",
       "purpose": "State and exit code of each skills.sh audit page: findings, clean, stale, within the time margin and unreadable, with no network."

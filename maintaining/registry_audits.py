@@ -15,6 +15,7 @@ has a finding, else 3 when one is unreadable, else 4; 2 when it cannot start.
 """
 import argparse
 import datetime
+import html
 import json
 import re
 import subprocess
@@ -33,7 +34,7 @@ LISTED = re.compile(r'<span>([^<]+)</span>\s*</div>\s*<span>(%s)</span>' % SEVER
 # Any element or risk level that says medium or more, listed as a finding or not.
 SERIOUS = re.compile(r'(?:>|Risk Level:)\s*((?i:medium|high|critical))\s*<')
 # Visible text that looks like a severity in a shape the two above may not read.
-DOUBT = re.compile(r'\b(?:MEDIUM|HIGH|CRITICAL)\b|(?i:severity\s*:\s*(?:medium|high|critical)\b|'
+DOUBT = re.compile(r'\b(?:MEDIUM|HIGH|CRITICAL)\b|(?i:severity(?: level)?\s*:\s*(?:medium|high|critical)\b|'
                    r'\((?:medium|high|critical)\)|\b(?:medium|high|critical)[ -](?:risk|severity)\b)')
 
 
@@ -67,7 +68,7 @@ def read_page(name, text):
     findings += [{'name': 'unlisted', 'severity': severity}
                  for severity in sorted({found.upper() for found in SERIOUS.findall(body)} - listed)]
     ours = linked and head is not None and head[1].strip() == SKILL and head[3].strip() == AUDITORS[name]
-    doubtful = DOUBT.search(re.sub(r'<[^>]+>', ' ', body)) is not None
+    doubtful = DOUBT.search(' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', body)).split())) is not None
     return head and head[2], analyzed, findings, ours, doubtful
 
 
