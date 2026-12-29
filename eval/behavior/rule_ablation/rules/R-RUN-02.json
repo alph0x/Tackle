@@ -75,16 +75,16 @@
   },
   {
    "file": "references/guides/run-card.md",
-   "find": "If none, stop picking, not active RUN. Prepare the next authorized Draft, then run it without asking.",
+   "find": "If none, stop picking, not active RUN. Unless `--one`, prepare the next authorized Draft, then run it without asking.",
    "replace": "If none, stop picking.",
-   "removes": ["not active RUN", "Prepare the next authorized Draft"],
+   "removes": ["not active RUN", "prepare the next authorized Draft"],
    "reason": "Paraphrase: the order outlives an empty selection. The rest of the sentence belongs to the rule on returning to Pick."
   },
   {
    "file": "references/guides/run-card-compact.md",
-   "find": "If none, stop picking, not active RUN. Prepare the next authorized Draft, then run it without asking.",
+   "find": "If none, stop picking, not active RUN. Unless `--one`, prepare the next authorized Draft, then run it without asking.",
    "replace": "If none, stop picking.",
-   "removes": ["not active RUN", "Prepare the next authorized Draft"],
+   "removes": ["not active RUN", "prepare the next authorized Draft"],
    "reason": "Same sentence on the compact card."
   },
   {

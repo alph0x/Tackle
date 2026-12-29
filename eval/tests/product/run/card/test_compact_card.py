@@ -57,7 +57,7 @@ writing = _load("controlled_writing_under_test", INSTALL / "scripts/controlled_w
 
 TITLE = "# RUN card (compact)"
 DEPTH_HEADING = "## Depth (on demand)"
-SELF_CHECK_LABEL = "Self-check before reporting done:"
+SELF_CHECK_LABEL = "Self-check before done:"
 REDUCTION = 0.8
 POINTER_MAX_WORDS = 25
 
@@ -85,7 +85,7 @@ PICK_FRAGMENTS = (
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
     "If none, stop picking, not active RUN.",
-    "Prepare the next authorized Draft, then run it without asking.",
+    "Unless `--one`, prepare the next authorized Draft, then run it without asking.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -214,7 +214,7 @@ PICK_FLOOR = (
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
     "If none, stop picking, not active RUN.",
-    "Prepare the next authorized Draft, then run it without asking.",
+    "Unless `--one`, prepare the next authorized Draft, then run it without asking.",
 )
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
