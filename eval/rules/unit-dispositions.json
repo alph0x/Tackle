@@ -25712,7 +25712,7 @@
       "unit_sha256": "79988c881c1dee0cc50a7185e66fdf21cb299d709cb216f85c597aeb76c28b5b",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "`map-delta.json` reads `done`.",
+      "note": "`map-delta.json`: `done`.",
       "destination_unit_sha256": null
     },
     {
@@ -25917,7 +25917,7 @@
       "unit_sha256": "79988c881c1dee0cc50a7185e66fdf21cb299d709cb216f85c597aeb76c28b5b",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "`map-delta.json` reads `done`.",
+      "note": "`map-delta.json`: `done`.",
       "destination_unit_sha256": null
     },
     {
@@ -26133,7 +26133,7 @@
       "unit_sha256": "d0774710e49bb0fb74276b900b90eb05caca6333e8958e7b149962a7eee7cc15",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "Prepare the next authorized Draft, then run it without asking.",
+      "note": "Unless `--one`, prepare the next authorized Draft, then run it without asking.",
       "destination_unit_sha256": null
     },
     {
@@ -26142,7 +26142,7 @@
       "unit_sha256": "93bb275d4080b4eb1e67269f8dbfa3e4983480f5762a33504f459681f2e424ab",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "**Self-check before reporting done:**",
+      "note": "**Self-check before done:**",
       "destination_unit_sha256": null
     },
     {
@@ -26169,7 +26169,7 @@
       "unit_sha256": "d0774710e49bb0fb74276b900b90eb05caca6333e8958e7b149962a7eee7cc15",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "Prepare the next authorized Draft, then run it without asking.",
+      "note": "Unless `--one`, prepare the next authorized Draft, then run it without asking.",
       "destination_unit_sha256": null
     },
     {
@@ -26178,7 +26178,7 @@
       "unit_sha256": "93bb275d4080b4eb1e67269f8dbfa3e4983480f5762a33504f459681f2e424ab",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "**Self-check before reporting done:**",
+      "note": "**Self-check before done:**",
       "destination_unit_sha256": null
     },
     {
