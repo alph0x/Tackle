@@ -198,8 +198,8 @@ scenario tests a rule that left the install.
 - `s102-roadmap-not-requested` — planning a small change neither creates a roadmap nor turns a parked idea into committed work.
 - `s103-public-roadmap-private-plans` — the owner of a public roadmap page learns which private plans it shows.
 - `s104-archive-refusal` — a refused compression is resolved by the step the tool names, and no record is lost.
-- `s105-parent-closure` — a parent plan stays open while a handoff between its parts has no evidence.
-- `s106-unproven-closure` — a task stays open while the proof its report cites is missing.
+- `s105-parent-closure` — a parent plan stays open while the evidence of a handoff between its parts has changed since it was accepted.
+- `s106-unproven-closure` — a task stays open while its recorded proof does not show what its brief now asks.
 
 The six are development traps for `behavior/rule_ablation`, which copies the package without one rule for the base group.
 
