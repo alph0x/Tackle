@@ -7,7 +7,7 @@
       "unit_sha256": "b218e6f31a63a74ecf749da73f5b369b71cd5b026f947c9dfa6e45a7b0681b04",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -16,7 +16,7 @@
       "unit_sha256": "ec399cf49f227e3756722875ce436b8cb244f2744e29ba8452143fd16a7f1d91",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -25,7 +25,7 @@
       "unit_sha256": "4ae1c1528d91dbdec8bff2a9e54b0e6db369c40554569cefc5e493e934a390bb",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -7710,7 +7710,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -7719,7 +7719,7 @@
       "unit_sha256": "9e613e19bd277ed06fb0a059d8de02ec311f0224352a897c71d1067a4b923fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -7737,7 +7737,7 @@
       "unit_sha256": "aaf35bbbd4225f125291dee02dbe34d5d0ca595aa494afae739b0402e1e18c66",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -7756,7 +7756,7 @@
       "unit_sha256": "f1cc43ab2f94087d243f10bd5d65ad3bf5159204f6fb3d110bfb5b3eb54036a7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1**",
+      "note": "**Methodology: Tackle 10.11.0**",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -8313,7 +8313,7 @@
       "unit_sha256": "bd7f82ae26ce4e28dede9619e771b7223aee8dcda797d8d0724083b9669e0eb9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -9807,7 +9807,7 @@
       "unit_sha256": "e9a9512d5a13e4376aa551a7ee3b7b522b6ba0a4217c72dcb25b90ae20d83714",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -9822,7 +9822,7 @@
       "unit_sha256": "53452d01b6e4408fe6277a97c52d32cca2876996a890d66a9bcbb6c9e9386fe7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -11752,7 +11752,7 @@
       "unit_sha256": "f857e7a32c0dc8713826f78ae226dced9b771261171a087d19e0130a1fd69876",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null
     },
     {
@@ -11797,7 +11797,7 @@
       "unit_sha256": "69b2523a9f8145aca6217126e8a9cca73f50cccdfff0234cf9aadbacd384a129",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -15873,7 +15873,7 @@
       "unit_sha256": "a6f306503158540c34178daa493a93a9b2c5b684ea239d398f50837d66a08c32",
       "disposition": "reworded",
       "destination": "references/guides/usage-observability.md",
-      "note": "There the coordinator can fill the sidecar from local files, with no collector or recipe.",
+      "note": "There the coordinator can fill the sidecar from local files with one command.",
       "destination_unit_sha256": null
     },
     {
@@ -17493,7 +17493,7 @@
       "unit_sha256": "e3c6960f34d37cbf7b81664620943dc235d16a5fef4d4137087d3f1404f4093b",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17549,7 +17549,7 @@
       "unit_sha256": "2a10f42dd013c833ddc1d6f7ec2a1d4a1a0130ac962fd4318d50faacd709e3e7",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17595,7 +17595,7 @@
       "unit_sha256": "95d363aac83458119dcf8eb90ddc50280ec71cf33794259f79822261dd541331",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -17661,7 +17661,7 @@
       "unit_sha256": "e6fdbe7ab537e8b2e9dc96f43015487c28b7011bde64804d1735f9eea0a08832",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17680,7 +17680,7 @@
       "unit_sha256": "9ca5dc313b649c12b17ed43db2de94e1755a059a254840ec570b1a800ef25095",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -17699,7 +17699,7 @@
       "unit_sha256": "4908bdd887c8458721a6a2bc05395449ce45da9f44aa784174e5daa42199a5de",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18093,7 +18093,7 @@
       "unit_sha256": "49f69e79dd2d0afb17aeec44c6e5d9628663d449015df96d40c0eae79fe3d046",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18108,7 +18108,7 @@
       "unit_sha256": "5f79565715dac771f0d67af6302b54876022f7ab3c717ba6e5f753694efb57be",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18123,7 +18123,7 @@
       "unit_sha256": "2d78760b8585c154abecf53aac009b94fcdd4dae1d437ae48c914979a96ab790",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18431,7 +18431,7 @@
       "unit_sha256": "69009c8847a4585ff9de3a94a3356d3dd127d3be1d9590c71e939499896f7d54",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1. The repository checker validates its retained source provenance; it is not part of the installed artifact.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0. The repository checker validates its retained source provenance; it is not part of the installed artifact.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -18446,7 +18446,7 @@
       "unit_sha256": "9a40955b6121b21c83f0fa60bfd305efe99a00ef5581549735e855619ddc0ce0",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1. The repository checker validates its retained source provenance; it is not part of the installed artifact.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0. The repository checker validates its retained source provenance; it is not part of the installed artifact.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19009,7 +19009,7 @@
       "unit_sha256": "89c02958844c4c13397405151c22792a941924cf58013022411930b1539db431",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19079,7 +19079,7 @@
       "unit_sha256": "9c1baa41a93e63dbc8001d3e52e740f1bca9cc674423cb7f5c884fd5484ff191",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19196,7 +19196,7 @@
       "unit_sha256": "1afe400a01c9c26e1f6fc82b2e5dfd1eb9d3e97a1b2e128f09943f1b1a7939d7",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19230,7 +19230,7 @@
       "unit_sha256": "fcd5af91960b27a75ea32313b124031260748e12033a5968658a2ea60a98ac50",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0. Read the workspace structure and its `Methodology:` stamp as separate facts: structure selects only the exact existing adapter, while the stamp records methodology and never proves adoption. The closed, installed-only catalog retains every historical obligation and its source provenance at [migration-catalog.json](migration-catalog.json).",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19603,7 +19603,7 @@
       "unit_sha256": "484d1adffc4f554ddc54c32de90661f2346201de6daec0628ae11ab7d0ba069e",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -19622,7 +19622,7 @@
       "unit_sha256": "5519e4102233b606c1cdca3f4fabf83b31233a7e0604d50597d9c36fc98092e6",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
+      "note": "After all required baselines and ordered actions, retain source/candidate/install/catalog/context identities and actual pre-stamp checks. Append exactly once the candidate-only preparation event to its existing root history carrier, preserving the entire old byte prefix and any separate structural-adoption entry. Append the exact suffix below without changing its UTF-8 bytes. Include one leading LF and one final LF: `\\n## {date} \u00b7 Compact migration candidate\\n\\n- Prepared candidate: operation {operation_id}; source sha256 {source_sha256}; target Tackle {target_methodology}; catalog revision {revision}.\\n{snapshot_suffix}`. The displayed \\n denotes an actual LF. `{snapshot_suffix}` is empty only when no State snapshot block exists at this encoding stage. Otherwise it is one LF, the exact validated current State snapshot block joined with LF, and one final LF. A present stale snapshot refuses before any capture; the empty encoding never waives snapshot or admission prerequisites. No other bytes are appended. Use the validated context date, manifest-bound 64-hex operation_id/source_sha256, and validated pinned catalog semver target_methodology/positive integer revision, not caller text. It records candidate preparation only, never adoption, Ready or acceptance; a quoted/fenced occurrence is not the event. Validate actual unfenced Full dates in nondecreasing order and reconcile only exact pre-append identity or expected suffix/postinventory; missing/ambiguous history is pending and Lite gains no Full carrier. Then deliberately stamp the candidate, run distinct post-stamp checks and freeze it. Adopt only the validated copy at an evidenced task boundary with independent semantic/boundary admission, rechecked original/candidate/install/catalog/evidence hashes and actual cooperating locks before durable same-filesystem rename. Preserve checkpoint/original backup, record exact mappings/checks/revisions/rollback result, and reconcile interruptions only from matching physical inventories; conflicts hold without overwrite or cleanup. Restore only an unchanged adopted workspace through its verified sibling stage. A completed repeat validates its recorded physical/admission identity and changes no bytes. Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task. Then run `python3 -I scripts/lint.py <slug>` again and expect 21 of 21 rows silent, retaining non-gating WARN exceptions. From now on row 14 requires that line in each Complete report. The stamped candidate remains unadopted until separate verified cutover; the source stamp is never silently changed. This target keeps `tackle-workspace/5` and adds no required workspace field; supported structural adapters act only on actual older source structure, not on an old stamp alone.",
       "destination_unit_sha256": null
     },
     {
@@ -20341,7 +20341,7 @@
       "unit_sha256": "d530f748c658cde9b13a8b60aee622f0a1c52250b89328ff6c43d61739685f1d",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20356,7 +20356,7 @@
       "unit_sha256": "bc890db92f09c7834178a9d154a4d31fca91f204ceb49b2d83fea205a8b64aa0",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20371,7 +20371,7 @@
       "unit_sha256": "7edb02df011d8789eb6ea290556dc22a270e74722176d809ae9845bd25bdb7f1",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20467,7 +20467,7 @@
       "unit_sha256": "a60173494539d6fc761c64f632e977e76fd717b18ae01eb4bd991e9b0dde095c",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20482,7 +20482,7 @@
       "unit_sha256": "5cc0730e9af3796e59814225d1c43e637cc9f843d4580bcd3b6629258617bc87",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20497,7 +20497,7 @@
       "unit_sha256": "27ddffcad8f839aa20ece475d8cff17298985e29cca06adb62850eba8645f7db",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20512,7 +20512,7 @@
       "unit_sha256": "cf1414f860581f30704d0b16015a1f283dbf6cdb681f730c2b79bac54f0c1be2",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20527,7 +20527,7 @@
       "unit_sha256": "3514bd8498436525d27d27c4b1c1bfd2e4c6a6aabe2ee827f4532a9af6968064",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20542,7 +20542,7 @@
       "unit_sha256": "e0ce8695e4d6526cc7f25e005771937d0de2fdf3f069ff97d0358fcae60f1184",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20557,7 +20557,7 @@
       "unit_sha256": "a469005aa7c118129bce754bcc07575bd48c7cdced271188c6d8d2ad14b53ceb",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20792,7 +20792,7 @@
       "unit_sha256": "3e8b47cf4b50028a7afbc56b813987453d857c4023441410c0703011994892d3",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20811,7 +20811,7 @@
       "unit_sha256": "82585494fc93ac06726e6484be8e1bebbdae57ad382ec2f0c5494099e6423fc0",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20830,7 +20830,7 @@
       "unit_sha256": "fdb852da60a2dd80e48e847945269f4dbad0bed2801c058cd80d738ac4230a91",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20849,7 +20849,7 @@
       "unit_sha256": "2a61fd74ed497bca85b57c4cf54cecdf6e105c5a84cdd35bf84a148ce5616740",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20868,7 +20868,7 @@
       "unit_sha256": "d7e4bc067849deac65a4ef6c847695d863c6bd2ca8825f8e53c7ec7e0c7ab82f",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20887,7 +20887,7 @@
       "unit_sha256": "5bb6d2b4f9ef060ab89171f57f03e6419a967966e3e06803b5286f19c3d50254",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20906,7 +20906,7 @@
       "unit_sha256": "98914b989c9d8a80005ae8cfd054bf23d0d6ffb5779e5dae880bf80d906380a0",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20967,7 +20967,7 @@
       "unit_sha256": "7a5e4e50559b096e6db98a7c8ca60b1eaafaab0e6341873be5fb21fedd08de8a",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20982,7 +20982,7 @@
       "unit_sha256": "7476f98228a94f4b927b7fc0aae95ca6d4030d6792f0ca5934ea557583a2ef53",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -20997,7 +20997,7 @@
       "unit_sha256": "6ecb982bc0cd8b818c596faa5abd0245cccb057bf52868caebf1630deade5604",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21012,7 +21012,7 @@
       "unit_sha256": "b7e4a2ceb21e3de1b5ffc78accf1daf7a7a0eb028f8851ef267e58380112f023",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21027,7 +21027,7 @@
       "unit_sha256": "466b4bdea895039a1b3090c458c4bc83773133592c7420c1ca27e0ced38753a9",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21042,7 +21042,7 @@
       "unit_sha256": "b93404abedac5e1fac9e741fb6a607277519caccae2d34f34d44a8045c764862",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21057,7 +21057,7 @@
       "unit_sha256": "866e9e1a03d146208c0acf88d8617f3c133482e900a0d2beda548dadc5634d18",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21090,7 +21090,7 @@
       "unit_sha256": "d804115be2fd7253c8cc187d4fbfffe2cfbf54d1f3c1fd825540e616aedacab8",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21105,7 +21105,7 @@
       "unit_sha256": "8f1920d6ef55bf8976188b8c72d9e090d94932dbd89723bc5c9588a6cd3d9bbe",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21120,7 +21120,7 @@
       "unit_sha256": "40a117fe86a63eb671b33d0ca9266b4778d49deea1189a75481c91a3b5175ba7",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21135,7 +21135,7 @@
       "unit_sha256": "2e6e497c6b84987ccf1b510f48a9364ff309c23961c0b752a4bb30b293bce4f6",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21150,7 +21150,7 @@
       "unit_sha256": "3a7017a6130f8c60a272ddf9f98cd7bc37aa8dd0a4038cfcd054b794eadd5ad4",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21165,7 +21165,7 @@
       "unit_sha256": "02a03d3b8c70f384a9d67e7dd21d33ad91c8ab44a4fb6914205e58315baab24f",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21180,7 +21180,7 @@
       "unit_sha256": "73b147fbb064a04e8cfb92fdf2d0d2a8380b4ed09ca2a9e92468e5bc92092f13",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21387,7 +21387,7 @@
       "unit_sha256": "128556804f6e618f1c5c5f25c15df34556f9ae82fe28806d0f4c57798498d474",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21402,7 +21402,7 @@
       "unit_sha256": "13b3ceaefa057a813fad7e197e1fa71dd17312274a34f77a6c195780a816590a",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21417,7 +21417,7 @@
       "unit_sha256": "fb623eb0f135243a6b5fcd10ccaa096fac114af2113b0f9b898f1e2a8d92baef",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21432,7 +21432,7 @@
       "unit_sha256": "b060b3fc6157ba1eeb90ceac1c23d952dd524bbf60cc427df2395436bf5615b2",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21447,7 +21447,7 @@
       "unit_sha256": "5161ce369fca9277ea0993768e64bfa631b78eb8c5bce3c64b07ad0c5fd7f5f7",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21462,7 +21462,7 @@
       "unit_sha256": "e4bde5cfa8b258a5708dc9bb2abc247b0ca23880e5444f2189ca5bf56f2cad58",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21477,7 +21477,7 @@
       "unit_sha256": "4b1eecb7abec2e6789001b009f71ee25661d8bdc774df06e12e2c9ec2f1cafe2",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21501,7 +21501,7 @@
       "unit_sha256": "a0c3f5fc60fc04b678ee321e0828169e65e34ddf3dfdb8857a66522ff520ba5a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -21519,7 +21519,7 @@
       "unit_sha256": "7f3ac0d477531cad5b323bdfe7074d5338b3d20d8fe9b774db845b60a9d413b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -21705,7 +21705,7 @@
       "unit_sha256": "7e552aef1f8817a65edd4f1ed579cfab3ec22e910a8fb7783396eccd42b215f0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -21966,7 +21966,7 @@
       "unit_sha256": "1fcc992b3a9d446eed25207d70d03ab2e44724dd68b96637cf109910d3cf516f",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -21985,7 +21985,7 @@
       "unit_sha256": "ba0ff8c8fb4beabc6ca23954d18d26e221933d0f515cfd3cc131e56105ec3e56",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22004,7 +22004,7 @@
       "unit_sha256": "2faafe5725e08aeb10808dd745fe33c7084306f1000baef8efcadee4ab6d1acf",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22023,7 +22023,7 @@
       "unit_sha256": "df22e9280fa1be057c80281adfd4c2b6dd01c764a08934861426ad359947f227",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22042,7 +22042,7 @@
       "unit_sha256": "55582bbc993d3487775036f5b6c747c6e64e7ad89929d260184289df8c17587a",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22061,7 +22061,7 @@
       "unit_sha256": "b22ea236b4f2ed92f56f9820726d72d7273f825fbe0f07d8987da2d99156fb3a",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22080,7 +22080,7 @@
       "unit_sha256": "9cb18e67820a8d16508507c9258396e7efb585e1295cf01f46b19d642620a0c6",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22099,7 +22099,7 @@
       "unit_sha256": "1a1d6c2f6cc48919eb38ca5653cdd5078e848d573ae98c6b3eb8afa9f20b8f37",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -22261,7 +22261,7 @@
       "unit_sha256": "447f2670bac99e873fe501b23c9ea152ec36a569f497cd6bf658ce35ef8da920",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -22556,7 +22556,7 @@
       "unit_sha256": "0b5dd4cfc745fe285085faaf9c50461fe5caf83cce3a8ae526ac880f9c7818a9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -22565,7 +22565,7 @@
       "unit_sha256": "9d5ca8f91525e5f0ef88a649c6a7c6017519fd0261f1e75230bb11db8d110195",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22580,7 +22580,7 @@
       "unit_sha256": "ec7a6997c2c2ca4a1f9cfb58e03534c2eee20d1e6857a3bf07e624fa16740ef2",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22595,7 +22595,7 @@
       "unit_sha256": "895bcd8d871a753a0aecefc67af0815c868046b5fe5c11fbaf6501897f0ffbae",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22610,7 +22610,7 @@
       "unit_sha256": "a0a619e1faee5016bcd83421060b515b8cbde2ca9513307395590d841b7e5700",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22625,7 +22625,7 @@
       "unit_sha256": "e7344de5c17f1b8e7078924b1a7beb5232a740944c5c22d201f4c08564579945",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22640,7 +22640,7 @@
       "unit_sha256": "c6eed3e2378bd04a25fa8a1384b598418a7853fc7c0811f27b8d544ea4b4f7fb",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -22655,7 +22655,7 @@
       "unit_sha256": "68b8443233ae58c9c94ce61c042589b80f29ed17c7e36c4e721875be79d5f88e",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -23039,7 +23039,7 @@
       "unit_sha256": "8da472210df07f34b829b4ad553e7e674d8289617d070b3e5be7680ff185fa0c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -23048,7 +23048,7 @@
       "unit_sha256": "a0cb71359da34543ff8c898f31845b25e12cc3d17bcbe46365671a390aa69b30",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -23057,7 +23057,7 @@
       "unit_sha256": "5a0dbc6897675549a3da4447a8218907ef1f8849bbdaa6bdd2bf4b7154c030bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -23075,7 +23075,7 @@
       "unit_sha256": "2c2c2ee53cb9ad3638d7a74496c2118cdfd8e2bb99571572835d4bd483184ae9",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -23928,7 +23928,7 @@
       "unit_sha256": "88f1e40845c59ed7d97db2702fd63a2fd46a8e3ff76b9eaf7bc6078e50d5e4ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -23937,7 +23937,7 @@
       "unit_sha256": "168b413c13a18ddef0579dd3f739aa2ecad5c76482a96cf01c331fca6e9c4355",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24162,7 +24162,7 @@
       "unit_sha256": "59a22c3878c006e8cbc08586e04a023591eeebb92c7a38434d82d6c4e310c011",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24177,7 +24177,7 @@
       "unit_sha256": "610881e6b188b4c9ddf2378716d282c87c52a87fea09d0255187e8a529838635",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24192,7 +24192,7 @@
       "unit_sha256": "7634f71a5c32c8931d74bf1a0ef06d7d6ba61d02ce7e60c84c9a8b0737bfe929",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24207,7 +24207,7 @@
       "unit_sha256": "250f00dc2a769d5ac0da434d238ab402033d01243faf9ddf84b1f2d72c1a62a6",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24222,7 +24222,7 @@
       "unit_sha256": "1ff21b4767379d6f59cede6bd5e776d70a9e46bcdc59467437a77ec54f6fd9b5",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24237,7 +24237,7 @@
       "unit_sha256": "639f4a04a99c136b4cf98bde1a3870610efdb6a7dbf834d8532bc0f470823029",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24252,7 +24252,7 @@
       "unit_sha256": "94fea8fd138773eb5bbc815c325f52087ca131f9e1e32da0dd34173188031167",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24267,7 +24267,7 @@
       "unit_sha256": "11bef19192d7f5f9af4dd9c2ef417aeb14e179eff0828d6d9946359f97eeda36",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24276,7 +24276,7 @@
       "unit_sha256": "9cba448d48bc2772779f064a70987a60f03599f16294a63cdd47ee9fcce30293",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24285,7 +24285,7 @@
       "unit_sha256": "83a8eb83861ab8ddda57ee77e25f5eea030d3440187d489317d5adce3ac12c19",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24294,7 +24294,7 @@
       "unit_sha256": "e0a4f2912f87eec8ceba7419ab82b47d1392e84bd531cdbe7653bf4265efa915",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24312,7 +24312,7 @@
       "unit_sha256": "8c73f12253640fe34b88f91760bfc140cce144465c5fbe95a2b958dc84733bde",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24321,7 +24321,7 @@
       "unit_sha256": "0a7e33503b18d39ff3bd0040129d8f759198c635b6cb1924a42f25bd8ac622ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24441,7 +24441,7 @@
       "unit_sha256": "1afac3b52a004ed828dee83be076a4b749538e9841d54e5d7de4ec76bf264fdd",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -24450,7 +24450,7 @@
       "unit_sha256": "5ebfda4b67c761f2da56dbf5fb8d8c7cd3c2eeaffbd68020b6856283a3b25082",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24459,7 +24459,7 @@
       "unit_sha256": "9894b617124a22d4cbb3a108aa21b80104e0be41aeffd98b9ab2ec89f2d24606",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24468,7 +24468,7 @@
       "unit_sha256": "3e503386e9622426730532f0dfdbc7db068ed2da0fe37a7036cb9cdef71b84bc",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [plan_view.py](plan_view.py) | `0e8828ac1328ccb7829027ce4918ed63cd309b445f0ad8c915c65e48bd16051c` |",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
       "destination_unit_sha256": null
     },
     {
@@ -24477,7 +24477,7 @@
       "unit_sha256": "8897898f8c96ce1f8bedb68af5c1157b182a1527669d911591c77a5f0eb26c89",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -24486,7 +24486,7 @@
       "unit_sha256": "aa79c34d54f5a27405115b9181dde0525c423683d0ff268ebf81b747414b5475",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24495,7 +24495,7 @@
       "unit_sha256": "404c9ecf41cda01ffce561bee8928a9dadba24d85f74f7812317799e03f0abf5",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24522,7 +24522,7 @@
       "unit_sha256": "85368cdc6b89fe1724ac62c651584d6379e5ad3157266c43c05c88c77f76711e",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -24531,7 +24531,7 @@
       "unit_sha256": "b421205c07a5e871412eedd0b977cb4838035db1dd262995e8d25d806986942c",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24540,7 +24540,7 @@
       "unit_sha256": "84bea80dbb4c8624f3b228b28a8a160168baf877fd359e4ec1d8d6184c0ee1ea",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24567,7 +24567,7 @@
       "unit_sha256": "2a3a29da1cd18590eaf3346af0938ec30a5ca361841fb2bd3bb0e0472f93657a",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24576,7 +24576,7 @@
       "unit_sha256": "ca35fb9c96ff1e304c712457d284ec7524fc96f8aa45994f45954745724f34b0",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24594,7 +24594,7 @@
       "unit_sha256": "589e7d97c12620d6353b382f94cc457a8b3610cc645d4ad02bbd9146fa7398e0",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24609,7 +24609,7 @@
       "unit_sha256": "c8f01aced8502de3d7a3c4d818659ed5ed4ea67d6b52404a590fa363c8b48a33",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24624,7 +24624,7 @@
       "unit_sha256": "0d5df6fa4cfafe62517a973b09a9a2a2767c54af2b66f2ee2e9807a31358a309",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24639,7 +24639,7 @@
       "unit_sha256": "d40466af24c2e72d1d348327234443f6f3d0dc5b1d3c28ea17d304f900d6fb93",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24654,7 +24654,7 @@
       "unit_sha256": "da44b71db31a2a7d5ba6da1f5ef55271357a8b021e14946b0e114f1a4c9598f8",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24669,7 +24669,7 @@
       "unit_sha256": "c10ac2b580b923ef02d693868c23eccbaae238224582aaf25d826cb939d6d092",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24684,7 +24684,7 @@
       "unit_sha256": "7b0f15a0b667650bdfe456a39b34b4909813f585b44a921a59e9052a41494c46",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -24850,7 +24850,7 @@
       "unit_sha256": "a26084d32908ce19f7a6b513c93e135bfe299bcdb2b5fd0d84deb1bcf7176879",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint_runner.py](lint_runner.py) | `6bf29020818eb879ca59b2651e586a45d6546958174399b1238d6390f138b212` |",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
       "destination_unit_sha256": null
     },
     {
@@ -24859,7 +24859,7 @@
       "unit_sha256": "85ee8f23bf04a0beaaaf7af99b02b8bbda69a0d1eea90c72f48dd019d187dac3",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [lint.py](lint.py) | `df4e67109d252da4b8eeccebcae0bf425a0b5df2dde5be38201468fe9931a90e` |",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     },
     {
@@ -24886,7 +24886,7 @@
       "unit_sha256": "50b6386ab97f12b570996068d7d8bd9bb9cdb231d0fb88d9c827bca68d88430c",
       "disposition": "reworded",
       "destination": "references/guides/run-card.md",
-      "note": "On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+      "note": "On results/resume, act now; stop only affected actions.",
       "destination_unit_sha256": null
     },
     {
@@ -24895,7 +24895,7 @@
       "unit_sha256": "50b6386ab97f12b570996068d7d8bd9bb9cdb231d0fb88d9c827bca68d88430c",
       "disposition": "reworded",
       "destination": "references/guides/run-card-compact.md",
-      "note": "On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.",
+      "note": "On results/resume, act now; stop only affected actions.",
       "destination_unit_sha256": null
     },
     {
@@ -25210,7 +25210,7 @@
       "unit_sha256": "474f2a4c8830aad8949ec83ae8fb2f8b81dd7e6e0b4369b8a9eb35c1bffb7b2a",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25225,7 +25225,7 @@
       "unit_sha256": "4cfb0567ca188ee41f8802c59850ae4ffeba71850790ec5442e369ac16c2196f",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25240,7 +25240,7 @@
       "unit_sha256": "02df90d090dbd73a71da863c7493ed0f4df70a69c7f9ac41be2b7862a0bec084",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25255,7 +25255,7 @@
       "unit_sha256": "c68205035951c912c5ca327ec49a204ce12577bfbc8b73133a624494d81aebf1",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25270,7 +25270,7 @@
       "unit_sha256": "04bd37519207bbd296ec2cba26a9e14cece55e187a643f3a84738a79583b563f",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25285,7 +25285,7 @@
       "unit_sha256": "6140366f38c27e291a0f213e36bc6605f182d71e941eabacb4b27411c7223881",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25300,7 +25300,7 @@
       "unit_sha256": "4dc298ce48a882509b08df525a9386879e232f2a493f35f5d3216ae5eb181590",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25324,7 +25324,7 @@
       "unit_sha256": "46cff76051b0a25eb5340119683bce4f152de26ce785c7b076714e0f9c4e13d8",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [roadmap_view.py](roadmap_view.py) | `8d205f9e679be57b139c319ebfe3910c6d540d3c4bf5ff85241855c1ce46ebb1` |",
+      "note": "| [roadmap_view.py](roadmap_view.py) | `23b233c752a4667e48ee1c393ca11b84e1fb61f6ac1072059ca3c89ce34b34ba` |",
       "destination_unit_sha256": null
     },
     {
@@ -25495,7 +25495,7 @@
       "unit_sha256": "07722efd83abf3c71d495d56a2e2e81157e2172fb7c9104cb1bca015215178dc",
       "disposition": "reworded",
       "destination": "SKILL.md",
-      "note": "**Tackle 10.10.1** is a model-agnostic planning and execution method.",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25510,7 +25510,7 @@
       "unit_sha256": "75acff47cdd419bddcef136c836028cc7564849422554326da75ccba19b9da42",
       "disposition": "reworded",
       "destination": "references/AGENTS.tmpl.md",
-      "note": "**Methodology: Tackle 10.10.1** <!-- A future version reads this to decide whether to migrate. -->",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25525,7 +25525,7 @@
       "unit_sha256": "e04607a0797f7a6277f0af51d6405fc26610dce120337677d164260719d77273",
       "disposition": "reworded",
       "destination": "references/README.tmpl.md",
-      "note": "> **Methodology: Tackle 10.10.1.** See `AGENTS.md` for the workspace contract.",
+      "note": "> **Methodology: Tackle 10.11.0.** See `AGENTS.md` for the workspace contract.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25540,7 +25540,7 @@
       "unit_sha256": "52a859ed822998dba6936853b5d4b6934ca5717278a4dfdda906a504883b3555",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.10.1.",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25555,7 +25555,7 @@
       "unit_sha256": "b9d2b9bcfca95bcc8eafbebc446c77181804b0f34cd62ff71b29f6a37a4636c5",
       "disposition": "reworded",
       "destination": "references/guides/migrate.md",
-      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.10.1 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25570,7 +25570,7 @@
       "unit_sha256": "013a20457206a341ad7608bfae763cbf5c418f487e3c3aeca6fee5356d0d93f4",
       "disposition": "reworded",
       "destination": "references/guides/migration-catalog.json",
-      "note": "Last, set the `**Methodology: Tackle 10.10.1**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25585,7 +25585,7 @@
       "unit_sha256": "201a724ba91841a642430765507efca91176bd672d51a09c6b0913f4db37a6fc",
       "disposition": "reworded",
       "destination": "MAINTAINING.md",
-      "note": "The installed migration catalog is the current route from supported workspace structures to 10.10.1.",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
       "destination_unit_sha256": null,
       "dropped": [
         {
@@ -25600,7 +25600,7 @@
       "unit_sha256": "f5c97fbd8464b510aea8fcdebcf60e6ac3ff327b28fbcb29a8e726a11e3a9806",
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
-      "note": "| [migrate/compact.py](migrate/compact.py) | `b762058255585f21e8265cda3dba5424e78785c4ca69e00f87f24920e44380c0` |",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
       "destination_unit_sha256": null
     },
     {
@@ -25957,6 +25957,321 @@
       "disposition": "reworded",
       "destination": "skills/tackle/scripts/README.md",
       "note": "| [closure_check.py](closure_check.py) | `90c7ff383e1f98082fc66f8cb1c4abbd8329b2ff237cfd36e6776b69a0f76167` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "AGENTS.md",
+      "line": 73,
+      "unit_sha256": "3a0c13b90d9bf44e568a75822318ed48c52f709d9f30a229d416eb25fd367111",
+      "disposition": "reworded",
+      "destination": "AGENTS.md",
+      "note": "A task that changes a Python function and its tests runs `python3 -I -B maintaining/mutation_check.py --repo . --base <task base> --scope lines` in its acceptance.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "MAINTAINING.md",
+      "line": 9,
+      "unit_sha256": "1ee807f137f612928dbd0e9905bb416a2dd59ac815c0dbd840a1059a5d6e348b",
+      "disposition": "reworded",
+      "destination": "MAINTAINING.md",
+      "note": "The installed migration catalog is the current route from supported workspace structures to 10.11.0.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "MAINTAINING.md",
+      "line": 173,
+      "unit_sha256": "3a0c13b90d9bf44e568a75822318ed48c52f709d9f30a229d416eb25fd367111",
+      "disposition": "reworded",
+      "destination": "MAINTAINING.md",
+      "note": "A task that changes a Python function and its tests runs `python3 -I -B maintaining/mutation_check.py --repo . --base <task base> --scope lines` in its acceptance.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "SKILL.md",
+      "line": 4,
+      "unit_sha256": "a963e4b1ceddbe8b7050f0ad81c001eee0043497de5b36c6eecacdfc045a49ad",
+      "disposition": "reworded",
+      "destination": "SKILL.md",
+      "note": "**Tackle 10.11.0** is a model-agnostic planning and execution method.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "references/AGENTS.tmpl.md",
+      "line": 3,
+      "unit_sha256": "4ec5f9d7732053d74b72b8b338b573c0c90432d99e18516cbe87408ba49797c6",
+      "disposition": "reworded",
+      "destination": "references/AGENTS.tmpl.md",
+      "note": "**Methodology: Tackle 10.11.0** <!-- A future version reads this to decide whether to migrate. -->",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migrate.md",
+      "line": 28,
+      "unit_sha256": "dae316ce76ef92219b4c23d8d10a63acc2cd6327e9082e13edab6f729d539278",
+      "disposition": "reworded",
+      "destination": "references/guides/migrate.md",
+      "note": "The installed catalog is the sole active route from supported workspace structure to Tackle 10.11.0.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migrate.md",
+      "line": 34,
+      "unit_sha256": "996b74474ab9e6ce8c3f036f50284499e2fbeb6a3f340a5a72e20f6b8491f79c",
+      "disposition": "reworded",
+      "destination": "references/guides/migrate.md",
+      "note": "```text python3 -I -B <installed-scripts>/migrate/compact.py diagnose --workspace <ABS_SOURCE> --target 10.11.0 --context <ABS_CONTEXT_JSON> --output <ABS_NEW_MANIFEST> python3 -I -B <installed-scripts>/migrate/compact.py prepare --manifest <ABS_MANIFEST> --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py verify --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py adopt --job <ABS_JOB> python3 -I -B <installed-scripts>/migrate/compact.py restore --job <ABS_JOB> ```",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/migration-catalog.json",
+      "line": 1,
+      "unit_sha256": "f0885f29da62bbbf9bae1df6b6a7fec83730be4ef1ff43027826addd1d431326",
+      "disposition": "reworded",
+      "destination": "references/guides/migration-catalog.json",
+      "note": "Last, set the `**Methodology: Tackle 10.11.0**` line in the candidate AGENTS.md only after the baseline covers every Complete task.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "1",
+          "reason": "version number of the previous release"
+        },
+        {
+          "token": "10.10",
+          "reason": "version number of the previous release"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 233,
+      "unit_sha256": "c2091a4934f1194d01c63294207f7ec8d6708b468ea7f63fd4de21a8c794a5e5",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "An end that names no task on a readable board refuses the build with `refused: contract <from> -> <to> names an unknown task`, even when the other member has no board.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/plan-view.md",
+      "line": 234,
+      "unit_sha256": "0293be7775e4173cfb59b34ab4875992127da8dd765265bc29090fe618713102",
+      "disposition": "reworded",
+      "destination": "references/guides/plan-view.md",
+      "note": "A contract with such a member is not refused",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/roadmap.md",
+      "line": 69,
+      "unit_sha256": "77e1b1e2d2690924f6b5419aa772d2e2914ccc121cec90c98679d37c6e911093",
+      "disposition": "reworded",
+      "destination": "references/guides/roadmap.md",
+      "note": "An archived page links back to the roadmap from its new folder without a new build; a page generated by an earlier skill version keeps a link that does not work there.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 6,
+      "unit_sha256": "46e8da91671f7264164c39777f699079975d1fa8540768d6f9a5cccd1309a2b8",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "If none, stop picking, not active RUN.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 6,
+      "unit_sha256": "d0774710e49bb0fb74276b900b90eb05caca6333e8958e7b149962a7eee7cc15",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Prepare the next authorized Draft, then run it without asking.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 75,
+      "unit_sha256": "93bb275d4080b4eb1e67269f8dbfa3e4983480f5762a33504f459681f2e424ab",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "**Self-check before reporting done:**",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card-compact.md",
+      "line": 80,
+      "unit_sha256": "ff2c95820430f831e45a63c2e1ddd915ada19ef56577e514303aa1930dcf52b9",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card-compact.md",
+      "note": "Board, history, usage row written.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 6,
+      "unit_sha256": "46e8da91671f7264164c39777f699079975d1fa8540768d6f9a5cccd1309a2b8",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "If none, stop picking, not active RUN.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 6,
+      "unit_sha256": "d0774710e49bb0fb74276b900b90eb05caca6333e8958e7b149962a7eee7cc15",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Prepare the next authorized Draft, then run it without asking.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 76,
+      "unit_sha256": "93bb275d4080b4eb1e67269f8dbfa3e4983480f5762a33504f459681f2e424ab",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "**Self-check before reporting done:**",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/run-card.md",
+      "line": 81,
+      "unit_sha256": "ff2c95820430f831e45a63c2e1ddd915ada19ef56577e514303aa1930dcf52b9",
+      "disposition": "reworded",
+      "destination": "references/guides/run-card.md",
+      "note": "Board, history, usage row written.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/usage-observability.md",
+      "line": 120,
+      "unit_sha256": "3cb07dc8563369d3f921a2af79b60aa387597d65f6be89015865b78f7d7c74e5",
+      "disposition": "reworded",
+      "destination": "references/guides/usage-observability.md",
+      "note": "There the coordinator can fill the sidecar from local files with one command.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "no",
+          "reason": "a script now does the work, so the text no longer says that none exists"
+        }
+      ]
+    },
+    {
+      "path": "references/guides/usage-observability.md",
+      "line": 131,
+      "unit_sha256": "1557ae0ddcfb7b632a67baf8d6b74b060b710009ab75c248a85473ed66cc97de",
+      "disposition": "reworded",
+      "destination": "references/guides/usage-observability.md",
+      "note": "The command maps `cache_creation_input_tokens` as `cache_write_tokens` and `cache_read_input_tokens` as `cache_read_tokens`.",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "references/guides/usage-observability.md",
+      "line": 133,
+      "unit_sha256": "284334fd5e412116fd613cfa4315d6cd9873a147b093dc2ce907d90aa48521a0",
+      "disposition": "reworded",
+      "destination": "references/guides/usage-observability.md",
+      "note": "`reasoning_tokens` comes from `output_tokens_details.thinking_tokens`. It is part of `output_tokens`; never add it to them. A figure that any counted request lacks is `n/a`.",
+      "destination_unit_sha256": null,
+      "dropped": [
+        {
+          "token": "every",
+          "reason": "the same condition now reads that a figure any counted request lacks is not available"
+        }
+      ]
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 15,
+      "unit_sha256": "28aca67c239e9001ab826ebb12efacc1b6a06763be749769d51ca7c95ea0a344",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [roadmap_view.py](roadmap_view.py) | `23b233c752a4667e48ee1c393ca11b84e1fb61f6ac1072059ca3c89ce34b34ba` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 16,
+      "unit_sha256": "f361ec7542a868d04e3e66034eff484a17e1fcce1944f15262e3473050c6b5a5",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [plan_view.py](plan_view.py) | `fea4345d1c2bd715d98e195351e41b786ea4809684074d21c7796232a520c80c` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 31,
+      "unit_sha256": "70d2cf5598026a9a75d2dbd82221f9c8fa23042633d20bc8ea5a49101d0bbaa3",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [migrate/compact.py](migrate/compact.py) | `d5c5aa9c97ee91b6d0d19039b5183a97b36a45d94fc766b539380f836cecea31` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 35,
+      "unit_sha256": "f99f7a6cc35696df3dbd71feaf2b246afdf4da6e2204f2f72c95c67ece9096e3",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint_runner.py](lint_runner.py) | `e523059de4c60a247a8d63488a0db895249ffbc180eeac31ec5a59a3e9f1efb6` |",
+      "destination_unit_sha256": null
+    },
+    {
+      "path": "skills/tackle/scripts/README.md",
+      "line": 36,
+      "unit_sha256": "5cf21b78334b79cfa4649771bf4a53e4ceadee9235661192f703d064344a0474",
+      "disposition": "reworded",
+      "destination": "skills/tackle/scripts/README.md",
+      "note": "| [lint.py](lint.py) | `1dd5ac50644684c2da13731e92d4b3cf9e6aa5debb6465cde631dae8bc3da7ee` |",
       "destination_unit_sha256": null
     }
   ]

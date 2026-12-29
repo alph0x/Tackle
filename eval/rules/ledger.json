@@ -9334,8 +9334,8 @@
       "class": "behavioral",
       "hot_path": false,
       "origin": {
-        "added_in": "unknown",
-        "trigger": "Owner request: RUN uses the shipped binding and closure scripts, which no card named; no changelog entry names it yet.",
+        "added_in": "10.11.0",
+        "trigger": "Owner request: RUN uses the shipped binding and closure scripts, which no card named.",
         "discovered_by": []
       },
       "evidence": {
