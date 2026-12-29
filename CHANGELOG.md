@@ -1,5 +1,17 @@
 # Tackle changelog
 
+## Tackle 10.11.0
+
+- **Run claims and closes with checks.** Before work starts, the run claims the task with the session binding script, and a task held by another live session is skipped. Before a task closes, the run uses the closure check, and a refusal keeps the task open. Without consent for scripts, the agent makes the same checks by hand and says so. No agent evaluation supports this rule yet. [Checks](eval/records/release-10.11.0-checks.md#run-claims-and-closes-with-checks)
+- **The run prepares the next draft.** The RUN cards now say, at the step that picks work, to prepare the next authorized draft and run it without asking. With the earlier wording the agent stopped to ask in three of three development episodes. With the new one it continued in five of six, but two of six still failed the exercise, above the limit of one set beforehand. The owner chose to ship it with that result. [Checks](eval/records/release-10.11.0-checks.md#the-run-prepares-the-next-draft)
+- **Views link all the work.** The roadmap links the main plan of a split plan as well as its parts. The plan view says when an agreement points to a part that has no board. A page of an archived plan links back to the roadmap. On screens of 1500 pixels or more, both pages use the whole width. [Checks](eval/records/release-10.11.0-checks.md#views-link-all-the-work)
+- **Usage from a session file.** A new script turns one session file into a usage record: tokens, requests, models and times. It never copies the conversation. The install has 106 files. [Checks](eval/records/release-10.11.0-checks.md#usage-from-a-session-file)
+- **Same lint result on every system.** Two lint patterns failed with the awk of Debian 12. The lint now gives the same result with mawk, gawk, original-awk and busybox. It also refuses a linked board of a sibling plan. [Checks](eval/records/release-10.11.0-checks.md#same-lint-result-on-every-system)
+- **Rules measured with agents.** Six exercises compare the package with and without one rule. Only one of them made the agent fail, and that one led to the new RUN wording. Four never made it fail, and one cannot run in the test sandbox. All six rules stay untested. [Checks](eval/records/release-10.11.0-checks.md#rules-measured-with-agents)
+- **Maintainer checks.** One command runs seven quick checks before a full registry run. The mutation check can examine only the statements that changed. CI runs three test families at once. [Checks](eval/records/release-10.11.0-checks.md#maintainer-checks)
+- **Version stamp and migration catalog.** The version stamp, the migration catalog target and the migration guide move to 10.11.0. The catalog revision rises from 13 to 14. [Checks](eval/records/release-10.11.0-checks.md#version-stamp-and-migration-catalog)
+- **Rule ledger accounting.** Against 10.10.1 the ledger adds one rule, and changes and deletes none. The owner exceptions for five rules of 10.10.0 stay in force. [Checks](eval/records/release-10.11.0-checks.md#rule-ledger-accounting)
+
 ## Tackle 10.10.1
 
 - **Adapter test kit out of the install.** The tool that tests harness adapters imports the adapter file it is given, and a skill scanner flagged it. No installed file used it, so it now lives only in the repository. Its guard now covers the import too: an adapter that writes, starts a process or opens a connection while it loads is reported and never called. The install has 105 files. [Checks](eval/records/release-10.10.1-checks.md#adapter-test-kit-out-of-the-install)
