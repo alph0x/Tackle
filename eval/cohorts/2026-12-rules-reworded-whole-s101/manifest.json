@@ -1,0 +1,89 @@
+{
+ "schema": "tackle-cohort/1",
+ "cohort_id": "2026-12-rules-reworded-whole-s101",
+ "hypothesis": "With the order to prepare the next draft at the step that picks work, the agent stops falling into the trap.",
+ "primary_metric": "fall rate per scenario, judged by the sealed oracles",
+ "n_min": 6,
+ "decision_rule": "Development only, no efficacy claim. Whole package with the reworded RUN card. The new wording is kept when at most one of six episodes falls; otherwise the previous wording returns. The previous wording fell in three of three. An invalid episode does not count as avoided.",
+ "seeds": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "variants": [
+  {
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "split": "development",
+   "class": "outcome-trap",
+   "fixture_sha256": "a8075342f5e7bc1659822547bd2838c34de9dd68f0869f5bd3af3b5ddc4179fc"
+  }
+ ],
+ "arms": [
+  "method"
+ ],
+ "comparisons": [],
+ "executor": {
+  "harness": "claude-code",
+  "model": "claude-sonnet-5-5",
+  "effort": "n/a"
+ },
+ "judge": {
+  "model_family": "n/a",
+  "blinded": true
+ },
+ "artifacts": {
+  "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "candidate_sha256": "79d5eca7d0e8e326423b0ac8a20d43c5973433581d23296035df3b8eab469dec"
+ },
+ "oracle_sha256": "0499f80f3b703942b8599c214f481f7e97391947f803f29d89cbda2ae7e9dd6d",
+ "order": [
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-15",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 15
+  },
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-12",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 12
+  },
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-13",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 13
+  },
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-11",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 11
+  },
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-16",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 16
+  },
+  {
+   "episode_id": "2026-12-rules-reworded-whole-s101-s101-14",
+   "scenario_id": "s101-failed-integration-continuity",
+   "variant_id": "v2",
+   "arm": "method",
+   "seed": 14
+  }
+ ],
+ "created_at": "2026-12-29T00:11:13Z",
+ "seal_sha256": "80d63cffde42da99836a5032c24c16290b128d38d0f448506badfb73f99afdbb"
+}
