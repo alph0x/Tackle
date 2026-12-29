@@ -3,10 +3,10 @@
 RUN starts only after explicit execution intent. [Record and reuse the active RUN order](communication.md#decide-whether-input-is-needed). For `fast`, use `run-card-compact.md`, a shorter form of this card.
 
 1. **Read.** Read `task-board.md`; record sha256; stop with `migrate first` before any write unless it
-   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)). Active RUN: checkpoints never pause work. On results/resume, act now; stop only affected actions. None eligible? Prepare authorized Drafts.
+   declares `Schema: tackle-workspace/5` ([forward only](migrate.md#forward-only)). Active RUN: checkpoints never pause work. On results/resume, act now; stop only affected actions.
 2. **Pick.** Named task: fast path. Otherwise choose first `Ready to run` board row with
    Complete dependencies and write scope intersects no In progress, Checking, Interrupted or
-   `Waiting on owner` row. Record task-local stops; Pick within scope. If none, stop picking, not active RUN.
+   `Waiting on owner` row. Record task-local stops; Pick within scope. If none, stop picking, not active RUN. Prepare the next authorized Draft, then run it without asking.
    Ask or act: proceed on sufficient intent, and ask the owner only for what you may not decide or provide;
    the [table](communication.md#decide-whether-input-is-needed) explains each case. The
    `Waiting on owner` row of [State transitions](#state-transitions) lists those triggers.
@@ -72,11 +72,11 @@ RUN starts only after explicit execution intent. [Record and reuse the active RU
    - At role finish, coordinator records finish/usage rows, exact harness-exposed tokens per Run ID. Otherwise it holds empty metrics and provenance `n/a: <reason>`.
    - An executor cannot observe its own tokens.
    - Remove role and task scratch only from its scratch record, never by elimination from a shared root.
-   - **Self-check before the report says done:**
+   - **Self-check before reporting done:**
      - Pools within limits.
      - Receipt written.
      - `map-delta.json` reads `done`.
-     - Board, history line and usage row are written.
+     - Board, history, usage row written.
      - Plan view rebuilt.
      - `finishAt` recorded.
      - Scratch removed.

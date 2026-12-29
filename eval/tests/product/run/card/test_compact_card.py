@@ -57,7 +57,7 @@ writing = _load("controlled_writing_under_test", INSTALL / "scripts/controlled_w
 
 TITLE = "# RUN card (compact)"
 DEPTH_HEADING = "## Depth (on demand)"
-SELF_CHECK_LABEL = "Self-check before the report says done:"
+SELF_CHECK_LABEL = "Self-check before reporting done:"
 REDUCTION = 0.8
 POINTER_MAX_WORDS = 25
 
@@ -85,6 +85,7 @@ PICK_FRAGMENTS = (
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
     "If none, stop picking, not active RUN.",
+    "Prepare the next authorized Draft, then run it without asking.",
 )
 PROTECTED = [
     ("R-RUN-29", "safety-invariant", ("If the task requires write confinement, apply",)),
@@ -213,6 +214,7 @@ PICK_FLOOR = (
     "In progress, Checking, Interrupted or `Waiting on owner` row.",
     "Record task-local stops; Pick within scope.",
     "If none, stop picking, not active RUN.",
+    "Prepare the next authorized Draft, then run it without asking.",
 )
 
 _SKILL_ONLY = "stated only in the entry file; the card holds no unit of it"
@@ -671,7 +673,7 @@ class CompactCardTests(unittest.TestCase):
     def test_a_unit_moved_under_another_step_is_rejected(self):
         line = [l for l in self.compact.split("\n") if "Ask only when work widens effects or risk" in l][0]
         moved = cut(self.compact, line + "\n", "")
-        moved = cut(moved, "stop picking, not active RUN.\n", "stop picking, not active RUN.\n" + line + "\n")
+        moved = cut(moved, "run it without asking.\n", "run it without asking.\n" + line + "\n")
         self.assertRejected(moved, "detached unit")
 
     def test_the_pick_rule_is_kept_as_full_card_units_under_step_two(self):
@@ -734,7 +736,7 @@ class CompactCardTests(unittest.TestCase):
         self.assertRejected(cut(self.compact, "then work only inside the write\n   scope.", "then work."), "R-RUN-11")
 
     def test_a_dropped_self_check_item_is_rejected(self):
-        self.assertRejected(cut_line(self.compact, "Board, history line and usage row are written."), "self-check")
+        self.assertRejected(cut_line(self.compact, "Board, history, usage row written."), "self-check")
 
     def test_a_shrunken_protected_table_is_rejected_for_every_floor_rule(self):
         for rule_id in FLOOR_IDS:
