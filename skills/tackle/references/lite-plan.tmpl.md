@@ -1,11 +1,10 @@
 <a id="lite--complete-plan--run-path"></a>
 # Focused (Lite) — complete PLAN → RUN path
 
-After intake selects Focused (persistent route Lite), this page is the procedure and briefing template, with
-the required PLAN, RUN and closure steps; do not traverse the Full guide map or copy Full templates. Read
-another guide only for an actual missing capability, such as capturing unavailable tool exports. The core
-conventions in SKILL.md still apply. A durable receipt for this bounded task is Lite; step 1 says which
-risks upgrade to Full. An explicit request for a Coordinated plan is always honored.
+For Focused (route Lite), this page is all of PLAN, RUN and closure; skip the Full guide map and templates.
+Read other guides only for a missing capability, such as capturing tool exports. SKILL.md core conventions
+still apply. A durable receipt keeps this task Lite; step 1 says which risks upgrade to Full. An explicit
+request for a Coordinated plan is always honored.
 
 ## Procedure
 
@@ -22,84 +21,69 @@ risks upgrade to Full. An explicit request for a Coordinated plan is always hono
    upgrading does not authorize the edit, and a later warning is too late. A general request to plan and
    run is no answer; one that names the affected use and says how to treat it is. A condition found later
    stops the affected work the same way; keep work, evidence and history. When in doubt, upgrade.
-2. **Prepare.** Read the named spec, source and tests, relevant repository instructions and the existing
-   Lite plan, history, resource usage and decisions. Before any write, stop with `migrate first`
-   (forward only: `references/guides/migrate.md#forward-only`) if the workspace still holds `log.md`, `log-archive.md` or
-   `usage.md`. Honor user > contract > protected tests > implementation. Confirm purpose, non-goals and
-   scope; resolve user-owned ambiguity before the affected work. Reuse an authorized gitignore decision;
-   otherwise ask once about docs/plans/ and apply it to docs/seeds/. Observe the repository root and
-   create plan.md, history.md and resource-usage.md under `docs/plans/<initiative>/`, plus
-   decisions/questions files when entries exist. Start plan.md with the exact first line `Gate: Lite`;
-   missing Full artifacts alone never identify this route. Resolve every write destination, patch tools
-   and additive tests included, from that root and confirm it stays inside the authorized Write scope or
-   workspace before writing. Use the minimal bodies below directly; history.tmpl.md and
-   resource-usage.tmpl.md are not prerequisites.
-3. **Make ready.** Fill the plan body with verified file:line grounding, allowed writes, stable
-   requirements, cases and runnable checks (or a named review rubric). Specify inputs, outputs, errors and
-   invariants; exact bytes/order/paths/exits only when required. Map each requirement to a case/check.
-   Derive valid adversarial cases from the domain, separately from invalid inputs: serializers round-trip
-   delimiters, quotes, CR/LF and Unicode through the consumer. Expected results come from the contract,
-   never the implementation. Before editing, record intended supported producer/consumer runtimes and
-   available validation environments; no declared range means observed coverage only. Unavailable required
-   coverage stays unverified/blocked. Select the test type and evidence destination now: prefer E2E through
-   the real consumer as the sole new test, require it for a feasible complex flow, and name the replay
-   artifact. If a required failure needs isolation, record why E2E cannot cover it and all identified
-   applicable failure modes with expected outcomes before implementing.
+2. **Prepare.** Read the named spec, source, tests, instructions and existing Lite records. Before any write,
+   stop with `migrate first` (forward only: `references/guides/migrate.md#forward-only`) if the workspace
+   still holds `log.md`, `log-archive.md` or `usage.md`. Honor user > contract > protected tests >
+   implementation. Confirm purpose, non-goals, scope; resolve user-owned ambiguity first. Reuse an authorized
+   gitignore decision, else ask once about docs/plans/ and apply it to docs/seeds/. Observe the repository
+   root and create plan.md, history.md and resource-usage.md under `docs/plans/<initiative>/`, plus
+   decisions/questions files if needed, from the bodies below. plan.md's exact first line is `Gate: Lite`.
+   Before writing, resolve every destination (patch tools and new tests included) from that root and confirm
+   it is inside the authorized Write scope or workspace.
+3. **Make ready.** Fill the plan body with verified file:line grounding, allowed writes, stable requirements,
+   cases and runnable checks (or a review rubric). Specify inputs, outputs, errors, invariants; exact
+   bytes/order/paths/exits only when required. Map each requirement to a case/check. Derive valid adversarial
+   cases from the domain, apart from invalid inputs: serializers round-trip delimiters, quotes, CR/LF and
+   Unicode through the consumer. Expected results come from the contract, not the code. Before
+   editing, record intended producer/consumer runtimes and available environments; no declared range means
+   observed coverage only; unavailable required coverage stays unverified/blocked. Select test type and
+   evidence destination now: prefer E2E through the consumer as the sole new test (required for a feasible
+   complex flow) and name the replay artifact. If a required failure needs isolation, first record why, and
+   all applicable failure modes with expected outcomes.
 4. **Run when authorized.** When no step 1 condition holds, explicit PLAN+RUN consent suffices and persists across status questions; a PLAN-only request stops Ready. Record sufficient supplied anchors without reconfirming them. Ask only for a step 1 condition or a material product choice; delegated technical choices proceed.
-   Verify current inputs/dependencies/environment and protected fingerprints before editing. Change only
-   declared source and authorized artifacts. Test-first is the default for non-trivial executable work;
-   existing red tests suffice. Never add a unit test after implementing the
-   behavior it covers; a necessary isolated test follows its recorded failure-mode inventory and
-   precedes implementation. Add coverage in new files when original tests are byte-protected. Preserve
-   unrelated edits and exact specified bytes, delimiters and final newline included.
-   Apply self-documenting code: Clean Code + SOLID; no explanatory inline comments. Doc-comments
-   belong on public surfaces only; put the why in commits/docs. Review smells, redundancy, SOLID
-   and naming; an internal explanatory comment is a finding to fix by clarifying the code. A changed
-   contract needs a prior superseding decision; changed inputs invalidate only dependent checks.
-5. **Validate once per revision.** Use direct test commands or a checked script containing the
-   complete compound validation. Every required assertion must propagate failure through a checked
-   subprocess or explicit failure exit; `set -u`, `pipefail` or a final PASS alone is insufficient.
-   Capture exact argv/script, cwd, observed runtime, input hashes before/after, output, child
-   exit/timeout/signal and produced hashes. Before running the check, choose an accessible durable export
-   destination or the capture script (`references/guides/evidence-capture.md`); either works, but raw evidence must be
-   delivered. Generated receipts are evidence indexes: link them instead of retyping commands, output,
-   clocks or hashes.
-   Every E2E run produces a replayable artifact with its exact command or saved script, accessible
-   fixtures, expected and observed results, runtime/environment, raw child result and hashes;
-   a complete existing capture plus stable inputs may serve without duplication. Replay on a
-   disposable copy or fresh destination, preserving the original raw record and fixtures.
-   One check may cover target, surrounding, affected integration and final deliverable obligations if its
-   actual coverage does. Reuse a sufficient successful check; add no equivalent auxiliary assertions and no
-   closure rerun without changed inputs or coverage. Deliverable acceptance still checks applicable
-   packaging/rebuild and consumers. Validators use disposable copies and never repair real outputs. Required review
-   stays required; self-observation is not independent review. Unavailable isolation is unavailable
-   evidence. An output PASS cannot override failure, and counts need no extra regex wrapper.
-6. **Recover or close.** Consume retained failed observations on resume; diagnose from their command,
-   output and relevant input fingerprints before another check. Repeat the failed acceptance check
-   only after a recorded relevant input or environment change, or justified permitted operational
-   recovery below. Narrower diagnostics remain allowed; diagnosis alone does not justify repetition.
-   First validation is not a correction cycle. Across actors/resumptions,
-   allow at most three failed implementation correction-validation cycles; stop after two identical
-   no-progress observations. Journal each failed correction before another. Contract, validator,
-   environment or unknown causes stop the affected slice with expected/observed, reproducer,
-    evidence and remaining budget; never silently replan or upgrade model. Preserve failed and stale
-    observations. One operational recovery may address a workspace-local temporary path, interrupted local
-   capture, or restart of an already-configured foreground tool after confirmed writer shutdown.
-   Diagnose first and retry once per unchanged cause/command/input/environment signature, recording
-   this separate allowance in the same journal; task/actor renaming cannot reset it. A failed retry
-    blocks the affected action. On a correction-budget or no-progress stop, use the RUN recovery recommendation (`references/guides/run.md#correction-recovery`);
-    it recommends next steps without resuming the stopped work. On stalled product verification, use its Stalled verification section (`references/guides/run.md#stalled-verification`). No new install, credentials, restricted access or changed expectation
-   is authorized. Before declaring complete, open each required evidence reference, confirm its
-   actual result and final input/artifact revisions, and match it to the requirement it proves.
-   A generic tool-transcript label without an accessible export is missing evidence. Failed,
-   stale or missing required evidence, review or runtime coverage blocks the affected obligation
-   and prevents overall completion. Optional coverage and unknown telemetry do not. Set plan state,
-   closure history and final response from that decision: complete only when every required obligation
-   passes; otherwise this evaluated closure is blocked, with completed portions and the missing check
-   named. An interrupted run remains observe-incomplete until its outcome is observed. Record the role
-   outcome separately in resource usage; do not describe a blocked implementation as successful completion.
-   Make one closure write and respond. After closure, start no template lint, receipt recopying or
-   housekeeping without a new change or failure.
+   Before editing, verify inputs, dependencies, environment and protected fingerprints. Change only declared
+   sources. Test-first is the default for non-trivial executable work; existing red tests suffice. Never add a
+   unit test after implementing its behavior; an isolated test follows its failure-mode record and precedes
+   implementation. Put coverage in new files when original tests are byte-protected. Preserve unrelated edits
+   and exact specified bytes, final newline included. Apply self-documenting code, Clean Code + SOLID: no
+   explanatory inline comments (fix the code), doc-comments on public surfaces only, the why in commits/docs;
+   review smells, redundancy and naming. A changed contract needs a prior superseding decision.
+5. **Validate once per revision.** Changed inputs invalidate only dependent checks. Use test commands or one
+   checked script. Every required assertion must propagate failure through a checked subprocess or explicit
+   failure exit; `set -u`, `pipefail` or a final PASS is insufficient. Capture exact argv/script, cwd,
+   runtime, input hashes before/after, output, child exit/timeout/signal and produced hashes. Before running
+   the check, choose an accessible durable export destination or the capture script
+   (`references/guides/evidence-capture.md`); either works, but raw evidence must be delivered. Link receipts;
+   do not retype them.
+   Every E2E run leaves a replayable artifact: command or script, fixtures, expected and observed results,
+   environment, raw child result, hashes (a complete capture with stable inputs may serve). Replay on a copy.
+   One check may cover every obligation it actually exercises; reuse it; add no equivalent assertions, and no
+   closure rerun without changed inputs or coverage. Deliverables still check packaging/rebuild and consumers.
+   Validators use copies and never repair real outputs. Required review stays required (self-observation is
+   not independent); unavailable isolation is unavailable evidence. An output PASS cannot override failure.
+6. **Recover or close.** On resume, diagnose from retained failures. Repeat a failed acceptance check only
+   after a recorded relevant change or operational recovery; narrower diagnostics are allowed. The budget is
+   three failed implementation correction-validation cycles, shared across actors/resumptions: the number
+   informs and never stops by itself. Beyond it, correct again only with no stall and a product result whose
+   failing checks shrank (`references/guides/run.md#correction-and-round-budgets`); two identical no-progress
+   observations stop. Spend, campaign, experiment-round and capability-escalation limits still stop at their
+   number. Journal each failed correction first. Contract, validator, environment or unknown causes stop the
+   slice with expected/observed, reproducer, evidence, remaining budget; never silently replan or upgrade
+   model. Keep failed and stale observations. One operational recovery may fix a workspace-local temporary
+   path, an interrupted local capture, or restart a configured foreground tool after confirmed writer
+   shutdown: diagnose, retry once per unchanged cause/command/input/environment signature, journal it;
+   renaming cannot reset it; a failed retry blocks. On a correction-budget or no-progress stop, use the RUN
+   recovery recommendation (`references/guides/run.md#correction-recovery`); it recommends next steps without
+   resuming the stopped work. Stalled product verification: `references/guides/run.md#stalled-verification`.
+   No new install, credentials, restricted access or changed expectation is authorized. Before declaring
+   complete, open each required evidence and match its result and final revisions to its requirement; an
+   unexported transcript label is missing evidence. Failed, stale or missing required evidence, review or
+   runtime coverage blocks that obligation and completion; optional coverage and unknown telemetry do not.
+   Plan state, history and response follow: complete only if every required obligation passes, else blocked
+   (never success), naming what is done and missing. An interrupted run stays observe-incomplete.
+   Make one closure write, then check the records once: from the project root run
+   `python3 -I <skill>/scripts/lint.py <initiative>`; fix only what it reports and do not run it again.
+   Respond; then no housekeeping without a new change or failure.
 
 ## plan.md body
 
@@ -121,20 +105,18 @@ Gate: Lite
 - Reversal: {{documented revert; rollback/parity only for an applicable shipped path}}
 - State: {{Ready / running / blocked / complete and next action}}
 
-Discovery includes Rounds and stops after the declared consecutive rounds converge against all prior
-findings. An experiment includes Metric, Threshold and Rounds, plus an attempt journal of
-proposal/result/keep-or-rollback; exhaustion blocks, never auto-accepts. Omit inapplicable fields rather than
-creating empty sections. Questions and decisions use their own files when needed.
+Discovery adds Rounds and stops when the declared consecutive rounds converge against all prior
+findings. An experiment adds Metric, Threshold, Rounds and a proposal/result/keep-or-rollback journal;
+exhaustion blocks, never auto-accepts. Omit inapplicable fields.
 
 ## history.md body
 
 <a id="log"></a>
 # History
 
-Append one short kickoff entry (observed date/session, scope, decisions, next action) and one closure entry
-(outcome, changed surfaces, requirement-to-receipt links, unresolved coverage, next action): a summary index,
-never reconstructed raw evidence. Historical entries stay byte-preserved; corrections are append-only. No Full
-report/board/Task files.
+Append a kickoff entry (observed date/session, scope, decisions, next action) and a closure entry
+(outcome, changed surfaces, requirement-to-receipt links, unresolved coverage, next action): an append-only
+index, not raw evidence. Past entries stay byte-preserved. No Full report, board or Task files.
 
 ## resource-usage.md body
 
@@ -146,27 +128,29 @@ Schema: tackle-observability/2
 | Run ID | Event | Task | Role | Harness | Tier | Model | Effort | At | Outcome | Attempts | Rework | Verification | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-Append start before substantive role work and one finish at role close, or observe-incomplete
-when an interruption is observed. Exactly one start and at most one terminal event are valid:
-start(running) → finish(success|failed|blocked|aborted) or observe-incomplete(incomplete).
-Use a stable unique Run ID and the same Task/Role. New ledgers contain this v2 table only. Unknown fields
-are n/a, never guessed. Tier is the observed model binding (fast/standard/frontier), not Lite/Full;
-an unavailable binding is n/a. Attempts counts failed implementation correction-validation cycles
-shared across actors/resumptions: initial validation, dispatches and repeated tests do not count.
-One task-authorized declared capability escalation counts once, including on first validation.
-A positive Attempts count links a task-matched failed correction-validation event or that authorized
-escalation by a relative evidence path/anchor or stable event ID; a count label or existing path alone
-does not establish the event. Preserve distinct cycles across roles and do not count a duplicated ID.
-Rework uses a separately defined observed rework counter, otherwise n/a; neither counter resets
-on resume. Zero requires observed absence, not missing history.
-Verification/Source link the existing receipt and outcome; don't transcribe its metadata here. At is a clock in the form `YYYY-MM-DDTHH:MM:SS[.fff](Z|±HH:MM)`; minute-only and space-separated clocks are unmeasured.
-**A validation end is not a role end.** An executor cannot observe its own future process termination:
-use At=n/a for that unobserved finish and name this limitation in Source. Only an external observer
-with the actual terminal event may supply its timestamp; never borrow the latest test clock.
-No exact telemetry, collector or model metadata is required to close a product task; ledger recording stays
-informative. A successful test alone does not establish product completion.
+Append start(running) before role work and finish(success|failed|blocked|aborted) at its close, or
+observe-incomplete(incomplete) on an observed interruption: one start, at most one terminal event, same unique
+Run ID, Task and Role. Only this v2 table; unknown is n/a, never guessed. Tier is the observed model binding
+(fast/standard/frontier), not Lite/Full.
+Attempts is `n/a` unless you link a failed correction or an authorized escalation, in both rows. It counts
+failed implementation correction-validation cycles shared across actors/resumptions, not the first validation,
+dispatches or repeated tests; one task-authorized declared capability escalation counts once, even on first
+validation. To link, set Source to `history.md#<id>`; there add `### Event <id>`, `Task ID:` (the Task)
+and:
+
+- correction: `Fault:`, `Observed:`, `Repair:`, `Check:`, `Result: exit <n>` (nonzero).
+- escalation: `Kind: declared-capability-escalation`, `Authorization: tasks/<brief>.md` (a Coordinated brief
+  declaring `Escalation: declared`), `Observed:`, `Result:`.
+- `0`: `Kind: observed-absence`, `Run ID:`, `Observed:`. Zero only when you observed that none happened,
+  never for missing history.
+
+A label or existing path proves no event; never count an ID twice. Rework is a separately defined observed
+counter, else n/a; neither resets on resume. Verification/Source link the existing receipt and outcome,
+without copying it. At is a clock in the form `YYYY-MM-DDTHH:MM:SS[.fff](Z|±HH:MM)`; minute-only and
+space-separated clocks are unmeasured.
+**A validation end is not a role end:** you cannot observe your own termination, so write At=n/a on that
+finish and say so in Source; only an external observer may supply it. Neither telemetry nor the ledger is
+required to close; a successful test alone does not establish completion.
 Where the harness exposes native usage telemetry, attempt the optional literal
 `codex-native-usage.md` (`references/guides/codex-native-usage.md`) script (one example) at start and after an externally
-observed close. Link its receipt in Source, use only its directly observed configured binding
-and exactly mapped terminal event, and keep thread/turn tokens at session scope. A missing or
-failed capture leaves `n/a` and does not block closure.
+observed close. Receipt rules: `references/guides/usage-observability.md#optional-sidecar`.

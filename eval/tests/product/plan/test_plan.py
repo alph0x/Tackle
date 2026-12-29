@@ -46,6 +46,33 @@ OLD_RULE = {
 }
 
 
+class ShortPlanClosure(unittest.TestCase):
+    """The short template says when its records are checked and when corrections stop."""
+
+    def assert_phrases(self, *phrases):
+        template = normalized(LITE)
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, template)
+
+    def test_the_records_are_checked_once_after_the_closure_write(self):
+        self.assert_phrases(
+            'Make one closure write',
+            'then check the records once: from the project root run `python3 -I <skill>/scripts/lint.py <initiative>`',
+            'fix only what it reports and do not run it again')
+
+    def test_three_corrections_inform_and_only_named_things_stop(self):
+        self.assert_phrases(
+            'three failed implementation correction-validation cycles',
+            'the number informs and never stops by itself',
+            'two identical no-progress observations stop',
+            'no stall and a product result whose failing checks shrank',
+            '`references/guides/run.md#correction-and-round-budgets`',
+            'Spend, campaign, experiment-round and capability-escalation limits still stop at their number')
+        self.assertNotIn('at most three failed', normalized(LITE))
+        self.assertIn('neither stops work by its number alone', normalized('references/guides/run.md'))
+
+
 class RiskRoute(unittest.TestCase):
     """Risk, not size, decides when work needs a Coordinated plan."""
 

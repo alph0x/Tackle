@@ -50,7 +50,7 @@
         "test_writing_obligations.py",
         "test_entry_ask_or_act_sentence.py"
       ],
-      "tests": 41,
+      "tests": 43,
       "source": "eval/plan",
       "category": "product",
       "purpose": "Plan section order, the risk-based route rule in every place that states it, the controlled-writing script and guide for owner texts and specifications, the seven writing obligations each assigned to the script or to review, horizon-scoped readiness, the MEDIUM severity sentence and the entry sentence that tells a model to act on sufficient intent, to ask only for what it may not decide or provide and to follow the ask-or-act table link. Source-wording predicates do not establish agent compliance with verification rounds."
@@ -113,12 +113,13 @@
     {
       "path": "eval/tests/product/run/focused-closure",
       "files": [
-        "test_receipt.py"
+        "test_receipt.py",
+        "test_short_plan_records.py"
       ],
-      "tests": 6,
+      "tests": 10,
       "source": "eval/run/focused-closure",
       "category": "product",
-      "purpose": "Focused completion receipts and artifact hashing."
+      "purpose": "Focused completion receipts and artifact hashing, and a short plan written as its template says passing the lint rows."
     },
     {
       "path": "eval/tests/product/run/closure-check",
@@ -165,7 +166,7 @@
         "test_suite_index.py",
         "test_concurrent_families.py"
       ],
-      "tests": 82,
+      "tests": 83,
       "source": "eval/tests/tooling/maintaining/suite-integrity",
       "category": "tooling",
       "purpose": "Complete discovery, native child outcomes, tracked file and directory source admission, live required selection rules, conservative selection, manifest impact classification and credential guards. Concurrent family runs keep results, counts and order, give each family its own temporary directory and run serial families alone. The recount reports each selected family's discovered count against its registered count without running a test, and a loader error or crashed child is a difference."
@@ -271,7 +272,7 @@
         "test_row16_usage_prefix.py",
         "test_awk_indentation.py"
       ],
-      "tests": 275,
+      "tests": 281,
       "source": "eval/lint/rows",
       "category": "product",
       "purpose": "Canonical lint rows, formats, severities, AWK variants, fence indentation under every installed AWK, lifecycle outcomes, clock coverage, Attempts evidence and the lint script that runs them. Rows 18 and 19 and the row 2 live-owner checks on planted defects, with rows 1-17 as the control arm. Row 14 closed-record hashes and errata. Row 7 closed-seal exemption, the row 14 protected baseline and the strict erratum line. Script and fixture cases cover inline and block producers, duplicate requirement definitions, and exact typed Q and generic waiting references. Functional row 18 cases reject nested fenced example-only producers and retain real inline/block producers before and after examples. Linked boards: thirteen rows refuse a linked board before reading it with exact streams and exit 2, and keep their results on valid workspaces."
@@ -398,7 +399,7 @@
         "test_hot_path.py",
         "test_reading_load_report.py"
       ],
-      "tests": 50,
+      "tests": 51,
       "source": "eval/install/reading-budget",
       "category": "tooling",
       "purpose": "Reading costs, load chains, reading-load reports and duplication floors."

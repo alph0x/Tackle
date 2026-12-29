@@ -95,6 +95,7 @@
         "skills/tackle/references/guides/communication.md",
         "skills/tackle/references/guides/intake-and-gate.md",
         "skills/tackle/references/guides/invocation.md",
+        "skills/tackle/references/guides/security.md",
         "skills/tackle/references/guides/migration-catalog.json",
         "skills/tackle/references/guides/plan-card.md",
         "skills/tackle/references/guides/record-lifecycle.md",
@@ -136,7 +137,8 @@
         "skills/tackle/references/guides/verify.md",
         "skills/tackle/references/guides/scaffold.md",
         "skills/tackle/references/guides/plan-card.md",
-        "skills/tackle/references/guides/decompose-and-lint.md"
+        "skills/tackle/references/guides/decompose-and-lint.md",
+        "skills/tackle/references/lite-plan.tmpl.md"
       ],
       "families": [
         "eval/tests/product/plan",
@@ -231,7 +233,9 @@
       "patterns": [
         "eval/run/focused-closure/**",
         "skills/tackle/references/guides/evidence-capture.md",
-        "skills/tackle/scripts/evidence_capture.py"
+        "skills/tackle/references/lite-plan.tmpl.md",
+        "skills/tackle/scripts/evidence_capture.py",
+        "skills/tackle/scripts/lint.py"
       ],
       "families": [
         "eval/tests/product/run/focused-closure"

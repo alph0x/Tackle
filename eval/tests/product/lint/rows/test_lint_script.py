@@ -5,7 +5,8 @@ and refused workspaces, and exit with the verdict the shipped `lint_verdict` giv
 3 WARN, 2 ERROR. So a row that prints a finding never exits 0, and a silent passing row exits 0, row 5 included,
 whose program exits 1. Without `--row` it prints each row's output under a `row N` header, names every row that did
 not pass on a `lint: row N <verdict>` line, ends with `lint: K/21 rows silent`, and exits 0 only when every row
-passed, 3 when the others only warned, and 1 otherwise. A bad slug or usage exits 2 and runs nothing. Reuses
+passed, 3 when the others only warned, and 1 otherwise. A bad slug or usage exits 2 and runs nothing. The path of the
+initiative's folder under `docs/plans/` of the current directory reads like its name. Reuses
 test_lint_rows.py's fixtures and compiled rows (``materialize``/``rows()``). Its grid tests exercise
 `status_verdict` from scripts/lint_runner.py, the reader of this status.
 """
@@ -22,6 +23,11 @@ import test_lint_rows as base
 
 SCRIPT = base.INSTALL / 'scripts/lint.py'
 STATUS = {'PASS': 0, 'FAIL': 1, 'ERROR': 2, 'WARN': 3}
+USAGE = b'usage: python3 -I <skill>/scripts/lint.py [--row N] <slug or docs/plans/slug>\n'
+
+
+def outcome(child):
+    return child.returncode, child.stdout, child.stderr
 
 
 def script(root, *args):
@@ -118,8 +124,8 @@ class LintScriptTests(unittest.TestCase):
         self.assertEqual([(args, ran.returncode, ran.stdout) for args, ran in observed],
                          [(args, 2, b'') for args, _ in observed])
         self.assertEqual([(args, ran.stderr) for args, ran in observed[:2]],
-                         [(['../demo'], b"lint: invalid slug '../demo'\n"),
-                          (['demo; touch hit'], b"lint: invalid slug 'demo; touch hit'\n")])
+                         [(['../demo'], b"lint: invalid slug '../demo'\n" + USAGE),
+                          (['demo; touch hit'], b"lint: invalid slug 'demo; touch hit'\n" + USAGE)])
         self.assertFalse((root / 'hit').exists())
 
     def test_the_verdict_follows_the_documented_row_contract(self):
@@ -198,11 +204,54 @@ class LintScriptTests(unittest.TestCase):
 
     def test_a_usage_error_prints_the_usage_line(self):
         root = self.workspace('pass-full')
-        usage = b'usage: python3 -I <skill>/scripts/lint.py [--row N] <slug>\n'
         cases = ([], ['--row', '22', 'demo'], ['--row', 'x', 'demo'], ['--row', '1'])
         observed = [(args, script(root, *args)) for args in cases]
         self.assertEqual([(args, ran.returncode, ran.stdout, ran.stderr) for args, ran in observed],
-                         [(args, 2, b'', usage) for args in cases])
+                         [(args, 2, b'', USAGE) for args in cases])
+
+    def test_help_prints_the_usage_line_and_exits_zero(self):
+        self.assertEqual(outcome(script(self.workspace('pass-full'), '--help')), (0, USAGE, b''))
+
+    def assert_read_like_the_name(self, root, arguments):
+        named = outcome(script(root, base.SLUG))
+        self.assertEqual(named[0], 1, named)
+        observed = [(argument, outcome(script(root, argument))) for argument in arguments]
+        self.assertEqual(observed, [(argument, named) for argument in arguments])
+
+    def test_a_relative_path_to_the_folder_reads_like_the_name(self):
+        folder = 'docs/plans/' + base.SLUG
+        self.assert_read_like_the_name(self.workspace('fail-2', 'pass-full'),
+                                       [folder, folder + '/', './' + folder])
+
+    def test_an_absolute_path_reads_like_the_name_also_through_a_linked_ancestor(self):
+        root = self.workspace('fail-2', 'pass-full')
+        link = root.parent / 'link'
+        link.symlink_to(root, target_is_directory=True)
+        self.assert_read_like_the_name(root, [str(root.resolve() / 'docs/plans' / base.SLUG),
+                                              str(link / 'docs/plans' / base.SLUG)])
+
+    def test_a_linked_initiative_folder_reads_like_its_name(self):
+        root = self.workspace('fail-2', 'pass-full')
+        folder = root / 'docs/plans' / base.SLUG
+        folder.rename(root.parent / 'elsewhere')
+        folder.symlink_to(root.parent / 'elsewhere', target_is_directory=True)
+        self.assert_read_like_the_name(root, ['docs/plans/' + base.SLUG, str(folder)])
+
+    def test_one_row_takes_the_path_too(self):
+        root = self.workspace('fail-16-unsupported-lite', 'pass-lite')
+        named = outcome(script(root, '--row', '16', base.SLUG))
+        self.assertEqual(named[0], 1, named)
+        self.assertEqual(outcome(script(root, '--row', '16', 'docs/plans/' + base.SLUG)), named)
+
+    def test_any_other_path_is_refused_before_a_row_runs(self):
+        root = self.workspace('pass-full')
+        folder = 'docs/plans/' + base.SLUG
+        foreign = str(self.workspace('pass-full') / folder)
+        paths = [foreign, 'docs/plans', folder + '/tasks', '.', '..', folder + '\n', folder + '/../other',
+                 'docs/plans/x/../' + base.SLUG, '../' + root.name + '/' + folder]
+        observed = [(path, outcome(script(root, path))) for path in paths]
+        self.assertEqual(observed, [(path, (2, b'', b'lint: invalid slug %s\n' % repr(path).encode() + USAGE))
+                                    for path in paths])
 
 
 if __name__ == '__main__':

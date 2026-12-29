@@ -2,9 +2,11 @@
 
 Usage, from the repository root:
 
-    python3 -I <skill>/scripts/lint.py [--row N] <slug>
+    python3 -I <skill>/scripts/lint.py [--row N] <slug or docs/plans/slug>
 
-<slug> is the workspace directory name under docs/plans/ and must match [a-z0-9][a-z0-9.-]*.
+<slug> is the workspace directory name under docs/plans/ and must match [a-z0-9][a-z0-9.-]*. The path of that
+directory, relative or absolute, is read as its name when it is a direct child of docs/plans/ in the current
+directory; any other path, and any path with `..`, is refused. --help prints the usage line.
 references/guides/lint-spec.md specifies each row: what it checks, its pass condition and its severity.
 This file holds each row's program, byte for byte, as the constant ROW_NN. A run substitutes the slug
 for every <slug> in the program and runs it with `sh -c` in the current directory.
@@ -365,6 +367,7 @@ ROW_21 = r'''LC_ALL=C; export LC_ALL; ws=docs/plans/<slug>; for f in "$ws/histor
 
 
 SLUG = re.compile(r'[a-z0-9][a-z0-9.-]*')
+USAGE = 'usage: python3 -I <skill>/scripts/lint.py [--row N] <slug or docs/plans/slug>'
 STATUS = {'PASS': 0, 'FAIL': 1, 'ERROR': 2, 'WARN': 3}
 
 
@@ -428,16 +431,32 @@ def run_row(number, slug) -> subprocess.CompletedProcess:
     return extension
 
 
+def slug_of(argument):
+    """The name `argument` gives: itself, or the last part of a folder's path under ./docs/plans; else None."""
+    if '/' not in argument:
+        return argument
+    if '..' in argument.split('/'):
+        return None
+    parent, name = os.path.split(os.path.normpath(argument))
+    # Only the parent is resolved: the initiative folder may itself be a link.
+    if os.path.realpath(parent) != os.path.realpath(os.path.join('docs', 'plans')):
+        return None
+    return name
+
+
 def main(argv):
+    if argv[1:] == ['--help']:
+        print(USAGE)
+        return 0
     number = None
     if len(argv) == 4 and argv[1] == '--row' and argv[2].isdigit() and 1 <= int(argv[2]) <= 21:
         number = int(argv[2])
     elif len(argv) != 2:
-        print('usage: python3 -I <skill>/scripts/lint.py [--row N] <slug>', file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
-    slug = argv[-1]
-    if not SLUG.fullmatch(slug):
-        print('lint: invalid slug %r' % slug, file=sys.stderr)
+    slug = slug_of(argv[-1])
+    if slug is None or not SLUG.fullmatch(slug):
+        print('lint: invalid slug %r\n%s' % (argv[-1], USAGE), file=sys.stderr)
         return 2
     if number is not None:
         result = run_row(number, slug)

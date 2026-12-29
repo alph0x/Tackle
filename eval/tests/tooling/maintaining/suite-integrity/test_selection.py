@@ -221,6 +221,18 @@ class SelectionTests(unittest.TestCase):
                     )
                     self.assertCountEqual(marker.read_text().splitlines(), ['example', 'other'])
 
+    def test_real_map_selects_the_families_that_read_a_guide_or_the_short_template(self):
+        manifest = json.loads((ROOT / 'eval/suite-manifest.json').read_text())
+        cases = {
+            'skills/tackle/references/guides/security.md': ['eval/tests/tooling/behavior/rule-ablation'],
+            'skills/tackle/references/lite-plan.tmpl.md': ['eval/tests/product/plan',
+                'eval/tests/product/run/focused-closure', 'eval/tests/tooling/install/reading-budget'],
+            'skills/tackle/scripts/lint.py': ['eval/tests/product/run/focused-closure']}
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                plan = runner.plan(ROOT, manifest, changed=[path])
+                self.assertLessEqual(set(expected), set(plan['selected']))
+
     def test_real_map_retains_reviewed_consumers(self):
         manifest = json.loads((ROOT / 'eval/suite-manifest.json').read_text())
         cases = {
