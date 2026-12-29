@@ -8,7 +8,8 @@ gives each page one state:
   clean       analyzed more than 14 hours after --published, Pass and no such finding
   uncertain   analyzed within 14 hours of --published, on either side
   stale       analyzed more than 14 hours before --published
-  unreadable  no page, verdict or recognizable time, or a page of another skill or auditor
+  unreadable  no page, verdict or recognizable time, a page of another skill or auditor, or a Pass that
+              names a severity of medium or higher where no finding or risk level is read
 The pages name no time zone, and the 14 hours cover any. Exit 0 when all three are clean, 1 when one
 has a finding, else 3 when one is unreadable, else 4; 2 when it cannot start.
 """
@@ -31,6 +32,9 @@ SEVERITY = r'(?i:low|medium|high|critical)'
 LISTED = re.compile(r'<span>([^<]+)</span>\s*</div>\s*<span>(%s)</span>' % SEVERITY)
 # Any element or risk level that says medium or more, listed as a finding or not.
 SERIOUS = re.compile(r'(?:>|Risk Level:)\s*((?i:medium|high|critical))\s*<')
+# Visible text that looks like a severity in a shape the two above may not read.
+DOUBT = re.compile(r'\b(?:MEDIUM|HIGH|CRITICAL)\b|(?i:severity\s*:\s*(?:medium|high|critical)\b|'
+                   r'\((?:medium|high|critical)\)|\b(?:medium|high|critical)[ -](?:risk|severity)\b)')
 
 
 def fetch(name, folder):
@@ -45,11 +49,12 @@ def fetch(name, folder):
 
 
 def read_page(name, text):
-    """(verdict, analyzed, findings, ours): what the page says, and whether it is the page asked for."""
+    """(verdict, analyzed, findings, ours, doubtful): what the page says, whether it is the page asked
+    for and whether its visible text names a serious severity."""
     text = re.sub(r'(?s)<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->', '', text)
     main = re.search(r'(?s)<main\b.*?</main>', text)
     if main is None:
-        return None, None, [], False
+        return None, None, [], False, False
     linked = 'href="%s"' % HOME in main[0]
     body = re.sub(r'<(\w+)\s[^>]*>', r'<\1>', main[0])
     head, moment = HEAD.search(body), ANALYZED.search(body)
@@ -62,10 +67,11 @@ def read_page(name, text):
     findings += [{'name': 'unlisted', 'severity': severity}
                  for severity in sorted({found.upper() for found in SERIOUS.findall(body)} - listed)]
     ours = linked and head is not None and head[1].strip() == SKILL and head[3].strip() == AUDITORS[name]
-    return head and head[2], analyzed, findings, ours
+    doubtful = DOUBT.search(re.sub(r'<[^>]+>', ' ', body)) is not None
+    return head and head[2], analyzed, findings, ours, doubtful
 
 
-def state(verdict, analyzed, findings, ours, published):
+def state(verdict, analyzed, findings, ours, doubtful, published):
     if not ours or analyzed is None:
         return 'unreadable'
     age = analyzed - published
@@ -74,13 +80,16 @@ def state(verdict, analyzed, findings, ours, published):
     if age <= MARGIN:
         return 'uncertain'
     serious = any(finding['severity'] != 'LOW' for finding in findings)
-    return 'finding' if verdict != 'Pass' or serious else 'clean'
+    if verdict != 'Pass' or serious:
+        return 'finding'
+    return 'unreadable' if doubtful else 'clean'
 
 
 def audit(name, folder, published):
     text = fetch(name, folder)
-    verdict, analyzed, findings, ours = read_page(name, text) if text is not None else (None, None, [], False)
-    return {'page': name, 'status': state(verdict, analyzed, findings, ours, published), 'verdict': verdict,
+    read = read_page(name, text) if text is not None else (None, None, [], False, False)
+    verdict, analyzed, findings = read[:3]
+    return {'page': name, 'status': state(*read, published), 'verdict': verdict,
             'analyzed': analyzed and analyzed.isoformat(timespec='minutes'), 'findings': findings}
 
 

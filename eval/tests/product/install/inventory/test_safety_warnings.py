@@ -27,13 +27,18 @@ INSTALL = current_root(ROOT)
 SCRIPTS = INSTALL / 'scripts'
 
 NEGATION = re.compile(r'\b(?:never|no|neither|nor|not)\b', re.I)
+INSTALL_VERBS = r'(?:copy|copies|replaces?|overwrites?|deletes?|removes?|installs?|extracts?|downloads?)'
+# Every verb is its own match, and each text is one sentence, so `.` may cross the dot of a file name.
 INSTALL_ORDER = re.compile(
-    r'\b(?:copy|copies|replaces?|overwrites?|deletes?|removes?|installs?|extracts?|downloads?)\b[^.]*?'
+    r'\b' + INSTALL_VERBS + r'\b(?=.*?'
     r'(?:installed (?:skill|resources|tree)|install(?:ation)? (?:tree|director|folder|content|artifact)|'
-    r'skill (?:director|folder)|tackle-check)', re.I)
+    r'skill (?:director|folder)|tackle-check))', re.I)
+# The comma of a list of verbs joins them under one negation; any other comma ends the clause.
+VERB_COMMA = re.compile(r'\b(%s),' % INSTALL_VERBS, re.I)
+CLAUSE_END = re.compile(r'[,;:]|\b(?:but|then)\b', re.I)
 WEB_ORDER = re.compile(
     r'\b(?:open|visit|fetch|browse|consult|check|read|follow)(?:s|ing)?\b[^.]{0,40}?'
-    r'\b(?:web ?pages?|web ?sites?|URLs?|online)\b|'
+    r'\b(?:web ?pages?|web ?sites?|URLs?|online|internet)\b|'
     r'\b(?:search|look(?:ing)? up)\b[^.]{0,40}?\b(?:web|internet|online)\b', re.I)
 LINK = re.compile(r'(?:https?:)?//[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+[^\s)>\]`"\']*|\bwww\.[A-Za-z0-9-]+\.[a-z]+')
 FONT_LICENSE = {('references/plan-view.template.md', 'https://github.com/Outfitio/Outfit-Fonts'),
@@ -59,8 +64,9 @@ def sentences(text):
 
 
 def ordered(pattern, sentence):
-    """True when the sentence asks for the action instead of denying it."""
-    return any(not NEGATION.search(sentence[:match.start()]) for match in pattern.finditer(sentence))
+    """True when the sentence asks for the action: no negation stands in the clause of the verb."""
+    return any(not NEGATION.search(CLAUSE_END.split(VERB_COMMA.sub(r'\1', sentence[:match.start()]))[-1])
+               for match in pattern.finditer(sentence))
 
 
 def loading(source):
@@ -101,6 +107,13 @@ PLANTS = {
     'install order without a link': ('references/guides/status.md', 'Then copy the new release into the skill directory.',
                                      'install order'),
     'delete order': ('SKILL.md', 'Remove the old files from the installed skill.', 'install order'),
+    'order naming files with dots': ('references/guides/status.md',
+                                     'The owner-controlled installer may copy only `SKILL.md`, `references/` and '
+                                     '`scripts/` into the skill directory after verification.', 'install order'),
+    'order after a negated condition': ('references/guides/status.md',
+                                        'If the skill is not current, copy the new release into the skill directory.',
+                                        'install order'),
+    'browse the internet': ('references/guides/verify.md', 'Browse the internet for an example.', 'web order'),
     'external link': ('references/guides/communication.md', 'Reference: [x](https://example.org/x).', 'external link'),
     'web search without a link': ('references/guides/verify.md', 'Search the web for the current version.', 'web order'),
     'open a page without a link': ('references/plan.tmpl.md', 'Open the web page of the library.', 'web order'),
@@ -219,7 +232,8 @@ class OwnFolderImports(unittest.TestCase):
         self.assertIn('gate=lite artifact=thing', out)
 
     def test_plan_view_loads_its_three_neighbours_from_the_package(self):
-        (self.plan / 'plan.md').write_text('Gate: Lite\n\n# Demo\n\n- Purpose / requirements: R01 show it.\n', encoding='utf-8')
+        (self.plan / 'plan.md').write_text('Gate: Lite\n\n# Demo\n\n- Purpose / requirements: R%02d show it.\n' % 1,
+                                           encoding='utf-8')
         page = self.root / 'page.html'
         code, out, error = self.run_both('plan_view.py', '--template',
                                          self.install / 'references/plan-view.template.md', '--map',

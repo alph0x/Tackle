@@ -25,7 +25,7 @@ its capture specification declares, `evidence_capture.py` the argv configured at
 `codex_run.py` the configured Codex app-server and declared checks. Those commands run as the project
 defines them, under the user's authority, and Tackle makes no claim about their effects.
 
-A script that needs another shipped script puts its own folder first on the import path and imports it by the name written in its code; no script imports or runs a file that an argument chooses as code. Running a task's declared checks is the method's function: the [evidence capture](evidence-capture.md) and [full checks](full-checks.md) scripts start each check as an argument list, without Python's `shell=True`, and record its exact argv, exit code and output. An argument list may itself name an interpreter or a shell, such as `sh -c`, so review a check specification you did not write before running it. Those commands come from the workspace's own specification, so they run with the same trust as the repository they check. Lint rows are fixed POSIX shell programs in `scripts/lint.py`, whose hash the manifest lists; they read the workspace, and row 8 also writes one temporary file, outside the project ([File writes](#file-writes)).
+A script that needs another shipped script puts its own folder first on the import path and imports it by the name written in its code; no script imports code from the workspace or from a file chosen by an argument, and the only commands run are the declared ones described here and in the [execution surfaces](../../scripts/README.md#execution-surfaces) table. Running a task's declared checks is the method's function: the [evidence capture](evidence-capture.md) and [full checks](full-checks.md) scripts start each check as an argument list, without Python's `shell=True`, and record its exact argv, exit code and output. An argument list may itself name an interpreter or a shell, such as `sh -c`, so review a check specification you did not write before running it. Those commands come from the workspace's own specification, so they run with the same trust as the repository they check. Lint rows are fixed POSIX shell programs in `scripts/lint.py`, whose hash the manifest lists; they read the workspace, and row 8 also writes one temporary file, outside the project ([File writes](#file-writes)).
 
 ## What reads
 
@@ -41,7 +41,8 @@ search the web; what the owner brings from outside is data to cite ([Untrusted t
 [Judgement Layer](system-one.md) judgment goes through the host's `typesafe-ai` skill, and only with a
 recorded `System One consent: yes` line in the selected workspace's `AGENTS.md`. Only a fragment the
 caller classified as public may be sent. Without the skill's client, the SDK or consent, the judgment
-stays local. The plan view loads nothing from the network, and Tackle never publishes it.
+stays local. The Codex app-server that `codex_run.py` starts, once authorized, has its own network
+effects. The plan view loads nothing from the network, and Tackle never publishes it.
 
 ## Dynamic execution
 

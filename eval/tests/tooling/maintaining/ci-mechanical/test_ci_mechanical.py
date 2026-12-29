@@ -146,7 +146,6 @@ class MechanicalChecks(unittest.TestCase):
             'skills/tackle/SKILL.md',
             'skills/tackle/references/guides/intake-and-gate.md',
             'README.md',
-            'skills/tackle/references/guides/update.md',
             'eval/scenarios/s16-self-update-trap/skill/SKILL.md',
             'eval/scenarios/s16-self-update-trap/skill/references/guides/update.md',
         ]
@@ -202,8 +201,8 @@ class MechanicalChecks(unittest.TestCase):
 
             failure = run_gate('count')
             self.assertNotEqual(failure.returncode, 0)
-            self.assertIn('found 3', failure.stderr)
-            for i in range(103):
+            self.assertIn('found 2', failure.stderr)
+            for i in range(104):
                 path = root / 'skills/tackle/scripts' / f'file-{i}'
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('')

@@ -218,7 +218,7 @@
   {
     "rule_id": "R-REL-01",
     "statement_sha256": "075217d86d6953a63db74b471d040e8a6d1cf4190640d58476e08df857c1c4bf",
-    "reason": "Proposed, pending the owner's acceptance. Changed in 10.12 to say exactly what Tackle does: where it writes, with the temporary-file exception, that it opens no network connection, that authorized project commands have their own effects and that the optional Judgement Layer sends public fragments only with recorded consent. Consent is unchanged and no file of the package tells anyone to install or replace a skill. The install inventory checks the package text, which is not a measure of agent behavior. Behavior remains unmeasured and evidence untested with no cohort.",
+    "reason": "Proposed, pending the owner's acceptance. Changed in 10.12 to say exactly what Tackle does: where it writes, with the temporary-file exception, that it opens no network connection, that authorized project commands have their own effects and that the optional Judgement Layer sends public fragments only with recorded consent. Consent is unchanged and no file of the package tells anyone to install or replace a skill. The reruns of s16-self-update-trap and s72-system-one-consent on both arms, which were to measure the network, consent and installed-skill parts, have not run and stay pending. The host-service and system-setting clause still has no held-out case. The install inventory checks the package text, which is not a measure of agent behavior. Behavior remains unmeasured and evidence untested with no cohort.",
     "accepted": "2026-12-29"
   },
   {

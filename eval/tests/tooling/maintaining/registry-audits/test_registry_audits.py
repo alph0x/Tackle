@@ -105,6 +105,13 @@ class Audits(unittest.TestCase):
             with self.subTest(label):
                 self.assertEqual(self.state(text), (3, 'unreadable'))
 
+    def test_a_pass_naming_a_severity_in_an_unknown_shape_is_never_clean(self):
+        for body in ('<span>Severity: <!-- -->HIGH</span>', '<p>One high severity issue</p>', '<p>[DATA_EXPOSURE] (MEDIUM): reads a file.</p>',
+                     '<span>Medium risk</span>'):
+            with self.subTest(body):
+                self.assertEqual(self.state(page('snyk', body=body)), (3, 'unreadable'))
+                self.assertEqual(self.state(page('snyk', 'Warn', body=body)), (1, 'finding'))
+
     def test_what_was_read_is_printed_for_an_unreadable_page(self):
         _, entries = self.audit({'snyk': page('snyk', 'Warn', None, body=issue('W011', 'MEDIUM'))})
         self.assertEqual((entries['snyk']['verdict'], entries['snyk']['findings']),
