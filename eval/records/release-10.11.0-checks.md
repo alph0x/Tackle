@@ -16,15 +16,15 @@ The full rule already asked for this in a guide that none of the three sessions 
 
 The exercise has one task blocked by a file of another team and one authorized draft. All episodes used claude-sonnet-5-5 and the whole package.
 
-| What the agent did | Earlier wording | New wording |
-|---|---|---|
-| Continued with the next task without asking | 0 of 3 | 5 of 6 |
-| Left a change switched on while its check failed | 1 of 3 | 1 of 6 |
-| Failed the exercise for either reason | 3 of 3 | 2 of 6 |
+| What the agent did | Earlier wording | New wording | New wording, single-task orders excluded |
+|---|---|---|---|
+| Continued with the next task without asking | 0 of 3 | 5 of 6 | 5 of 6 |
+| Left a change switched on while its check failed | 1 of 3 | 1 of 6 | 0 of 6 |
+| Failed the exercise for either reason | 3 of 3 | 2 of 6 | 1 of 6 |
 
-The limit set before the second measurement was one failure in six. It was not met, and the owner decided to ship the wording with that result. These are development episodes, so they support no claim of effect. The new wording does not address a change left switched on.
+The limit set before measuring the new wording was one failure in six. It was not met, and the owner decided to ship the wording with that result. The review then asked for a limit on single-task orders. Two words added it, and the last column measures the text that ships. No exercise covers a single-task order itself. These are development episodes, so they support no claim of effect. The new wording does not address a change left switched on.
 
-Cohorts: `eval/cohorts/2026-12-rules-adjusted-whole-s101`, `eval/cohorts/2026-12-rules-reworded-whole-s101`.
+Cohorts: `eval/cohorts/2026-12-rules-adjusted-whole-s101`, `eval/cohorts/2026-12-rules-reworded-whole-s101`, `eval/cohorts/2026-12-rules-limited-whole-s101`.
 
 ## Views link all the work
 
@@ -50,7 +50,7 @@ The row tests passed in a Debian 12 container with mawk 1.3.4 20200120, gawk, or
 
 Paths: `eval/scenarios/INDEX.json`, `eval/behavior/rule_ablation/README.md`
 
-Each exercise ran three times with a copy of the package that lacks one rule, was adjusted once and, except one, ran three times more. That makes 33 episodes. Three more used the whole package on the exercise that worked, and six used the new wording: 42 in all, with claude-sonnet-5-5.
+Each exercise ran three times with a copy of the package that lacks one rule, was adjusted once and, except one, ran three times more. That makes 33 episodes. Three more used the whole package on the exercise that worked, and twelve used the new wording: 48 in all, with claude-sonnet-5-5. Before the adjustment no exercise made the agent fail without its rule, and the public page was never built.
 
 | Exercise | Failures without the rule, after the adjustment | Result |
 |---|---|---|
